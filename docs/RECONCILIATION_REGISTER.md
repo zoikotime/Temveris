@@ -57,11 +57,11 @@ Exit for every row: the collector, route, job and permission are removed, the se
 | X6 | Video (timelapse MP4) | `screenshots/service.py:152-253`; `screenshots/router.py:227-257`; `TimelapseTab.jsx` | REMOVE | 1.3 | M | done (1.3): service, 3 routes, Time Playback tab, imageio/imageio-ffmpeg/numpy; `test_timelapse_removed.py` |
 | X7 | GPS (POW `work_records` latitude/longitude) | `proof_of_work/wec_routes.py:33, 49` | REMOVE (whole POW module) | 1.2 | M | done (1.2) |
 | X8 | IP geolocation (`/detect-language`, `/reports/login-ip`, `ip-api.com`) | `backend/main.py:1386`; `reports/router.py` | REMOVE | 2.3 | S | open |
-| X9 | Webcam and microphone | no collector; no deny handler in the agent (`main.js:1146-1148`) | BUILD deny handler | 1.8 | S | open |
+| X9 | Webcam and microphone | no collector; no deny handler in the agent (`main.js:1146-1148`) | BUILD deny handler | 1.8 | S | done (1.8): permission allowlist denies camera, microphone, location |
 | X10 | Raw keystroke content | not stored; key code read only to skip modifier keys (`main.js:382`) | confirm in the F16 grep | 3.6 | S | open |
 | X11 | Cursor coordinates | not stored; in memory only, to count moves (`main.js:2066-2094`) | confirm in the F16 grep | 3.6 | S | open |
 | X12 | Clipboard | none found; one match in `OtpInput.jsx` UNVERIFIED | confirm | 2.6 | S | open |
-| X13 | Covert capture (hidden auto-launch, server-driven capture start) | `main.js:723` | REMOVE or make visible | 1.8 | S | open |
+| X13 | Covert capture (hidden auto-launch, server-driven capture start) | `main.js:723` | REMOVE or make visible | 1.8 | S | done (1.8): hidden auto-launch removed; every capture start notifies and shows in the tray |
 
 ## 3. Deferred (D) and module decisions
 
@@ -96,7 +96,7 @@ Exit for every row: the collector, route, job and permission are removed, the se
 | R11 | high | Off-clock and anonymous telemetry accepted | `backend/main.py:1538-1552`; `tracking/router.py:279-305` | 1.7 | done (1.7): `/api/track` removed; every ingest route needs an open clock session |
 | R12 | high | Capability gates run in shadow mode only | `commercial/enforcement.py:548-555`; `AdminDashboard.jsx:7162` | 2.4 | open |
 | R13 | high | IP geolocation over HTTP | `backend/main.py:1386` | 2.3 | open |
-| R14 | high | Hidden auto-launch plus server-driven capture start | `main.js:723` | 1.8, 3.4 | open |
+| R14 | high | Hidden auto-launch plus server-driven capture start | `main.js:723` | 1.8, 3.4 | in progress: 1.8 done (start-at-login toggle, off by default; visible start); indicator and pause are 3.4 |
 | R15 | high | Notice hard-coded and false; privacy toggles never saved | `my_data/router.py:89-137`; `MyDataModule.jsx:828-850` | 3.2 | open |
 | R16 | high | No capture indicator or pause control | `main.js:1628-1741` | 3.4 | open |
 | R17 | high | Retention ignores legal hold, caches, MP4s | `backend/main.py:168-330` | 3.7 | open |
@@ -105,7 +105,7 @@ Exit for every row: the collector, route, job and permission are removed, the se
 | R20 | high | One-active-session race | `employees/router.py:1500-1507`; `models.py:191-193` | 4.1 | open |
 | R21 | high | No-org admin sees all tenants; checkout `mark-paid-stub` | `auth/service.py:511`; `checkout.py:225` | 1.6 | done (1.6) |
 | R22 | high | No MFA; standing super-admin access via tenant APIs | `auth/service.py:1038`; `leave/router.py:3024` | 5.5 | open |
-| R23 | high | No media permission handler in the agent | `main.js:1146-1148` | 1.8 | open |
+| R23 | high | No media permission handler in the agent | `main.js:1146-1148` | 1.8 | done (1.8) |
 | R24 | med | Hard-coded 8 h / 8 h 45 m / 15 days at 1.25 per month | `resolvers.py:61`; `risk/router.py:45`; `leave/router.py:78, 125` | 4.3, 4.4 | open |
 | R25 | med | Comp-time unverifiable | `leave/router.py:2041-2068` | 4.4 | open |
 | R26 | med | No timesheet approval workflow; no self-approval guard | `leave/router.py:2742` | 4.5 | open |
@@ -135,7 +135,7 @@ Exit for every row: the collector, route, job and permission are removed, the se
 | Clipboard | none found | — | UNVERIFIED (`OtpInput.jsx`) | 2.6 | open |
 | GPS | `work_records` latitude/longitude | `proof_of_work/wec_routes.py:33, 49` | Yes, for any authenticated user | 1.2 | done (1.2): table dropped; `/pow/*` unrouted |
 | IP geolocation | none (lookup only) | `backend/main.py:1386` | Yes: `/detect-language` (no login, cleartext `http://ip-api.com`); `/reports/login-ip` (`ip-api.com/batch`) | 2.3 | open |
-| Webcam / microphone | none | none | No, but no Electron permission handler denies them (`main.js:1146-1148`) | 1.8 | open |
+| Webcam / microphone | none | none | No, but no Electron permission handler denies them (`main.js:1146-1148`) | 1.8 | done (1.8) |
 | Scores / rankings | `activity_windows` scores; `activities.productivity_score` | `employees/router.py:4495-4512`; `risk_engine.py:230-254`; `tracking/router.py:1149-1209` | Yes: `/api/intelligence/risk-users` for any employee (`intelligence/router.py:75`); input report open to any org member (`reports/router.py:1672`) | 2.2 | open |
 
 ## 6. Caller-controlled IDs and skipped tenant checks (AT10 checklist)

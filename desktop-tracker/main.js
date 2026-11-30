@@ -719,8 +719,48 @@ async function migrateLegacySessionIfNeeded() {
   }
 }
 
-// ─── AUTO-LAUNCH ──────────────────────────────────────────────────────────────
-new AutoLaunch({ name: "Temveris", isHidden: true }).enable().catch(() => {});
+// ─── START AT LOGIN ────────────────────────────────────────────────────────────
+// The worker's choice, off by default, saved on this device (tray menu →
+// "Start at login"). Older builds registered a hidden login item on every
+// start; applying the saved choice at startup removes that entry unless the
+// worker turned the option on.
+const PREFS_FILE = path.join(app.getPath("userData"), "prefs.json");
+const autoLauncher = new AutoLaunch({ name: "Temveris" });
+
+function readPrefs() {
+  try {
+    return JSON.parse(fs.readFileSync(PREFS_FILE, "utf-8")) || {};
+  } catch {
+    return {};
+  }
+}
+
+function startAtLoginEnabled() {
+  return readPrefs().startAtLogin === true;
+}
+
+function setStartAtLogin(on) {
+  try {
+    fs.writeFileSync(PREFS_FILE, JSON.stringify({ ...readPrefs(), startAtLogin: !!on }));
+  } catch {}
+  (on ? autoLauncher.enable() : autoLauncher.disable()).catch(() => {});
+  updateTray();
+}
+
+(startAtLoginEnabled() ? autoLauncher.enable() : autoLauncher.disable()).catch(() => {});
+
+// ─── WEB PERMISSIONS ──────────────────────────────────────────────────────────
+// The dashboard window never gets the camera, the microphone or the location.
+// Everything outside this allowlist is denied, asked or checked.
+const ALLOWED_WEB_PERMISSIONS = new Set(["notifications", "clipboard-sanitized-write", "fullscreen"]);
+
+function installPermissionPolicy() {
+  const ses = require("electron").session.defaultSession;
+  ses.setPermissionRequestHandler((_wc, permission, callback) =>
+    callback(ALLOWED_WEB_PERMISSIONS.has(permission)),
+  );
+  ses.setPermissionCheckHandler((_wc, permission) => ALLOWED_WEB_PERMISSIONS.has(permission));
+}
 
 // ─── AUTO-UPDATER ────────────────────────────────────────────────────────────
 // Native electron-updater flow (VS Code / Slack / Discord style):
@@ -1710,6 +1750,7 @@ function updateTray() {
       { label: "Temveris  v" + app.getVersion(), enabled: false },
       { type: "separator" },
       { label: s.label, enabled: false },
+      { label: isTracking ? "Capture: ON" : "Capture: OFF", enabled: false },
       { type: "separator" },
       {
         label: "Open",
@@ -1719,6 +1760,12 @@ function updateTray() {
         },
       },
       { label: "Diagnostics", submenu: _buildDiagnosticsSubmenu() },
+      {
+        label: "Start at login",
+        type: "checkbox",
+        checked: startAtLoginEnabled(),
+        click: (item) => setStartAtLogin(item.checked),
+      },
       { type: "separator" },
       ...updateMenuItems,
       ...(authToken
@@ -1737,7 +1784,7 @@ function updateTray() {
     ]),
   );
 
-  tray.setToolTip(s.tip);
+  tray.setToolTip(isTracking ? `${s.tip} · Capture on` : s.tip);
 }
 
 function showNotification(title, body) {
@@ -2535,6 +2582,16 @@ async function startTracking() {
   console.log(
     `[tracker] STARTED — interval: ${SCREENSHOT_INTERVAL / 1000}s at ${new Date().toISOString()}`,
   );
+  // Never silent: a notification and the tray status every time capture
+  // starts, whether the worker clocked in here or the server reported an
+  // open session.
+  showNotification(
+    "Temveris: tracking started",
+    screenshotEnabled
+      ? "Recording work time, keyboard and mouse activity counts, and screenshots."
+      : "Recording work time and keyboard and mouse activity counts.",
+  );
+  updateTray();
   // Defensive: clear any previous timer before creating a new one
   if (screenshotTimer) {
     clearInterval(screenshotTimer);
@@ -2619,6 +2676,7 @@ function stopTracking() {
   // Flush in-flight browser tab session so its duration isn't lost.
   browserTracker.stop().catch(() => {});
   resetActivityCounters();
+  updateTray();
   console.log("[tracker] STOPPED");
 }
 
@@ -3089,6 +3147,7 @@ if (!gotLock) {
     // 2. createTray() after window so tray reflects initial state.
     // 3. startStatusPolling() only if we have a token from disk.
     // ────────────────────────────────────────────────────────────────────────
+    installPermissionPolicy();
     createWindow();
     Menu.setApplicationMenu(buildAppMenu()); // re-apply after ready
     createTray();
