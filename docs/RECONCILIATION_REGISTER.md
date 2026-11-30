@@ -55,7 +55,7 @@ Exit for every row: the collector, route, job and permission are removed, the se
 | X4 | Productivity scores, rankings, input-based risk and fraud flags | `employees/router.py:4495-4512`; `intelligence/risk_engine.py:230-254`; `intelligence/router.py:75`; `tracking/router.py:1149-1209`; `reports/router.py:1672`; `AdminDashboard.jsx:1309-1319, 4146-4149, 4365` | REMOVE | 2.2 | M | open |
 | X5 | App productivity classification (`app_review`) | `app/app_review/` (793 lines) | REMOVE | 2.1, 2.2 | S | open |
 | X6 | Video (timelapse MP4) | `screenshots/service.py:152-253`; `screenshots/router.py:227-257`; `TimelapseTab.jsx` | REMOVE | 1.3 | M | open |
-| X7 | GPS (POW `work_records` latitude/longitude) | `proof_of_work/wec_routes.py:33, 49` | REMOVE (whole POW module) | 1.2 | M | open |
+| X7 | GPS (POW `work_records` latitude/longitude) | `proof_of_work/wec_routes.py:33, 49` | REMOVE (whole POW module) | 1.2 | M | done (1.2) |
 | X8 | IP geolocation (`/detect-language`, `/reports/login-ip`, `ip-api.com`) | `backend/main.py:1386`; `reports/router.py` | REMOVE | 2.3 | S | open |
 | X9 | Webcam and microphone | no collector; no deny handler in the agent (`main.js:1146-1148`) | BUILD deny handler | 1.8 | S | open |
 | X10 | Raw keystroke content | not stored; key code read only to skip modifier keys (`main.js:382`) | confirm in the F16 grep | 3.6 | S | open |
@@ -76,7 +76,7 @@ Exit for every row: the collector, route, job and permission are removed, the se
 | D7 | Generative AI summary (`intelligence/summarizer.py`, `ai` router, ai-summary tab) | `intelligence/summarizer.py:7, 35-37` | DENY-DORMANT; no external call unless enabled | 2.5 | M / S | open |
 | D8 | Comp-time | `leave/router.py:2041-2068, 2147` | **DISABLED** behind the feature policy | 4.4 | S | open |
 | D9 | Disconnect auto-close (15 min, on by default) | `attendance_policy/resolvers.py:98-119`; `employees/router.py:3166-3215` | **REPLACED** by an exception flag | 4.2 | M | open |
-| D10 | Proof-of-work (POW) module | `proof_of_work/`; `wec_routes.py:33-95` | **REMOVE entirely** | 1.2 | M | open |
+| D10 | Proof-of-work (POW) module | `proof_of_work/`; `wec_routes.py:33-95` | **REMOVE entirely** | 1.2 | M | done (1.2): module, routes, models; tables dropped by `6fd9e3af1e44`; `test_pow_removed.py`. POW wording left in Kairos `knowledge.json:647-659` (6.3) and the My Data notice (3.2) |
 | D11 | Kairos chatbot (rule-based) | `kairos/__init__.py:5`; `knowledge.json:653-659, 1655` | **KEEP**; correct its claims | 6.3 | S | open |
 
 ## 4. Risks R1–R37
@@ -91,7 +91,7 @@ Exit for every row: the collector, route, job and permission are removed, the se
 | R6 | crit | Any member can list, view and delete all screenshots; unaudited | `screenshots/router.py:48-175` | 1.5 | open |
 | R7 | crit | Capture and input ON by default; client fails open | `settings/router.py:39-51`; `main.js:175, 551-561` | 3.1, 3.3 | open |
 | R8 | crit | Upload ignores capture policy and break state | `tracking/router.py:966-1179` | 3.3 | open |
-| R9 | crit | POW cross-tenant reads; GPS accepted | `wec_routes.py:33-95` | 1.2 | open |
+| R9 | crit | POW cross-tenant reads; GPS accepted | `wec_routes.py:33-95` | 1.2 | done (1.2) |
 | R10 | crit | `/reports/break-governance` returns all tenants | `reports/router.py:2132-2209` | 1.1 | done (1.1): org filter on the user query |
 | R11 | high | Off-clock and anonymous telemetry accepted | `backend/main.py:1538-1552`; `tracking/router.py:279-305` | 1.7 | open |
 | R12 | high | Capability gates run in shadow mode only | `commercial/enforcement.py:548-555`; `AdminDashboard.jsx:7162` | 2.4 | open |
@@ -133,7 +133,7 @@ Exit for every row: the collector, route, job and permission are removed, the se
 | Cursor coordinates | not stored | in memory only (`main.js:2066-2094`) | No | 3.6 | open |
 | Raw key content | not stored | key code read only to skip modifiers (`main.js:382`) | No | 3.6 | open |
 | Clipboard | none found | — | UNVERIFIED (`OtpInput.jsx`) | 2.6 | open |
-| GPS | `work_records` latitude/longitude | `proof_of_work/wec_routes.py:33, 49` | Yes, for any authenticated user | 1.2 | open |
+| GPS | `work_records` latitude/longitude | `proof_of_work/wec_routes.py:33, 49` | Yes, for any authenticated user | 1.2 | done (1.2): table dropped; `/pow/*` unrouted |
 | IP geolocation | none (lookup only) | `backend/main.py:1386` | Yes: `/detect-language` (no login, cleartext `http://ip-api.com`); `/reports/login-ip` (`ip-api.com/batch`) | 2.3 | open |
 | Webcam / microphone | none | none | No, but no Electron permission handler denies them (`main.js:1146-1148`) | 1.8 | open |
 | Scores / rankings | `activity_windows` scores; `activities.productivity_score` | `employees/router.py:4495-4512`; `risk_engine.py:230-254`; `tracking/router.py:1149-1209` | Yes: `/api/intelligence/risk-users` for any employee (`intelligence/router.py:75`); input report open to any org member (`reports/router.py:1672`) | 2.2 | open |
@@ -144,7 +144,7 @@ Task 1.9 adds every further endpoint it finds.
 
 | Endpoint | Problem | Evidence | Severity | Task | Status |
 |---|---|---|---|---|---|
-| `/pow/records`, record by ID, validate, dashboard | Readable across tenants by sequential `user_id` | `wec_routes.py:75, 95` | high | 1.2 | open |
+| `/pow/records`, record by ID, validate, dashboard | Readable across tenants by sequential `user_id` | `wec_routes.py:75, 95` | high | 1.2 | done (1.2) |
 | Timelapse stream and delete | Any tenant's file by predictable filename | `screenshots/router.py:227-257` | crit | 1.3 | open |
 | `/reports/break-governance` | Returns every tenant's workers' names, emails and break rows; no `/reports` route checks a role | `reports/router.py:2132-2158, 2194-2209` | crit | 1.1 | done (1.1): org filter; admin/HR check on the whole router; `test_reports_scope_at10.py` |
 | Screenshot image | Skips the org check for rows with no organization (such rows can exist) | `screenshots/router.py:109`; `tracking/router.py:293, 298`; `create_admin.py:106` | med | 1.4 | open |

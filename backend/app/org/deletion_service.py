@@ -101,12 +101,10 @@ OPERATIONAL_TABLES: Sequence[str] = (
     "shifts",
     "employee_availability",
     "holidays",
-    # ── Proof of work / evidence / risk ──────────────────────────────────────
+    # ── Work evidence / risk ─────────────────────────────────────────────────
     "work_evidence_chain",
     "work_events",
-    "work_records",
     # `integrity_scores` is NOT here — user-scoped in the real schema.
-    "fraud_events",
     "risk_alerts",
     # ── Intelligence ─────────────────────────────────────────────────────────
     # `daily_intelligence_summaries` is NOT here — user-scoped in the real schema.

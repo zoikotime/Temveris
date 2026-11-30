@@ -31,7 +31,7 @@ export const EN_STRINGS = {
   no_screenshots: "No screenshots captured yet", tracker_active: "Desktop tracker is active",
   start_session: "Start your work session", current_session: "Current Session", active: "Active",
   events_today: "Events today", event_captured: "events captured today", view_report: "View Report",
-  refresh: "Refresh", proof_of_work: "Proof of work", leave_mgmt: "Leave Management", other: "Other",
+  refresh: "Refresh", leave_mgmt: "Leave Management", other: "Other",
   clocked_in_at: "Clocked in", total_work: "Total Work Time", beta: "Beta", this_month: "This Month",
   settings_admin: "Payroll settings are managed by your administrator.", activity_trend: "Activity trend",
   no_today: "No activity today yet", you_are_currently: "You are currently", working_label: "working",

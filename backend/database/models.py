@@ -31,20 +31,6 @@ class EventStatus(str, enum.Enum):
     FAILED    = "failed"
 
 
-class ValidationStatus(str, enum.Enum):
-    PENDING   = "pending"
-    VALIDATED = "validated"
-    WARNING   = "warning"
-    FLAGGED   = "flagged"
-
-
-class FraudSeverity(str, enum.Enum):
-    LOW      = "low"
-    MEDIUM   = "medium"
-    HIGH     = "high"
-    CRITICAL = "critical"
-
-
 # ──────────────────────────────────────────────
 # USER MODEL
 # ──────────────────────────────────────────────
@@ -1346,97 +1332,6 @@ class EmployeeAvailability(Base):
 
     def __repr__(self):
         return f"<EmployeeAvailability user={self.user_id} date={self.date} avail={self.is_available}>"
-
-# ──────────────────────────────────────────────
-# WORK RECORD  (Proof-of-Work Evidence)
-# Append-only, versioned, hash-chained.
-# Extends the WEC concept with full evidence fields.
-# ──────────────────────────────────────────────
-class WorkRecord(Base):
-    __tablename__ = "work_records"
-
-    id              = Column(Integer, primary_key=True, index=True)
-    record_id       = Column(String(100), unique=True, nullable=False, index=True)   # UUID
-    organization_id = Column(Integer, ForeignKey("organizations.id", ondelete="SET NULL"), nullable=True, index=True)
-    user_id         = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    session_id      = Column(Integer, ForeignKey("clock_sessions.id", ondelete="SET NULL"), nullable=True)
-
-    timestamp = Column(DateTime(timezone=True), nullable=False, index=True)
-    duration  = Column(Integer, default=0)      # seconds of work this record covers
-
-    # Location evidence
-    latitude  = Column(Float, nullable=True)
-    longitude = Column(Float, nullable=True)
-
-    # Device fingerprint
-    device_id = Column(String(255), nullable=True, index=True)
-
-    # Task linkage
-    task_id = Column(String(255), nullable=True)
-
-    # Artifact evidence (screenshot URL / file reference)
-    artifact_url  = Column(Text, nullable=True)
-    artifact_hash = Column(String(64), nullable=True)    # SHA-256 of the artifact file
-
-    # Behavioral signals
-    keyboard_activity = Column(Integer, default=0)       # key_presses count
-    mouse_activity    = Column(Integer, default=0)       # mouse_clicks count
-
-    # Policy context (e.g. {"shift": "day", "work_hours": "09:00-18:00"})
-    policy_context = Column(JSON, nullable=True)
-
-    # Validation outcome
-    validation_status = Column(
-        String(20), default=ValidationStatus.PENDING, index=True
-    )                                                    # pending | validated | warning | flagged
-    confidence_score  = Column(Integer, default=100)     # 0–100
-
-    # Append-only versioning
-    version          = Column(Integer, default=1)
-    parent_record_id = Column(String(100), nullable=True)  # previous version of same record
-
-    # Hash chain (tamper-evident)
-    previous_hash = Column(String(64), nullable=True)
-    current_hash  = Column(String(64), nullable=False)
-
-    created_at = Column(DateTime(timezone=True), default=datetime.utcnow)
-
-    user = relationship("User", foreign_keys=[user_id])
-
-    __table_args__ = (
-        Index("ix_work_records_user_ts", "user_id", "timestamp"),
-        Index("ix_work_records_artifact", "artifact_hash"),
-        Index("ix_work_records_device", "device_id"),
-    )
-
-    def __repr__(self):
-        return f"<WorkRecord {self.record_id} user={self.user_id} score={self.confidence_score}>"
-
-
-# ──────────────────────────────────────────────
-# FRAUD EVENT  (Logged when validation detects fraud)
-# ──────────────────────────────────────────────
-class FraudEvent(Base):
-    __tablename__ = "fraud_events"
-
-    id              = Column(Integer, primary_key=True, index=True)
-    organization_id = Column(Integer, ForeignKey("organizations.id", ondelete="SET NULL"), nullable=True, index=True)
-    wec_id          = Column(String(100), nullable=False, index=True)   # work_records.record_id
-
-    reason   = Column(Text, nullable=False)
-    severity = Column(String(20), nullable=False, default=FraudSeverity.LOW)  # low|medium|high|critical
-    details  = Column(JSON, nullable=True)                     # structured analysis data
-
-    created_at = Column(DateTime(timezone=True), default=datetime.utcnow)
-
-    __table_args__ = (
-        Index("ix_fraud_events_wec", "wec_id"),
-        Index("ix_fraud_events_severity", "severity"),
-    )
-
-    def __repr__(self):
-        return f"<FraudEvent wec={self.wec_id} severity={self.severity}>"
-
 
 # ──────────────────────────────────────────────
 # USER PREFERENCES  (per-user profile module config)

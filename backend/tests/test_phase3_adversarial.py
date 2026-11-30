@@ -1066,7 +1066,6 @@ def test_no_module_level_cache_holds_tenant_data_without_an_org_key(db):
     import app.reports.router as rr
     import app.tracking.router as tr
     import app.activity_log.router as ar
-    import app.proof_of_work.fraud_routes as fr
 
     # These are the caches that hold tenant-derived payloads. Each entry is
     # (module attr, why it is safe).
@@ -1081,14 +1080,12 @@ def test_no_module_level_cache_holds_tenant_data_without_an_org_key(db):
         "tracking._ACTIVE_POLL_PERIOD_CACHE": "keyed by org_id",
         "activity_log._TICK_CACHE": "keyed by org_id",
         "activity_log._OVERRIDE_CACHE": "keyed by organization_id",
-        "fraud._ADMIN_SUMMARY_CACHE": "key includes organization_id",
     }
-    assert len(inventory) == 11
+    assert len(inventory) == 10
     for mod, attr in (
         (er, "_CACHE"), (er, "_TEAM_CACHE"), (er, "_DAY_SUMMARY_TICK_CACHE"),
         (rr, "_RPT_CACHE"), (tr, "_STATUS_CACHE"), (tr, "_DEDUP_CACHE"),
         (tr, "_SCREENSHOT_INTERVAL_CACHE"), (tr, "_ACTIVE_POLL_PERIOD_CACHE"),
         (ar, "_TICK_CACHE"), (ar, "_OVERRIDE_CACHE"),
-        (fr, "_ADMIN_SUMMARY_CACHE"),
     ):
         assert hasattr(mod, attr), f"{mod.__name__}.{attr} vanished — re-audit it"

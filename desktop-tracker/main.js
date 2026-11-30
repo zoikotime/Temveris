@@ -3035,8 +3035,8 @@ async function captureAndUpload() {
       if (res.status === 200) {
         const r = await res.json();
         console.log(`[upload] OK id=${r.id}`);
-        // POW record is now created automatically server-side inside /tracking/screenshot —
-        // no extra client call needed.
+        // The server writes the evidence-chain entry inside /tracking/screenshot;
+        // no extra client call is needed.
         return;
       }
       if (res.status === 401) {

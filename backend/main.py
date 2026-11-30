@@ -63,8 +63,6 @@ from app.risk.router import router as risk_router
 from app.org.router import router as org_router
 from app.payroll.router import router as payroll_router
 from app.ai.router import router as ai_router
-from app.proof_of_work.wec_routes import router as pow_wec_router
-from app.proof_of_work.fraud_routes import router as pow_fraud_router
 from app.reports.router import router as reports_router
 from app.holidays.router import router as holidays_router
 from app.app_review.router import router as app_review_router
@@ -1191,8 +1189,6 @@ app.include_router(risk_router)  # /risk-alert, /risk-alert/history
 app.include_router(org_router)  # /org/settings, /org/logo, /org/teams
 app.include_router(payroll_router)  # /payroll/configs, /payroll/runs, /payroll/summary
 app.include_router(ai_router)  # /ai/summary/{user_id}, /ai/summary-weekly/{user_id}
-app.include_router(pow_wec_router)  # /pow/records, /pow/dashboard
-app.include_router(pow_fraud_router)  # /pow/fraud-events
 app.include_router(reports_router)  # /reports/* admin reports section
 app.include_router(holidays_router)  # /holidays CRUD + CSV import
 app.include_router(app_review_router, prefix="/api")  # /api/app-review/*

@@ -135,7 +135,7 @@ def _f(key, display_name, category, description, *, legacy_key=None,
 #: The canonical dictionary. Scope note: these are the capabilities the
 #: specification names, and they map almost one-to-one onto the shipped admin
 #: navigation (frontend/src/components/AdminSidebar.jsx). Internal subsystems
-#: that are not sold as plan features (kairos, risk, wec, proof_of_work, breaks,
+#: that are not sold as plan features (kairos, risk, wec, breaks,
 #: schedule) deliberately have no key — inventing packaging for them would be a
 #: product decision, and they are listed in the Phase 2 report instead.
 FEATURES: Dict[str, Feature] = {f.key: f for f in (
