@@ -36,7 +36,7 @@ Working register for Phase 7, built from `docs/AUDIT_PHASE6.md` (the Phase 6 aud
 | F08 | Projects and cost centers | ABSENT: no allocation-code model | none | BUILD (minimum), per the audit | **none assigned** (question for the owner) | S | Codes on records and in the export | open |
 | F09 | Approvals and exceptions | PARTIAL: leave only; no timesheet approvals, return, reopen, revisions or self-approval guard | `leave/router.py:2742-2745` | BUILD | 4.5 | L | AT07 | open |
 | F10 | Evidence history | PARTIAL: Spec E fields missing; `audit_logs` unprotected | `database/models.py:790`; 12 append-only packages | ADAPT | 5.1, 5.2 | M | AT08 | open |
-| F11 | Reports | PARTIAL: no role checks; one cross-tenant report; input reports (X) | `reports/router.py:1672, 2132-2209`; `ReportsSection.jsx` | ADAPT + REMOVE (X) | 1.1, 2.2 | M | Tenant- and role-scoped spec reports | open |
+| F11 | Reports | PARTIAL: no role checks; one cross-tenant report; input reports (X) | `reports/router.py:1672, 2132-2209`; `ReportsSection.jsx` | ADAPT + REMOVE (X) | 1.1, 2.2 | M | Tenant- and role-scoped spec reports | in progress: tenant and role scope done (1.1); input reports open (2.2) |
 | F12 | External handoff | ABSENT (HRIS import fit UNVERIFIED) | `commercial/routers/admin.py:924-937` | BUILD | 5.3 | L | AT09 | open |
 | F13 | Administration and billing | PARTIAL: hosted checkout is fine; inherited plans; trial conflict; `mark-paid-stub`; shadow-only entitlements | `billing/router.py:584, 1056`; `checkout.py:196, 225`; `commercial/enforcement.py:548-555` | ADAPT | 1.6, 2.4, 6.2 | M | AT13 | open |
 | F14 | Screenshot capture | PARTIAL, release **blocked** (R5, R7, R8, R14–R17) | `desktop-tracker/main.js:2300-2380`; `tracking/router.py:966-1209`; `storage/service.py:34-42`; `settings/router.py:39-41` | ADAPT | 1.4, 1.8, 3.1–3.4, 3.7 | L | AT14, AT17, AT18 | open |
@@ -92,7 +92,7 @@ Exit for every row: the collector, route, job and permission are removed, the se
 | R7 | crit | Capture and input ON by default; client fails open | `settings/router.py:39-51`; `main.js:175, 551-561` | 3.1, 3.3 | open |
 | R8 | crit | Upload ignores capture policy and break state | `tracking/router.py:966-1179` | 3.3 | open |
 | R9 | crit | POW cross-tenant reads; GPS accepted | `wec_routes.py:33-95` | 1.2 | open |
-| R10 | crit | `/reports/break-governance` returns all tenants | `reports/router.py:2132-2209` | 1.1 | open |
+| R10 | crit | `/reports/break-governance` returns all tenants | `reports/router.py:2132-2209` | 1.1 | done (1.1): org filter on the user query |
 | R11 | high | Off-clock and anonymous telemetry accepted | `backend/main.py:1538-1552`; `tracking/router.py:279-305` | 1.7 | open |
 | R12 | high | Capability gates run in shadow mode only | `commercial/enforcement.py:548-555`; `AdminDashboard.jsx:7162` | 2.4 | open |
 | R13 | high | IP geolocation over HTTP | `backend/main.py:1386` | 2.3 | open |
@@ -146,7 +146,7 @@ Task 1.9 adds every further endpoint it finds.
 |---|---|---|---|---|---|
 | `/pow/records`, record by ID, validate, dashboard | Readable across tenants by sequential `user_id` | `wec_routes.py:75, 95` | high | 1.2 | open |
 | Timelapse stream and delete | Any tenant's file by predictable filename | `screenshots/router.py:227-257` | crit | 1.3 | open |
-| `/reports/break-governance` | Returns every tenant's workers' names, emails and break rows; no `/reports` route checks a role | `reports/router.py:2132-2158, 2194-2209` | crit | 1.1 | open |
+| `/reports/break-governance` | Returns every tenant's workers' names, emails and break rows; no `/reports` route checks a role | `reports/router.py:2132-2158, 2194-2209` | crit | 1.1 | done (1.1): org filter; admin/HR check on the whole router; `test_reports_scope_at10.py` |
 | Screenshot image | Skips the org check for rows with no organization (such rows can exist) | `screenshots/router.py:109`; `tracking/router.py:293, 298`; `create_admin.py:106` | med | 1.4 | open |
 | Any API, when the admin has no org | All-tenant payroll and fraud data | `auth/service.py:511` | high | 1.6 | open |
 | Commercial checkout | Accepts an org ID from the request body | `checkout.py:196` | med | 1.6 | open |

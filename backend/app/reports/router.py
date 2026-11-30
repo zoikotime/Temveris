@@ -37,7 +37,15 @@ from app._system_admin import is_system_admin, exclude_system_admin
 from app._time_adjustments import adjustment_seconds_for_day_by_user
 from app._worked import session_worked_seconds
 
-router = APIRouter(prefix="/reports", tags=["Reports"])
+def _require_report_viewer(current_user: models.User = Depends(get_current_user)) -> None:
+    """Every report is organization-wide, so only admin and HR may read one
+    (the same roles the frontend's AdminRoute admits)."""
+    if current_user.role not in ("admin", "hr"):
+        raise HTTPException(status_code=403, detail="Admin or HR access required")
+
+
+router = APIRouter(prefix="/reports", tags=["Reports"],
+                   dependencies=[Depends(_require_report_viewer)])
 
 
 # ──────────────────────────────────────────────────────────────────────
@@ -2129,7 +2137,7 @@ def break_governance_report(
     range_start, _ = _day_window(db, current_org.id, start_d)
     _, range_end   = _day_window(db, current_org.id, end_d)
 
-    users_q = db.query(models.User)
+    users_q = db.query(models.User).filter(models.User.organization_id == current_org.id)
     if user_id:
         users_q = users_q.filter(models.User.id == user_id)
     users = {u.id: u for u in exclude_system_admin(users_q.all(), db)}
