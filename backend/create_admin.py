@@ -46,11 +46,13 @@ def _password(env_name):
 
 
 def create_tenant_admin(db):
-    password = _password("CREATE_ADMIN_TENANT_PASSWORD")
     org = db.query(Organization).first()
     org_id = org.id if org else None
     if not org_id:
-        print("[WARN] No organization found — admin will have organization_id=NULL")
+        # An admin without an organization would pass role checks on routes
+        # that filter by organization only when one is set.
+        sys.exit("[ERROR] No organization found. Create one first (super-admin console).")
+    password = _password("CREATE_ADMIN_TENANT_PASSWORD")
 
     user = db.query(User).filter(User.email == TENANT_EMAIL.lower()).first()
     if user:
@@ -87,7 +89,7 @@ def create_super_admin(db):
     user = db.query(User).filter(User.email == SUPER_EMAIL.lower()).first()
     if user:
         user.password        = hash_password(password)
-        user.role            = "admin"          # promotion to super_admin happens on first login
+        user.role            = "employee"       # no tenant role; promoted to super_admin on first login
         user.organization_id = None             # platform account — no tenant affiliation
         user.is_active       = True
         user.is_password_set = True
@@ -99,7 +101,7 @@ def create_super_admin(db):
             name            = SUPER_NAME,
             email           = SUPER_EMAIL.lower(),
             password        = hash_password(password),
-            role            = "admin",          # promoted to super_admin on first login
+            role            = "employee",       # no tenant role; promoted to super_admin on first login
             is_active       = True,
             is_invited      = False,
             is_password_set = True,

@@ -17,7 +17,8 @@ from app.auth.service import get_current_user
 from app.commercial import ids, constants
 from app.commercial.billing import checkout as billing_checkout
 from app.commercial.billing import quotes as billing_quotes
-from app.commercial.models import CommercialOrganization, PriceQuote
+from app.commercial.models import CommercialWorkspace, PriceQuote
+from app.commercial.tenant_resolver import resolve_commercial_org
 from app.commercial.schemas import (
     CheckoutRequest, CheckoutResponse, QuoteRequest, QuoteResponse,
     SignupOfferResponse,
@@ -27,6 +28,22 @@ from app.rate_limit import limiter
 
 _log = logging.getLogger("zoiko.commercial.routers.checkout")
 router = APIRouter(prefix="/api/v1/billing", tags=["Commercial v1 Billing"])
+
+
+def _caller_org(db: Session, user: User, requested_org_id, requested_workspace_id):
+    """The caller's commercial organization and workspace, from server-side
+    state only. A request naming another organization, or a workspace outside
+    the caller's, is refused rather than honoured."""
+    org = resolve_commercial_org(db, user)
+    if requested_org_id is not None and (org is None or requested_org_id != org.id):
+        raise HTTPException(403, "Not your organization")
+    workspace_id = None
+    if requested_workspace_id is not None:
+        ws = db.query(CommercialWorkspace).filter_by(id=requested_workspace_id).one_or_none()
+        if ws is None or org is None or ws.organization_id != org.id:
+            raise HTTPException(403, "Not your workspace")
+        workspace_id = ws.id
+    return org, workspace_id
 
 
 def _quote_out(q: PriceQuote) -> QuoteResponse:
@@ -58,6 +75,7 @@ def create_quote(
     """Server-authoritative price quote (§D-05). The frontend renders this
     and never computes totals/tax/discount/FX itself. Any seat, cadence,
     currency or location change requests a fresh quote."""
+    org, workspace_id = _caller_org(db, current_user, payload.organization_id, payload.workspace_id)
     try:
         q = billing_quotes.create_quote(
             db,
@@ -65,8 +83,8 @@ def create_quote(
             billing_cycle=payload.billing_cycle,
             seat_count=payload.seat_count,
             currency=payload.currency,
-            organization_id=payload.organization_id,
-            workspace_id=payload.workspace_id,
+            organization_id=org.id if org is not None else None,
+            workspace_id=workspace_id,
             country=payload.country,
             promotion_code=payload.promotion_code,
             correlation_id=ids.correlation_id(),
@@ -168,6 +186,10 @@ def get_quote(
     q = db.query(PriceQuote).filter_by(id=quote_id).one_or_none()
     if q is None:
         raise HTTPException(404, "Quote not found")
+    if q.organization_id is not None:
+        org = resolve_commercial_org(db, current_user)
+        if org is None or q.organization_id != org.id:
+            raise HTTPException(404, "Quote not found")
     try:
         billing_quotes.get_valid_quote(db, quote_id)
     except billing_quotes.QuoteError:
@@ -189,8 +211,8 @@ def create_checkout_session(
     if constants.CANONICAL_PRICES_MONTHLY[payload.plan] is None:
         raise HTTPException(400, f"{payload.plan} requires sales-led signup")
 
-    # Verify the user owns / is admin of the organization.
-    org = db.query(CommercialOrganization).filter_by(id=payload.organization_id).one_or_none()
+    # The organization comes from the session, never from the request body.
+    org, workspace_id = _caller_org(db, current_user, payload.organization_id, payload.workspace_id)
     if org is None:
         raise HTTPException(404, "Organization not found")
     if org.owner_user_id != current_user.id and current_user.role not in {"admin", "owner"}:
@@ -199,8 +221,8 @@ def create_checkout_session(
     try:
         session = billing_checkout.create_session(
             db,
-            organization_id=payload.organization_id,
-            workspace_id=payload.workspace_id,
+            organization_id=org.id,
+            workspace_id=workspace_id,
             plan_code=payload.plan,
             billing_cycle=payload.billing_cycle,
             seat_count=payload.seat_count,
@@ -220,30 +242,3 @@ def create_checkout_session(
         redirect_url=session.provider_redirect_url,
         state=session.state,
     )
-
-
-@router.post("/checkout-session/{session_id}/mark-paid-stub")
-def mark_paid_stub(session_id: str, body: dict | None = None,
-                   db: Session = Depends(get_db),
-                   current_user: User = Depends(get_current_user)):
-    """Stub-only endpoint to advance the local provider's payment to success.
-
-    In production this transition is driven by the provider webhook
-    (see routers/webhooks.py). The stub provider has no webhook source,
-    so we expose this protected endpoint so QA and the admin console
-    can finalize stub checkouts.
-    """
-    if current_user.role not in {"admin", "owner"}:
-        raise HTTPException(403, "Admin only")
-    try:
-        result = billing_checkout.mark_payment_succeeded(
-            db, checkout_session_id=session_id,
-            provider_payment_id=(body or {}).get("provider_payment_id"),
-        )
-    except ValueError as exc:
-        # An unknown session id is a client mistake, not a server fault. It
-        # raised ValueError from the service and surfaced as a 500.
-        db.rollback()
-        raise HTTPException(404, str(exc) or "Checkout session not found")
-    db.commit()
-    return result

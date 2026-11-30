@@ -38,7 +38,7 @@ Working register for Phase 7, built from `docs/AUDIT_PHASE6.md` (the Phase 6 aud
 | F10 | Evidence history | PARTIAL: Spec E fields missing; `audit_logs` unprotected | `database/models.py:790`; 12 append-only packages | ADAPT | 5.1, 5.2 | M | AT08 | open |
 | F11 | Reports | PARTIAL: no role checks; one cross-tenant report; input reports (X) | `reports/router.py:1672, 2132-2209`; `ReportsSection.jsx` | ADAPT + REMOVE (X) | 1.1, 2.2 | M | Tenant- and role-scoped spec reports | in progress: tenant and role scope done (1.1); input reports open (2.2) |
 | F12 | External handoff | ABSENT (HRIS import fit UNVERIFIED) | `commercial/routers/admin.py:924-937` | BUILD | 5.3 | L | AT09 | open |
-| F13 | Administration and billing | PARTIAL: hosted checkout is fine; inherited plans; trial conflict; `mark-paid-stub`; shadow-only entitlements | `billing/router.py:584, 1056`; `checkout.py:196, 225`; `commercial/enforcement.py:548-555` | ADAPT | 1.6, 2.4, 6.2 | M | AT13 | open |
+| F13 | Administration and billing | PARTIAL: hosted checkout is fine; inherited plans; trial conflict; `mark-paid-stub`; shadow-only entitlements | `billing/router.py:584, 1056`; `checkout.py:196, 225`; `commercial/enforcement.py:548-555` | ADAPT | 1.6, 2.4, 6.2 | M | AT13 | in progress: 1.6 done |
 | F14 | Screenshot capture | PARTIAL, release **blocked** (R5, R7, R8, R14–R17) | `desktop-tracker/main.js:2300-2380`; `tracking/router.py:966-1209`; `storage/service.py:34-42`; `settings/router.py:39-41` | ADAPT | 1.4, 1.8, 3.1–3.4, 3.7 | L | AT14, AT17, AT18 | open |
 | F15 | Playback | PARTIAL, **blocked** (R4, R5, R6, R30) | `ScreenshotsTab.jsx`; `TimelapseTab.jsx`; `screenshots/router.py` | ADAPT + REMOVE timelapse | 1.3, 1.5, 3.5 | M | AT15 | in progress: timelapse removed with the whole Time Playback tab (1.3), including its per-day screenshot view; the viewer returns in 3.5 |
 | F16 | Input activity | **BLOCKED** (R1–R3, R7, R11, R12, R18) | `main.js:244-392, 2066-2094`; `tracking/router.py`; `activity_windows` | ADAPT after REMOVE | 2.1–2.6, 3.6 | M | AT16; no raw-input access left in the client | open |
@@ -103,7 +103,7 @@ Exit for every row: the collector, route, job and permission are removed, the se
 | R18 | high | Missing activity cuts time: 15-min disconnect auto-close; offline gaps deducted | `resolvers.py:118-119`; `employees/router.py:3166-3215`; `_worked.py:7-20` | 4.2 | open |
 | R19 | high | Invented clock-outs for forgotten sessions | `employees/router.py:3044-3090` | 4.2 | open |
 | R20 | high | One-active-session race | `employees/router.py:1500-1507`; `models.py:191-193` | 4.1 | open |
-| R21 | high | No-org admin sees all tenants; checkout `mark-paid-stub` | `auth/service.py:511`; `checkout.py:225` | 1.6 | open |
+| R21 | high | No-org admin sees all tenants; checkout `mark-paid-stub` | `auth/service.py:511`; `checkout.py:225` | 1.6 | done (1.6) |
 | R22 | high | No MFA; standing super-admin access via tenant APIs | `auth/service.py:1038`; `leave/router.py:3024` | 5.5 | open |
 | R23 | high | No media permission handler in the agent | `main.js:1146-1148` | 1.8 | open |
 | R24 | med | Hard-coded 8 h / 8 h 45 m / 15 days at 1.25 per month | `resolvers.py:61`; `risk/router.py:45`; `leave/router.py:78, 125` | 4.3, 4.4 | open |
@@ -148,9 +148,9 @@ Task 1.9 adds every further endpoint it finds.
 | Timelapse stream and delete | Any tenant's file by predictable filename | `screenshots/router.py:227-257` | crit | 1.3 | done (1.3): routes removed |
 | `/reports/break-governance` | Returns every tenant's workers' names, emails and break rows; no `/reports` route checks a role | `reports/router.py:2132-2158, 2194-2209` | crit | 1.1 | done (1.1): org filter; admin/HR check on the whole router; `test_reports_scope_at10.py` |
 | Screenshot image | Skips the org check for rows with no organization (such rows can exist) | `screenshots/router.py:109`; `tracking/router.py:293, 298`; `create_admin.py:106` | med | 1.4 | done (1.4): exemption removed; no-org uploads refused; migration `dcf913270bb8` deletes such rows |
-| Any API, when the admin has no org | All-tenant payroll and fraud data | `auth/service.py:511` | high | 1.6 | open |
-| Commercial checkout | Accepts an org ID from the request body | `checkout.py:196` | med | 1.6 | open |
-| `mark-paid-stub` | Activates a subscription without payment | `checkout.py:225` | high | 1.6 | open |
+| Any API, when the admin has no org | All-tenant payroll and fraud data | `auth/service.py:511` | high | 1.6 | done (1.6): a revoked super admin becomes `employee`; `create_admin.py` creates no org-less admin |
+| Commercial checkout | Accepts an org ID from the request body | `checkout.py:196` | med | 1.6 | done (1.6): org from the session; a body naming another org or workspace gets 403; `GET /quote/{id}` scoped too |
+| `mark-paid-stub` | Activates a subscription without payment | `checkout.py:225` | high | 1.6 | done (1.6): route removed |
 | Super-admin via tenant APIs | Standing access to customer data | `leave/router.py:3024` | high | 5.5 | open |
 | `/clock-in/{user_id}` | Caller-supplied `user_id`; dead, unmounted code | `timesheets/time_tracking.py:35`; `clock_session_boundary/__init__.py:10` | — | 1.9 | open |
 | `PUT /employees/{emp_id}` (found in 1.5) | Any member could edit any colleague in the organization: team, name, department, `is_active` | `employees/router.py:722-756` | high | 1.5 | done (1.5): admin/HR only |

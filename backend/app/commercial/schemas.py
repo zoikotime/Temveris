@@ -168,7 +168,8 @@ class SignupError(BaseModel):
 # §14.4 — POST /api/v1/billing/checkout-session
 # ──────────────────────────────────────────────────────────────────────────
 class CheckoutRequest(BaseModel):
-    organization_id: str
+    # Optional and only cross-checked: the organization comes from the session.
+    organization_id: Optional[str] = None
     workspace_id: Optional[str] = None
     plan: str
     billing_cycle: str = "monthly"      # monthly | annual

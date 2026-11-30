@@ -281,7 +281,10 @@ class TestOnlyPlatformIdentitiesAreOrgLess:
                         role="super_admin", organization_id=None, is_active=True)
         changed = auth_service._maybe_promote_super_admin(db, u)
         assert changed is True
-        assert u.role == "admin"
+        # Not "admin": an admin with no organization passed role checks on
+        # routes that filter by organization only when one is set (R21, 1.6).
+        assert u.role == "employee"
+        assert u.organization_id is None
 
     def test_self_service_admin_cannot_become_super_admin(self, db, monkeypatch):
         """An org admin whose email is not in the env var stays an org admin."""

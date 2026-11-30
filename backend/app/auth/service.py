@@ -491,7 +491,10 @@ def _maybe_promote_super_admin(db: Session, user: User) -> bool:
     isn't `super_admin`, upgrade them in-place. Returns True when a change
     is made so the caller can audit-log it. Conversely, if a user's role
     is `super_admin` but their email has been removed from the env var,
-    we downgrade them to `admin` so revocation is one config change away.
+    we downgrade them to `employee` so revocation is one config change away.
+    Not `admin`: the account has no organization, and an admin without one
+    would pass role checks on routes that filter by organization only when
+    one is set.
 
     Super-admin accounts are platform-layer identities and must not belong
     to any tenant org — organization_id is always cleared to NULL on promotion
@@ -509,8 +512,9 @@ def _maybe_promote_super_admin(db: Session, user: User) -> bool:
         user.organization_id = None
         promoted = True
     elif user.role == "super_admin" and email not in targets:
-        # Self-heal: a removed email shouldn't keep its super-admin role.
-        user.role = "admin"
+        # Self-heal: a removed email shouldn't keep its super-admin role, and
+        # must not become an organization-less admin either.
+        user.role = "employee"
         promoted = True
     return promoted
 
