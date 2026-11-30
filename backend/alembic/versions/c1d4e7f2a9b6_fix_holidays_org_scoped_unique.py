@@ -59,7 +59,7 @@ def upgrade() -> None:
     op.execute(sa.text("""
         DO $$ BEGIN
             ALTER TABLE holidays ADD CONSTRAINT uq_holidays_org_date UNIQUE (organization_id, date);
-        EXCEPTION WHEN duplicate_object THEN NULL;
+        EXCEPTION WHEN duplicate_object OR duplicate_table THEN NULL;  -- a UNIQUE constraint name clash raises duplicate_table (42P07)
         END $$
     """))
 

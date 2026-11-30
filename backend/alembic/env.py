@@ -101,8 +101,10 @@ def run_migrations_online() -> None:
         )
 
         with context.begin_transaction():
-            # Disable statement timeout for migrations (crucial for large tables like 'activities')
-            connection.execute(text("SET statement_timeout = 0"))
+            # Disable statement timeout for migrations (crucial for large tables like 'activities').
+            # Postgres-only setting; other dialects reject it.
+            if connection.dialect.name == "postgresql":
+                connection.execute(text("SET statement_timeout = 0"))
             context.run_migrations()
 
 

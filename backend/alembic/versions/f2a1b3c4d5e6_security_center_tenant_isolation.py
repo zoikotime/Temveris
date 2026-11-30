@@ -13,7 +13,7 @@ Existing rows receive organization_id=NULL so super_admin can still
 see legacy data; new rows always carry an org_id from the endpoint.
 
 Revision ID: f2a1b3c4d5e6
-Revises: e1f7a2c4d093
+Revises: 59ff7a84d696
 Create Date: 2026-06-02
 """
 from typing import Sequence, Union
@@ -22,7 +22,7 @@ from alembic import op
 import sqlalchemy as sa
 
 revision: str = "f2a1b3c4d5e6"
-down_revision: Union[str, None] = "e1f7a2c4d093"
+down_revision: Union[str, None] = "59ff7a84d696"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
@@ -43,7 +43,7 @@ def upgrade() -> None:
         DO $$ BEGIN
             ALTER TABLE security_trusted_domains
                 ADD CONSTRAINT uq_trusted_domain_org_domain UNIQUE (organization_id, domain);
-        EXCEPTION WHEN duplicate_object THEN NULL;
+        EXCEPTION WHEN duplicate_object OR duplicate_table THEN NULL;  -- a UNIQUE constraint name clash raises duplicate_table (42P07)
         END $$
     """))
 
@@ -70,7 +70,7 @@ def upgrade() -> None:
         DO $$ BEGIN
             ALTER TABLE security_break_glass_accounts
                 ADD CONSTRAINT uq_break_glass_org_email UNIQUE (organization_id, email);
-        EXCEPTION WHEN duplicate_object THEN NULL;
+        EXCEPTION WHEN duplicate_object OR duplicate_table THEN NULL;  -- a UNIQUE constraint name clash raises duplicate_table (42P07)
         END $$
     """))
 
