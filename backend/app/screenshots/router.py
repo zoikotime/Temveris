@@ -95,11 +95,13 @@ def get_screenshot_image(
     if not act:
         raise HTTPException(status_code=404, detail="Screenshot not found")
 
-    # Org isolation: return 404 (not 403) to avoid leaking cross-org IDs
-    if act.organization_id is not None and act.organization_id != current_org.id:
+    # Org isolation: return 404 (not 403) to avoid leaking cross-org IDs.
+    # A row with no organization belongs to no tenant, so nobody may read it.
+    if act.organization_id != current_org.id:
         raise HTTPException(status_code=404, detail="Screenshot not found")
 
-    # 1. SUPABASE — stream image via signed URL
+    # 1. SUPABASE: the bucket is private. Sign for 60 s, fetch server-side and
+    # stream the bytes; the signed URL never reaches the client.
     if _storage_backend() == "supabase":
         target = act.file_path or act.thumbnail
 
@@ -109,7 +111,7 @@ def get_screenshot_image(
             relative = fp[len("/uploads/"):] if fp.startswith("/uploads/") else fp.split("/")[-1]
 
             if relative:
-                url = _signed_url(_SCR, relative, expires_in=3600)
+                url = _signed_url(_SCR, relative, expires_in=60)
                 db.close()  # release pool slot before network call
                 if url:
                     try:

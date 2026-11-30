@@ -992,22 +992,20 @@ async def db_error_handler(request: Request, exc: Exception):
     )
 
 
-# Long-cache immutable static assets (uploaded screenshots, org logos,
-# hashed JS/CSS bundles) so the browser doesn't re-download them on every
-# dashboard refresh.
+# Long-cache immutable static assets (org logos, hashed JS/CSS bundles) so the
+# browser doesn't re-download them on every dashboard refresh. Screenshot images
+# and leave attachments are personal data: never cached outside the response.
 @app.middleware("http")
 async def add_cache_headers(request: Request, call_next):
     response = await call_next(request)
     path = request.url.path
-    if path.startswith("/leave-attachments/") or path.endswith("/attachment"):
+    if (path.startswith("/leave-attachments/") or path.endswith("/attachment")
+            or (path.startswith("/api/screenshots/") and path.endswith("/image"))):
         # Leave attachments are medical / personal records. `public` here put
         # them in shared proxy caches; they must never be cached outside the
         # authenticated response itself.
         response.headers["Cache-Control"] = "private, no-store"
-    elif (
-        path.startswith("/uploads/")
-        or path.startswith("/static/org/")
-    ):
+    elif path.startswith("/static/org/"):
         response.headers.setdefault("Cache-Control", "public, max-age=86400, immutable")
     elif path.startswith("/assets/"):
         # Vite emits hashed filenames, so these can be cached forever.
@@ -2655,12 +2653,15 @@ ORG_DIR = os.path.join(
 os.makedirs(ORG_DIR, exist_ok=True)
 
 # Storage-aware file serving. In local mode we mount StaticFiles; in supabase
-# mode the same URLs (/uploads/<f>, /leave-attachments/<f>, /static/org/<f>)
-# 302-redirect to a short-lived signed URL so stored paths never need to change.
+# mode the same URLs (/leave-attachments/<f>, /static/org/<f>) 302-redirect to
+# a short-lived signed URL so stored paths never need to change.
+#
+# Screenshots have no file route at all: no /uploads mount and no /uploads
+# redirect. They are served only by GET /api/screenshots/{id}/image, which
+# checks the token and the tenant (task 1.4).
 from app.storage import (
     backend_name as _storage_backend,
     signed_url as _signed_url,
-    SCREENSHOTS as _SCR,
     ATTACHMENTS as _ATT,
     ORG_LOGOS as _ORG,
 )
@@ -2673,10 +2674,6 @@ if _storage_backend() == "supabase":
             return JSONResponse(status_code=404, content={"detail": "Not found"})
         return RedirectResponse(url=url, status_code=302)
 
-    @app.get("/uploads/{filename:path}", include_in_schema=False)
-    def _serve_upload(filename: str):
-        return _redirect_to_signed(_SCR, filename)
-
     @app.get("/leave-attachments/{filename:path}", include_in_schema=False)
     def _serve_attachment(filename: str, _user=Depends(get_current_user)):
         return _redirect_to_signed(_ATT, filename)
@@ -2686,8 +2683,6 @@ if _storage_backend() == "supabase":
         return _redirect_to_signed(_ORG, filename)
 
 else:
-    app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
-
     # Leave attachments are NOT a StaticFiles mount.
     #
     # They were, and that served every stored medical certificate, hospital

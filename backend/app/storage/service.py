@@ -38,7 +38,7 @@ SCREENSHOTS = Bucket(
     env_name="SUPABASE_SCREENSHOTS_BUCKET",
     url_prefix="/uploads",
     local_subdir="uploads",
-    public=True,
+    public=False,   # served only by GET /api/screenshots/{id}/image
 )
 ATTACHMENTS = Bucket(
     key="leave-attachments",

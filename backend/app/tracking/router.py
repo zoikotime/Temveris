@@ -983,6 +983,11 @@ def upload_screenshot(
     if not _SCREENSHOTS_ENABLED:
         return {"status": "screenshots_disabled"}
 
+    # A screenshot must belong to a tenant: a row with no organization is
+    # governed by no tenant's policy and reviewable by no tenant's reviewers.
+    if user.organization_id is None:
+        raise HTTPException(status_code=403, detail="User is not associated with any organization")
+
     # ── 0. Offboarding enforcement gate (§2 — server-side tracking stop) ──
     # Decided from server-side lifecycle state, NOT client logout: a worker
     # whose case has passed access closure (or the final-access cutover) has

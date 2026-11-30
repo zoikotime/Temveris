@@ -87,7 +87,7 @@ Exit for every row: the collector, route, job and permission are removed, the se
 | R2 | crit | URL history: tracker, extension, `/browser/*`, org-wide visibility | `browser-tracker.js:124-196`; `browser/router.py:121, 232-262` | 2.1 | open |
 | R3 | crit | Scores, rank-based Active %, input-based risk/fraud flags | `employees/router.py:4495-4512`; `risk_engine.py:230-254`; `intelligence/router.py:75` | 2.2 | open |
 | R4 | crit | Timelapse video plus cross-tenant read/delete | `screenshots/service.py:152-253`; `router.py:227-257` | 1.3 | done (1.3) |
-| R5 | crit | Public screenshot bucket and unauthenticated `/uploads` | `storage/service.py:34-42`; `backend/main.py:2680-2693` | 1.4 | open |
+| R5 | crit | Public screenshot bucket and unauthenticated `/uploads` | `storage/service.py:34-42`; `backend/main.py:2680-2693` | 1.4 | done (1.4) |
 | R6 | crit | Any member can list, view and delete all screenshots; unaudited | `screenshots/router.py:48-175` | 1.5 | open |
 | R7 | crit | Capture and input ON by default; client fails open | `settings/router.py:39-51`; `main.js:175, 551-561` | 3.1, 3.3 | open |
 | R8 | crit | Upload ignores capture policy and break state | `tracking/router.py:966-1179` | 3.3 | open |
@@ -147,7 +147,7 @@ Task 1.9 adds every further endpoint it finds.
 | `/pow/records`, record by ID, validate, dashboard | Readable across tenants by sequential `user_id` | `wec_routes.py:75, 95` | high | 1.2 | done (1.2) |
 | Timelapse stream and delete | Any tenant's file by predictable filename | `screenshots/router.py:227-257` | crit | 1.3 | done (1.3): routes removed |
 | `/reports/break-governance` | Returns every tenant's workers' names, emails and break rows; no `/reports` route checks a role | `reports/router.py:2132-2158, 2194-2209` | crit | 1.1 | done (1.1): org filter; admin/HR check on the whole router; `test_reports_scope_at10.py` |
-| Screenshot image | Skips the org check for rows with no organization (such rows can exist) | `screenshots/router.py:109`; `tracking/router.py:293, 298`; `create_admin.py:106` | med | 1.4 | open |
+| Screenshot image | Skips the org check for rows with no organization (such rows can exist) | `screenshots/router.py:109`; `tracking/router.py:293, 298`; `create_admin.py:106` | med | 1.4 | done (1.4): exemption removed; no-org uploads refused; migration `dcf913270bb8` deletes such rows |
 | Any API, when the admin has no org | All-tenant payroll and fraud data | `auth/service.py:511` | high | 1.6 | open |
 | Commercial checkout | Accepts an org ID from the request body | `checkout.py:196` | med | 1.6 | open |
 | `mark-paid-stub` | Activates a subscription without payment | `checkout.py:225` | high | 1.6 | open |
@@ -158,9 +158,9 @@ Task 1.9 adds every further endpoint it finds.
 
 | Item | Evidence | Task | Status |
 |---|---|---|---|
-| Screenshots bucket is `public=True`; public buckets get public URLs | `storage/service.py:34-42, 219-230` | 1.4 | open |
-| `/uploads/{filename}` has no auth and redirects to the public bucket | `backend/main.py:2680-2682` | 1.4 | open |
-| Public static mount of uploads in local-storage mode | `backend/main.py:2692` | 1.4 | open |
+| Screenshots bucket is `public=True`; public buckets get public URLs | `storage/service.py:34-42, 219-230` | 1.4 | done (1.4): `public=False`; 60 s signed URL used server-side only |
+| `/uploads/{filename}` has no auth and redirects to the public bucket | `backend/main.py:2680-2682` | 1.4 | done (1.4): route removed |
+| Public static mount of uploads in local-storage mode | `backend/main.py:2692` | 1.4 | done (1.4): mount removed |
 | Timelapse files have predictable names (`timelapse_{org}_{user}_{date}.mp4`) | `screenshots/service.py` | 1.3 | done (1.3): nothing writes them |
 
 ## 8. Audit sections left PARTIAL, closed inside Phase 7
