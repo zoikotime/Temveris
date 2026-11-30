@@ -40,7 +40,7 @@ Working register for Phase 7, built from `docs/AUDIT_PHASE6.md` (the Phase 6 aud
 | F12 | External handoff | ABSENT (HRIS import fit UNVERIFIED) | `commercial/routers/admin.py:924-937` | BUILD | 5.3 | L | AT09 | open |
 | F13 | Administration and billing | PARTIAL: hosted checkout is fine; inherited plans; trial conflict; `mark-paid-stub`; shadow-only entitlements | `billing/router.py:584, 1056`; `checkout.py:196, 225`; `commercial/enforcement.py:548-555` | ADAPT | 1.6, 2.4, 6.2 | M | AT13 | open |
 | F14 | Screenshot capture | PARTIAL, release **blocked** (R5, R7, R8, R14–R17) | `desktop-tracker/main.js:2300-2380`; `tracking/router.py:966-1209`; `storage/service.py:34-42`; `settings/router.py:39-41` | ADAPT | 1.4, 1.8, 3.1–3.4, 3.7 | L | AT14, AT17, AT18 | open |
-| F15 | Playback | PARTIAL, **blocked** (R4, R5, R6, R30) | `ScreenshotsTab.jsx`; `TimelapseTab.jsx`; `screenshots/router.py` | ADAPT + REMOVE timelapse | 1.3, 1.5, 3.5 | M | AT15 | open |
+| F15 | Playback | PARTIAL, **blocked** (R4, R5, R6, R30) | `ScreenshotsTab.jsx`; `TimelapseTab.jsx`; `screenshots/router.py` | ADAPT + REMOVE timelapse | 1.3, 1.5, 3.5 | M | AT15 | in progress: timelapse removed with the whole Time Playback tab (1.3), including its per-day screenshot view; the viewer returns in 3.5 |
 | F16 | Input activity | **BLOCKED** (R1–R3, R7, R11, R12, R18) | `main.js:244-392, 2066-2094`; `tracking/router.py`; `activity_windows` | ADAPT after REMOVE | 2.1–2.6, 3.6 | M | AT16; no raw-input access left in the client | open |
 
 ## 2. Excluded (X): must be unreachable
@@ -54,7 +54,7 @@ Exit for every row: the collector, route, job and permission are removed, the se
 | X3 | URL and tab history | `browser-tracker.js:124-196`; `browser-extension/`; `browser/router.py:121, 188-193, 232-262` | REMOVE | 2.1 | S | open |
 | X4 | Productivity scores, rankings, input-based risk and fraud flags | `employees/router.py:4495-4512`; `intelligence/risk_engine.py:230-254`; `intelligence/router.py:75`; `tracking/router.py:1149-1209`; `reports/router.py:1672`; `AdminDashboard.jsx:1309-1319, 4146-4149, 4365` | REMOVE | 2.2 | M | open |
 | X5 | App productivity classification (`app_review`) | `app/app_review/` (793 lines) | REMOVE | 2.1, 2.2 | S | open |
-| X6 | Video (timelapse MP4) | `screenshots/service.py:152-253`; `screenshots/router.py:227-257`; `TimelapseTab.jsx` | REMOVE | 1.3 | M | open |
+| X6 | Video (timelapse MP4) | `screenshots/service.py:152-253`; `screenshots/router.py:227-257`; `TimelapseTab.jsx` | REMOVE | 1.3 | M | done (1.3): service, 3 routes, Time Playback tab, imageio/imageio-ffmpeg/numpy; `test_timelapse_removed.py` |
 | X7 | GPS (POW `work_records` latitude/longitude) | `proof_of_work/wec_routes.py:33, 49` | REMOVE (whole POW module) | 1.2 | M | done (1.2) |
 | X8 | IP geolocation (`/detect-language`, `/reports/login-ip`, `ip-api.com`) | `backend/main.py:1386`; `reports/router.py` | REMOVE | 2.3 | S | open |
 | X9 | Webcam and microphone | no collector; no deny handler in the agent (`main.js:1146-1148`) | BUILD deny handler | 1.8 | S | open |
@@ -86,7 +86,7 @@ Exit for every row: the collector, route, job and permission are removed, the se
 | R1 | crit | Window titles and app names collected and exposed | `main.js:2147-2243`; `tracking/router.py:254, 286-338, 1192` | 2.1 | open |
 | R2 | crit | URL history: tracker, extension, `/browser/*`, org-wide visibility | `browser-tracker.js:124-196`; `browser/router.py:121, 232-262` | 2.1 | open |
 | R3 | crit | Scores, rank-based Active %, input-based risk/fraud flags | `employees/router.py:4495-4512`; `risk_engine.py:230-254`; `intelligence/router.py:75` | 2.2 | open |
-| R4 | crit | Timelapse video plus cross-tenant read/delete | `screenshots/service.py:152-253`; `router.py:227-257` | 1.3 | open |
+| R4 | crit | Timelapse video plus cross-tenant read/delete | `screenshots/service.py:152-253`; `router.py:227-257` | 1.3 | done (1.3) |
 | R5 | crit | Public screenshot bucket and unauthenticated `/uploads` | `storage/service.py:34-42`; `backend/main.py:2680-2693` | 1.4 | open |
 | R6 | crit | Any member can list, view and delete all screenshots; unaudited | `screenshots/router.py:48-175` | 1.5 | open |
 | R7 | crit | Capture and input ON by default; client fails open | `settings/router.py:39-51`; `main.js:175, 551-561` | 3.1, 3.3 | open |
@@ -145,7 +145,7 @@ Task 1.9 adds every further endpoint it finds.
 | Endpoint | Problem | Evidence | Severity | Task | Status |
 |---|---|---|---|---|---|
 | `/pow/records`, record by ID, validate, dashboard | Readable across tenants by sequential `user_id` | `wec_routes.py:75, 95` | high | 1.2 | done (1.2) |
-| Timelapse stream and delete | Any tenant's file by predictable filename | `screenshots/router.py:227-257` | crit | 1.3 | open |
+| Timelapse stream and delete | Any tenant's file by predictable filename | `screenshots/router.py:227-257` | crit | 1.3 | done (1.3): routes removed |
 | `/reports/break-governance` | Returns every tenant's workers' names, emails and break rows; no `/reports` route checks a role | `reports/router.py:2132-2158, 2194-2209` | crit | 1.1 | done (1.1): org filter; admin/HR check on the whole router; `test_reports_scope_at10.py` |
 | Screenshot image | Skips the org check for rows with no organization (such rows can exist) | `screenshots/router.py:109`; `tracking/router.py:293, 298`; `create_admin.py:106` | med | 1.4 | open |
 | Any API, when the admin has no org | All-tenant payroll and fraud data | `auth/service.py:511` | high | 1.6 | open |
@@ -161,7 +161,7 @@ Task 1.9 adds every further endpoint it finds.
 | Screenshots bucket is `public=True`; public buckets get public URLs | `storage/service.py:34-42, 219-230` | 1.4 | open |
 | `/uploads/{filename}` has no auth and redirects to the public bucket | `backend/main.py:2680-2682` | 1.4 | open |
 | Public static mount of uploads in local-storage mode | `backend/main.py:2692` | 1.4 | open |
-| Timelapse files have predictable names (`timelapse_{org}_{user}_{date}.mp4`) | `screenshots/service.py` | 1.3 | open |
+| Timelapse files have predictable names (`timelapse_{org}_{user}_{date}.mp4`) | `screenshots/service.py` | 1.3 | done (1.3): nothing writes them |
 
 ## 8. Audit sections left PARTIAL, closed inside Phase 7
 

@@ -30,7 +30,6 @@ const BillingModule            = lazy(() => import("../components/BillingModule"
 const PayrollCalculatorModule  = lazy(() => import("../components/PayrollCalculatorModule"));
 const LeaveSummaryModule       = lazy(() => import("../components/LeaveSummaryModule"));
 const BrowserCategoriesTab     = lazy(() => import("../components/admin/BrowserCategoriesTab"));
-const TimelapseTab             = lazy(() => import("../components/admin/TimelapseTab"));
 const AppsHistoryTab           = lazy(() => import("../components/admin/AppsHistoryTab"));
 const TimesheetsTab            = lazy(() => import("../components/admin/TimesheetsTab"));
 const ScreenshotsTab           = lazy(() => import("../components/admin/ScreenshotsTab"));
@@ -53,7 +52,6 @@ const TAB_CHUNK_LOADERS = [
   () => import("../components/admin/MyTeamTab"),
   () => import("../components/admin/ScreenshotsTab"),
   () => import("../components/admin/TimesheetsTab"),
-  () => import("../components/admin/TimelapseTab"),
   () => import("../components/admin/AppsHistoryTab"),
   () => import("../components/admin/BrowserCategoriesTab"),
   () => import("../components/admin/charts/OverviewCharts"),
@@ -112,7 +110,6 @@ import { shouldRenderNav } from "../entitlements/registry";
 import API from "../api/axios";
 import { readToken } from "../api/authStorage";
 import { refreshAccessToken } from "../api/refresh";
-import { playbackLink, readPlaybackDeepLink } from "../components/leave/WorkedDateChips";
 
 // H1: delegate to the shared axios instance so every dashboard GET gets
 // in-flight deduplication + centralized 401 silent-refresh (and the
@@ -3194,24 +3191,6 @@ export default function AdminDashboard() {
   const [bcMsg, setBcMsg]                 = useState("");
   const [bcSearch, setBcSearch]           = useState("");
 
-  // ── Time Playback (timelapse) ────────────────────────────────────────────────
-  // A ?tab=timelapse&user=&date= deep link (e.g. a Compensatory Leave worked
-  // date in the leave review) pre-selects that employee and day.
-  const [tlDate, setTlDate]               = useState(() =>
-    readPlaybackDeepLink(window.location.search)?.date || new Date().toISOString().slice(0, 10));
-  const [tlEmpId, setTlEmpId]             = useState(() =>
-    readPlaybackDeepLink(window.location.search)?.user || "");
-  const [tlShots, setTlShots]             = useState([]);
-  const [tlLoading, setTlLoading]         = useState(false);
-  const [tlLightbox, setTlLightbox]       = useState(null);
-  const [tlPlayIdx, setTlPlayIdx]         = useState(null);
-  const [tlVideoUrl, setTlVideoUrl]       = useState(null);
-  const [tlVideoLoading, setTlVideoLoading] = useState(false);
-  const [tlVideoError, setTlVideoError]   = useState("");
-  const [tlVideoMeta, setTlVideoMeta]     = useState(null); // { frame_count, duration_seconds, size_bytes }
-  const [tlDelShot, setTlDelShot]         = useState(null);
-  const [tlDelVideo, setTlDelVideo]       = useState(false);
-
   const [recentScreenshots, setRecentScreenshots] = useState([]);
   const [screenshotData, setScreenshotData] = useState([]);
   const [ssLoading, setSsLoading] = useState(false);
@@ -4860,7 +4839,6 @@ export default function AdminDashboard() {
       { k: "myteam",       icon: "users",      label: T.teamDirectory     || "Team Directory" },
       { k: "screenshots",  icon: "camera",     label: T.screenshots       || "Screenshots" },
       { k: "timesheets",   icon: "clock",      label: T.attendanceTimesheets || "Attendance & Timesheets" },
-      { k: "timelapse",    icon: "timelapse",  label: T.timePlayback      || "Time Playback" },
       { k: "reports",      icon: "bar_chart",  label: T.reporting         || "Reporting" },
     ]},
     { section: "PRODUCTIVITY", items: [
@@ -7015,16 +6993,9 @@ export default function AdminDashboard() {
                                       🛠️ {T.workedDatesAdminLabel || "Dates worked (claimed)"} ({r.worked_dates.length})
                                     </p>
                                     <div style={{ display: "flex", gap: 4, flexWrap: "wrap", maxWidth: 230 }}>
-                                      {/* Each date opens Time Playback for this employee and day
-                                          in a new tab, so the claim can be checked. */}
-                                      {r.worked_dates.map((d, i) => {
-                                        const chipS = { fontSize: 10, fontWeight: 600, color: "#166534", background: "#F0FDF4", border: "1px solid #86EFAC", padding: "2px 7px", borderRadius: 99, whiteSpace: "nowrap" };
-                                        return (r.user_id != null && /^\d{4}-\d{2}-\d{2}$/.test(String(d)))
-                                          ? <a key={i} href={playbackLink(r.user_id, String(d))} target="_blank" rel="noopener noreferrer"
-                                              title={T.workedDateOpenPlayback || "Open Time Playback for this day"}
-                                              style={{ ...chipS, textDecoration: "underline" }}>{d} ↗</a>
-                                          : <span key={i} style={chipS}>{d}</span>;
-                                      })}
+                                      {r.worked_dates.map((d, i) => (
+                                        <span key={i} style={{ fontSize: 10, fontWeight: 600, color: "#166534", background: "#F0FDF4", border: "1px solid #86EFAC", padding: "2px 7px", borderRadius: 99, whiteSpace: "nowrap" }}>{d}</span>
+                                      ))}
                                     </div>
                                   </div>
                                 )}
@@ -8055,21 +8026,6 @@ export default function AdminDashboard() {
                 </div>
               );
             })()}
-
-            {/* ── Time Playback (timelapse) ── */}
-            {tab === "timelapse" && (
-              <Suspense fallback={<TabFallback />}>
-                <TimelapseTab
-                  C={C} T={T} isDark={isDark} Icon={Icon} card={card} employeesAlpha={employeesAlpha} token={token}
-                  tlDate={tlDate} setTlDate={setTlDate} tlEmpId={tlEmpId} setTlEmpId={setTlEmpId}
-                  tlShots={tlShots} setTlShots={setTlShots} tlLoading={tlLoading} setTlLoading={setTlLoading}
-                  tlLightbox={tlLightbox} setTlLightbox={setTlLightbox} tlDelShot={tlDelShot} setTlDelShot={setTlDelShot}
-                  tlDelVideo={tlDelVideo} setTlDelVideo={setTlDelVideo}
-                  tlVideoUrl={tlVideoUrl} setTlVideoUrl={setTlVideoUrl} tlVideoMeta={tlVideoMeta} setTlVideoMeta={setTlVideoMeta}
-                  tlVideoLoading={tlVideoLoading} setTlVideoLoading={setTlVideoLoading} tlVideoError={tlVideoError} setTlVideoError={setTlVideoError}
-                />
-              </Suspense>
-            )}
 
             {tab === "billing" && (
               <Suspense fallback={<TabFallback />}>

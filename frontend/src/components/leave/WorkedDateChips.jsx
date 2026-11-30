@@ -1,34 +1,10 @@
 /**
  * "Dates already worked" on a Compensatory Leave request (admin review modal).
  *
- * Each date links to Time Playback for that employee and day, opened in a new
- * tab, so the reviewer can confirm the work actually happened before
- * approving the comp-off. The Time Playback tab reads ?user=&date= and loads
- * on arrival (see TimelapseTab / AdminDashboard).
+ * Each date shows what Temveris recorded on it (from /leave/{id}/worked-evidence),
+ * so the reviewer can confirm the work happened before approving the comp-off.
  */
 import React from "react";
-
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-
-/** Deep link into Admin > Time Playback for one employee and one day. */
-export function playbackLink(userId, date) {
-  const p = new URLSearchParams({ tab: "timelapse", user: String(userId), date });
-  return `/admin?${p.toString()}`;
-}
-
-/** The ?user=&date= a Time Playback deep link carries, or null if absent/invalid. */
-export function readPlaybackDeepLink(search) {
-  try {
-    const p = new URLSearchParams(search);
-    if (p.get("tab") !== "timelapse") return null;
-    const user = p.get("user") || "";
-    const date = p.get("date") || "";
-    if (!/^\d+$/.test(user) || !ISO_DATE.test(date)) return null;
-    return { user, date };
-  } catch {
-    return null;
-  }
-}
 
 /** "7h 30m" / "45m" / "0m". */
 export function fmtWorked(seconds) {
@@ -52,7 +28,7 @@ function Verdict({ ev, loading, T }) {
   return <span style={{ ...line, color: "#047857" }}>✅ {parts.join(" · ")}</span>;
 }
 
-export default function WorkedDateChips({ dates, userId, evidence, loading = false, T = {} }) {
+export default function WorkedDateChips({ dates, evidence, loading = false, T = {} }) {
   if (!Array.isArray(dates) || dates.length === 0) return null;
   const chip = {
     background: "#fff", border: "1px solid #86EFAC", color: "#166534", borderRadius: 12,
@@ -66,30 +42,20 @@ export default function WorkedDateChips({ dates, userId, evidence, loading = fal
         {/* Reviewer wording; `workedDatesLabel` is the employee's ("you"). */}
         🛠️ {T.workedDatesAdminLabel || "Dates worked (claimed)"} ({dates.length})
       </div>
-      {userId != null && (
+      {showVerdicts && (
         <div style={{ fontSize: 12, color: "#166534", marginBottom: 8 }}>
-          {showVerdicts
-            ? (T.workedDatesEvidenceHint || "What Temveris recorded on each date. Click a date for the full day in Time Playback.")
-            : (T.workedDatesVerifyHint || "Click a date to check that day in Time Playback.")}
+          {T.workedDatesEvidenceHint || "What Temveris recorded on each date."}
         </div>
       )}
       <div style={{ display: "flex", flexDirection: showVerdicts ? "column" : "row", gap: 6, flexWrap: "wrap" }}>
         {dates.map((d, i) => {
-          const link = (userId != null && ISO_DATE.test(String(d))) ? (
-            <a href={playbackLink(userId, String(d))} target="_blank" rel="noopener noreferrer"
-              title={T.workedDateOpenPlayback || "Open Time Playback for this day"}
-              style={{ ...chip, textDecoration: "underline", cursor: "pointer" }}>
-              {d} ↗
-            </a>
-          ) : (
-            <span style={chip}>{d}</span>
-          );
+          const label = <span style={chip}>{d}</span>;
           return showVerdicts ? (
             <div key={i} data-testid="worked-date-row" style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-              {link}
+              {label}
               <Verdict ev={byDate[String(d)]} loading={loading} T={T} />
             </div>
-          ) : <React.Fragment key={i}>{link}</React.Fragment>;
+          ) : <React.Fragment key={i}>{label}</React.Fragment>;
         })}
       </div>
     </div>

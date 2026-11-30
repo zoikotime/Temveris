@@ -50,7 +50,7 @@ export default defineConfig({
       "/my-data": API,
       "/notifications": API,
       // Same split as /settings: opening an /admin page directly (refresh, a
-      // new-tab link such as Time Playback ?tab=timelapse&user=&date=) gets the
+      // link opened in a new tab) gets the
       // app shell; the app's own /admin/* API fetches still reach the backend.
       "/admin": {
         target: API,

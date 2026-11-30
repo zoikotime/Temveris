@@ -214,7 +214,6 @@ WRITE_METHODS = ("POST", "PUT", "PATCH", "DELETE")
 WRITE_SKIP = {
     "/employees/{emp_id}": "DELETE with no body deactivates an employee",
     "/api/screenshots/{screenshot_id}": "DELETE removes a screenshot",
-    "/api/screenshots/timelapse/{filename}": "DELETE removes a rendered video",
     "/employees/time-adjustments/{adj_id}": "DELETE reverts an adjustment",
     "/leave/{leave_id}": "DELETE cancels a leave request",
     "/settings/scoped": "DELETE clears override rows",

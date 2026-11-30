@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, Query, HTTPException, Request
-from fastapi.responses import Response, FileResponse
+from fastapi.responses import Response
 from sqlalchemy.orm import Session
 from typing import Optional, List
 from datetime import date
@@ -17,16 +17,6 @@ from app.storage import (
 )
 from app.auth.service import get_current_user, get_current_organization
 from app.rate_limit import limiter
-
-_TIMELAPSE_DIR = os.path.normpath(
-    os.path.join(
-        os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-        "..",
-        "tracker-data",
-        "timelapse",
-    )
-)
-_TIMELAPSE_ENABLED = True  # Set to False to disable
 
 router = APIRouter(tags=["Screenshots"])
 
@@ -172,86 +162,4 @@ def delete_screenshot(
     ok = service.delete_screenshot(db, screenshot_id, organization_id=current_org.id)
     if not ok:
         raise HTTPException(status_code=404, detail="Screenshot not found")
-    return {"success": True}
-
-
-# ── Timelapse endpoints ──────────────────────────────────────────────────────
-
-@router.post("/screenshots/timelapse")
-def create_timelapse(
-    user_id: int = Query(...),
-    date_filter: date = Query(..., alias="date"),
-    db: Session = Depends(get_db),
-    current_org: models.Organization = Depends(get_current_organization),
-):
-    """
-    Generate a browser-compatible H.264 MP4 timelapse.
-    FPS is auto-calculated so duration is always 15-30 s regardless of screenshot count.
-    """
-    if not _TIMELAPSE_ENABLED:
-        raise HTTPException(status_code=503, detail="Timelapse feature is temporarily disabled")
-    # Validate the requested user belongs to the caller's organization
-    target_user = db.query(models.User).filter(models.User.id == user_id).first()
-    if not target_user or target_user.organization_id != current_org.id:
-        raise HTTPException(status_code=404, detail="Employee not found")
-
-    try:
-        mp4_bytes, frame_count, actual_fps, skipped = service.generate_timelapse(
-            db,
-            user_id=user_id,
-            date_filter=date_filter,
-            organization_id=current_org.id,
-        )
-    except ValueError as exc:
-        raise HTTPException(status_code=404, detail=str(exc))
-    except RuntimeError as exc:
-        raise HTTPException(status_code=500, detail=str(exc))
-
-    os.makedirs(_TIMELAPSE_DIR, exist_ok=True)
-    filename = f"timelapse_{current_org.id}_{user_id}_{date_filter}.mp4"
-    filepath = os.path.join(_TIMELAPSE_DIR, filename)
-    with open(filepath, "wb") as fh:
-        fh.write(mp4_bytes)
-
-    return {
-        "video_url": f"/api/screenshots/timelapse/{filename}",
-        "filename":  filename,
-        "size_bytes": len(mp4_bytes),
-        "frame_count": frame_count,
-        "fps": actual_fps,
-        "duration_seconds": round(frame_count / actual_fps, 1),
-        "skipped": skipped,
-    }
-
-
-@router.get("/screenshots/timelapse/{filename}")
-def stream_timelapse(
-    filename: str,
-    _: models.User = Depends(get_current_user),
-):
-    """Stream a previously generated timelapse MP4."""
-    if not _TIMELAPSE_ENABLED:
-        raise HTTPException(status_code=503, detail="Timelapse feature is temporarily disabled")
-    filename = os.path.basename(filename)  # prevent path traversal
-    filepath = os.path.join(_TIMELAPSE_DIR, filename)
-    if not os.path.isfile(filepath):
-        raise HTTPException(status_code=404, detail="Timelapse video not found")
-    return FileResponse(filepath, media_type="video/mp4", filename=filename)
-
-
-@router.delete("/screenshots/timelapse/{filename}")
-def delete_timelapse(
-    filename: str,
-    _: models.User = Depends(get_current_user),
-):
-    """Delete a generated timelapse MP4."""
-    if not _TIMELAPSE_ENABLED:
-        raise HTTPException(status_code=503, detail="Timelapse feature is temporarily disabled")
-    filename = os.path.basename(filename)  # prevent path traversal
-    filepath = os.path.join(_TIMELAPSE_DIR, filename)
-    if os.path.isfile(filepath):
-        try:
-            os.remove(filepath)
-        except OSError:
-            pass
     return {"success": True}

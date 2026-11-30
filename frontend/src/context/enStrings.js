@@ -37,7 +37,7 @@ export const EN_STRINGS = {
   no_today: "No activity today yet", you_are_currently: "You are currently", working_label: "working",
   view_work_report: "View your work report", team_label: "Team", type: "Type",
   // Admin Dashboard
-  overview: "Overview", timesheets: "Timesheets", timelapse: "Time Playback", reports: "Reporting",
+  overview: "Overview", timesheets: "Timesheets", reports: "Reporting",
   appsHistory: "Apps History",
   manageLeave: "Manage Leave", leaveSummary: "Leave Summary", manageHoliday: "Holidays",
   applyLeave: "Apply Leave", billing: "Billing", downloadApp: "Download App", settings: "Settings",
@@ -190,7 +190,6 @@ export const EN_STRINGS = {
   exportCsv: "Export",
   // Employee - extra
   performanceOverview: "Performance Overview", duration: "Duration",
-  noTimelapse: "No timelapse videos available",
   noLeaveRequests: "No leave requests found",
   workedHours: "Worked hours", activeDuration: "Active time",
   // Language popup
@@ -206,7 +205,7 @@ export const EN_STRINGS = {
   payrollSidebar: "Payroll", billingSidebar: "Billing", downloadAppSidebar: "Download App",
   settingsSidebar: "Settings", overviewSidebar: "Overview", myTeamSidebar: "My Team",
   screenshotsSidebar: "Screenshots", timesheetsSidebar: "Timesheets",
-  timelapseSidebar: "Time Playback", reportsSidebar: "Reporting",
+  reportsSidebar: "Reporting",
   // Admin Leave deeper
   approve: "Approve", reject: "Decline", noLeaveRequestsFound: "No leave requests found",
   addLeaveType: "Add Leave Type", leaveTypeName: "Leave Type Name", maxDays: "Max Days",
@@ -236,7 +235,6 @@ export const EN_STRINGS = {
   // Employee Dashboard deeper
   totalWorkSummary: "Total Work Summary", noActivityToday: "No activity today",
   employeeLabel: "Employee", todayLabel: "Today",
-  noTimelapseAvailable: "No timelapse videos available for this period",
   screenshotsCaptured: "Screenshots Captured", appsUsed: "Apps Used",
   productivityScore: "Productivity Score", weeklyTrend: "Weekly Trend",
   // AdminLeave deeper
@@ -833,7 +831,7 @@ export const EN_STRINGS = {
   warningsLabel: "Warnings",
   flaggedLabel: "Flagged",
   pendingLabel: "Pending",
-  // Employee Dashboard — timelapse / timesheet
+  // Employee Dashboard — timesheet
   timeDetailsHeader: "TIME DETAILS",
   activeStatus: "Active",
   offlineStatus: "Offline",
@@ -1353,7 +1351,6 @@ export const EN_STRINGS = {
   team: "Team",
   teamDirectory: "Team Directory",
   timeComposition: "Time composition",
-  timePlayback: "Time Playback",
   timezoneHint: "IANA timezone string. Examples: America/Chicago, Europe/Berlin, Asia/Singapore.",
   toDate: "To date",
   toDateAfterFrom: "to_date must be on or after from_date",

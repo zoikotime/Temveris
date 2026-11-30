@@ -43,7 +43,6 @@ export const NAV_CAPABILITY = Object.freeze({
   myteam:            "team.directory.view",
   screenshots:       "evidence.screenshots.view",
   timesheets:        "time.attendance.view",
-  timelapse:         "time.playback.basic",
   reports:           "reports.standard",
   offboarding:       "offboarding.standard",
   activitylog:       "activity.log.view",

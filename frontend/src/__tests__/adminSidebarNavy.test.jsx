@@ -33,7 +33,7 @@ describe("AdminSidebar — navy restyle", () => {
   it("keeps every current section and item", () => {
     render(<AdminSidebar />);
     for (const label of [
-      "Overview", "Team Directory", "Screenshots", "Attendance & Timesheets", "Time Playback",
+      "Overview", "Team Directory", "Screenshots", "Attendance & Timesheets",
       "Reporting", "Offboarding", "Activity Log",
       "Apps History", "Website Categories", "Leave Management", "Leave Summary", "Public Holidays",
       "Payroll Calculator", "Billing", "Workspace Settings",
@@ -41,6 +41,8 @@ describe("AdminSidebar — navy restyle", () => {
       expect(screen.getByRole("button", { name: new RegExp(`^${label.replace(/[&]/g, "\\$&")}`) }), label).toBeInTheDocument();
     }
     expect(screen.queryByText(/Goals/)).not.toBeInTheDocument();
+    // Time Playback (timelapse video) is removed (task 1.3, X6).
+    expect(screen.queryByText(/Time Playback|Timelapse/i)).not.toBeInTheDocument();
     // Sister-product links (Sema, HR, Payroll) were removed in the Temveris rename.
     expect(screen.queryByText(/sema/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/^communication$/i)).not.toBeInTheDocument();
