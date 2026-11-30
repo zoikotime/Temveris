@@ -30,6 +30,7 @@ from database.database import get_db
 from app.commercial.enforcement import shadow_capability as _shadow
 from database import models
 from app.auth.service import get_current_user, get_current_organization
+from app.tracking.router import require_open_session
 from app.browser.productivity import (
     categorise, load_overrides, VALID_CATEGORIES,
     CATEGORY_WORK, CATEGORY_NEUTRAL, CATEGORY_DISTRACTION,
@@ -124,6 +125,7 @@ def heartbeat(
     db: Session = Depends(get_db),
     user: models.User = Depends(get_current_user),
 ):
+    require_open_session(db, user)
     domain = _domain_of(payload.url)
     now = datetime.now(timezone.utc)
 
@@ -177,6 +179,7 @@ def ingest_event(
     db: Session = Depends(get_db),
     user: models.User = Depends(get_current_user),
 ):
+    require_open_session(db, user)
     if payload.ended_at <= payload.started_at:
         raise HTTPException(400, "ended_at must be after started_at")
 

@@ -251,6 +251,30 @@ class SyncPayload(BaseModel):
     app_version: Optional[str] = None
 
 
+def _open_session(db: Session, user: models.User):
+    """The user's open clock session, or None."""
+    return (
+        db.query(models.ClockSession)
+        .filter(models.ClockSession.user_id == user.id,
+                models.ClockSession.clock_out_time == None)  # noqa: E711
+        .first()
+    )
+
+
+def require_open_session(db: Session, user: models.User):
+    """Telemetry is stored only for a logged-in worker with an open clock
+    session (R11). Off the clock, the payload is refused before any write."""
+    session = _open_session(db, user)
+    if session is None:
+        raise HTTPException(status_code=403, detail="Not clocked in — telemetry rejected")
+    return session
+
+
+def _not_clocked_in(user: models.User) -> dict:
+    return {"success": True, "clocked_in": False, "on_break": False,
+            "status": "not_clocked_in", "user_id": user.id, "user_name": user.name}
+
+
 @router.post("/sync")
 def tracking_sync(
     payload: SyncPayload,
@@ -265,6 +289,9 @@ def tracking_sync(
               "client_ts": payload.timestamp, "app_version": payload.app_version},
         client_ts=payload.timestamp,
     )
+    # Off the clock: answer the status poll, store nothing (R11).
+    if _open_session(db, user) is None:
+        return _not_clocked_in(user)
     try:
         ts = datetime.fromisoformat((payload.timestamp or "").replace("Z", "+00:00"))
     except Exception:
@@ -471,6 +498,9 @@ def tracking_heartbeat(
               "client_ts": payload.timestamp, "app_version": payload.app_version},
         client_ts=payload.timestamp,
     )
+    # Off the clock: answer the status poll, store nothing (R11).
+    if _open_session(db, user) is None:
+        return _not_clocked_in(user)
     try:
         ts = datetime.fromisoformat((payload.timestamp or "").replace("Z", "+00:00"))
     except Exception:
@@ -1002,6 +1032,9 @@ def upload_screenshot(
         client_ts=payload.timestamp,
     )
 
+    # Off the clock: refuse before decoding, uploading or storing anything (R11).
+    session = require_open_session(db, user)
+
     count_window = _count_window_seconds(payload, db, user.organization_id)
     legacy_window = not (payload.active_seconds or payload.interval_seconds)
     raw_mouse_clicks = max(0, int(payload.mouse_clicks or 0))
@@ -1166,21 +1199,7 @@ def upload_screenshot(
     if activity_proxy > 0:
         prod_score = round(min(1.0, activity_proxy / max(300, activity_proxy)), 4)
 
-    # ── 6. Find active clock session — reject if not clocked in ──
-    session = (
-        db.query(models.ClockSession)
-        .filter(
-            and_(
-                models.ClockSession.user_id == user.id,
-                models.ClockSession.clock_out_time == None,
-            )
-        )
-        .first()
-    )
-    if not session:
-        raise HTTPException(
-            status_code=403, detail="Not clocked in — screenshot rejected"
-        )
+    # ── 6. The open clock session (checked before any work, above) ──
     session_id = session.id
 
     # ── 7. Activity record ──

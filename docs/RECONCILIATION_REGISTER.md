@@ -93,7 +93,7 @@ Exit for every row: the collector, route, job and permission are removed, the se
 | R8 | crit | Upload ignores capture policy and break state | `tracking/router.py:966-1179` | 3.3 | open |
 | R9 | crit | POW cross-tenant reads; GPS accepted | `wec_routes.py:33-95` | 1.2 | done (1.2) |
 | R10 | crit | `/reports/break-governance` returns all tenants | `reports/router.py:2132-2209` | 1.1 | done (1.1): org filter on the user query |
-| R11 | high | Off-clock and anonymous telemetry accepted | `backend/main.py:1538-1552`; `tracking/router.py:279-305` | 1.7 | open |
+| R11 | high | Off-clock and anonymous telemetry accepted | `backend/main.py:1538-1552`; `tracking/router.py:279-305` | 1.7 | done (1.7): `/api/track` removed; every ingest route needs an open clock session |
 | R12 | high | Capability gates run in shadow mode only | `commercial/enforcement.py:548-555`; `AdminDashboard.jsx:7162` | 2.4 | open |
 | R13 | high | IP geolocation over HTTP | `backend/main.py:1386` | 2.3 | open |
 | R14 | high | Hidden auto-launch plus server-driven capture start | `main.js:723` | 1.8, 3.4 | open |
@@ -128,7 +128,7 @@ Exit for every row: the collector, route, job and permission are removed, the se
 | Window titles | `live_statuses`, `app_sessions`, `activities` | `main.js:2147-2243`; `tracking/router.py:254, 286-338, 1192-1193` | Yes: `POST /tracking/sync` (no open-session check, `:279-305`) and `/tracking/screenshot`; on by default via `track_apps` | 2.1 | open |
 | App names / app history | as above, plus `activity_windows`; broadcast to the org over WebSocket | same | Yes (same routes) | 2.1 | open |
 | URL / tab history | `browser_activities`, `live_statuses` | `browser-tracker.js:124-196`; `browser-extension/`; `browser/router.py:121` | Yes: `/browser/heartbeat` and `/browser/event` need no session (`:188-193`); `/browser/history` readable by any org member (`:232-262`) | 2.1 | open |
-| Legacy telemetry | `activities` | `backend/main.py:1538-1552, 1606-1665` | Yes: `/api/track` accepts off-clock and anonymous data | 1.7 | open |
+| Legacy telemetry | `activities` | `backend/main.py:1538-1552, 1606-1665` | Yes: `/api/track` accepts off-clock and anonymous data | 1.7 | done (1.7): route and its optional-auth helper removed |
 | Key/click counts (allowed as aggregates) | `activities`, `activity_windows`, `browser_activities` | `main.js:244-385` | Yes (counts only); also via `/browser/heartbeat` and `/browser/event` whatever `screenshot_enabled` says | 2.1, 3.6 | open |
 | Cursor coordinates | not stored | in memory only (`main.js:2066-2094`) | No | 3.6 | open |
 | Raw key content | not stored | key code read only to skip modifiers (`main.js:382`) | No | 3.6 | open |
