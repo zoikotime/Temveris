@@ -1,0 +1,173 @@
+# Reconciliation register
+
+Working register for Phase 7, built from `docs/AUDIT_PHASE6.md` (the Phase 6 audit against the Product Scope v2.0).
+
+- Evidence is `path:line` at the audit baseline, commit `2756143`. Line numbers move as Phase 7 changes the code. Each task re-checks its evidence before changing anything.
+- Each Phase 7 commit updates the rows it closes. The commit subject carries the task number, for example `fix(1.1): ...`.
+
+**Status values**
+- open
+- in progress
+- done (task)
+- blocked
+- NOT CODE: needs an account, certificate, legal review or pilot.
+
+**Actions**
+- KEEP
+- ADAPT
+- BUILD
+- REMOVE
+- DENY-DORMANT: the code stays, but the server denies it by default.
+
+**Size**
+- S, M, L, from the audit.
+
+## 1. Features F01–F16
+
+| ID | Feature | Today (audit) | Evidence | Action | Task | Size | Exit criterion | Exit status |
+|---|---|---|---|---|---|---|---|---|
+| F01 | Onboarding and identity | PARTIAL: signup, provisioning, invitations and reset exist; no MFA | `commercial/routers/signup.py`; `super_admin/router.py:1492`; `employees/router.py:203, 567`; `auth/service.py:771, 972, 1038, 1192` | ADAPT + BUILD (MFA) | 5.5, 5.7 | M | TOTP MFA enforced for privileged roles; AT01 | open |
+| F02 | Workforce directory | PARTIAL: directory, teams, work patterns; no import/export; site, manager and timezone fields UNVERIFIED | `employees/router.py`; `org/router.py`; `schedule_policy/`; `backend/main.py:448-467` | ADAPT + BUILD (import) | 5.3a | M | CSV import (F12); spec fields | open |
+| F03 | Time capture | PARTIAL: one-session race, no idempotency, no device time, invented clock-outs, offline deduction | `employees/router.py:1449, 1500-1516, 1636, 3044-3215`; `models.py:160-194`; `_worked.py:7-20` | ADAPT | 4.1, 4.2 | M | AT03, AT04 | open |
+| F04 | Timesheets | PARTIAL: views and totals; no submission or approval status; corrections exist | `MyWorkingTime.jsx`; `Dashboard.jsx` timesheet tab; `my_data/router.py:297` | BUILD + ADAPT | 4.5 | L | AT07 | open |
+| F05 | Attendance and overtime | PARTIAL: hard-coded 8 h, 8 h 45 m and overtime defaults | `attendance_policy/resolvers.py:61`; `risk/router.py:45`; `settings/router.py:43`; `reports/router.py:176` | ADAPT | 4.3 | M | AT05 | open |
+| F06 | Scheduling | PARTIAL: schedules exist; no admin Schedule surface; publish and planned-vs-actual UNVERIFIED | `schedule/`; `schedule_policy/`; `MyScheduleTab.jsx` | ADAPT | 4.3, 5.4 | S | AT05; Schedule surface | open |
+| F07 | Leave | PARTIAL: fixed 15 days at 1.25/month; no effective dating or balance categories; comp-time unverifiable | `leave/router.py:78, 125-126, 2041-2068`; `leave/policy.py:289` | ADAPT; comp-time DISABLED | 4.4 | M | AT06 | open |
+| F08 | Projects and cost centers | ABSENT: no allocation-code model | none | BUILD (minimum), per the audit | **none assigned** (question for the owner) | S | Codes on records and in the export | open |
+| F09 | Approvals and exceptions | PARTIAL: leave only; no timesheet approvals, return, reopen, revisions or self-approval guard | `leave/router.py:2742-2745` | BUILD | 4.5 | L | AT07 | open |
+| F10 | Evidence history | PARTIAL: Spec E fields missing; `audit_logs` unprotected | `database/models.py:790`; 12 append-only packages | ADAPT | 5.1, 5.2 | M | AT08 | open |
+| F11 | Reports | PARTIAL: no role checks; one cross-tenant report; input reports (X) | `reports/router.py:1672, 2132-2209`; `ReportsSection.jsx` | ADAPT + REMOVE (X) | 1.1, 2.2 | M | Tenant- and role-scoped spec reports | open |
+| F12 | External handoff | ABSENT (HRIS import fit UNVERIFIED) | `commercial/routers/admin.py:924-937` | BUILD | 5.3 | L | AT09 | open |
+| F13 | Administration and billing | PARTIAL: hosted checkout is fine; inherited plans; trial conflict; `mark-paid-stub`; shadow-only entitlements | `billing/router.py:584, 1056`; `checkout.py:196, 225`; `commercial/enforcement.py:548-555` | ADAPT | 1.6, 2.4, 6.2 | M | AT13 | open |
+| F14 | Screenshot capture | PARTIAL, release **blocked** (R5, R7, R8, R14–R17) | `desktop-tracker/main.js:2300-2380`; `tracking/router.py:966-1209`; `storage/service.py:34-42`; `settings/router.py:39-41` | ADAPT | 1.4, 1.8, 3.1–3.4, 3.7 | L | AT14, AT17, AT18 | open |
+| F15 | Playback | PARTIAL, **blocked** (R4, R5, R6, R30) | `ScreenshotsTab.jsx`; `TimelapseTab.jsx`; `screenshots/router.py` | ADAPT + REMOVE timelapse | 1.3, 1.5, 3.5 | M | AT15 | open |
+| F16 | Input activity | **BLOCKED** (R1–R3, R7, R11, R12, R18) | `main.js:244-392, 2066-2094`; `tracking/router.py`; `activity_windows` | ADAPT after REMOVE | 2.1–2.6, 3.6 | M | AT16; no raw-input access left in the client | open |
+
+## 2. Excluded (X): must be unreachable
+
+Exit for every row: the collector, route, job and permission are removed, the server denies the request, and a negative test proves that old-client payloads and direct API calls store nothing.
+
+| ID | Excluded item | Evidence | Action | Task | Size | Exit status |
+|---|---|---|---|---|---|---|
+| X1 | Window titles | `main.js:2147-2243`; `tracking/router.py:254, 286-338, 1192-1193` | REMOVE | 2.1 | M | open |
+| X2 | App names, app history, app sessions; WebSocket broadcast to the org | same, plus `activity_windows`, `app_sessions` | REMOVE | 2.1 | M | open |
+| X3 | URL and tab history | `browser-tracker.js:124-196`; `browser-extension/`; `browser/router.py:121, 188-193, 232-262` | REMOVE | 2.1 | S | open |
+| X4 | Productivity scores, rankings, input-based risk and fraud flags | `employees/router.py:4495-4512`; `intelligence/risk_engine.py:230-254`; `intelligence/router.py:75`; `tracking/router.py:1149-1209`; `reports/router.py:1672`; `AdminDashboard.jsx:1309-1319, 4146-4149, 4365` | REMOVE | 2.2 | M | open |
+| X5 | App productivity classification (`app_review`) | `app/app_review/` (793 lines) | REMOVE | 2.1, 2.2 | S | open |
+| X6 | Video (timelapse MP4) | `screenshots/service.py:152-253`; `screenshots/router.py:227-257`; `TimelapseTab.jsx` | REMOVE | 1.3 | M | open |
+| X7 | GPS (POW `work_records` latitude/longitude) | `proof_of_work/wec_routes.py:33, 49` | REMOVE (whole POW module) | 1.2 | M | open |
+| X8 | IP geolocation (`/detect-language`, `/reports/login-ip`, `ip-api.com`) | `backend/main.py:1386`; `reports/router.py` | REMOVE | 2.3 | S | open |
+| X9 | Webcam and microphone | no collector; no deny handler in the agent (`main.js:1146-1148`) | BUILD deny handler | 1.8 | S | open |
+| X10 | Raw keystroke content | not stored; key code read only to skip modifier keys (`main.js:382`) | confirm in the F16 grep | 3.6 | S | open |
+| X11 | Cursor coordinates | not stored; in memory only, to count moves (`main.js:2066-2094`) | confirm in the F16 grep | 3.6 | S | open |
+| X12 | Clipboard | none found; one match in `OtpInput.jsx` UNVERIFIED | confirm | 2.6 | S | open |
+| X13 | Covert capture (hidden auto-launch, server-driven capture start) | `main.js:723` | REMOVE or make visible | 1.8 | S | open |
+
+## 3. Deferred (D) and module decisions
+
+| ID | Item | Evidence | Action (owner decision in bold) | Task | Size remove / dormant | Exit status |
+|---|---|---|---|---|---|---|
+| D1 | Payroll calculation and payslips; worker Estimate and Payslips tabs | `payroll/router.py:56-57`; `Dashboard.jsx:6848-6850`; `PayrollCalculatorModule.jsx` | DENY-DORMANT; hide | 6.1, 5.4 | M / S | open |
+| D2 | Offboarding (22 tables, created at startup) | `app/offboarding/`; `backend/main.py:550` | DENY-DORMANT | 6.1 | L / S | open |
+| D3 | SSO (Google routes; no UI button) | `auth/sso.py:275-412` | DENY-DORMANT | 6.1 | S / S | open |
+| D4 | SCIM | mentioned only; no routes | nothing to remove | 6.1 | — | open |
+| D5 | Multi-region | not implemented; a data-residency request flag (`commercial/routing.py:120`) and a display value (`org/router.py:36`) | confirm, deny if reachable | 6.1 | S | open |
+| D6 | Report designer | not implemented; `/reports/custom` (`reports/router.py:1043`) is a fixed date-range breakdown | confirm | 6.1 | S | open |
+| D7 | Generative AI summary (`intelligence/summarizer.py`, `ai` router, ai-summary tab) | `intelligence/summarizer.py:7, 35-37` | DENY-DORMANT; no external call unless enabled | 2.5 | M / S | open |
+| D8 | Comp-time | `leave/router.py:2041-2068, 2147` | **DISABLED** behind the feature policy | 4.4 | S | open |
+| D9 | Disconnect auto-close (15 min, on by default) | `attendance_policy/resolvers.py:98-119`; `employees/router.py:3166-3215` | **REPLACED** by an exception flag | 4.2 | M | open |
+| D10 | Proof-of-work (POW) module | `proof_of_work/`; `wec_routes.py:33-95` | **REMOVE entirely** | 1.2 | M | open |
+| D11 | Kairos chatbot (rule-based) | `kairos/__init__.py:5`; `knowledge.json:653-659, 1655` | **KEEP**; correct its claims | 6.3 | S | open |
+
+## 4. Risks R1–R37
+
+| ID | Sev | Finding | Evidence | Task | Status |
+|---|---|---|---|---|---|
+| R1 | crit | Window titles and app names collected and exposed | `main.js:2147-2243`; `tracking/router.py:254, 286-338, 1192` | 2.1 | open |
+| R2 | crit | URL history: tracker, extension, `/browser/*`, org-wide visibility | `browser-tracker.js:124-196`; `browser/router.py:121, 232-262` | 2.1 | open |
+| R3 | crit | Scores, rank-based Active %, input-based risk/fraud flags | `employees/router.py:4495-4512`; `risk_engine.py:230-254`; `intelligence/router.py:75` | 2.2 | open |
+| R4 | crit | Timelapse video plus cross-tenant read/delete | `screenshots/service.py:152-253`; `router.py:227-257` | 1.3 | open |
+| R5 | crit | Public screenshot bucket and unauthenticated `/uploads` | `storage/service.py:34-42`; `backend/main.py:2680-2693` | 1.4 | open |
+| R6 | crit | Any member can list, view and delete all screenshots; unaudited | `screenshots/router.py:48-175` | 1.5 | open |
+| R7 | crit | Capture and input ON by default; client fails open | `settings/router.py:39-51`; `main.js:175, 551-561` | 3.1, 3.3 | open |
+| R8 | crit | Upload ignores capture policy and break state | `tracking/router.py:966-1179` | 3.3 | open |
+| R9 | crit | POW cross-tenant reads; GPS accepted | `wec_routes.py:33-95` | 1.2 | open |
+| R10 | crit | `/reports/break-governance` returns all tenants | `reports/router.py:2132-2209` | 1.1 | open |
+| R11 | high | Off-clock and anonymous telemetry accepted | `backend/main.py:1538-1552`; `tracking/router.py:279-305` | 1.7 | open |
+| R12 | high | Capability gates run in shadow mode only | `commercial/enforcement.py:548-555`; `AdminDashboard.jsx:7162` | 2.4 | open |
+| R13 | high | IP geolocation over HTTP | `backend/main.py:1386` | 2.3 | open |
+| R14 | high | Hidden auto-launch plus server-driven capture start | `main.js:723` | 1.8, 3.4 | open |
+| R15 | high | Notice hard-coded and false; privacy toggles never saved | `my_data/router.py:89-137`; `MyDataModule.jsx:828-850` | 3.2 | open |
+| R16 | high | No capture indicator or pause control | `main.js:1628-1741` | 3.4 | open |
+| R17 | high | Retention ignores legal hold, caches, MP4s | `backend/main.py:168-330` | 3.7 | open |
+| R18 | high | Missing activity cuts time: 15-min disconnect auto-close; offline gaps deducted | `resolvers.py:118-119`; `employees/router.py:3166-3215`; `_worked.py:7-20` | 4.2 | open |
+| R19 | high | Invented clock-outs for forgotten sessions | `employees/router.py:3044-3090` | 4.2 | open |
+| R20 | high | One-active-session race | `employees/router.py:1500-1507`; `models.py:191-193` | 4.1 | open |
+| R21 | high | No-org admin sees all tenants; checkout `mark-paid-stub` | `auth/service.py:511`; `checkout.py:225` | 1.6 | open |
+| R22 | high | No MFA; standing super-admin access via tenant APIs | `auth/service.py:1038`; `leave/router.py:3024` | 5.5 | open |
+| R23 | high | No media permission handler in the agent | `main.js:1146-1148` | 1.8 | open |
+| R24 | med | Hard-coded 8 h / 8 h 45 m / 15 days at 1.25 per month | `resolvers.py:61`; `risk/router.py:45`; `leave/router.py:78, 125` | 4.3, 4.4 | open |
+| R25 | med | Comp-time unverifiable | `leave/router.py:2041-2068` | 4.4 | open |
+| R26 | med | No timesheet approval workflow; no self-approval guard | `leave/router.py:2742` | 4.5 | open |
+| R27 | med | No timezone/local-date columns; no idempotency keys | `models.py:160-194`; `employees/router.py:1511` | 4.1 | open |
+| R28 | med | Audit log lacks Spec E fields and DB protection | `models.py:790` | 5.1 | open |
+| R29 | med | Monitoring policy-admin and viewing not separate; navigation not to spec | `settings/router.py:266`; `AdminSidebar.jsx` | 5.4 | open |
+| R30 | med | Playback times hard-coded IST; no gap markers | `ScreenshotsTab.jsx:231, 277` | 3.5 | open |
+| R31 | med | Accessibility gaps | grep counts (audit Section 10) | 6.4 | open |
+| R32 | high | Inherited pricing ($8/$15/$25) and 14-vs-30-day trial conflict | `alembic/versions/c7e4b1a93f52…:7-9`; `billing/trial.py:58`; `commercial/constants.py:12` | 6.2 | open |
+| R33 | med | AI summary calls an external LLM | `intelligence/summarizer.py:7, 35-37` | 2.5 | open |
+| R34 | med | Unbacked "immutable" / "tamper-evident" copy | `BillingModule.jsx:1984`; `PayrollCalculatorModule.jsx:1138, 1923`; `billing/service.py:296, 302`; `commercial/manifests.py:173`; `knowledge.json:653-659` | 5.1, 6.3 | open |
+| R35 | med | Tokens have no issuer/audience claims | `auth/service.py:164, 197` | 5.6 | open |
+| R36 | — | Unsigned desktop builds; placeholder update URL | `desktop-tracker/package.json:104-106` | NOT CODE | open |
+| R37 | low | Licenses to review: psycopg2-binary (LGPL), text-unidecode (GPL/Artistic), 12 MPL-2.0, one "(MIT OR GPL-3.0-or-later)" | venv `METADATA`; `package-lock.json` files | 6.5 | open |
+
+## 5. Forbidden collectors (AT02 checklist)
+
+| Data | Stored in | Collector | Direct API reachable at baseline | Task | Status |
+|---|---|---|---|---|---|
+| Window titles | `live_statuses`, `app_sessions`, `activities` | `main.js:2147-2243`; `tracking/router.py:254, 286-338, 1192-1193` | Yes: `POST /tracking/sync` (no open-session check, `:279-305`) and `/tracking/screenshot`; on by default via `track_apps` | 2.1 | open |
+| App names / app history | as above, plus `activity_windows`; broadcast to the org over WebSocket | same | Yes (same routes) | 2.1 | open |
+| URL / tab history | `browser_activities`, `live_statuses` | `browser-tracker.js:124-196`; `browser-extension/`; `browser/router.py:121` | Yes: `/browser/heartbeat` and `/browser/event` need no session (`:188-193`); `/browser/history` readable by any org member (`:232-262`) | 2.1 | open |
+| Legacy telemetry | `activities` | `backend/main.py:1538-1552, 1606-1665` | Yes: `/api/track` accepts off-clock and anonymous data | 1.7 | open |
+| Key/click counts (allowed as aggregates) | `activities`, `activity_windows`, `browser_activities` | `main.js:244-385` | Yes (counts only); also via `/browser/heartbeat` and `/browser/event` whatever `screenshot_enabled` says | 2.1, 3.6 | open |
+| Cursor coordinates | not stored | in memory only (`main.js:2066-2094`) | No | 3.6 | open |
+| Raw key content | not stored | key code read only to skip modifiers (`main.js:382`) | No | 3.6 | open |
+| Clipboard | none found | — | UNVERIFIED (`OtpInput.jsx`) | 2.6 | open |
+| GPS | `work_records` latitude/longitude | `proof_of_work/wec_routes.py:33, 49` | Yes, for any authenticated user | 1.2 | open |
+| IP geolocation | none (lookup only) | `backend/main.py:1386` | Yes: `/detect-language` (no login, cleartext `http://ip-api.com`); `/reports/login-ip` (`ip-api.com/batch`) | 2.3 | open |
+| Webcam / microphone | none | none | No, but no Electron permission handler denies them (`main.js:1146-1148`) | 1.8 | open |
+| Scores / rankings | `activity_windows` scores; `activities.productivity_score` | `employees/router.py:4495-4512`; `risk_engine.py:230-254`; `tracking/router.py:1149-1209` | Yes: `/api/intelligence/risk-users` for any employee (`intelligence/router.py:75`); input report open to any org member (`reports/router.py:1672`) | 2.2 | open |
+
+## 6. Caller-controlled IDs and skipped tenant checks (AT10 checklist)
+
+Task 1.9 adds every further endpoint it finds.
+
+| Endpoint | Problem | Evidence | Severity | Task | Status |
+|---|---|---|---|---|---|
+| `/pow/records`, record by ID, validate, dashboard | Readable across tenants by sequential `user_id` | `wec_routes.py:75, 95` | high | 1.2 | open |
+| Timelapse stream and delete | Any tenant's file by predictable filename | `screenshots/router.py:227-257` | crit | 1.3 | open |
+| `/reports/break-governance` | Returns every tenant's workers' names, emails and break rows; no `/reports` route checks a role | `reports/router.py:2132-2158, 2194-2209` | crit | 1.1 | open |
+| Screenshot image | Skips the org check for rows with no organization (such rows can exist) | `screenshots/router.py:109`; `tracking/router.py:293, 298`; `create_admin.py:106` | med | 1.4 | open |
+| Any API, when the admin has no org | All-tenant payroll and fraud data | `auth/service.py:511` | high | 1.6 | open |
+| Commercial checkout | Accepts an org ID from the request body | `checkout.py:196` | med | 1.6 | open |
+| `mark-paid-stub` | Activates a subscription without payment | `checkout.py:225` | high | 1.6 | open |
+| Super-admin via tenant APIs | Standing access to customer data | `leave/router.py:3024` | high | 5.5 | open |
+| `/clock-in/{user_id}` | Caller-supplied `user_id`; dead, unmounted code | `timesheets/time_tracking.py:35`; `clock_session_boundary/__init__.py:10` | — | 1.9 | open |
+
+## 7. Public screenshot URLs and bucket settings
+
+| Item | Evidence | Task | Status |
+|---|---|---|---|
+| Screenshots bucket is `public=True`; public buckets get public URLs | `storage/service.py:34-42, 219-230` | 1.4 | open |
+| `/uploads/{filename}` has no auth and redirects to the public bucket | `backend/main.py:2680-2682` | 1.4 | open |
+| Public static mount of uploads in local-storage mode | `backend/main.py:2692` | 1.4 | open |
+| Timelapse files have predictable names (`timelapse_{org}_{user}_{date}.mp4`) | `screenshots/service.py` | 1.3 | open |
+
+## 8. Audit sections left PARTIAL, closed inside Phase 7
+
+| Audit section | Missing piece | Task | Status |
+|---|---|---|---|
+| 7 Exclude/defer sweep | Route-by-route list of the deferred modules | 6.1 | open |
+| 9 Evidence model | Same-transaction audit writes; what the existing hashes cover | 5.1 | open |
+| 11 Copy and claims | The 9 doc files with claims, itemised | 6.3 | open |
+| 12 Independence and security | Per-package license inventory | 6.5 | open |
