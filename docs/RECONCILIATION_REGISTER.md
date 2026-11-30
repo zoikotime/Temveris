@@ -27,7 +27,7 @@ Working register for Phase 7, built from `docs/AUDIT_PHASE6.md` (the Phase 6 aud
 | ID | Feature | Today (audit) | Evidence | Action | Task | Size | Exit criterion | Exit status |
 |---|---|---|---|---|---|---|---|---|
 | F01 | Onboarding and identity | PARTIAL: signup, provisioning, invitations and reset exist; no MFA | `commercial/routers/signup.py`; `super_admin/router.py:1492`; `employees/router.py:203, 567`; `auth/service.py:771, 972, 1038, 1192` | ADAPT + BUILD (MFA) | 5.5, 5.7 | M | TOTP MFA enforced for privileged roles; AT01 | open |
-| F02 | Workforce directory | PARTIAL: directory, teams, work patterns; no import/export; site, manager and timezone fields UNVERIFIED | `employees/router.py`; `org/router.py`; `schedule_policy/`; `backend/main.py:448-467` | ADAPT + BUILD (import) | 5.3a | M | CSV import (F12); spec fields | open |
+| F02 | Workforce directory | PARTIAL: directory, teams, work patterns; no import/export; site, manager and timezone fields UNVERIFIED | `employees/router.py`; `org/router.py`; `schedule_policy/`; `backend/main.py:448-467` | ADAPT + BUILD (import) | 5.3a | M | CSV import (F12); spec fields | open. Gap (owner, 1.5): no site model and no explicit manager assignment; manager scope is `User.team` = a team the manager heads |
 | F03 | Time capture | PARTIAL: one-session race, no idempotency, no device time, invented clock-outs, offline deduction | `employees/router.py:1449, 1500-1516, 1636, 3044-3215`; `models.py:160-194`; `_worked.py:7-20` | ADAPT | 4.1, 4.2 | M | AT03, AT04 | open |
 | F04 | Timesheets | PARTIAL: views and totals; no submission or approval status; corrections exist | `MyWorkingTime.jsx`; `Dashboard.jsx` timesheet tab; `my_data/router.py:297` | BUILD + ADAPT | 4.5 | L | AT07 | open |
 | F05 | Attendance and overtime | PARTIAL: hard-coded 8 h, 8 h 45 m and overtime defaults | `attendance_policy/resolvers.py:61`; `risk/router.py:45`; `settings/router.py:43`; `reports/router.py:176` | ADAPT | 4.3 | M | AT05 | open |
@@ -88,7 +88,7 @@ Exit for every row: the collector, route, job and permission are removed, the se
 | R3 | crit | Scores, rank-based Active %, input-based risk/fraud flags | `employees/router.py:4495-4512`; `risk_engine.py:230-254`; `intelligence/router.py:75` | 2.2 | open |
 | R4 | crit | Timelapse video plus cross-tenant read/delete | `screenshots/service.py:152-253`; `router.py:227-257` | 1.3 | done (1.3) |
 | R5 | crit | Public screenshot bucket and unauthenticated `/uploads` | `storage/service.py:34-42`; `backend/main.py:2680-2693` | 1.4 | done (1.4) |
-| R6 | crit | Any member can list, view and delete all screenshots; unaudited | `screenshots/router.py:48-175` | 1.5 | open |
+| R6 | crit | Any member can list, view and delete all screenshots; unaudited | `screenshots/router.py:48-175` | 1.5 | done (1.5): reviewer scope, admin-only delete, every list/view/delete audited, worker dashboard uses `/api/screenshots/mine` |
 | R7 | crit | Capture and input ON by default; client fails open | `settings/router.py:39-51`; `main.js:175, 551-561` | 3.1, 3.3 | open |
 | R8 | crit | Upload ignores capture policy and break state | `tracking/router.py:966-1179` | 3.3 | open |
 | R9 | crit | POW cross-tenant reads; GPS accepted | `wec_routes.py:33-95` | 1.2 | done (1.2) |
@@ -153,6 +153,7 @@ Task 1.9 adds every further endpoint it finds.
 | `mark-paid-stub` | Activates a subscription without payment | `checkout.py:225` | high | 1.6 | open |
 | Super-admin via tenant APIs | Standing access to customer data | `leave/router.py:3024` | high | 5.5 | open |
 | `/clock-in/{user_id}` | Caller-supplied `user_id`; dead, unmounted code | `timesheets/time_tracking.py:35`; `clock_session_boundary/__init__.py:10` | — | 1.9 | open |
+| `PUT /employees/{emp_id}` (found in 1.5) | Any member could edit any colleague in the organization: team, name, department, `is_active` | `employees/router.py:722-756` | high | 1.5 | done (1.5): admin/HR only |
 
 ## 7. Public screenshot URLs and bucket settings
 

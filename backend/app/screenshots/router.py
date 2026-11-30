@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, Query, HTTPException, Request
 from fastapi.responses import Response
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 from typing import Optional, List
 from datetime import date
@@ -16,9 +17,46 @@ from app.storage import (
     SCREENSHOTS as _SCR,
 )
 from app.auth.service import get_current_user, get_current_organization
+from app.client_ip import client_ip
 from app.rate_limit import limiter
 
 router = APIRouter(tags=["Screenshots"])
+
+#: Roles that review every worker's screenshots in their own organization.
+ORG_WIDE_REVIEWERS = ("admin", "hr")
+#: Deleting screenshot evidence is an admin-only permission.
+DELETE_ROLES = ("admin",)
+
+
+def _reviewable_user_ids(db: Session, viewer: models.User) -> Optional[set]:
+    """Whose screenshots `viewer` may see. None means every worker in the
+    viewer's organization (admin, HR). Otherwise: the viewer's own, plus, for a
+    manager, every worker whose User.team names a team in the same
+    organization that the manager heads (trimmed, case-insensitive match)."""
+    role = (viewer.role or "").lower()
+    if role in ORG_WIDE_REVIEWERS:
+        return None
+    ids = {viewer.id}
+    if role == "manager":
+        # ponytail: matches the free-text User.team to Team.name; a site model
+        # or an explicit assignment table is an open F02 gap.
+        names = {(n or "").strip().lower() for (n,) in db.query(models.Team.name).filter(
+            models.Team.organization_id == viewer.organization_id,
+            models.Team.head_user_id == viewer.id)} - {""}
+        if names:
+            ids.update(i for (i,) in db.query(models.User.id).filter(
+                models.User.organization_id == viewer.organization_id,
+                func.lower(func.trim(models.User.team)).in_(names)))
+    return ids
+
+
+def _audit(db: Session, request: Request, actor: models.User, action: str,
+           target_id: Optional[int], payload: dict) -> None:
+    """Add one AuditLog row for a screenshot list, view or delete; the caller commits."""
+    db.add(models.AuditLog(
+        organization_id=actor.organization_id, actor_id=actor.id, target_id=target_id,
+        entity="Screenshot", action=action, payload=payload,
+        ip_address=client_ip(request) if request is not None else None))
 
 
 def _extract_filename(file_path: Optional[str]) -> Optional[str]:
@@ -44,20 +82,31 @@ def list_screenshots(
     sort: str = Query("newest"),
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=500),
+    request: Request = None,
     db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
     current_org: models.Organization = Depends(get_current_organization),
 ):
-    rows = service.get_screenshots(
-        db,
-        organization_id=current_org.id,
-        user_id=user_id,
-        date_filter=date_filter,
-        app_name=app_name,
-        is_active=is_active,
-        sort=sort,
-        skip=skip,
-        limit=limit,
-    )
+    scope = _reviewable_user_ids(db, current_user)
+    if scope is not None and user_id is not None and user_id not in scope:
+        rows = []
+    else:
+        rows = service.get_screenshots(
+            db,
+            organization_id=current_org.id,
+            user_id=user_id,
+            date_filter=date_filter,
+            app_name=app_name,
+            is_active=is_active,
+            sort=sort,
+            skip=skip,
+            limit=limit,
+            user_ids=scope,
+        )
+    _audit(db, request, current_user, "ScreenshotListViewed", None, {
+        "user_id": user_id, "date": str(date_filter) if date_filter else None,
+        "count": len(rows), "screenshot_ids": [act.id for act, _ in rows]})
+    db.commit()
 
     return [
         schemas.ScreenshotOut(
@@ -83,12 +132,31 @@ def list_screenshots(
     ]
 
 
+@router.get("/screenshots/mine", response_model=List[schemas.ScreenshotOut])
+def list_my_screenshots(
+    date_filter: Optional[date] = Query(None, alias="date"),
+    sort: str = Query("newest"),
+    limit: int = Query(100, ge=1, le=500),
+    request: Request = None,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+    current_org: models.Organization = Depends(get_current_organization),
+):
+    """The caller's own screenshots (worker dashboard). The user comes from the
+    token, never from the request."""
+    return list_screenshots(
+        user_id=current_user.id, date_filter=date_filter, app_name=None, is_active=None,
+        sort=sort, skip=0, limit=limit, request=request, db=db,
+        current_user=current_user, current_org=current_org)
+
+
 @router.get("/screenshots/{screenshot_id}/image")
 @limiter.exempt
 def get_screenshot_image(
     request: Request,
     screenshot_id: int,
     db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
     current_org: models.Organization = Depends(get_current_organization),
 ):
     act = db.query(models.Activity).filter(models.Activity.id == screenshot_id).first()
@@ -99,6 +167,12 @@ def get_screenshot_image(
     # A row with no organization belongs to no tenant, so nobody may read it.
     if act.organization_id != current_org.id:
         raise HTTPException(status_code=404, detail="Screenshot not found")
+    # Reviewer scope: own evidence, a manager's own teams, or admin/HR.
+    scope = _reviewable_user_ids(db, current_user)
+    if scope is not None and act.user_id not in scope:
+        raise HTTPException(status_code=404, detail="Screenshot not found")
+    _audit(db, request, current_user, "ScreenshotViewed", act.id, {"user_id": act.user_id})
+    db.commit()
 
     # 1. SUPABASE: the bucket is private. Sign for 60 s, fetch server-side and
     # stream the bytes; the signed URL never reaches the client.
@@ -158,9 +232,23 @@ def get_screenshot_image(
 @router.delete("/screenshots/{screenshot_id}")
 def delete_screenshot(
     screenshot_id: int,
+    request: Request,
     db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
     current_org: models.Organization = Depends(get_current_organization),
 ):
+    if (current_user.role or "").lower() not in DELETE_ROLES:
+        raise HTTPException(status_code=403, detail="Only an admin can delete screenshots")
+    act = db.query(models.Activity).filter(
+        models.Activity.id == screenshot_id,
+        models.Activity.organization_id == current_org.id,
+    ).first()
+    if not act:
+        raise HTTPException(status_code=404, detail="Screenshot not found")
+    # Added before the delete so the service's commit writes both together.
+    _audit(db, request, current_user, "ScreenshotDeleted", act.id, {
+        "user_id": act.user_id,
+        "timestamp": act.timestamp.isoformat() if act.timestamp else None})
     ok = service.delete_screenshot(db, screenshot_id, organization_id=current_org.id)
     if not ok:
         raise HTTPException(status_code=404, detail="Screenshot not found")

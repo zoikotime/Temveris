@@ -36,15 +36,20 @@ export default function ScreenshotsTab({
 
               const handleToggleId = (id) => setSsSelectedIds(prev => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n; });
               const handleDeleteSelected = async () => {
+                let deletedCount = 0;
                 for (const id of ssSelectedIds) {
-                  await fetch(`${API_BASE}/api/screenshots/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
+                  const r = await fetch(`${API_BASE}/api/screenshots/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
+                  if (r.ok) deletedCount += 1;
                 }
-                const deletedCount = ssSelectedIds.size;
+                const failed = ssSelectedIds.size - deletedCount;
                 setSsSelectedIds(new Set());
                 // Background refresh: drops the deleted cards without wiping the
                 // grid, so the admin stays at their current scroll position.
                 fetchScreenshots({ background: true });
-                showToast(`${deletedCount} screenshot(s) deleted`);
+                // Deleting evidence is admin-only on the server.
+                showToast(failed
+                  ? `${deletedCount} deleted, ${failed} not deleted (only an admin can delete screenshots)`
+                  : `${deletedCount} screenshot(s) deleted`, failed ? "error" : undefined);
               };
 
               return (

@@ -40,3 +40,12 @@ before any public deployment, then delete its row.
 ## 3. Local history branches: never push
 
 The local branches `main` (the old local one), `phase1-cleanup`, `phase2-rename`, `phase3-logo` and `phase4-local` hold the previous product's full history. Never push them, never use `git push --all` or `--mirror` in that clone, and do not branch from them. `origin/main` has the clean one-commit history; start new work from it.
+
+## 4. OWNER DECISIONS
+
+Decisions the owner made for Phase 7, with where each is implemented. A value
+marked *configurable* can be changed per tenant without a code change.
+
+- **Proof-of-work (POW) module: removed entirely** (task 1.2): routes, models, and the `work_records` and `fraud_events` tables (migration `6fd9e3af1e44`).
+- **Screenshot reviewers** (task 1.5): admin and HR see every worker in their organization; a manager sees the workers whose `User.team` matches, trimmed and case-insensitive, a team in the same organization that the manager heads; everyone else sees only their own. Only admin or HR may change `User.team`. A site model and explicit manager assignment are not built (open F02 gap in `docs/RECONCILIATION_REGISTER.md`).
+- **Screenshot deletion: admin only, audited** (task 1.5). Default chosen in Phase 7; confirm or widen to HR.

@@ -739,10 +739,13 @@ def update_employee(
 
     is_super = current_user.role == "super_admin"
     is_admin = current_user.role in ("admin", "hr", "owner", "super_admin")
-    # role is an admin-only field; non-admins cannot touch it.
-    ALLOWED = {"name", "designation", "phone", "employment_type", "team", "department", "is_active", "employee_id"}
-    if is_admin:
-        ALLOWED.add("role")
+    # Directory edits (team, active flag, name, ...) are admin/HR work: any
+    # member could edit any colleague here. User.team also decides which
+    # manager reviews a worker's screenshots.
+    if not is_admin:
+        raise HTTPException(status_code=403, detail="Admin or HR access required")
+    ALLOWED = {"name", "designation", "phone", "employment_type", "team", "department",
+               "is_active", "employee_id", "role"}
     for key, value in emp_data.items():
         if key not in ALLOWED:
             continue

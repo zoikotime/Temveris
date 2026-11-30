@@ -33,9 +33,11 @@ def get_screenshots(
     sort: str = "newest",
     skip: int = 0,
     limit: int = 100,
+    user_ids=None,
 ):
     """
     Returns list of (Activity, employee_name) tuples with optional filters.
+    `user_ids`, when given, limits rows to those workers (the viewer's scope).
     """
     q = (
         db.query(models.Activity, models.User.name.label("employee_name"))
@@ -47,6 +49,9 @@ def get_screenshots(
 
     if user_id is not None:
         q = q.filter(models.Activity.user_id == user_id)
+
+    if user_ids is not None:
+        q = q.filter(models.Activity.user_id.in_(list(user_ids)))
 
     if date_filter is not None:
         q = q.filter(func.date(models.Activity.timestamp) == date_filter)

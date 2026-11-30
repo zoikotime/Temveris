@@ -1335,14 +1335,13 @@ export default function EmployeeDashboard() {
     if (tab !== "screenshots") return;
     const tok = getToken();
     if (!tok) return;
-    const uid = localStorage.getItem("user_id");
     const doFetch = () => {
       const params = new URLSearchParams();
-      if (uid) params.set("user_id", String(parseInt(uid)));
       params.set("limit", "500");
       params.set("sort", empSsSort);
       if (empSsDate) params.set("date", empSsDate);
-      fetch(`${API_BASE}/api/screenshots?${params}`, {
+      // The worker's own screenshots only; the server takes the user from the token.
+      fetch(`${API_BASE}/api/screenshots/mine?${params}`, {
         headers: { Authorization: `Bearer ${tok}` },
       })
         .then((r) => {
