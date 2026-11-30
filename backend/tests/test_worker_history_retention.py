@@ -73,7 +73,7 @@ HISTORY_TABLES = (
 )
 EXPECTED_REVISION = "a2f9d61c4b83"
 EXPECTED_PARENT = "d3a1c8b57f92"
-EXPECTED_REVISION_COUNT = 94   # + b5f2a8c47d93 (ECO day record INV-4 break evidence)
+EXPECTED_REVISION_COUNT = 95   # + 59ff7a84d696 (baseline for startup-created tables)
                                       # + c4e9b7d2a583 (§45.D-15)
                                       # + d5f1a8c3b724 (D-18C/D)
 

@@ -1493,7 +1493,7 @@ class TestMigration:
         # scheduled_end_source columns on this very table), P2-D4's
         # e2b6d4f89c35, MODEL-WORKWEEK's b2e6d9f04a17, ALERT's a8f4c2e91b07
         # and EVAL-EVENT's f3d8a1c65b29.
-        assert len(list(versions.glob("*.py"))) == 94
+        assert len(list(versions.glob("*.py"))) == 95
         cfg = Config()
         cfg.set_main_option("script_location", str(BACKEND / "alembic"))
         sd = ScriptDirectory.from_config(cfg)

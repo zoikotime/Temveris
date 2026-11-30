@@ -859,7 +859,7 @@ class TestScopeHeld:
         # the ledger, R-12.3.4 / §35) — a day-record column, not a weekly table,
         # which is what this guard actually protects.
         # 91 since §24.15's D-9.1 added d9a4c7e35f18 (eco_ledger_incident).
-        assert len(revisions) == 94
+        assert len(revisions) == 95
         for path in revisions:
             body = path.read_text(encoding="utf-8")
             for banned in ("eco_week", "weekly_record", "eco_weekly_record"):

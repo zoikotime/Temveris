@@ -1038,7 +1038,7 @@ class TestScopeHeld:
         versions = BACKEND / "alembic" / "versions"
         # 74 since EVAL-EVENT added f3d8a1c65b29 (eco_threshold_event), after the D-18 correction's e7c2b9d4f815.
         # 91 since §24.15's D-9.1 added d9a4c7e35f18 (eco_ledger_incident).
-        assert len(list(versions.glob("*.py"))) == 94
+        assert len(list(versions.glob("*.py"))) == 95
         for path in versions.glob("*.py"):
             body = path.read_text(encoding="utf-8")
             assert CANONICAL_KEY not in body, f"{path.name} mentions the key"

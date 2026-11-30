@@ -660,7 +660,7 @@ class TestScopeHeld:
 
     def test_no_migration_was_added(self, tenant):
         # 91 since §24.15's D-9.1 added d9a4c7e35f18 (eco_ledger_incident).
-        assert len(list((BACKEND / "alembic" / "versions").glob("*.py"))) == 94
+        assert len(list((BACKEND / "alembic" / "versions").glob("*.py"))) == 95
 
     def test_de_remains_untouched(self, tenant):
         register = (BACKEND / "app" / "early_clock_out"

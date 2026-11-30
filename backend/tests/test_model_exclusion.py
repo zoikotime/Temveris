@@ -958,7 +958,7 @@ class TestScopeHeld:
         # pin moves when a later authorised increment adds one. The
         # eco_day_record assertions below are what hold that scope.
         # 91 since §24.15's D-9.1 added d9a4c7e35f18 (eco_ledger_incident).
-        assert len(list((BACKEND / "alembic" / "versions").glob("*.py"))) == 94
+        assert len(list((BACKEND / "alembic" / "versions").glob("*.py"))) == 95
         cfg = Config()
         cfg.set_main_option("script_location", str(BACKEND / "alembic"))
         sd = ScriptDirectory.from_config(cfg)

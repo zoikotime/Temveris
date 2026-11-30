@@ -667,7 +667,7 @@ class TestScopeHeld:
     def test_no_migration_was_added_by_this_step(self):
         versions = BACKEND / "alembic" / "versions"
         # 91 since §24.15's D-9.1 added d9a4c7e35f18 (eco_ledger_incident).
-        assert len(list(versions.glob("*.py"))) == 94
+        assert len(list(versions.glob("*.py"))) == 95
 
     def test_de_was_not_touched(self):
         register = (BACKEND / "app" / "early_clock_out"

@@ -86,7 +86,7 @@ MAX_MINUTES = 1440
 
 REVISION = "e5f8c2a91d64"
 ACTOR_LABEL_COLUMN = "captured_by_label"
-EXPECTED_REVISION_COUNT = 94   # + b5f2a8c47d93 (ECO day record INV-4 break evidence)
+EXPECTED_REVISION_COUNT = 95   # + 59ff7a84d696 (baseline for startup-created tables)
 #: 73 since the D-18 correction added e7c2b9d4f815, after d5f1a8c3b724, after §45.D-15's c4e9b7d2a583 (clock_session_boundary_event),
 #: an ordinary single-parent child of b7c4e0a92d51.
 

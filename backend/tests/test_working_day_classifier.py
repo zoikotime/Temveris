@@ -531,7 +531,7 @@ class TestD4Invariant:
         # it, it moved the count for a reason that has nothing to do with
         # D14-A: it creates one new table and mentions neither this package nor
         # its state, which the two assertions above already prove directly.
-        assert len(list(versions.glob("*.py"))) == 94, (
+        assert len(list(versions.glob("*.py"))) == 95, (
             "an unexplained migration was created")
 
 

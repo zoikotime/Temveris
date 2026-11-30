@@ -931,7 +931,7 @@ class TestScopeHeld:
         # it still asserts is the graph shape and the count, which is what
         # catches an UNEXPLAINED revision.
         # 91 since §24.15's D-9.1 added d9a4c7e35f18 (eco_ledger_incident).
-        assert len(list((BACKEND / "alembic" / "versions").glob("*.py"))) == 94
+        assert len(list((BACKEND / "alembic" / "versions").glob("*.py"))) == 95
         cfg = Config()
         cfg.set_main_option("script_location", str(BACKEND / "alembic"))
         sd = ScriptDirectory.from_config(cfg)
