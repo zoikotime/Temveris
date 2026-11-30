@@ -22,6 +22,7 @@ without it.
 
 from __future__ import annotations
 
+from tests._migrations import EXPECTED_HEAD_REVISION, EXPECTED_MIGRATION_COUNT
 import ast
 import json
 import pathlib
@@ -1493,13 +1494,13 @@ class TestMigration:
         # scheduled_end_source columns on this very table), P2-D4's
         # e2b6d4f89c35, MODEL-WORKWEEK's b2e6d9f04a17, ALERT's a8f4c2e91b07
         # and EVAL-EVENT's f3d8a1c65b29.
-        assert len(list(versions.glob("*.py"))) == 95
+        assert len(list(versions.glob("*.py"))) == EXPECTED_MIGRATION_COUNT
         cfg = Config()
         cfg.set_main_option("script_location", str(BACKEND / "alembic"))
         sd = ScriptDirectory.from_config(cfg)
         # D-1.1's f4a7c2b91e68 is now the tip, chained onto P2-D4's
         # e2b6d4f89c35. Still one head and one base — the property that matters.
-        assert list(sd.get_heads()) == ["b5f2a8c47d93"]
+        assert list(sd.get_heads()) == [EXPECTED_HEAD_REVISION]
         assert list(sd.get_bases()) == ["81c63dee733a"]
 
     def test_it_creates_no_rows_and_opens_no_connection(self):

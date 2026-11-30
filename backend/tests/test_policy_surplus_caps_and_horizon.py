@@ -41,6 +41,7 @@ is the test that stops a future change from quietly softening it.
 
 from __future__ import annotations
 
+from tests._migrations import EXPECTED_HEAD_REVISION
 import ast
 import json
 import pathlib
@@ -604,7 +605,7 @@ class TestMigration:
         cfg = Config()
         cfg.set_main_option("script_location", str(BACKEND / "alembic"))
         sd = ScriptDirectory.from_config(cfg)
-        assert list(sd.get_heads()) == ["b5f2a8c47d93"]
+        assert list(sd.get_heads()) == [EXPECTED_HEAD_REVISION]
         assert list(sd.get_bases()) == ["81c63dee733a"]
 
     def test_it_performs_no_backfill(self):

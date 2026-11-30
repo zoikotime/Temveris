@@ -28,6 +28,7 @@ matching text.
 
 from __future__ import annotations
 
+from tests._migrations import EXPECTED_HEAD_REVISION, EXPECTED_MIGRATION_COUNT
 import ast
 import importlib.util
 import pathlib
@@ -73,16 +74,6 @@ HISTORY_TABLES = (
 )
 EXPECTED_REVISION = "a2f9d61c4b83"
 EXPECTED_PARENT = "d3a1c8b57f92"
-EXPECTED_REVISION_COUNT = 95   # + 59ff7a84d696 (baseline for startup-created tables)
-                                      # + c4e9b7d2a583 (§45.D-15)
-                                      # + d5f1a8c3b724 (D-18C/D)
-
-#: The single head. Re-baselined by the §45.D-15 increment, which added
-#: `clock_session_boundary_event` as an ordinary single-parent child of
-#: b7c4e0a92d51. CONFIG_VALUE_REVISION below still identifies its own
-#: migration file; it is simply no longer the tip.
-CURRENT_HEAD_REVISION = "b5f2a8c47d93"   # ECO day record INV-4 break evidence
-#                                          on eco_day_record
 
 #: The revision that extended the boundary to config_value.scope_user_id.
 CONFIG_VALUE_REVISION = "b7c4e0a92d51"
@@ -542,12 +533,12 @@ class TestMigration:
         from alembic.script import ScriptDirectory
 
         versions = BACKEND / "alembic" / "versions"
-        assert len(list(versions.glob("*.py"))) == EXPECTED_REVISION_COUNT
+        assert len(list(versions.glob("*.py"))) == EXPECTED_MIGRATION_COUNT
 
         cfg = Config()
         cfg.set_main_option("script_location", str(BACKEND / "alembic"))
         sd = ScriptDirectory.from_config(cfg)
-        assert list(sd.get_heads()) == [CURRENT_HEAD_REVISION]
+        assert list(sd.get_heads()) == [EXPECTED_HEAD_REVISION]
         assert list(sd.get_bases()) == ["81c63dee733a"]
 
     def test_it_targets_exactly_the_owner_defined_boundary(self):
@@ -1118,14 +1109,14 @@ class TestConfigValueMigration:
         from alembic.script import ScriptDirectory
 
         versions = BACKEND / "alembic" / "versions"
-        assert len(list(versions.glob("*.py"))) == EXPECTED_REVISION_COUNT
+        assert len(list(versions.glob("*.py"))) == EXPECTED_MIGRATION_COUNT
 
         cfg = Config()
         cfg.set_main_option("script_location", str(BACKEND / "alembic"))
         sd = ScriptDirectory.from_config(cfg)
-        assert list(sd.get_heads()) == [CURRENT_HEAD_REVISION]
+        assert list(sd.get_heads()) == [EXPECTED_HEAD_REVISION]
         assert list(sd.get_bases()) == ["81c63dee733a"]
-        assert len(list(sd.walk_revisions())) == EXPECTED_REVISION_COUNT
+        assert len(list(sd.walk_revisions())) == EXPECTED_MIGRATION_COUNT
 
     def test_no_historical_content_hash_is_touched(self):
         """The ruling forbids rewriting or recalculating stored digests.

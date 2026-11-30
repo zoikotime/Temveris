@@ -21,6 +21,7 @@ could otherwise agree with itself.
 
 from __future__ import annotations
 
+from tests._migrations import EXPECTED_MIGRATION_COUNT
 import ast
 import inspect
 import pathlib
@@ -859,7 +860,7 @@ class TestScopeHeld:
         # the ledger, R-12.3.4 / §35) — a day-record column, not a weekly table,
         # which is what this guard actually protects.
         # 91 since §24.15's D-9.1 added d9a4c7e35f18 (eco_ledger_incident).
-        assert len(revisions) == 95
+        assert len(revisions) == EXPECTED_MIGRATION_COUNT
         for path in revisions:
             body = path.read_text(encoding="utf-8")
             for banned in ("eco_week", "weekly_record", "eco_weekly_record"):

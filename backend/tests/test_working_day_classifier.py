@@ -17,6 +17,7 @@ artifact. Nothing here hand-builds an ``EcoDayRecord``.
 
 from __future__ import annotations
 
+from tests._migrations import EXPECTED_MIGRATION_COUNT
 import ast
 import json
 import pathlib
@@ -531,7 +532,7 @@ class TestD4Invariant:
         # it, it moved the count for a reason that has nothing to do with
         # D14-A: it creates one new table and mentions neither this package nor
         # its state, which the two assertions above already prove directly.
-        assert len(list(versions.glob("*.py"))) == 95, (
+        assert len(list(versions.glob("*.py"))) == EXPECTED_MIGRATION_COUNT, (
             "an unexplained migration was created")
 
 

@@ -28,6 +28,7 @@ could otherwise agree with itself.
 
 from __future__ import annotations
 
+from tests._migrations import EXPECTED_HEAD_REVISION, EXPECTED_MIGRATION_COUNT
 import ast
 import json
 import pathlib
@@ -958,11 +959,11 @@ class TestScopeHeld:
         # pin moves when a later authorised increment adds one. The
         # eco_day_record assertions below are what hold that scope.
         # 91 since §24.15's D-9.1 added d9a4c7e35f18 (eco_ledger_incident).
-        assert len(list((BACKEND / "alembic" / "versions").glob("*.py"))) == 95
+        assert len(list((BACKEND / "alembic" / "versions").glob("*.py"))) == EXPECTED_MIGRATION_COUNT
         cfg = Config()
         cfg.set_main_option("script_location", str(BACKEND / "alembic"))
         sd = ScriptDirectory.from_config(cfg)
-        assert list(sd.get_heads()) == ["b5f2a8c47d93"]
+        assert list(sd.get_heads()) == [EXPECTED_HEAD_REVISION]
 
     def test_no_schema_change_to_the_day_record(self):
         columns = set(EcoDayRecord.__table__.c.keys())

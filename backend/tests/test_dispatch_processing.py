@@ -11,6 +11,7 @@ Also proves the negative the ruling is emphatic about: **no trigger exists.**
 """
 from __future__ import annotations
 
+from tests._migrations import EXPECTED_MIGRATION_COUNT
 import ast
 import pathlib
 
@@ -667,7 +668,7 @@ class TestScopeHeld:
     def test_no_migration_was_added_by_this_step(self):
         versions = BACKEND / "alembic" / "versions"
         # 91 since §24.15's D-9.1 added d9a4c7e35f18 (eco_ledger_incident).
-        assert len(list(versions.glob("*.py"))) == 95
+        assert len(list(versions.glob("*.py"))) == EXPECTED_MIGRATION_COUNT
 
     def test_de_was_not_touched(self):
         register = (BACKEND / "app" / "early_clock_out"

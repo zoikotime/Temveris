@@ -22,6 +22,7 @@ promotion-readiness audit.
 
 from __future__ import annotations
 
+from tests._migrations import EXPECTED_HEAD_REVISION
 import ast
 import json
 import pathlib
@@ -710,7 +711,7 @@ class TestDepartureConstraintAmendment:
         sd = ScriptDirectory.from_config(cfg)
         # Tip moved to D-1.1's f4a7c2b91e68, chained onto P2-D4's
         # e2b6d4f89c35. One head and one base is the property asserted.
-        assert list(sd.get_heads()) == ["b5f2a8c47d93"]
+        assert list(sd.get_heads()) == [EXPECTED_HEAD_REVISION]
         assert list(sd.get_bases()) == ["81c63dee733a"]
 
     def test_the_migration_literals_agree_with_the_vocabulary(self):

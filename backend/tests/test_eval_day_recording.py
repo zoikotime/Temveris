@@ -21,6 +21,7 @@ could otherwise agree with itself.
 
 from __future__ import annotations
 
+from tests._migrations import EXPECTED_HEAD_REVISION, EXPECTED_MIGRATION_COUNT
 import ast
 import inspect
 import pathlib
@@ -931,14 +932,14 @@ class TestScopeHeld:
         # it still asserts is the graph shape and the count, which is what
         # catches an UNEXPLAINED revision.
         # 91 since §24.15's D-9.1 added d9a4c7e35f18 (eco_ledger_incident).
-        assert len(list((BACKEND / "alembic" / "versions").glob("*.py"))) == 95
+        assert len(list((BACKEND / "alembic" / "versions").glob("*.py"))) == EXPECTED_MIGRATION_COUNT
         cfg = Config()
         cfg.set_main_option("script_location", str(BACKEND / "alembic"))
         sd = ScriptDirectory.from_config(cfg)
         # Head moved on again with D-1.1's f4a7c2b91e68, an ordinary
         # single-parent child of P2-D4's e2b6d4f89c35. Still one base, one
         # head — and still none of them added by EVAL-DAY, which is the claim.
-        assert list(sd.get_heads()) == ["b5f2a8c47d93"]
+        assert list(sd.get_heads()) == [EXPECTED_HEAD_REVISION]
         assert list(sd.get_bases()) == ["81c63dee733a"]
 
     def test_the_authority_mechanism_is_the_ruled_one(self):

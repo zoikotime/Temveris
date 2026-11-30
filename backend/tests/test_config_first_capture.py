@@ -27,6 +27,7 @@ production constant would let a wrong value agree with itself.
 
 from __future__ import annotations
 
+from tests._migrations import EXPECTED_HEAD_REVISION, EXPECTED_MIGRATION_COUNT
 import ast
 import hashlib
 import inspect
@@ -83,9 +84,6 @@ AUDIT_REFUSED_EXPECTED = "InitialConfigurationCaptureRefused"
 #: Runtime fallbacks that must never become captured configuration.
 FORBIDDEN_RUNTIME_VALUES = (28800, 31500, 30)
 
-EXPECTED_REVISION_COUNT = 95   # + 59ff7a84d696 (baseline for startup-created tables)
-#: 73 since the D-18 correction added e7c2b9d4f815, after d5f1a8c3b724, after §45.D-15's c4e9b7d2a583 (clock_session_boundary_event),
-#: an ordinary single-parent child of b7c4e0a92d51.
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -1234,14 +1232,14 @@ class TestScopeHeld:
         from alembic.script import ScriptDirectory
 
         assert len(list((BACKEND / "alembic" / "versions").glob("*.py"))) == (
-            EXPECTED_REVISION_COUNT)
+            EXPECTED_MIGRATION_COUNT)
 
         cfg = Config()
         cfg.set_main_option("script_location", str(BACKEND / "alembic"))
         sd = ScriptDirectory.from_config(cfg)
         # Head re-baselined by §45.D-15, then by GV-27's a9d3f6b21c58. Still
         # one base, one head — the property that matters.
-        assert list(sd.get_heads()) == ["b5f2a8c47d93"]
+        assert list(sd.get_heads()) == [EXPECTED_HEAD_REVISION]
         assert list(sd.get_bases()) == ["81c63dee733a"]
 
     def test_no_generic_step6_writer_change(self):

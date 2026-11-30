@@ -24,6 +24,7 @@ could otherwise agree with itself.
 
 from __future__ import annotations
 
+from tests._migrations import EXPECTED_HEAD_REVISION, EXPECTED_MIGRATION_COUNT
 import ast
 import hashlib
 import json
@@ -75,9 +76,6 @@ LOCKED = "locked_for_payroll"
 REJECTED = "rejected"
 EXPECTED_REVISION = "d3a1c8b57f92"
 EXPECTED_PARENT = "e5f8c2a91d64"
-EXPECTED_REVISION_COUNT = 95   # + 59ff7a84d696 (baseline for startup-created tables)
-#: 73 since the D-18 correction added e7c2b9d4f815, after d5f1a8c3b724, after §45.D-15's c4e9b7d2a583 (clock_session_boundary_event),
-#: an ordinary single-parent child of b7c4e0a92d51.
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -1051,13 +1049,13 @@ class TestMigration:
         from alembic.script import ScriptDirectory
 
         assert len(list((BACKEND / "alembic" / "versions").glob("*.py"))) == (
-            EXPECTED_REVISION_COUNT)
+            EXPECTED_MIGRATION_COUNT)
         cfg = Config()
         cfg.set_main_option("script_location", str(BACKEND / "alembic"))
         sd = ScriptDirectory.from_config(cfg)
         # Head re-baselined by §45.D-15: c4e9b7d2a583 is an ordinary
         # single-parent child of b7c4e0a92d51. Still one base, one head.
-        assert list(sd.get_heads()) == ["b5f2a8c47d93"]
+        assert list(sd.get_heads()) == [EXPECTED_HEAD_REVISION]
         assert list(sd.get_bases()) == ["81c63dee733a"]
 
     def test_it_creates_no_row_and_opens_no_connection(self):

@@ -24,6 +24,7 @@ notification.
 """
 from __future__ import annotations
 
+from tests._migrations import EXPECTED_HEAD_REVISION
 import ast
 import json
 import pathlib
@@ -611,10 +612,10 @@ class TestMigration:
             if down is None:
                 continue
             parents.update(down if isinstance(down, (tuple, list)) else [down])
-        # The head has moved on — the INV-4 break-evidence revision b5f2a8c47d93 — but
+        # The head has moved on, but
         # THIS revision's own place in the chain is what this test owns, and it
         # is unchanged.
-        assert sorted(r for r in graph if r not in parents) == ["b5f2a8c47d93"]
+        assert sorted(r for r in graph if r not in parents) == [EXPECTED_HEAD_REVISION]
         assert graph["d9a4c7e35f18"] == "c2e8f5b71d94"
 
     def test_it_is_additive(self):

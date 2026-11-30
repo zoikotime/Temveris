@@ -34,6 +34,7 @@ production constant would let a wrong value agree with itself.
 
 from __future__ import annotations
 
+from tests._migrations import EXPECTED_HEAD_REVISION, EXPECTED_MIGRATION_COUNT
 import ast
 import hashlib
 import inspect
@@ -86,9 +87,6 @@ MAX_MINUTES = 1440
 
 REVISION = "e5f8c2a91d64"
 ACTOR_LABEL_COLUMN = "captured_by_label"
-EXPECTED_REVISION_COUNT = 95   # + 59ff7a84d696 (baseline for startup-created tables)
-#: 73 since the D-18 correction added e7c2b9d4f815, after d5f1a8c3b724, after §45.D-15's c4e9b7d2a583 (clock_session_boundary_event),
-#: an ordinary single-parent child of b7c4e0a92d51.
 
 FORBIDDEN_DEFAULTS = (30, 0, 28800, 31500)
 
@@ -1507,7 +1505,7 @@ class TestRevision:
         from alembic.script import ScriptDirectory
 
         assert len(list((BACKEND / "alembic" / "versions").glob("*.py"))) == (
-            EXPECTED_REVISION_COUNT)
+            EXPECTED_MIGRATION_COUNT)
 
         cfg = Config()
         cfg.set_main_option("script_location", str(BACKEND / "alembic"))
@@ -1515,7 +1513,7 @@ class TestRevision:
 
         # Head re-baselined by §45.D-15: c4e9b7d2a583 is an ordinary
         # single-parent child of b7c4e0a92d51. Still one base, one head.
-        assert list(sd.get_heads()) == ["b5f2a8c47d93"], sd.get_heads()
+        assert list(sd.get_heads()) == [EXPECTED_HEAD_REVISION], sd.get_heads()
         assert list(sd.get_bases()) == ["81c63dee733a"], sd.get_bases()
 
     def test_it_adds_exactly_one_column(self):
