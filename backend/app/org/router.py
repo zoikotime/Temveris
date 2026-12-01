@@ -59,6 +59,19 @@ def _admin_user(
 # ─── ORG SETTINGS ────────────────────────────────────────────────────────────
 
 
+def _team_head(db: Session, admin: models.User, head_user_id):
+    """A team head must be a user of the admin's own organization (AT10)."""
+    if head_user_id in (None, ""):
+        return None
+    head = db.query(models.User.id).filter(
+        models.User.id == head_user_id,
+        models.User.organization_id == admin.organization_id,
+    ).first()
+    if head is None:
+        raise HTTPException(status_code=404, detail="Team head not found")
+    return head.id
+
+
 def _slugify(s: str) -> str:
     """Best-effort slug — lowercase, hyphens, alphanumerics only."""
     s = (s or "").lower().strip()
@@ -846,7 +859,7 @@ def create_team(
 
     new_team = models.Team(
         name=name,
-        head_user_id=payload.get("head_user_id"),
+        head_user_id=_team_head(db, admin, payload.get("head_user_id")),
         organization_id=admin.organization_id,
     )
     db.add(new_team)
@@ -897,7 +910,7 @@ def update_team(
     # the rename dialog omits head_user_id, and blindly defaulting to None here
     # would wipe the assigned lead on every rename.
     if "head_user_id" in payload:
-        team.head_user_id = payload.get("head_user_id")
+        team.head_user_id = _team_head(db, admin, payload.get("head_user_id"))
     db.commit()
     return {"success": True}
 
@@ -918,9 +931,10 @@ def delete_team(
     # Detach any users currently flagged as belonging to this team so we
     # don't leave them pointing at a name that no longer exists. We do not
     # delete the users themselves.
-    db.query(models.User).filter(models.User.team == team.name).update(
-        {models.User.team: None}, synchronize_session=False
-    )
+    db.query(models.User).filter(
+        models.User.organization_id == admin.organization_id,   # never another tenant's users
+        models.User.team == team.name,
+    ).update({models.User.team: None}, synchronize_session=False)
     db.delete(team)
     db.commit()
     return {"success": True}

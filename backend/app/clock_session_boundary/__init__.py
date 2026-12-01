@@ -7,10 +7,10 @@ owner-approved origins each ``clock_sessions`` boundary represents.
 
 Owner decisions this package implements:
 
-* **D15-1-B** — ``app/timesheets/time_tracking.py`` is dead, unmounted code and
-  is NOT a production writer. It gets no provenance; a repository guard
-  (``tests/test_d15_dead_writer_guard.py``) fails if anything imports or mounts
-  it. This package deliberately does not reference it.
+* **D15-1-B** — ``app/timesheets/time_tracking.py`` was dead, unmounted code and
+  NOT a production writer; Phase 7 task 1.9 deleted it. A repository guard
+  (``tests/test_d15_dead_writer_guard.py``) still fails if anything imports or
+  mounts ``app.timesheets``. This package deliberately does not reference it.
 * **D15-2-B** — both boundaries carry an origin. ``clock_in`` admits only
   ``WORKER`` and ``ADMIN_OVERRIDE``; ``clock_out`` admits all five. Enforced by
   a database CHECK, not by convention.

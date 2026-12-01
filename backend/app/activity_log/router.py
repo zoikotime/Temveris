@@ -223,11 +223,18 @@ def _make_cursor(ts: datetime, eid: str) -> str:
 # their own day, not the org-wide aggregate.
 def _resolve_user_filter(
     requested: Optional[int], caller: models.User, scope: Optional[str] = None,
+    db: Optional[Session] = None,
 ) -> Optional[int]:
     if scope == "self":
         return caller.id
     if not _is_admin(caller):
         return caller.id
+    # An admin may name any worker, but only in their own organization: the
+    # event queries filter by this id alone (AT10, task 1.9).
+    if requested is not None and db is not None and db.query(models.User.id).filter(
+            models.User.id == requested,
+            models.User.organization_id == caller.organization_id).first() is None:
+        raise HTTPException(status_code=404, detail="User not found")
     return requested  # may be None → "all users", admin-only
 
 
@@ -544,7 +551,7 @@ def get_activity_timeline(
     org: models.Organization = Depends(get_current_organization),
 ):
     start_dt, end_dt = _resolve_window(start, end)
-    effective_user = _resolve_user_filter(user_id, user, scope)
+    effective_user = _resolve_user_filter(user_id, user, scope, db)
     _shadow(db, user, "activity.log.view",        # SHADOW ONLY
             route="GET /activity-log/timeline")
     type_filter = _parse_csv(types, VALID_TYPES)
@@ -1062,7 +1069,7 @@ def get_activity_summary(
     org: models.Organization = Depends(get_current_organization),
 ):
     start_dt, end_dt = _resolve_window(start, end)
-    effective_user = _resolve_user_filter(user_id, user, scope)
+    effective_user = _resolve_user_filter(user_id, user, scope, db)
     _shadow(db, user, "time.playback.basic",      # SHADOW ONLY
             route="GET /activity-log/summary")
     app_overrides, domain_overrides = _get_overrides(db, org.id)

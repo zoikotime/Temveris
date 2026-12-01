@@ -140,7 +140,7 @@ Exit for every row: the collector, route, job and permission are removed, the se
 
 ## 6. Caller-controlled IDs and skipped tenant checks (AT10 checklist)
 
-Task 1.9 adds every further endpoint it finds.
+Task 1.9 adds every further endpoint it finds. `backend/tests/test_tenant_sweep_1_9.py` probes every GET route that takes a user or organization id (cross-tenant and same-tenant) and every platform route, computed from the app at test time.
 
 | Endpoint | Problem | Evidence | Severity | Task | Status |
 |---|---|---|---|---|---|
@@ -152,7 +152,14 @@ Task 1.9 adds every further endpoint it finds.
 | Commercial checkout | Accepts an org ID from the request body | `checkout.py:196` | med | 1.6 | done (1.6): org from the session; a body naming another org or workspace gets 403; `GET /quote/{id}` scoped too |
 | `mark-paid-stub` | Activates a subscription without payment | `checkout.py:225` | high | 1.6 | done (1.6): route removed |
 | Super-admin via tenant APIs | Standing access to customer data | `leave/router.py:3024` | high | 5.5 | open |
-| `/clock-in/{user_id}` | Caller-supplied `user_id`; dead, unmounted code | `timesheets/time_tracking.py:35`; `clock_session_boundary/__init__.py:10` | — | 1.9 | open |
+| `/clock-in/{user_id}` | Caller-supplied `user_id`; dead, unmounted code | `timesheets/time_tracking.py:35`; `clock_session_boundary/__init__.py:10` | — | 1.9 | done (1.9): `app/timesheets/` deleted |
+| `GET /api/activity-log/timeline`, `/summary` (found in 1.9) | An admin's `user_id` reached any tenant's worker | `activity_log/router.py:224-231` | high | 1.9 | done (1.9) |
+| `DELETE /org/teams/{team_id}` (found in 1.9) | Cleared `User.team` for every user with that team name in every tenant | `org/router.py:921` | high | 1.9 | done (1.9) |
+| `POST /org/teams`, `PUT /org/teams/{team_id}` (found in 1.9) | `head_user_id` from the body, any user | `org/router.py:849, 899-900` | med | 1.9 | done (1.9) |
+| `POST /payroll/configs`, `DELETE /payroll/configs/{user_id}` (found in 1.9) | Org check skipped for rows with no organization | `payroll/router.py:296, 321` | low | 1.9 | done (1.9) |
+| `POST /api/offboarding/revoke-access`, `POST /api/offboarding/cases` (found in 1.9) | A bare `worker_id` deactivated and revoked any user in any tenant | `offboarding/services.py:307-329, 730-740` | crit | 1.9 | done (1.9): worker must belong to the caller's organization |
+| `GET /api/activities`, `/api/app-history`, `/api/app-analytics` (found in 1.9) | Any member read a colleague's (or, with no `user_id`, the whole organization's) app names and window titles | `backend/main.py:1522, 1563, 1654` | high | 1.9 | done (1.9): non-admin/HR callers get only their own; the routes go in 2.1 |
+| `GET /api/productivity-insights` (found in 1.9) | Tenant-scoped, but any member reads every colleague's productivity | `backend/main.py:2091` | med | 2.2 | open (X4 removal) |
 | `PUT /employees/{emp_id}` (found in 1.5) | Any member could edit any colleague in the organization: team, name, department, `is_active` | `employees/router.py:722-756` | high | 1.5 | done (1.5): admin/HR only |
 
 ## 7. Public screenshot URLs and bucket settings

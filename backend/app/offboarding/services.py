@@ -85,6 +85,24 @@ class ServiceError(Exception):
         self.code = code
 
 
+class WorkerNotFound(ServiceError):
+    http_status = 404
+
+    def __init__(self):
+        super().__init__("worker not found", "not_found")
+
+
+def require_worker_in_tenant(db: Session, tenant_id, worker_id) -> None:
+    """A worker id from the request must be a user of the caller's organization
+    (AT10, task 1.9). An organization user's tenant is str(organization_id); a
+    non-numeric tenant (an org-less platform caller, or this module's own test
+    tenants) is not an organization and keeps its previous behaviour."""
+    tid = str(tenant_id)
+    if tid.isdigit() and db.query(User.id).filter(
+            User.id == worker_id, User.organization_id == int(tid)).first() is None:
+        raise WorkerNotFound()
+
+
 class CaseNotFound(ServiceError):
     http_status = 404
 
@@ -355,6 +373,7 @@ class IdentityService:
         safe to retry. Used by POST /revoke-access when an emergency cut-off is
         needed faster than the lifecycle can run. Returns evidence."""
         db = self.ctx.db
+        require_worker_in_tenant(db, self.ctx.tenant_id, worker_id)
         login = self._revoke_internal(db, RevocationComponent.LOGIN_ACCESS, worker_id)
         sessions = self._revoke_internal(db, RevocationComponent.ACTIVE_SESSIONS, worker_id)
         tokens = self._revoke_internal(db, RevocationComponent.REFRESH_TOKENS, worker_id)
@@ -729,6 +748,8 @@ class OffboardingService:
     # ── create / update ──────────────────────────────────────────────────────
     def create_case(self, data: CaseCreate) -> OffboardingCase:
         rbac.require(self.ctx.authz, "case.create")
+        if data.worker_id is not None:
+            require_worker_in_tenant(self.ctx.db, self.ctx.tenant_id, data.worker_id)
         repo = self.ctx.repo()
         # Enforce one active case per engagement (DB unique key is the backstop).
         if repo.active_case_for_engagement(data.engagement_id) is not None:

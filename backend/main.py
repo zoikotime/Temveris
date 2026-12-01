@@ -1524,8 +1524,13 @@ def get_activities(
     user_id: int = None,
     limit: int = 100,
     db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
     current_org: models.Organization = Depends(get_current_organization),
 ):
+    # Admin and HR may name any worker in their organization; anyone else
+    # reads only their own (AT10, task 1.9).
+    if (current_user.role or "").lower() not in ("admin", "hr"):
+        user_id = current_user.id
     # Hard cap the limit so a misconfigured caller can never blow up
     # response time / memory by asking for "all activities".
     limit = max(1, min(limit, 500))
@@ -1565,8 +1570,13 @@ def get_app_history(
     user_id: int = None,
     date: str = None,
     db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
     current_org: models.Organization = Depends(get_current_organization),
 ):
+    # Admin and HR may name any worker in their organization; anyone else
+    # reads only their own (AT10, task 1.9).
+    if (current_user.role or "").lower() not in ("admin", "hr"):
+        user_id = current_user.id
     from datetime import timedelta
 
     if date:
@@ -1656,6 +1666,7 @@ def app_analytics(
     date: str = None,
     user_id: int = None,
     db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
     current_org: models.Organization = Depends(get_current_organization),
 ):
     """
@@ -1683,6 +1694,10 @@ def app_analytics(
     Activity.idle_seconds is NEVER summed — it's a monotonically growing
     OS watchdog counter that wildly over-counts when summed.
     """
+    # Admin and HR may name any worker in their organization; anyone else
+    # reads only their own (AT10, task 1.9).
+    if (current_user.role or "").lower() not in ("admin", "hr"):
+        user_id = current_user.id
     from datetime import timedelta as td, timezone as tz
     # `func` and `case` are not imported at module scope; without these
     # inline imports the endpoint NameErrors on every call → 500.

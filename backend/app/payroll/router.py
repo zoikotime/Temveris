@@ -293,7 +293,7 @@ def upsert_config(
     target = db.query(models.User).filter(models.User.id == body.user_id).first()
     if not target:
         raise HTTPException(404, "Employee not found")
-    if target.organization_id is not None and target.organization_id != user.organization_id:
+    if target.organization_id != user.organization_id:
         raise HTTPException(404, "Employee not found")
     data = body.dict(exclude={"user_id"})
     cfg = payroll_service.upsert_config(db, body.user_id, data, organization_id=user.organization_id)
@@ -318,7 +318,7 @@ def delete_config(
 ):
     _require_admin(user)
     cfg = payroll_service.get_config(db, user_id)
-    if not cfg or (cfg.organization_id is not None and cfg.organization_id != user.organization_id):
+    if not cfg or cfg.organization_id != user.organization_id:
         raise HTTPException(404, "No payroll config found for this user")
     payroll_service.delete_config(db, user_id)
     return {"success": True}

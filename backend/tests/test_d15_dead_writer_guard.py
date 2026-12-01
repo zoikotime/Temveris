@@ -2,9 +2,10 @@
 §45.D-15 / D15-1-B — the dead sixth boundary writer stays dead.
 ===============================================================
 
-``app/timesheets/time_tracking.py`` defines a real FastAPI router
+``app/timesheets/time_tracking.py`` defined a real FastAPI router
 (``prefix="/time"``) with ``POST /clock-in/{user_id}`` and
-``POST /clock-out/{user_id}``. It writes BOTH session boundaries and records no
+``POST /clock-out/{user_id}``. Phase 7 task 1.9 deleted it; the scans below
+keep it from being re-added or mounted without a review. It writes BOTH session boundaries and records no
 provenance, and its ``_resolve_target`` lets an admin, manager, HR user or
 owner act on any user in their organization.
 
@@ -189,38 +190,13 @@ class TestNothingImportsTheDeadWriter:
         assert "D-15 compliance review" in _WHY
 
 
-class TestTheDeadWriterIsUnchanged:
-    """D15-1-B: not mounted, and equally NOT deleted and NOT modified."""
+class TestTheDeadWriterIsDeleted:
+    """Phase 7 task 1.9 (owner) supersedes D15-1-B's "not deleted": the module
+    and its caller-supplied /clock-in/{user_id} route are removed. The import
+    and mount scans above stay, so it cannot come back unnoticed."""
 
-    def test_it_still_exists(self):
-        assert DEAD_FILE.is_file(), (
-            "app/timesheets/time_tracking.py was deleted. D15-1-B ruled it "
-            "kept in place, unmounted and guarded — not removed."
-        )
-
-    def test_it_still_has_both_boundary_writers(self):
-        """If it ever loses them it stops being the risk this guards, and the
-        ruling should be revisited rather than the test quietly passing."""
-        text = DEAD_FILE.read_text(encoding="utf-8")
-        assert "clock_in_time" in text
-        assert "clock_out_time" in text
-
-    def test_d15_did_not_wire_provenance_into_it(self):
-        """It is explicitly NOT a production writer, so it must not have been
-        given provenance — that would contradict the ruling and imply it is
-        safe to mount."""
-        text = DEAD_FILE.read_text(encoding="utf-8")
-        for token in ("clock_session_boundary", "append_boundary_event",
-                      "Provenance", "actor_label"):
-            assert token not in text, (
-                f"{token} was added to the dead writer; D15-1-B assigns it no "
-                f"provenance. {_WHY}"
-            )
-
-    def test_the_package_is_still_not_importable_as_a_regular_package(self):
-        """No `__init__.py`: one more reason it cannot be reached by accident.
-        Informational — the import scans above are the real guard."""
-        assert not (APP / "timesheets" / "__init__.py").exists()
+    def test_the_package_is_gone(self):
+        assert not (APP / "timesheets").exists()
 
 
 class TestTheGuardIsNotVacuous:
