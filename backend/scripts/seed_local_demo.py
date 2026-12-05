@@ -73,28 +73,62 @@ def main() -> None:
         password = hash_password(os.getenv("SEED_DEMO_PASSWORD", DEFAULT_PASSWORD))
         tz = ZoneInfo(TZ_NAME)
 
-        org = models.Organization(name=ORG_NAME)
-        db.add(org)
-        db.flush()
-        db.add(models.OrgSettings(organization_id=org.id, company_name=ORG_NAME,
-                                  default_timezone=TZ_NAME, hr_email=f"demo.hr@{DOMAIN}"))
-
-        def user(key, name, role, team=None, designation=None):
+        def user(key, name, role, team=None, designation=None, org_id=None):
             u = models.User(
                 name=name, email=f"{key}@{DOMAIN}", password=password, role=role,
                 is_active=True, is_invited=False, is_password_set=True,
-                organization_id=org.id, team=team, department="Demo Department",
+                organization_id=org_id, team=team, department="Demo Department",
                 designation=designation or name, employment_type="full_time",
-                official_start_date=datetime.now(timezone.utc) - timedelta(days=90),
+                # Over a year back, so paid leave (eligible after 6 months) can be requested.
+                official_start_date=datetime.now(timezone.utc) - timedelta(days=400),
             )
             db.add(u)
             return u
 
+        # The organization goes through the same provisioning the super-admin
+        # console uses (settings, leave policies, commercial record), adopting
+        # the demo admin as its first admin.
+        from app.org.provisioning_service import CREATED_VIA_SUPER_ADMIN, provision_tenant
         admin = user("demo.admin", "Demo Admin", "admin")
-        hr = user("demo.hr", "Demo HR", "hr")
-        manager = user("demo.manager", "Demo Manager", "manager", team="Demo Team A")
-        finance = user("demo.finance", "Demo Finance", "payroll_finance_admin")
-        workers = [user(f"demo.worker{i}", f"Demo Worker {i}", "employee",
+        db.flush()
+        org = provision_tenant(
+            db, org_name=ORG_NAME, admin_email=admin.email, admin_name=admin.name,
+            created_via=CREATED_VIA_SUPER_ADMIN, existing_admin_user=admin,
+            country="IN", timezone_name=TZ_NAME, currency="INR", company_name=ORG_NAME,
+            seed_leave_policies=True, create_commercial_org=True, commercial_state="active",
+            extra_audit_payload={"provisioned_by": "scripts/seed_local_demo.py"},
+        ).organization
+        admin.is_invited, admin.is_password_set = False, True
+
+        # What a self-serve signup ends with: a trial subscription on the stub
+        # billing provider, and an owner whose email address is verified.
+        # Without them the entitlement resolver locks every feature.
+        import hashlib
+        from app.commercial import constants as cconst, ids as cids
+        from app.commercial.models import (
+            CommercialOrganization, CommercialSubscription, EmailVerificationToken,
+        )
+        corg = db.query(CommercialOrganization).filter_by(operational_org_id=org.id).one()
+        corg.owner_user_id = admin.id
+        now = datetime.now(timezone.utc)
+        db.add(CommercialSubscription(
+            id=cids.subscription_id(), organization_id=corg.id, plan_code="verified",
+            billing_cycle="monthly", seat_count=10, state="trial_active", trial_started_at=now,
+            trial_ends_at=now + timedelta(days=cconst.TRIAL_LENGTH_DAYS), provider="stub",
+        ))
+        db.add(EmailVerificationToken(
+            user_id=admin.id, organization_id=corg.id,
+            token_hash=hashlib.sha256(f"seed-demo-{admin.id}".encode()).hexdigest(),
+            expires_at=now + timedelta(days=1), consumed_at=now,
+        ))
+
+        def user_in_org(*a, **kw):
+            return user(*a, org_id=org.id, **kw)
+
+        hr = user_in_org("demo.hr", "Demo HR", "hr")
+        manager = user_in_org("demo.manager", "Demo Manager", "manager", team="Demo Team A")
+        finance = user_in_org("demo.finance", "Demo Finance", "payroll_finance_admin")
+        workers = [user_in_org(f"demo.worker{i}", f"Demo Worker {i}", "employee",
                         team="Demo Team A" if i <= 3 else "Demo Team B",
                         designation="Demo Analyst") for i in range(1, 6)]
         db.flush()
