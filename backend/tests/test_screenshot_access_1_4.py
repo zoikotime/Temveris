@@ -102,6 +102,25 @@ def test_own_tenant_image_is_served_privately(client, world):
     assert r.headers.get("cache-control") == "private, no-store"
 
 
+def test_local_storage_image_is_served(client, world, engine, tmp_path, monkeypatch):
+    """Local mode: the endpoint reads the file from the folder the uploader writes to."""
+    import app.tracking.router as tracking
+    from sqlalchemy.orm import sessionmaker
+    monkeypatch.setattr(tracking, "UPLOAD_DIR", str(tmp_path))
+    monkeypatch.setenv("STORAGE_BACKEND", "local")
+    oid = world["A"]["org"]
+    (tmp_path / f"org_{oid}").mkdir()
+    (tmp_path / f"org_{oid}" / "1_1.webp").write_bytes(b"RIFFlocal-image")
+    s = sessionmaker(bind=engine)()
+    owner = s.get(models.Activity, world["A"]["shot"]).user_id
+    shot = models.Activity(user_id=owner, organization_id=oid, app_name="x",
+                           timestamp=datetime.now(timezone.utc), file_path=f"/uploads/org_{oid}/1_1.webp")
+    s.add(shot); s.commit(); sid = shot.id; s.close()
+    r = client.get(f"/api/screenshots/{sid}/image", headers=world["A"]["h"])
+    assert r.status_code == 200, r.text
+    assert r.content == b"RIFFlocal-image"
+
+
 def test_other_tenant_image_is_404(client, world):
     r = client.get(f"/api/screenshots/{world['B']['shot']}/image", headers=world["A"]["h"])
     assert r.status_code == 404

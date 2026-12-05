@@ -208,13 +208,11 @@ def get_screenshot_image(
 
     # 3. LOCAL STORAGE — support org-prefixed subdirectory paths
     if act.file_path:
+        # The folder the uploader writes to (it resolved one level higher
+        # here before, so local-mode images were never found).
+        from app.tracking.router import UPLOAD_DIR
         fp = act.file_path.replace("\\", "/")
-        base = os.path.dirname(
-            os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-        )
-        uploads_root = os.path.normpath(
-            os.path.join(base, "..", "tracker-data", "uploads")
-        )
+        uploads_root = os.path.normpath(UPLOAD_DIR)
         # Use relative path to handle both /uploads/file.webp and
         # /uploads/org_1/file.webp storage layouts
         relative = fp[len("/uploads/"):] if fp.startswith("/uploads/") else os.path.basename(fp)
