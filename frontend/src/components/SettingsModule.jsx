@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 /**
  * SettingsModule.jsx — worker-facing Account → Settings page.
  *
@@ -571,7 +572,7 @@ export default function SettingsModule({ onJumpToTab, onPreferencesChange }) {
               Settings
             </h1>
             <p style={{ fontSize: 13, color: C.textSub, margin: "6px 0 0", lineHeight: 1.6, maxWidth: 720 }}>
-              Personal preferences for how Temveris looks and behaves for you. Workspace-controlled
+              Personal preferences for how {BRAND.name} looks and behaves for you. Workspace-controlled
               settings are visible but locked — your admin can change them through workspace policy.
             </p>
           </div>
@@ -636,7 +637,7 @@ export default function SettingsModule({ onJumpToTab, onPreferencesChange }) {
           {renderLock(locks.time_format, "time_format", C)}
         </Row>
         <p style={{ fontSize: 11, color: C.textLight, margin: "4px 0 0", lineHeight: 1.6 }}>
-          Temveris respects your device accessibility settings, including text size,
+          {BRAND.name} respects your device accessibility settings, including text size,
           high contrast, reduced motion, and screen reader preferences.
         </p>
       </Card>
@@ -687,7 +688,7 @@ export default function SettingsModule({ onJumpToTab, onPreferencesChange }) {
 
       {/* ── Section 3 — Workday Preferences ──────────────────────────── */}
       <Card title="Workday Preferences" icon="briefcase"
-            subtitle="These preferences change how Temveris appears for you. They don't change your schedule, breaks, or workspace rules.">
+            subtitle={`These preferences change how ${BRAND.name} appears for you. They don't change your schedule, breaks, or workspace rules.`}>
         <Row label="Default landing page"
              helper="Applied at next sign-in or new session.">
           <Select value={values.default_landing_page}
@@ -746,13 +747,13 @@ export default function SettingsModule({ onJumpToTab, onPreferencesChange }) {
                   ariaLabel="Product tips" />
         </Row>
         <Row label="Feature announcements"
-             helper="New Temveris updates and changes.">
+             helper={`New ${BRAND.name} updates and changes.`}>
           <Toggle on={values.feature_announcements_enabled}
                   onChange={(v) => patchOne("feature_announcements_enabled", v)}
                   ariaLabel="Feature announcements" />
         </Row>
         <Row label="Connected calendars"
-             helper="Temveris uses your calendar to detect when you're in a meeting, so meeting time isn't recorded as idle. You control which calendars are connected.">
+             helper={`${BRAND.name} uses your calendar to detect when you're in a meeting, so meeting time isn't recorded as idle. You control which calendars are connected.`}>
           <Button variant="secondary" icon="calendar" onClick={() => setShowCalendar(true)}>
             Manage ({calendars.length})
           </Button>
@@ -767,7 +768,7 @@ export default function SettingsModule({ onJumpToTab, onPreferencesChange }) {
             sub="Edit your name, photo, and contact details."
             onClick={() => onJumpToTab?.("profile")} />
           <CrossLink icon="bell"     label="Notifications"
-            sub="Choose how Temveris informs you."
+            sub={`Choose how ${BRAND.name} informs you.`}
             onClick={() => onJumpToTab?.("notifications")} />
           <CrossLink icon="device"   label="Connected Devices"
             sub="Manage your sessions and signed-in devices."
@@ -973,7 +974,7 @@ function CalendarPanel({ open, onClose, calendars, onConnect, onDisconnect }) {
     <Modal open={open} onClose={onClose} title="Connected calendars" size="medium"
       footer={<Button variant="secondary" onClick={onClose}>Close</Button>}>
       <p style={{ fontSize: 13, color: C.textSub, margin: "0 0 16px", lineHeight: 1.6 }}>
-        Temveris uses your connected calendar only to detect when you're in a meeting, so
+        {BRAND.name} uses your connected calendar only to detect when you're in a meeting, so
         meeting time isn't recorded as idle or unexplained. You can disconnect any calendar
         at any time.
       </p>

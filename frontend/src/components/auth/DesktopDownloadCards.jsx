@@ -1,3 +1,4 @@
+import { BRAND } from "../../brand";
 /**
  * Per-OS desktop app download cards.
  *
@@ -122,7 +123,7 @@ export default function DesktopDownloadCards({ className = "" }) {
               <Link
                 key={key}
                 to={p.guidePath}
-                aria-label={`Temveris for ${label} — download and install guide`}
+                aria-label={`${BRAND.name} for ${label} — download and install guide`}
                 className={cardClass}
               >
                 {inner}
@@ -143,7 +144,7 @@ export default function DesktopDownloadCards({ className = "" }) {
                 // download rather than a navigation.
                 download
                 rel="noopener"
-                aria-label={`Download Temveris for ${label}`}
+                aria-label={`Download ${BRAND.name} for ${label}`}
                 className={cardClass}
               >
                 {inner}

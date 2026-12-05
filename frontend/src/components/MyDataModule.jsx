@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 /**
  * MyDataModule.jsx — worker-facing "My Data" module.
  *
@@ -446,8 +447,8 @@ const ModuleHeader = ({ activePane, policyMeta, onViewPolicy }) => {
           {PANE_LABELS[activePane] || "My Data"}
         </h1>
         <p style={{ fontSize: 13, color: C.textSub, margin: "6px 0 0", lineHeight: 1.6, maxWidth: 720 }}>
-          Everything Temveris records about your work — what it is, who has seen it,
-          and what you can do about it. What Temveris captures depends on your
+          Everything {BRAND.name} records about your work — what it is, who has seen it,
+          and what you can do about it. What {BRAND.name} captures depends on your
           workspace's configured policy.
         </p>
       </div>
@@ -1184,7 +1185,7 @@ const DataExportPane = ({ history, loading, onRequest, onRequestDSAR, onRequestD
     <>
       <Card
         title="Standard export"
-        subtitle="Download a complete record of the data Temveris holds about you. Other workers' data and workspace aggregates are excluded by design."
+        subtitle={`Download a complete record of the data ${BRAND.name} holds about you. Other workers' data and workspace aggregates are excluded by design.`}
         icon="download"
       >
         <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1.4fr)", gap: 28 }}>

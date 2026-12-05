@@ -1,3 +1,4 @@
+import { BRAND } from "../../brand";
 import { useCallback, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useStore } from "../store/useStore";
@@ -18,7 +19,11 @@ import Composer from "../components/chat/Composer";
 import MailResponse from "../components/chat/MailResponse";
 
 const WELCOME_TEXT =
-  "Hi there! I'm Kairos, your Temveris assistant.\n\nI'm here to help with clock-in/out, activity, leave, pay, privacy, and anything else about Temveris.\n\nWhat can I help you with today?";
+  `Hi there! I'm Kairos, your ${BRAND.name} assistant.
+
+I'm here to help with clock-in/out, activity, leave, pay, privacy, and anything else about ${BRAND.name}.
+
+What can I help you with today?`;
 
 function createWelcomeMessage(text = WELCOME_TEXT) {
   return {
@@ -177,7 +182,9 @@ export default function ChatPage({ onEditDetails }) {
           case "UNAUTHORIZED":
             toastMsg = "Your session expired. Please sign in again.";
             bubbleText =
-              "Your Temveris session has expired.\n\nSign in again and reopen Kairos to continue the chat.";
+              `Your ${BRAND.name} session has expired.
+
+Sign in again and reopen Kairos to continue the chat.`;
             suggestions = ["Try again"];
             break;
           case "FORBIDDEN":
@@ -203,7 +210,7 @@ export default function ChatPage({ onEditDetails }) {
             break;
           default:
             toastMsg = `Kairos error (${info.status || "network"}).`;
-            bubbleText = `Something went wrong while processing your message.\n\nIf this keeps happening, contact support:\nEmail: support@temveris.example`;
+            bubbleText = `Something went wrong while processing your message.\n\nIf this keeps happening, contact support:\nEmail: ${BRAND.supportEmail}`;
         }
 
         toast.error(toastMsg);

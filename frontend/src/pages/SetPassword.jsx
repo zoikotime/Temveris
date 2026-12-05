@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, User, Mail, CheckCircle, AlertCircle } from "lucide-react";
@@ -160,7 +161,7 @@ export default function SetPassword() {
         <p className="mx-auto max-w-[46ch] text-[15px] text-slate-500 leading-relaxed">
           {inElectron
             ? "Your account is ready. Redirecting you to the dashboard shortly…"
-            : "Your account is ready. Continue in the Temveris Desktop App to start tracking."}
+            : `Your account is ready. Continue in the ${BRAND.name} Desktop App to start tracking.`}
         </p>
 
         <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-7 text-left mt-6">
@@ -169,7 +170,7 @@ export default function SetPassword() {
           </p>
           <p className="text-sm text-slate-500 mb-5 leading-relaxed">
             {inElectron
-              ? "Download the Temveris app to start tracking your work automatically. It runs silently in the background."
+              ? `Download the ${BRAND.name} app to start tracking your work automatically. It runs silently in the background.`
               : "Pick the installer for your operating system, then sign in with the email and password you just set."}
           </p>
 
@@ -335,7 +336,7 @@ export default function SetPassword() {
             className="mt-0.5 w-4 h-4 rounded accent-brand-green cursor-pointer"
           />
           <span className="leading-snug">
-            I agree to Temveris's{" "}
+            I agree to {BRAND.name}'s{" "}
             <a href="/terms" target="_blank" rel="noopener" className="font-semibold text-brand-blue hover:underline underline-offset-2">
               Terms of Service
             </a>

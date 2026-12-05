@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 import React, {
   useState,
   useEffect,
@@ -9,8 +10,8 @@ import React, {
 } from "react";
 import { getOrgTimeZone } from "../lib/orgTime";
 import { useNavigate } from "react-router-dom";
-import TemverisLogo from "../assets/Temveris_Logo_PNG.png";
-import TemverisLogoWhite from "../assets/Temveris_Logo_White.svg";
+const TemverisLogo = BRAND.wordmark;
+const TemverisLogoWhite = BRAND.wordmarkWhite;
 import { useWorkspace } from "../context/WorkspaceContext";
 import EarlyClockOutModal, {
   EARLY_CLOCK_OUT_ENABLED,
@@ -65,7 +66,7 @@ const DailySummaryView = lazy(
 // backend/app/attendance_desktop_policy.py — the server sends its own copy of
 // the text, so this is only the fallback when a response has no message.
 const DESKTOP_APP_CLOCK_IN_MSG =
-  "Please clock in using the Temveris Desktop App.";
+  `Please clock in using the ${BRAND.name} Desktop App.`;
 
 const TabFallback = () => (
   <div style={{ padding: 24, color: "#11496A", fontSize: 13, fontWeight: 600 }}>
@@ -5434,7 +5435,7 @@ export default function EmployeeDashboard() {
                         }}
                       >
                         {T.screenshotsInstructions ||
-                          "Clock in and ensure the Temveris desktop app is running. Screenshots are captured automatically at your configured interval."}
+                          `Clock in and ensure the ${BRAND.name} desktop app is running. Screenshots are captured automatically at your configured interval.`}
                       </p>
                     </div>
                   )}

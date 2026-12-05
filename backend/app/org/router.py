@@ -3,6 +3,7 @@ Organization settings + Team management router.
 Handles: workspace profile (identity, operating context, owner,
 linked-config status), logo, teams CRUD.
 """
+from app.brand import BRAND_NAME
 
 import json
 import os, re, shutil
@@ -139,7 +140,7 @@ def _row_or_create(db: Session, organization_id: Optional[int]) -> models.OrgSet
         q = q.filter(models.OrgSettings.organization_id == organization_id)
     row = q.first()
     if row is None:
-        row = models.OrgSettings(company_name="Temveris", organization_id=organization_id)
+        row = models.OrgSettings(company_name=f"{BRAND_NAME}", organization_id=organization_id)
         db.add(row)
         db.flush()
     return row
@@ -196,7 +197,7 @@ def get_org_settings(
         # always has something to render. We don't write the row from a
         # GET (idempotent reads only); the first PUT will create it.
         return {
-            "company_name":         "Temveris",
+            "company_name":         f"{BRAND_NAME}",
             "slug":                 None,
             "internal_description": None,
             "logo_path":            None,
@@ -663,7 +664,7 @@ def linked_status(
     branding_active = bool(
         settings and (
             settings.logo_url
-            or (settings.company_name and settings.company_name != "Temveris")
+            or (settings.company_name and settings.company_name != f"{BRAND_NAME}")
         )
     )
 

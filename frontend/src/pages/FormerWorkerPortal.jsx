@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 /**
  * Former Worker Portal — isolated UI for the §1 portal.
  *
@@ -40,7 +41,7 @@ function PortalShell({ children, onSignOut }) {
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
           <div className="flex items-center gap-2">
             <ShieldCheck className="text-slate-700" size={20} aria-hidden="true" />
-            <span className="text-sm font-semibold text-slate-900">Temveris — Former Worker Portal</span>
+            <span className="text-sm font-semibold text-slate-900">{BRAND.name} — Former Worker Portal</span>
           </div>
           {onSignOut && (
             <button

@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 /**
  * HelpModule.jsx — worker-facing Help page.
  *
@@ -351,7 +352,7 @@ const ARTICLES = [
     title: "How to start your first work session",
     snippet: "Open the dashboard, choose a task, and click Clock In. Your status changes to Working and tracking begins.",
     read_min: 2, last_reviewed: "2026-04-12",
-    body: "When you start your first session, Temveris needs to know what you're working on. From the Today page, click Clock In and pick a task. Your sidebar status changes to Working and the timer starts. You can clock out at any time from the same button.",
+    body: `When you start your first session, ${BRAND.name} needs to know what you're working on. From the Today page, click Clock In and pick a task. Your sidebar status changes to Working and the timer starts. You can clock out at any time from the same button.`,
     related_action: { label: "Open Today", tab: "my-work" },
   },
   {
@@ -415,7 +416,7 @@ const ARTICLES = [
   },
   {
     slug: "whats-recorded", category: "data_privacy",
-    title: "What Temveris records about your work",
+    title: `What ${BRAND.name} records about your work`,
     snippet: "Your workspace decides what's captured: time, app usage, screenshots, location, keyboard, and mouse activity.",
     read_min: 4, last_reviewed: "2026-04-12",
     body: "Capture is workspace-controlled, not platform-controlled. Open My Data → What's Recorded to see exactly what's on for your account: time tracking, app/website usage, screenshots, location (if applicable), keyboard activity (presence only — never content), and mouse activity (presence only).",
@@ -448,10 +449,10 @@ const ARTICLES = [
   },
   {
     slug: "secure-account", category: "data_privacy",
-    title: "Securing your Temveris account",
+    title: `Securing your ${BRAND.name} account`,
     snippet: "Use a unique password, enable MFA, review your active sessions, and check sign-in alerts.",
     read_min: 4, last_reviewed: "2026-04-16",
-    body: "From Account → Profile → Security: change your password (this signs you out everywhere else), review active sessions and revoke any you don't recognize, and watch for new-device sign-in alerts. If a sign-in wasn't you, change your password immediately and contact Temveris support.",
+    body: `From Account → Profile → Security: change your password (this signs you out everywhere else), review active sessions and revoke any you don't recognize, and watch for new-device sign-in alerts. If a sign-in wasn't you, change your password immediately and contact ${BRAND.name} support.`,
     related_action: { label: "Open Profile", tab: "profile" },
   },
   {
@@ -465,7 +466,7 @@ const ARTICLES = [
 
 const TICKET_TOPICS = [
   { value: "clock_issue",   label: "Clock-in or clock-out issue",
-    routesTo: "Temveris Support · Workspace admin (if policy)", sla: "1 business day" },
+    routesTo: `${BRAND.name} Support · Workspace admin (if policy)`, sla: "1 business day" },
   { value: "schedule",      label: "Schedule question",
     routesTo: "Your direct manager", sla: "1 business day" },
   { value: "time_off",      label: "Time-off question",
@@ -475,9 +476,9 @@ const TICKET_TOPICS = [
   { value: "privacy",       label: "Privacy or data question",
     routesTo: "Workspace data contact", sla: "3 business days", sensitiveOptional: true },
   { value: "technical",     label: "Technical issue",
-    routesTo: "Temveris Support", sla: "1 business day", needsDiagnostics: true },
+    routesTo: `${BRAND.name} Support`, sla: "1 business day", needsDiagnostics: true },
   { value: "account",       label: "Account access issue",
-    routesTo: "Temveris Support", sla: "1 business day" },
+    routesTo: `${BRAND.name} Support`, sla: "1 business day" },
   { value: "grievance",     label: "Grievance / harassment / discrimination",
     routesTo: "Designated grievance contact", sla: "Confidential — workspace SLA",
     forceSensitive: true },
@@ -789,7 +790,7 @@ function KairosPanel() {
 
   return (
     <Card icon="bot" title="Kairos"
-          subtitle="Ask anything about Temveris, your schedule, your data, or your account. Kairos can explain how things work — for decisions only your manager or HR can make, it'll route you to the right person.">
+          subtitle={`Ask anything about ${BRAND.name}, your schedule, your data, or your account. Kairos can explain how things work — for decisions only your manager or HR can make, it'll route you to the right person.`}>
       <div style={{
         display: "flex", gap: 8, alignItems: "stretch", flexWrap: "wrap",
         padding: "8px 0",

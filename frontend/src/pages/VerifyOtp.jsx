@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 /**
  * VerifyOtp — OTP flow, step 2 of 3.
  *
@@ -36,7 +37,7 @@ const fmtMs = (s) => {
   return `${m}:${r}`;
 };
 
-const SUPPORT_EMAIL = "support@temveris.example";
+const SUPPORT_EMAIL = `${BRAND.supportEmail}`;
 
 function VerifyOtp() {
   const navigate = useNavigate();

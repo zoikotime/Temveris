@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 /**
  * ElectronDashboard — the slim, locked-down view rendered inside the
  * Temveris desktop (Electron) shell.
@@ -43,8 +44,8 @@ import {
   Download,
   Loader2,
 } from "lucide-react";
-import logo from "../assets/Temveris_Logo_PNG.png";
-import logoWhite from "../assets/Temveris_Logo_White.svg";
+const logo = BRAND.wordmark;
+const logoWhite = BRAND.wordmarkWhite;
 import { API_BASE, WS_URL, PUBLIC_ORIGIN, fetchWithRetry } from "../config";
 import EarlyClockOutModal, {
   EARLY_CLOCK_OUT_ENABLED,
@@ -2809,7 +2810,7 @@ export default function ElectronDashboard() {
                   🚀
                 </span>
                 <div className="zte-update-title">
-                  Temveris Desktop Update Available
+                  {BRAND.name} Desktop Update Available
                 </div>
               </div>
               <div className="zte-update-body">
@@ -2889,7 +2890,7 @@ export default function ElectronDashboard() {
                   />
                 </div>
                 <div className="zte-update-foot">
-                  Keep Temveris open — the download is streaming inside the
+                  Keep {BRAND.name} open — the download is streaming inside the
                   app.
                 </div>
               </div>
@@ -2918,7 +2919,7 @@ export default function ElectronDashboard() {
                   is staged.
                 </div>
                 <div className="zte-update-foot">
-                  Temveris will close, install the update, and reopen
+                  {BRAND.name} will close, install the update, and reopen
                   automatically.
                 </div>
               </div>
@@ -2956,7 +2957,7 @@ export default function ElectronDashboard() {
               </div>
               <div className="zte-update-body">
                 <div className="zte-update-foot">
-                  Temveris will restart automatically.
+                  {BRAND.name} will restart automatically.
                 </div>
               </div>
             </>
@@ -3266,7 +3267,7 @@ export default function ElectronDashboard() {
                     </p>
                     <p className="zte-modal-sub">
                       Your message goes straight to{" "}
-                      <strong>support@temveris.example</strong>. They'll reply to
+                      <strong>{BRAND.supportEmail}</strong>. They'll reply to
                       your work email.
                     </p>
                   </div>
@@ -3636,7 +3637,7 @@ export default function ElectronDashboard() {
 
       {/* ── Brand caption strip — anchored to the very bottom ─────────── */}
       <div className="zte-brand-strip" aria-hidden="true">
-        <span className="zte-brand-strip-name">Temveris</span>
+        <span className="zte-brand-strip-name">{BRAND.name}</span>
         <span className="zte-brand-strip-dot" />
         <span className="zte-brand-strip-tag">
           Workforce Truth • Financial Control

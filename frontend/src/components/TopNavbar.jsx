@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 /**
  * Temveris — Reusable Top Navbar
  * ===============================
@@ -25,7 +26,7 @@ import { useTheme } from "../context/ThemeContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useAuth } from "../context/AuthContext";
 import { useWorkspace } from "../context/WorkspaceContext";
-import TemverisIcon from "../assets/Temveris_Icon_PNG.png";
+const TemverisIcon = BRAND.icon;
 
 const initials = (name) =>
   (name || "").split(" ").map(w => w[0]).join("").toUpperCase().slice(0, 2) || "U";
@@ -234,7 +235,7 @@ export default function TopNavbar({
                     // No org-uploaded logo → show the official Temveris brand
                     // icon instead of a bare initial (per HR bug #4).
                     <div style={{ width: 32, height: 32, borderRadius: 6, background: C.brandBg, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, padding: 3, boxSizing: "border-box" }}>
-                      <img src={TemverisIcon} alt="Temveris" style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", display: "block" }} />
+                      <img src={TemverisIcon} alt={`${BRAND.name}`} style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", display: "block" }} />
                     </div>
                   )}
                   <span style={{ fontSize: 13, fontWeight: 600, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1 }}>

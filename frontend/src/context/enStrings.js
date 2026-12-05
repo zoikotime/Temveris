@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 // English UI string dictionary — extracted from LanguageContext.jsx (H6) so it
 // can be lazy-loaded out of the entry chunk via dynamic import().
 export const EN_STRINGS = {
@@ -61,9 +62,9 @@ export const EN_STRINGS = {
   departmentsTeams: "Departments & Teams",
   workersUsers: "Workers & Users",
   workspace: "Workspace", unnamedWorkspace: "Unnamed workspace",
-  workspaceProfileSubtitle: "Company identity and operating context for Temveris.",
+  workspaceProfileSubtitle: `Company identity and operating context for ${BRAND.name}.`,
   editProfile: "Edit Profile", editWorkspaceProfile: "Edit Workspace Profile",
-  editWorkspaceProfileSubtitle: "Update the company display name shown across Temveris.",
+  editWorkspaceProfileSubtitle: `Update the company display name shown across ${BRAND.name}.`,
   companyDisplayName: "Company display name",
   companyDisplayNameHint: "Shown across admin reports, worker-facing surfaces, and the workspace switcher.",
   workspaceLogo: "Workspace logo",
@@ -102,7 +103,7 @@ export const EN_STRINGS = {
   addTeamHint: "Create working groups within a department, such as Platform Team, QA Team, or London Support Team.",
   // Workspace Settings microcopy (spec §4.1 — used as sidebar tooltip / page subtitle)
   workspaceSettingsMicrocopy: "Configure your company workspace, departments, workers, permissions, policies, billing, security, and compliance settings.",
-  workspaceProfileEmptyCopy: "Set the company identity and workspace defaults that Temveris uses across reports, permissions, billing links, country profiles, and worker setup.",
+  workspaceProfileEmptyCopy: `Set the company identity and workspace defaults that ${BRAND.name} uses across reports, permissions, billing links, country profiles, and worker setup.`,
   workersUsersEmptyHelp: "Add workers, contractors, employees, administrators, and other users who need access to this workspace.",
   // Edit Worker modal: Employee ID + Scheduled Clock-In banner
   employeeId: "Employee ID",
@@ -347,8 +348,8 @@ export const EN_STRINGS = {
   copyCredentials: "Copy Credentials", credentialsCopied: "Copied to clipboard",
   showPw: "Show", hidePw: "Hide", roleLabel: "Role",
   // Post-signup confirmation page
-  accountCreated: "Account Created", accountCreatedContinueInApp: "Your account is ready. Please continue in the Temveris Desktop App to start tracking.",
-  downloadDesktopApp: "Download Temveris Desktop App", alreadyHaveTheApp: "Already have the app? Open it and sign in with your email and password.",
+  accountCreated: "Account Created", accountCreatedContinueInApp: `Your account is ready. Please continue in the ${BRAND.name} Desktop App to start tracking.`,
+  downloadDesktopApp: `Download ${BRAND.name} Desktop App`, alreadyHaveTheApp: "Already have the app? Open it and sign in with your email and password.",
   teamHead: "Team Head", adminRole: "Admin", temporary: "Temporary", casual: "Casual",
   fieldType: "Field", factory: "Factory", performanceAnalytics: "Performance Analytics",
   liveBadge: "LIVE", activeToday: "Active Today", activityCount: "Activity count",
@@ -428,11 +429,11 @@ export const EN_STRINGS = {
   newest: "Newest",
   oldest: "Oldest",
   noScreenshotsForDate: "No screenshots for this date",
-  screenshotsInstructions: "Clock in and ensure the Temveris desktop app is running. Screenshots are captured automatically at your configured interval.",
+  screenshotsInstructions: `Clock in and ensure the ${BRAND.name} desktop app is running. Screenshots are captured automatically at your configured interval.`,
   // Dashboard — timeline
   activityTimeline: "Activity Timeline",
   // AdminDashboard — browser activity
-  browserExtensionNote: "Install the Temveris browser extension to capture URLs and tab titles.",
+  browserExtensionNote: `Install the ${BRAND.name} browser extension to capture URLs and tab titles.`,
   todaysClockSummary: "Today's Clock Summary",
   workedFor: "Worked for",
   sevenDayActivity: "7-Day Activity",
@@ -751,7 +752,7 @@ export const EN_STRINGS = {
   logoUploaded: "Logo uploaded!",
   logoRemoved: "Logo removed",
   companyNamePlaceholder: "Your company name",
-  logoUploadDescription: "You can replace the Temveris logo by uploading your company logo.",
+  logoUploadDescription: `You can replace the ${BRAND.name} logo by uploading your company logo.`,
   removeLogo: "Remove logo",
   logoFormatHelp: "Company logo should be in jpg or png format.",
   // SettingsPage — risk alerts
@@ -983,20 +984,20 @@ export const EN_STRINGS = {
 
   // Payment
   billingPaymentTitle: "Payment Methods",
-  billingPaymentSubtitle: "Cards on file are tokenized via Stripe. Temveris never stores raw card numbers.",
+  billingPaymentSubtitle: `Cards on file are tokenized via Stripe. ${BRAND.name} never stores raw card numbers.`,
   billingAddCard: "Add card",
   billingNoPaymentDesc: "No payment methods yet. Add a card so we can charge your renewal automatically.",
   billingDefault: "Default",
   billingExpires: "Expires",
   billingRemove: "Remove",
-  billingPaymentSecurity: "All card details are tokenized through Stripe. Temveris stores token references only.",
+  billingPaymentSecurity: `All card details are tokenized through Stripe. ${BRAND.name} stores token references only.`,
   billingPaymentSaved: "Payment method updated",
   billingPaymentFailed: "Couldn't save payment method",
   billingPaymentConfirmDelete: "Remove this payment method?",
   billingPaymentRemoved: "Payment method removed",
   billingPaymentDeleteFailed: "Couldn't remove payment method",
   billingAddPaymentTitle: "Add a payment method",
-  billingAddPaymentSubtitle: "Temveris stores token references only — never raw card numbers. In production, this opens a Stripe-hosted setup session.",
+  billingAddPaymentSubtitle: `${BRAND.name} stores token references only — never raw card numbers. In production, this opens a Stripe-hosted setup session.`,
   billingCardholder: "Cardholder name",
   billingCardBrand: "Card brand",
   billingLast4: "Last 4 digits",
@@ -1338,7 +1339,7 @@ export const EN_STRINGS = {
   showLess: "Show less",
   showingAttendanceForDate: "showing attendance data for this date",
   showingDataFor: "Showing data for",
-  slugHint: "Lowercase letters, numbers, and single hyphens. Must be unique across Temveris.",
+  slugHint: `Lowercase letters, numbers, and single hyphens. Must be unique across ${BRAND.name}.`,
   startBreakHint: "Pick the break type so we can warn you if it runs over ({short}m for a break, {lunch}m for lunch).",
   startBreakTitle: "Start a Break",
   startDateHint: "Used to calculate when this worker becomes eligible for paid leave.",
@@ -1702,7 +1703,7 @@ export const EN_STRINGS = {
   profileNoActiveSessions: "No active sessions tracked yet. Sign in from a fresh device to populate this list.",
   profileThisDevice: "THIS DEVICE",
   profileNotificationPreferences: "Notification Preferences",
-  profileNotifIntro: "Choose which alerts Temveris sends you. Changes save automatically.",
+  profileNotifIntro: `Choose which alerts ${BRAND.name} sends you. Changes save automatically.`,
   profileNotifScheduleEmail: "Schedule emails",
   profileNotifSchedulePush: "Schedule push alerts",
   profileNotifActivitySummary: "Daily activity summary",

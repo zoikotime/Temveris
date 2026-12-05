@@ -34,6 +34,7 @@ path; for now it returns a static "not deployed" response.
 """
 
 from __future__ import annotations
+from app.brand import BRAND_NAME
 
 from datetime import datetime, timezone, timedelta, timezone
 from typing import Optional, Dict, Any, List
@@ -58,13 +59,13 @@ router = APIRouter(prefix="/worker/help", tags=["Worker Help"])
 # CONSTANTS
 # ─────────────────────────────────────────────────────────────────────────────
 TOPIC_ROUTING = {
-    "clock_issue": ("Temveris Support",            "1 business day", False, False),
+    "clock_issue": (f"{BRAND_NAME} Support",            "1 business day", False, False),
     "schedule":    ("Your direct manager",          "1 business day", False, False),
     "time_off":    ("Your manager / HR",            "1 business day", False, False),
     "pay":         ("Workspace payroll contact",    "2 business days", False, False),
     "privacy":     ("Workspace data contact",       "3 business days", False, False),
-    "technical":   ("Temveris Support",            "1 business day", True,  False),
-    "account":     ("Temveris Support",            "1 business day", False, False),
+    "technical":   (f"{BRAND_NAME} Support",            "1 business day", True,  False),
+    "account":     (f"{BRAND_NAME} Support",            "1 business day", False, False),
     "grievance":   ("Designated grievance contact", "Confidential — workspace SLA",
                                                      False, True),
     "other":       ("General support queue",        "2 business days", False, False),

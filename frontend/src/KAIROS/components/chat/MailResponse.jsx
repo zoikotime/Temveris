@@ -1,3 +1,4 @@
+import { BRAND } from "../../../brand";
 import { useEffect, useState } from "react";
 import { useStore } from "../../store/useStore";
 import toast from "react-hot-toast";
@@ -51,7 +52,7 @@ export default function MailResponse({ theme, onClose }) {
 
   const [subject, setSubject] = useState(fallbackIssue);
   const [body, setBody] = useState("");
-  const toEmail = "support@temveris.example";
+  const toEmail = `${BRAND.supportEmail}`;
 
   useEffect(() => {
     let active = true;
@@ -217,7 +218,7 @@ export default function MailResponse({ theme, onClose }) {
 <div style="font-family:Arial;background:#f5f5f5;padding:20px;">
   <div style="max-width:600px;margin:auto;background:#ffffff;border-radius:10px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,0.1);">
     <div style="background:#16a34a;color:#fff;padding:14px;font-weight:bold;">
-      Temveris Support Request
+      ${BRAND.name} Support Request
     </div>
     <div style="padding:15px;">
       <p><b>User:</b> ${localName}</p>

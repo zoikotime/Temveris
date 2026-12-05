@@ -6,6 +6,7 @@ provides shared helpers used by the billing router.
 """
 
 from __future__ import annotations
+from app.brand import BRAND_NAME
 
 import logging
 from datetime import datetime, timezone, timedelta, timezone
@@ -68,7 +69,7 @@ BILLING_TYPE_INTERNAL = "internal"
 BILLING_TYPE_CUSTOMER = "customer"
 
 INTERNAL_TENANT_DETAIL = (
-    "This organization is an internal Temveris tenant and is not billed. "
+    f"This organization is an internal {BRAND_NAME} tenant and is not billed. "
     "No payment method, subscription or plan purchase applies to it."
 )
 
@@ -633,7 +634,7 @@ def seed_demo_invoices_if_empty(db: Session, sub: models.BillingSubscription) ->
     """
     raise RuntimeError(
         "seed_demo_invoices_if_empty is retired: invoices are mirrored from Stripe "
-        "(see app/billing/invoices.sync_org_invoices). Temveris must never fabricate "
+        f"(see app/billing/invoices.sync_org_invoices). {BRAND_NAME} must never fabricate "
         "an invoice."
     )
 

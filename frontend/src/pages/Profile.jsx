@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 /**
  * Profile.jsx — fully dynamic employee Profile module.
  *
@@ -787,7 +788,7 @@ export function ProfileContent({ embedded = false, maxWidth = 980, userId = null
   const topApps    = productivity?.top_apps || [];
   const progressPct = Math.round(((today?.progress) ?? 0) * 100);
 
-  const orgName = profile?.organization?.name || "Temveris";
+  const orgName = profile?.organization?.name || `${BRAND.name}`;
   const roleLabel = useMemo(() => {
     const r = profile?.role || role || "employee";
     return r ? r.charAt(0).toUpperCase() + r.slice(1) : (T.profileRoleEmployee || "Employee");
@@ -1255,7 +1256,7 @@ export function ProfileContent({ embedded = false, maxWidth = 980, userId = null
   const notificationsPane = (
     <Card title={T.profileNotificationPreferences || "Notification Preferences"} icon="bell">
       <p style={{ fontSize: 13, color: C.textSub, margin: 0 }}>
-        {T.profileNotifIntro || "Choose which alerts Temveris sends you. Changes save automatically."}
+        {T.profileNotifIntro || `Choose which alerts ${BRAND.name} sends you. Changes save automatically.`}
       </p>
       <div style={{ marginTop: 8 }}>
         {notifRow("schedule_email",   T.profileNotifScheduleEmail || "Schedule emails",       T.profileNotifScheduleEmailSub || "Email summary of your upcoming shifts and meetings.")}

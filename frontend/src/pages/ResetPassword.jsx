@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 /**
  * ResetPassword — OTP flow, step 3 of 3.
  *
@@ -105,7 +106,7 @@ function ResetPassword() {
           Reset your password
         </h1>
         <p className="mt-2 text-sm text-slate-500 leading-relaxed">
-          Create a new password for your Temveris account.
+          Create a new password for your {BRAND.name} account.
         </p>
         {email && (
           <p className="mt-1.5 text-xs text-slate-400">

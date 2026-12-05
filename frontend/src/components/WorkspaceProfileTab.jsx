@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 /**
  * WorkspaceProfileTab — first surface inside Workspace Settings.
  *
@@ -1137,7 +1138,7 @@ export default function WorkspaceProfileTab({ isAdmin, showToast, setSubTab }) {
                        background: C.surface, color: C.text, outline: "none",
                        boxSizing: "border-box", marginBottom: 4 }} />
             <p style={{ margin: "0 0 14px", fontSize: 11, color: C.textLight, lineHeight: 1.5 }}>
-              {T.slugHint || "Lowercase letters, numbers, and single hyphens. Must be unique across Temveris."}
+              {T.slugHint || `Lowercase letters, numbers, and single hyphens. Must be unique across ${BRAND.name}.`}
             </p>
 
             <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: C.text, marginBottom: 5 }}>

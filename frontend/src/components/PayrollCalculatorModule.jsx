@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 /**
  * PayrollCalculatorModule.jsx — admin-facing Payroll Calculator.
  *
@@ -1443,7 +1444,7 @@ const EmployeeCalcDrawer = ({ open, employee, run, onClose, currency, onAddAdjus
             Source evidence
           </p>
           <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: C.textSub, lineHeight: 1.7 }}>
-            <li>Time records: {Math.round(reg + ot + pto)} hours from Temveris sessions</li>
+            <li>Time records: {Math.round(reg + ot + pto)} hours from {BRAND.name} sessions</li>
             <li>Approvals: {e.approvals_count || "auto-approved per policy"}</li>
             <li>Disputes: {e.disputes_open ? `${e.disputes_open} open` : "none"}</li>
             <li>Manager confirmation: {e.manager_confirmed ? "yes" : "not required"}</li>

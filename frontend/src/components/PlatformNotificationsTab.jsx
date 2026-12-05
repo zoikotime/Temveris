@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 /**
  * PlatformNotificationsTab.jsx — admin-facing org-wide notification configuration.
  *
@@ -564,7 +565,7 @@ export default function PlatformNotificationsTab({ isAdmin, showToast }) {
               Notifications
             </h1>
             <p style={{ fontSize: 13, color: C.textSub, margin: "6px 0 0", lineHeight: 1.6, maxWidth: 720 }}>
-              Choose what Temveris tells you about — and when.
+              Choose what {BRAND.name} tells you about — and when.
             </p>
           </div>
           <div style={{ display: "flex", gap: 8, flexShrink: 0, flexWrap: "wrap" }}>

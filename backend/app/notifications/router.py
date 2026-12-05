@@ -39,6 +39,7 @@ notification as a no-op, regardless of what the client sent.
 """
 
 from __future__ import annotations
+from app.brand import BRAND_NAME
 
 import re
 from datetime import datetime, timezone, timedelta, timezone
@@ -797,12 +798,12 @@ def _unsub_page(title: str, message: str, ok: bool = True) -> str:
     accent = "#059669" if ok else "#DC2626"
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title} — Temveris</title></head>
+<title>{title} — {BRAND_NAME}</title></head>
 <body style="margin:0;background:#F1F5F9;font-family:'Segoe UI',Helvetica,Arial,sans-serif;">
   <div style="max-width:520px;margin:64px auto;background:#fff;border-radius:16px;padding:40px;text-align:center;">
     <h1 style="color:#0F172A;font-size:22px;margin:0 0 12px;">{title}</h1>
     <p style="color:#475569;font-size:15px;line-height:1.6;margin:0;">{message}</p>
-    <p style="color:{accent};font-size:13px;margin-top:20px;">This affects Temveris marketing email only. Essential account, security, attendance, approval, and billing communications are always delivered.</p>
+    <p style="color:{accent};font-size:13px;margin-top:20px;">This affects {BRAND_NAME} marketing email only. Essential account, security, attendance, approval, and billing communications are always delivered.</p>
   </div>
 </body></html>"""
 
@@ -837,7 +838,7 @@ def unsubscribe_landing(
     return HTMLResponse(
         _unsub_page(
             "You're unsubscribed",
-            f"<strong>{email.strip().lower()}</strong> will no longer receive Temveris marketing email.",
+            f"<strong>{email.strip().lower()}</strong> will no longer receive {BRAND_NAME} marketing email.",
             ok=True,
         )
     )

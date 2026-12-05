@@ -9,6 +9,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import relationship
 from database.database import Base
+from app.brand import BRAND_NAME
 from datetime import datetime
 import enum
 
@@ -1793,7 +1794,7 @@ class OrgSettings(Base):
 
     id              = Column(Integer, primary_key=True, index=True)
     organization_id = Column(Integer, ForeignKey("organizations.id", ondelete="SET NULL"), nullable=True, index=True)
-    company_name    = Column(String(255), default="Temveris")
+    company_name    = Column(String(255), default=BRAND_NAME)
     logo_path       = Column(Text, nullable=True)
     logo_url        = Column(Text, nullable=True)
 

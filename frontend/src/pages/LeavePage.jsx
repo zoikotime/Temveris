@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { API_BASE } from "../config";
@@ -1095,7 +1096,7 @@ export default function LeavePage({ embedded = false }) {
             <div style={{ marginBottom: 20 }}>
               <h2 style={{ margin: "0 0 4px", fontSize: 18, fontWeight: 700, color: C.text }}>{T.leaveTypes || "Leave Types"}</h2>
               <p style={{ margin: 0, fontSize: 13, color: C.sub }}>
-                Complete details for all available leave types as per the Temveris Leave Policy (effective Jan 28, 2026).
+                Complete details for all available leave types as per the {BRAND.name} Leave Policy (effective Jan 28, 2026).
               </p>
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>

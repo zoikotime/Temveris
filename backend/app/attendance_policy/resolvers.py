@@ -39,6 +39,7 @@ break clock-out once these helpers are eventually wired in.
 """
 
 from __future__ import annotations
+from app.brand import BRAND_NAME
 
 import json
 import re
@@ -154,7 +155,7 @@ SETTING_DESCRIPTIONS: Dict[str, str] = {
         "on the admin dashboard and HR is notified. Separate from the desktop "
         "tracker's own idle_threshold_minutes, which only tags screenshots.",
     SETTING_DESKTOP_ONLY_CLOCK_IN:
-        "Require employees to clock IN from the Temveris desktop app rather "
+        f"Require employees to clock IN from the {BRAND_NAME} desktop app rather "
         "than the website (true/false). Clock-out is never restricted, so a "
         "tracker crash can't strand someone clocked in.",
 }

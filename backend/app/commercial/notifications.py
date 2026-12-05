@@ -11,6 +11,7 @@ the Resend → SMTP fallback chain, branded layout, and logging.
 """
 
 from __future__ import annotations
+from app.brand import BRAND_NAME
 
 import logging
 import os
@@ -114,7 +115,7 @@ def send_welcome_and_verification(
     content = f"""
       <h2 style="margin:0 0 12px 0;color:#0F172A;">Verify your email to finish setting up</h2>
       <p style="color:#334155;line-height:1.55;margin:0 0 22px 0;">
-        Welcome to Temveris, {first_name}. <strong>{company_name}</strong> is
+        Welcome to {BRAND_NAME}, {first_name}. <strong>{company_name}</strong> is
         ready — confirm this address and your workspace is yours.
       </p>
       {_code_block(raw_verification_code)}
@@ -136,12 +137,12 @@ def send_welcome_and_verification(
         </td></tr>
       </table>
     """
-    html = _base_layout(content, preheader=f"Welcome to Temveris — verify your email")
+    html = _base_layout(content, preheader=f"Welcome to {BRAND_NAME} — verify your email")
     # ZT-IAM-01 sender governance: route through the seam so the canonical
     # security@ sender + support@ reply-to are used when sender identities are
     # enabled; None reply-to preserves today's default when they are disabled.
     reply_to = _notif_classification.sender_for(sender_key="support")
-    ok = _send(to_email, "Welcome to Temveris — verify your email", html,
+    ok = _send(to_email, f"Welcome to {BRAND_NAME} — verify your email", html,
                reply_to=reply_to, classification="essential", family="iam.verify_email")
 
     emit_event(
@@ -180,11 +181,11 @@ def send_verification_resend(
       </p>
       <div style="margin:12px 0 0 0;">{_btn("Verify Email", verify_link)}</div>
     """
-    html = _base_layout(content, preheader="Verify your Temveris email")
+    html = _base_layout(content, preheader=f"Verify your {BRAND_NAME} email")
     # ZT-IAM-01 sender governance (see send_welcome_and_verification): security@
     # sender + support@ reply-to when identities are enabled; unchanged otherwise.
     reply_to = _notif_classification.sender_for(sender_key="support")
-    ok = _send(to_email, "Verify your Temveris email", html,
+    ok = _send(to_email, f"Verify your {BRAND_NAME} email", html,
                reply_to=reply_to, classification="essential", family="iam.verify_email")
     emit_event(
         db,
@@ -203,11 +204,11 @@ def send_verification_resend(
 # ──────────────────────────────────────────────────────────────────────────
 TRIAL_TEMPLATES = {
     "day_0": {
-        "subject": "Your Temveris trial has started",
+        "subject": f"Your {BRAND_NAME} trial has started",
         "heading": "Welcome to your trial.",
         # Interpolated at send time from the same authority as every other
         # customer-facing trial figure — see `send_trial_email`.
-        "body": ("You have {trial_days} days to evaluate Temveris with your whole "
+        "body": (f"You have {{trial_days}} days to evaluate {BRAND_NAME} with your whole "
                  "team. Today's goal: invite your first three teammates."),
         "cta_label": "Invite a teammate",
         "cta_path": "/team",
@@ -234,35 +235,35 @@ TRIAL_TEMPLATES = {
         "cta_path": "/dashboard",
     },
     "day_18": {
-        "subject": "Convert your Temveris trial",
+        "subject": f"Convert your {BRAND_NAME} trial",
         "heading": "Ready to keep going?",
         "body": "Add a payment method now to avoid any interruption when your trial expires. Annual plans get 20% off.",
         "cta_label": "Choose a plan",
         "cta_path": "/billing",
     },
     "day_25": {
-        "subject": "5 days left in your Temveris trial",
+        "subject": f"5 days left in your {BRAND_NAME} trial",
         "heading": "Trial ends in five days.",
         "body": "Add a payment method to keep your team's data, dashboards, and audit trail running.",
         "cta_label": "Convert now",
         "cta_path": "/billing",
     },
     "day_30": {
-        "subject": "Your Temveris trial has ended",
+        "subject": f"Your {BRAND_NAME} trial has ended",
         "heading": "Your trial has ended.",
         "body": "Your workspace is paused. Add a payment method to restore full access. Your data is preserved.",
         "cta_label": "Reactivate",
         "cta_path": "/billing",
     },
     "day_32": {
-        "subject": "Last chance to reactivate Temveris",
+        "subject": f"Last chance to reactivate {BRAND_NAME}",
         "heading": "We've held your workspace for 48 hours.",
         "body": "Add a payment method now to restore full access. After day 35 we'll close the workspace and follow our retention policy.",
         "cta_label": "Reactivate",
         "cta_path": "/billing",
     },
     "day_35": {
-        "subject": "Temveris workspace closure notice",
+        "subject": f"{BRAND_NAME} workspace closure notice",
         "heading": "Closure warning",
         "body": "Your trial ended five days ago. We will close the workspace shortly. Reactivate now if you'd like to keep your data.",
         "cta_label": "Reactivate",
@@ -297,7 +298,7 @@ def send_trial_email(
       <p style="color:#334155;line-height:1.55;">{body}</p>
       <div style="margin:24px 0;">{_btn(tpl['cta_label'], cta_url)}</div>
       <p style="color:#94A3B8;font-size:12px;margin-top:32px;">
-        Sent because {company_name} is on a Temveris trial.
+        Sent because {company_name} is on a {BRAND_NAME} trial.
       </p>
     """
     html = _base_layout(content, preheader=tpl["subject"])
@@ -325,15 +326,15 @@ def send_trial_email(
 # the same TrialEmailSent table, namespace prefix "dunning_").
 DUNNING_TEMPLATES = {
     "dunning_day_1": {
-        "subject": "We couldn't process your Temveris payment",
+        "subject": f"We couldn't process your {BRAND_NAME} payment",
         "heading": "Payment didn't go through.",
-        "body": "Your most recent payment for Temveris was declined. Most often this is a temporary card issue — please update your payment method to keep your team's access uninterrupted.",
+        "body": f"Your most recent payment for {BRAND_NAME} was declined. Most often this is a temporary card issue — please update your payment method to keep your team's access uninterrupted.",
         "cta_label": "Update payment method",
         "cta_path": "/billing",
         "tone": "neutral",
     },
     "dunning_day_3": {
-        "subject": "Action needed — Temveris payment still failing",
+        "subject": f"Action needed — {BRAND_NAME} payment still failing",
         "heading": "We're trying again, but we need your help.",
         "body": "It's been three days and we still haven't been able to charge your payment method. We'll keep retrying, but please update your billing details so your workspace doesn't drop into a restricted state.",
         "cta_label": "Update billing",
@@ -341,7 +342,7 @@ DUNNING_TEMPLATES = {
         "tone": "warning",
     },
     "dunning_day_7": {
-        "subject": "Final reminder — your Temveris workspace will be restricted",
+        "subject": f"Final reminder — your {BRAND_NAME} workspace will be restricted",
         "heading": "One week of failed payments.",
         "body": "If we can't collect payment in the next 7 days, your workspace will move to restricted access — your team will be able to view data but not export, invite, or run reports. Update billing now to avoid that.",
         "cta_label": "Resolve now",
@@ -349,7 +350,7 @@ DUNNING_TEMPLATES = {
         "tone": "warning",
     },
     "dunning_day_14": {
-        "subject": "Your Temveris workspace has been restricted",
+        "subject": f"Your {BRAND_NAME} workspace has been restricted",
         "heading": "Workspace restricted.",
         "body": "We weren't able to collect payment over the last 14 days, so your workspace is now restricted. Your data is safe and your team can still log in to view it. Update your payment method to lift the restriction immediately.",
         "cta_label": "Reactivate",
@@ -384,7 +385,7 @@ def send_dunning_email(
       <p style="color:#334155;line-height:1.55;">{tpl['body']}</p>
       <div style="margin:24px 0;">{_btn(tpl['cta_label'], cta_url, color=accent)}</div>
       <p style="color:#94A3B8;font-size:12px;margin-top:32px;">
-        Sent because {company_name}'s Temveris subscription has a failed payment.
+        Sent because {company_name}'s {BRAND_NAME} subscription has a failed payment.
         Reply to this email if you believe this is a mistake.
       </p>
     """
@@ -429,7 +430,7 @@ def send_provisioning_in_progress(
       </p>
     """
     html = _base_layout(content, preheader="We're preparing your workspace")
-    ok = _send(to_email, "We're preparing your Temveris workspace", html)
+    ok = _send(to_email, f"We're preparing your {BRAND_NAME} workspace", html)
     emit_event(
         db,
         event_type="notification.sent" if ok else "email_delivery.failed",
@@ -497,11 +498,11 @@ def send_billing_document(
         subject = f"Refund processed for {workspace_name}"
         preheader = "Review the refund amount, currency, and secure billing document."
     else:
-        subject = f"Temveris {document_type} {document_number}"
+        subject = f"{BRAND_NAME} {document_type} {document_number}"
         preheader = "Review the amount, currency, tax, payment status, and secure billing document."
 
     content = f"""
-      <h2 style="margin:0 0 12px 0;color:#0F172A;">Your Temveris {document_type} for {workspace_name} is available.</h2>
+      <h2 style="margin:0 0 12px 0;color:#0F172A;">Your {BRAND_NAME} {document_type} for {workspace_name} is available.</h2>
       <p style="color:#334155;line-height:1.55;">Hello {first_name},</p>
       <p style="color:#334155;line-height:1.55;">
         Document number: <strong>{document_number}</strong><br>
@@ -548,18 +549,18 @@ def send_billing_document(
 # ──────────────────────────────────────────────────────────────────────────
 _CANCELLATION_COPY = {
     "scheduled": (
-        "Temveris cancellation scheduled for {workspace}",
-        "Your Temveris subscription cancellation is scheduled.",
+        f"{BRAND_NAME} cancellation scheduled for {{workspace}}",
+        f"Your {BRAND_NAME} subscription cancellation is scheduled.",
         "Review the effective date, remaining access, final billing, export options, and retention schedule.",
     ),
     "canceled": (
-        "Temveris subscription canceled for {workspace}",
-        "Your Temveris subscription has been canceled.",
+        f"{BRAND_NAME} subscription canceled for {{workspace}}",
+        f"Your {BRAND_NAME} subscription has been canceled.",
         "Review the remaining access, final billing, export options, and retention schedule.",
     ),
     "reversed": (
-        "Temveris cancellation reversed",
-        "Your Temveris cancellation has been reversed.",
+        f"{BRAND_NAME} cancellation reversed",
+        f"Your {BRAND_NAME} cancellation has been reversed.",
         "Your subscription is active again. No further action is required.",
     ),
 }
@@ -605,7 +606,7 @@ def send_cancellation(
       <h2 style="margin:0 0 12px 0;color:#0F172A;">{heading}</h2>
       <p style="color:#334155;line-height:1.55;">Hello {(owner.name or owner.email).split()[0]},</p>
       <p style="color:#334155;line-height:1.55;">
-        The Temveris subscription for <strong>{workspace_name}</strong> is {cancellation_status}.
+        The {BRAND_NAME} subscription for <strong>{workspace_name}</strong> is {cancellation_status}.
       </p>
       {effective_line}
       <p style="color:#334155;line-height:1.55;">{guidance}</p>
@@ -668,10 +669,10 @@ def send_subscription_confirmation(
     workspace_name = org.name
     effective_dt = subscription.active_since or datetime.now(timezone.utc)
     billing_url = f"{FRONTEND_URL.rstrip('/')}/billing"
-    subject = f"Temveris {plan_event} confirmed for {workspace_name}"
+    subject = f"{BRAND_NAME} {plan_event} confirmed for {workspace_name}"
 
     content = f"""
-      <h2 style="margin:0 0 12px 0;color:#0F172A;">Your Temveris subscription for {workspace_name} has been {plan_event}.</h2>
+      <h2 style="margin:0 0 12px 0;color:#0F172A;">Your {BRAND_NAME} subscription for {workspace_name} has been {plan_event}.</h2>
       <p style="color:#334155;line-height:1.55;">Hello {(owner.name or owner.email).split()[0]},</p>
       <p style="color:#334155;line-height:1.55;">
         Plan: <strong>{subscription.plan_code}</strong><br>
@@ -737,10 +738,10 @@ def send_payment_recovery(
     workspace_name = org.name
     amount_with_currency = f"{invoice.currency} {((invoice.total_cents or 0) / 100):,.2f}"
     billing_url = f"{FRONTEND_URL.rstrip('/')}/billing"
-    subject = "Payment received: Temveris service restored"
+    subject = f"Payment received: {BRAND_NAME} service restored"
 
     content = f"""
-      <h2 style="margin:0 0 12px 0;color:#0F172A;">Payment received — your Temveris service is restored.</h2>
+      <h2 style="margin:0 0 12px 0;color:#0F172A;">Payment received — your {BRAND_NAME} service is restored.</h2>
       <p style="color:#334155;line-height:1.55;">Hello {(owner.name or owner.email).split()[0]},</p>
       <p style="color:#334155;line-height:1.55;">
         The billing status for <strong>{workspace_name}</strong> is now restored.
@@ -755,7 +756,7 @@ def send_payment_recovery(
     """
     html = _base_layout(
         content,
-        preheader="Your payment was received and Temveris access has been restored.",
+        preheader=f"Your payment was received and {BRAND_NAME} access has been restored.",
     )
 
     reply_to = _notif_classification.sender_for(sender_key="billing")

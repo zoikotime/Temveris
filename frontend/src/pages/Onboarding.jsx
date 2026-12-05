@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 // Onboarding checklist screen (Tier-0 §19).
 
 import { useEffect, useState } from "react";
@@ -69,13 +70,13 @@ export default function Onboarding() {
   return (
     <div style={styles.page}>
       <header style={styles.header}>
-        <Link to="/dashboard" style={styles.brand}>Temveris</Link>
+        <Link to="/dashboard" style={styles.brand}>{BRAND.name}</Link>
         <Link to="/dashboard" style={styles.skip}>Skip onboarding →</Link>
       </header>
 
       <main style={styles.main}>
         <h1 style={styles.h1}>
-          Welcome — let's set up your Temveris workspace.
+          Welcome — let's set up your {BRAND.name} workspace.
         </h1>
         {trial && (
           <div style={styles.banner}>

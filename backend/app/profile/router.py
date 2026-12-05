@@ -10,6 +10,7 @@ so the user can only view / edit their own profile — no admin override.
 """
 
 from __future__ import annotations
+from app.brand import BRAND_NAME
 
 import hashlib
 import re
@@ -250,7 +251,7 @@ def get_public_profile(
     if user_id == current_user.id:
         # Re-use the existing /me handler by composing its payload inline.
         prefs = _ensure_preferences(db, current_user.id)
-        org_name = "Temveris"
+        org_name = f"{BRAND_NAME}"
         try:
             org = (
                 db.query(models.OrgSettings)
@@ -286,7 +287,7 @@ def get_public_profile(
     if target is None:
         raise HTTPException(status_code=404, detail="User not found")
 
-    org_name = "Temveris"
+    org_name = f"{BRAND_NAME}"
     try:
         org = (
             db.query(models.OrgSettings)
@@ -333,7 +334,7 @@ def get_my_profile(
     _touch_session_from_token(db, token, request)
     prefs = _ensure_preferences(db, current_user.id)
 
-    org_name = "Temveris"
+    org_name = f"{BRAND_NAME}"
     try:
         org = (
             db.query(models.OrgSettings)

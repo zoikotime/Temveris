@@ -1,3 +1,4 @@
+import { BRAND } from "../../brand";
 /**
  * The plan-summary panel beside the Account form.
  *
@@ -60,7 +61,7 @@ export default function PlanSummaryCard({
       <div className="mt-3 flex items-center gap-2.5 rounded-xl bg-brand-green-light px-3.5 py-3">
         <BadgeCheck size={18} className="shrink-0 text-brand-teal" aria-hidden />
         <span className="text-[13.5px] font-semibold text-slate-900">
-          {offer?.plan_label || "Temveris"}
+          {offer?.plan_label || `${BRAND.name}`}
         </span>
       </div>
 

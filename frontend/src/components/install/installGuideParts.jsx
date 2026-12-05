@@ -1,3 +1,4 @@
+import { BRAND } from "../../brand";
 /**
  * Shared building blocks for the desktop install guides (Linux, macOS).
  *
@@ -130,8 +131,8 @@ export function GuideShell({ logo, icon, iconBg = "bg-slate-900", title, subtitl
     <div className="min-h-screen bg-slate-50">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-4">
-          <a href="/" aria-label="Temveris home">
-            <img src={logo} alt="Temveris" className="h-7 w-auto" />
+          <a href="/" aria-label={`${BRAND.name} home`}>
+            <img src={logo} alt={`${BRAND.name}`} className="h-7 w-auto" />
           </a>
           <a href="/" className="text-sm font-semibold text-brand-blue hover:underline">
             Sign in
@@ -152,9 +153,9 @@ export function GuideShell({ logo, icon, iconBg = "bg-slate-900", title, subtitl
         {children}
 
         <p className="mt-8 text-center text-xs text-slate-500">
-          Stuck? Contact your Temveris administrator, or email{" "}
-          <a href="mailto:support@temveris.example" className="font-semibold text-brand-blue hover:underline">
-            support@temveris.example
+          Stuck? Contact your {BRAND.name} administrator, or email{" "}
+          <a href={`mailto:${BRAND.supportEmail}`} className="font-semibold text-brand-blue hover:underline">
+            {BRAND.supportEmail}
           </a>
           .
         </p>

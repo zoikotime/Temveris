@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 /**
  * Configure your subscription — the conversion surface between the activation
  * flow's Ready step and Stripe Checkout.
@@ -265,7 +266,7 @@ export default function SubscriptionConfigure() {
               </span>
               <div>
                 <p className="text-[14.5px] font-bold text-slate-900">
-                  Temveris {plan.name}
+                  {BRAND.name} {plan.name}
                 </p>
                 {plan.short_description && (
                   <p className="mt-0.5 text-[12.5px] leading-snug text-slate-600">

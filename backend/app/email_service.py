@@ -9,6 +9,7 @@ Sending strategy (tried in order):
 
 Sign up free at https://resend.com  →  3,000 emails/month, 100/day
 """
+from app.brand import BRAND_NAME, BRAND_SUPPORT_EMAIL
 
 import smtplib
 import sys
@@ -33,9 +34,9 @@ load_dotenv(override=False)
 # ──────────────────────────────────────────────
 SMTP_HOST    = os.getenv("SMTP_HOST",    "")          # no provider default — set it with SMTP_PASS
 SMTP_PORT    = int(os.getenv("SMTP_PORT", "587"))
-SMTP_USER    = os.getenv("SMTP_USER",    "support@temveris.example")
+SMTP_USER    = os.getenv("SMTP_USER",    f"{BRAND_SUPPORT_EMAIL}")
 SMTP_PASS    = os.getenv("SMTP_PASS",    "")          # ← NEVER hardcode passwords
-FROM_EMAIL   = os.getenv("FROM_EMAIL",   "support@temveris.example")
+FROM_EMAIL   = os.getenv("FROM_EMAIL",   f"{BRAND_SUPPORT_EMAIL}")
 # PLATFORM inboxes — Temveris's own, for Temveris's own mail (support form
 # replies, List-Unsubscribe, platform/billing notices).
 #
@@ -76,10 +77,7 @@ DISABLE_EMAILS: bool = os.getenv("DISABLE_EMAILS", "false").strip().lower() in (
 # where the .env file is absent and only Cloud Run env vars are present. Set
 # EMAIL_LOGO_URL to override the host, or to "" to fall back to the text
 # wordmark for clients that block remote images.
-EMAIL_LOGO_URL = os.getenv(
-    "EMAIL_LOGO_URL",
-    "https://app.temveris.example/email-assets/temveris_logo.png",
-)
+from app.brand import BRAND_COLOR, EMAIL_LOGO_URL  # noqa: E402  (env-driven, see app/brand.py)
 
 # Desktop app download link. Placeholder host until releases are published
 # (see TEMVERIS_TODO.md).
@@ -92,7 +90,7 @@ APP_DOWNLOAD_URL = os.getenv(
 )
 
 # Brand colours
-BRAND   = "#009BD6"
+BRAND   = BRAND_COLOR
 DARK    = "#0F172A"
 SUCCESS = "#059669"
 DANGER  = "#DC2626"
@@ -239,11 +237,11 @@ def _base_layout(content_html: str, preheader: str = "") -> str:
     # cleared so older clients that block remote images still see the brand.
     text_logo = (
         f'<span style="font-family:\'Segoe UI\',Helvetica,Arial,sans-serif;'
-        f'font-size:26px;font-weight:700;letter-spacing:-0.5px;color:{BRAND};">Temveris</span>'
+        f'font-size:26px;font-weight:700;letter-spacing:-0.5px;color:{BRAND};">{BRAND_NAME}</span>'
     )
     if EMAIL_LOGO_URL:
         logo_html = (
-            f'<img src="{EMAIL_LOGO_URL}" alt="Temveris" '
+            f'<img src="{EMAIL_LOGO_URL}" alt="{BRAND_NAME}" '
             f'width="180" height="28" '
             f'style="display:block;border:0;outline:none;text-decoration:none;'
             f'max-width:100%;height:auto;margin:0 auto;" />'
@@ -258,7 +256,7 @@ def _base_layout(content_html: str, preheader: str = "") -> str:
   <meta name="viewport" content="width=device-width,initial-scale=1.0">
   <meta name="color-scheme" content="light">
   <meta name="supported-color-schemes" content="light">
-  <title>Temveris</title>
+  <title>{BRAND_NAME}</title>
   <!--[if mso]>
   <noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>
   <![endif]-->
@@ -310,10 +308,10 @@ def _base_layout(content_html: str, preheader: str = "") -> str:
           <tr>
             <td style="background-color:#F8FAFC;padding:24px 40px;border-top:1px solid #E2E8F0;text-align:center;">
               <p style="margin:0;color:#94A3B8;font-size:12px;line-height:1.8;font-family:'Segoe UI',Helvetica,Arial,sans-serif;">
-                &copy; {year} Temveris &mdash; All rights reserved.<br>
-                <a href="{FRONTEND_URL}" style="color:{BRAND};text-decoration:none;">Temveris Platform</a>
+                &copy; {year} {BRAND_NAME} &mdash; All rights reserved.<br>
+                <a href="{FRONTEND_URL}" style="color:{BRAND};text-decoration:none;">{BRAND_NAME} Platform</a>
                 &nbsp;&middot;&nbsp;
-                <a href="mailto:support@temveris.example" style="color:{BRAND};text-decoration:none;">support@temveris.example</a><br>
+                <a href="mailto:{BRAND_SUPPORT_EMAIL}" style="color:{BRAND};text-decoration:none;">{BRAND_SUPPORT_EMAIL}</a><br>
                 <span style="color:#CBD5E1;">This is an automated message &mdash; please do not reply directly.</span>
               </p>
             </td>
@@ -421,7 +419,7 @@ def _send_via_resend(to: str, subject: str, html: str, reply_to: Optional[str] =
     # keeps it a true inline part and avoids the orphan-attachment duplicate
     # render that bit us on the SMTP path.
     payload = {
-        "from":     f"Temveris <{sender}>",
+        "from":     f"{BRAND_NAME} <{sender}>",
         "to":       [to],
         "subject":  subject,
         "html":     html,
@@ -540,12 +538,12 @@ def _send_via_smtp(to: str, subject: str, html: str, retry: int = 3, reply_to: O
     # shape and leaves the email with zero attachments.
     msg = MIMEMultipart("alternative")
     msg["Subject"]    = subject
-    msg["From"]       = f"Temveris <{sender}>"
+    msg["From"]       = f"{BRAND_NAME} <{sender}>"
     msg["To"]         = to
     msg["Reply-To"]   = reply_to or ADMIN_EMAIL
     msg["Date"]       = datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S +0000")
     msg["Message-ID"] = f"<{uuid.uuid4()}@temveris.example>"
-    msg["X-Mailer"]   = "Temveris Mailer 2.0"
+    msg["X-Mailer"]   = f"{BRAND_NAME} Mailer 2.0"
 
     # Plain-text fallback for old email clients AND the inbox preview
     # snippet that GoDaddy / Gmail / Outlook show in the message list.
@@ -869,7 +867,7 @@ def send_test_email(to: str) -> dict:
         <td>
           <h2 style="margin:0 0 12px;color:{DARK};font-size:22px;">Test Email ✅</h2>
           <p style="color:#64748B;font-size:14px;line-height:1.7;margin:0 0 16px;">
-            This is a test email from <strong>Temveris</strong>.<br>
+            This is a test email from <strong>{BRAND_NAME}</strong>.<br>
             If you received this, your email configuration is working correctly!
           </p>
           <table width="100%" cellpadding="0" cellspacing="0"
@@ -884,7 +882,7 @@ def send_test_email(to: str) -> dict:
       </tr>
     </table>
     """
-    html = _base_layout(body, "Temveris test email — checking your configuration")
+    html = _base_layout(body, f"{BRAND_NAME} test email — checking your configuration")
     success = _send(to, "Test Email — Configuration Check", html)
 
     return {
@@ -916,12 +914,12 @@ def send_invite_email(
         <td>
           <p style="margin:0 0 6px 0;font-family:'Segoe UI',Helvetica,Arial,sans-serif;
                     font-size:22px;font-weight:700;color:{DARK};">
-            Welcome to Temveris! &#127881;
+            Welcome to {BRAND_NAME}! &#127881;
           </p>
           <p style="margin:0;font-family:'Segoe UI',Helvetica,Arial,sans-serif;
                     font-size:14px;color:#64748B;line-height:1.7;">
             Hi <strong style="color:{DARK};">{first_name}</strong>,<br>
-            <strong>{inviter_name}</strong> has added you to <strong>Temveris</strong>
+            <strong>{inviter_name}</strong> has added you to <strong>{BRAND_NAME}</strong>
             &mdash; the workforce assurance platform. Complete the steps below to
             activate your account and start tracking your work.
           </p>
@@ -1014,7 +1012,7 @@ def send_invite_email(
 
     html = _base_layout(
         body,
-        preheader=f"{inviter_name} invited you to Temveris — set your password and download the app to get started",
+        preheader=f"{inviter_name} invited you to {BRAND_NAME} — set your password and download the app to get started",
     )
     return _send(
         to_email,
@@ -1049,12 +1047,12 @@ def send_account_activated_email(
         <td>
           <p style="margin:0 0 6px 0;font-family:'Segoe UI',Helvetica,Arial,sans-serif;
                     font-size:22px;font-weight:700;color:{DARK};">
-            Welcome to {ws} on Temveris
+            Welcome to {ws} on {BRAND_NAME}
           </p>
           <p style="margin:0;font-family:'Segoe UI',Helvetica,Arial,sans-serif;
                     font-size:14px;color:#64748B;line-height:1.7;">
             Hi <strong style="color:{DARK};">{first_name}</strong>,<br>
-            Your Temveris account for <strong>{ws}</strong> is now active{role_line}.
+            Your {BRAND_NAME} account for <strong>{ws}</strong> is now active{role_line}.
             Start by reviewing your profile, time zone, work location, schedule, and any
             outstanding actions.
           </p>
@@ -1076,13 +1074,13 @@ def send_account_activated_email(
 
     <table width="100%" cellpadding="0" cellspacing="0" border="0">
       <tr>
-        <td align="center">{_btn("Open Temveris", login_url)}</td>
+        <td align="center">{_btn("Open " + BRAND_NAME, login_url)}</td>
       </tr>
     </table>
     """
-    html = _base_layout(body, f"Your Temveris account for {ws} is active — open Temveris to get started.")
+    html = _base_layout(body, f"Your {BRAND_NAME} account for {ws} is active — open {BRAND_NAME} to get started.")
     return _send(
-        to_email, f"Welcome to {ws} on Temveris", html,
+        to_email, f"Welcome to {ws} on {BRAND_NAME}", html,
         reply_to=reply_to, classification="operational", family="onboarding.user_activated",
     )
 
@@ -1104,7 +1102,7 @@ def send_reset_password_email(to_email: str, name: str, token: str) -> bool:
           <p style="margin:0;font-family:'Segoe UI',Helvetica,Arial,sans-serif;
                     font-size:14px;color:#64748B;line-height:1.7;">
             Hi <strong style="color:{DARK};">{first_name}</strong>,<br>
-            We received a request to reset your Temveris password.
+            We received a request to reset your {BRAND_NAME} password.
             Click the button below to choose a new password.
           </p>
         </td>
@@ -1157,7 +1155,7 @@ def send_reset_password_email(to_email: str, name: str, token: str) -> bool:
       </tr>
     </table>
     """
-    html = _base_layout(body, "Reset your Temveris password — link expires in 15 minutes")
+    html = _base_layout(body, f"Reset your {BRAND_NAME} password — link expires in 15 minutes")
     return _send(to_email, "Password Reset Request", html)
 
 
@@ -1193,7 +1191,7 @@ def send_password_reset_otp_email(to_email: str, name: str, otp_code: str) -> bo
           <p style="margin:0;font-family:'Segoe UI',Helvetica,Arial,sans-serif;
                     font-size:14px;color:#64748B;line-height:1.7;">
             Hello <strong style="color:{DARK};">{first_name}</strong>,<br>
-            Use the verification code below to reset your Temveris password.
+            Use the verification code below to reset your {BRAND_NAME} password.
           </p>
         </td>
       </tr>
@@ -1225,7 +1223,7 @@ def send_password_reset_otp_email(to_email: str, name: str, otp_code: str) -> bo
           <p style="margin:0;font-family:'Segoe UI',Helvetica,Arial,sans-serif;
                     font-size:12px;color:#94A3B8;line-height:1.7;">
             Regards,<br>
-            <strong style="color:{DARK};">Temveris Support Team</strong>
+            <strong style="color:{DARK};">{BRAND_NAME} Support Team</strong>
           </p>
         </td>
       </tr>
@@ -1236,7 +1234,7 @@ def send_password_reset_otp_email(to_email: str, name: str, otp_code: str) -> bo
     # Putting the code here leaks it to anyone glancing at the recipient's
     # phone or inbox list. Keep this string generic; the digits live only
     # inside the rendered body where the user has to actively open the mail.
-    html = _base_layout(body, "Your Temveris password recovery code is inside — expires in 5 minutes.")
+    html = _base_layout(body, f"Your {BRAND_NAME} password recovery code is inside — expires in 5 minutes.")
     # ZT-IAM-04 sender governance: security@ sender + reply-to when sender
     # identities are enabled; None reply-to preserves today's default when off.
     try:
@@ -1244,7 +1242,7 @@ def send_password_reset_otp_email(to_email: str, name: str, otp_code: str) -> bo
         reply_to = _cls.sender_for(sender_key="security")
     except Exception:
         reply_to = None
-    return _send(to_email, "Temveris Password Recovery Code", html,
+    return _send(to_email, f"{BRAND_NAME} Password Recovery Code", html,
                  reply_to=reply_to, classification="essential", family="iam.password_reset_otp")
 
 
@@ -1272,7 +1270,7 @@ def send_password_changed_email(to_email: str, name: str, event_time: Optional[s
           <p style="margin:0;font-family:'Segoe UI',Helvetica,Arial,sans-serif;
                     font-size:14px;color:#64748B;line-height:1.7;">
             Hi <strong style="color:{DARK};">{first_name}</strong>,<br>
-            The password for your Temveris account was changed on <strong>{when}</strong>.
+            The password for your {BRAND_NAME} account was changed on <strong>{when}</strong>.
           </p>
         </td>
       </tr>
@@ -1284,7 +1282,7 @@ def send_password_changed_email(to_email: str, name: str, event_time: Optional[s
           <p style="margin:0;font-family:'Segoe UI',Helvetica,Arial,sans-serif;
                     font-size:13px;color:#92400E;line-height:1.6;">
             If you made this change, no action is required. If you did not, secure your account
-            immediately and contact Temveris Support.
+            immediately and contact {BRAND_NAME} Support.
           </p>
         </td>
       </tr>
@@ -1296,14 +1294,14 @@ def send_password_changed_email(to_email: str, name: str, event_time: Optional[s
       </tr>
     </table>
     """
-    html = _base_layout(body, "Your Temveris password was changed — secure your account if this wasn't you.")
+    html = _base_layout(body, f"Your {BRAND_NAME} password was changed — secure your account if this wasn't you.")
     try:
         from app.notifications import classification as _cls
         reply_to = _cls.sender_for(sender_key="security")
     except Exception:
         reply_to = None
     return _send(
-        to_email, "Your Temveris password was changed", html,
+        to_email, f"Your {BRAND_NAME} password was changed", html,
         reply_to=reply_to, classification="essential", family="iam.password_changed",
     )
 
@@ -1344,7 +1342,7 @@ def send_leave_request_to_admin(
     if balance_unlimited:
         bal_line = f"{leave_type} has <strong>no annual limit</strong> — no leave balance applies."
     elif balance_remaining is None:
-        bal_line = "Balance details unavailable — please review in Temveris."
+        bal_line = f"Balance details unavailable — please review in {BRAND_NAME}."
     else:
         bal_line = f"The employee has <strong>{balance_remaining:.1f} day(s)</strong> of leave remaining for {leave_type}."
 
@@ -1353,7 +1351,7 @@ def send_leave_request_to_admin(
     else:
         bl_line = "There are <strong>no blackout dates</strong> during the requested leave period."
 
-    cov_line = team_coverage or "Team coverage has not been assessed — please review in Temveris."
+    cov_line = team_coverage or f"Team coverage has not been assessed — please review in {BRAND_NAME}."
     sup_line = supervisor_status or "Supervisor pre-approval: pending manager review."
     doc_line = ""
     if doc_status:
@@ -1386,7 +1384,7 @@ def send_leave_request_to_admin(
     </div>
 
     <p style="color:#64748B;font-size:13px;margin:0 0 14px;">
-      Please sign in to <strong>Temveris</strong> to review the full balance, attachments and audit trail
+      Please sign in to <strong>{BRAND_NAME}</strong> to review the full balance, attachments and audit trail
       before approving or declining this request.
     </p>
     <table cellpadding="0" cellspacing="0">
@@ -1950,7 +1948,7 @@ def send_early_clockout_alert(
     </table>
 
     <table width="100%" cellpadding="0" cellspacing="0" border="0">
-      <tr><td align="center">{_btn("Open Temveris Admin Dashboard", dash_url)}</td></tr>
+      <tr><td align="center">{_btn("Open " + BRAND_NAME + " Admin Dashboard", dash_url)}</td></tr>
     </table>
     """
     html = _base_layout(body, f"Early Clock Out — {employee_name} ({_human_duration(remaining_seconds)} remaining)")
@@ -2097,7 +2095,7 @@ def send_support_ticket_email(
         <td>
           <h2 style="margin:0 0 8px;color:{DARK};font-size:22px;">New support request</h2>
           <p style="color:#64748B;font-size:14px;line-height:1.7;margin:0 0 18px;">
-            A worker just submitted a help request from the Temveris
+            A worker just submitted a help request from the {BRAND_NAME}
             desktop tracker. Hit <strong>Reply</strong> to respond directly
             to them — Reply-To is already set.
           </p>
@@ -2124,7 +2122,7 @@ def send_support_ticket_email(
     # Route to the support inbox; Reply-To is the worker so a single click
     # in the support agent's mail client opens a reply to them.
     return _send(
-        "support@temveris.example",
+        f"{BRAND_SUPPORT_EMAIL}",
         subject,
         html,
         reply_to=safe_email or None,
@@ -2188,7 +2186,7 @@ def send_schedule_notification(
         <td>
           <p style="margin:0;font-family:'Segoe UI',Helvetica,Arial,sans-serif;
                     font-size:13px;color:#64748B;line-height:1.7;">
-            Open Temveris to review the details or report an issue according to your organization's policy.
+            Open {BRAND_NAME} to review the details or report an issue according to your organization's policy.
           </p>
         </td>
       </tr>
@@ -2260,7 +2258,7 @@ def send_leave_submitted_to_employee(
         <td>
           <p style="margin:0;font-family:'Segoe UI',Helvetica,Arial,sans-serif;
                     font-size:13px;color:#64748B;line-height:1.7;">
-            The request is not approved until Temveris shows an approved status.
+            The request is not approved until {BRAND_NAME} shows an approved status.
           </p>
         </td>
       </tr>
@@ -2308,7 +2306,7 @@ def send_support_request_received(
           <p style="margin:0;font-family:'Segoe UI',Helvetica,Arial,sans-serif;
                     font-size:14px;color:#64748B;line-height:1.7;">
             Hi <strong style="color:{DARK};">{first_name}</strong>,<br>
-            We received your Temveris support request. Your reference is
+            We received your {BRAND_NAME} support request. Your reference is
             <strong>{ticket_reference}</strong>.
           </p>
         </td>
@@ -2341,14 +2339,14 @@ def send_support_request_received(
       </tr>
     </table>
     """
-    html = _base_layout(body, f"We received your Temveris support request {ticket_reference}")
+    html = _base_layout(body, f"We received your {BRAND_NAME} support request {ticket_reference}")
     try:
         from app.notifications import classification as _cls
         reply_to = _cls.sender_for(sender_key="support")
     except Exception:
         reply_to = None
     return _send(
-        to_email, f"We received your Temveris support request {ticket_reference}", html,
+        to_email, f"We received your {BRAND_NAME} support request {ticket_reference}", html,
         reply_to=reply_to, classification="essential", family="support.ticket",
     )
 
@@ -2383,7 +2381,7 @@ def send_data_request_received(
           <p style="margin:0;font-family:'Segoe UI',Helvetica,Arial,sans-serif;
                     font-size:14px;color:#64748B;line-height:1.7;">
             Hi <strong style="color:{DARK};">{first_name}</strong>,<br>
-            We received your Temveris data request. Your reference is <strong>{ref}</strong>.
+            We received your {BRAND_NAME} data request. Your reference is <strong>{ref}</strong>.
           </p>
         </td>
       </tr>
@@ -2415,13 +2413,13 @@ def send_data_request_received(
       </tr>
     </table>
     """
-    html = _base_layout(body, f"We received your Temveris data request {ref}")
+    html = _base_layout(body, f"We received your {BRAND_NAME} data request {ref}")
     try:
         from app.notifications import classification as _cls
         reply_to = _cls.sender_for(sender_key="privacy")
     except Exception:
         reply_to = None
     return _send(
-        to_email, f"We received your Temveris data request {ref}", html,
+        to_email, f"We received your {BRAND_NAME} data request {ref}", html,
         reply_to=reply_to, classification="critical", family="data.rights",
     )

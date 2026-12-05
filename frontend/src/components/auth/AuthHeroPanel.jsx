@@ -1,24 +1,32 @@
-/**
- * Marketing panel on the left of the auth shell (desktop widths only — the
- * layout hides it below `lg`, where the form card stands alone as before).
- *
- * The panel is the approved design artwork itself, so it matches the Figma
- * frame exactly. It renders at its natural height and scrolls with the page,
- * so the whole frame (down to the desk scene) is visible; it never shrinks
- * below the screen height.
- */
-import hero from "../../assets/login-hero.jpg";
+import { BRAND } from "../../brand";
 
+/**
+ * Brand panel on the left of the auth shell (desktop widths only — the layout
+ * hides it below `lg`, where the form card stands alone).
+ *
+ * No artwork with baked-in text: a gradient in the brand colour with the
+ * wordmark and tagline rendered from src/brand.js, so a rebrand needs no new
+ * picture here.
+ */
 export default function AuthHeroPanel() {
   return (
-    <div className="relative w-full bg-[#06281c]">
+    <div
+      className="relative w-full min-h-screen flex flex-col justify-center px-12 py-16 overflow-hidden"
+      style={{
+        background: `radial-gradient(circle at 20% 15%, rgba(255,255,255,0.14), transparent 45%),
+                     linear-gradient(160deg, ${BRAND.primaryColor} 0%, #0B2233 100%)`,
+      }}
+    >
       <img
-        src={hero}
-        alt="Temveris. Time, verified. Trust, built in. Smarter time tracking. Healthier teams. A stronger tomorrow. Accurate time tracking, team productivity insights, projects and billing-ready data, enterprise-grade security and privacy."
-        className="block w-full h-auto min-h-screen object-cover object-top select-none"
+        src={BRAND.wordmarkWhite}
+        alt=""
+        aria-hidden="true"
+        className="h-12 w-auto self-start select-none"
         draggable={false}
-        decoding="async"
       />
+      <p className="mt-8 max-w-md text-4xl font-bold leading-tight text-white">
+        {BRAND.tagline}
+      </p>
     </div>
   );
 }

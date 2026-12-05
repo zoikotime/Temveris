@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 /**
  * Where Stripe sends the customer after a successful Checkout.
  *
@@ -220,7 +221,7 @@ function Confirmed({ subscription, at }) {
               to="/admin"
               className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-teal px-5 py-3 text-[14.5px] font-semibold text-white transition-colors hover:bg-brand-teal-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal/50 focus-visible:ring-offset-2"
             >
-              Open Temveris <ArrowRight size={15} aria-hidden />
+              Open {BRAND.name} <ArrowRight size={15} aria-hidden />
             </Link>
             <Link
               to="/settings/billing-subscription"

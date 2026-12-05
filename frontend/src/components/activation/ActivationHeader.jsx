@@ -1,3 +1,4 @@
+import { BRAND } from "../../brand";
 /**
  * The chrome every activation screen wears: the Temveris mark, and the
  * four-step indicator.
@@ -19,7 +20,7 @@
 
 import React from "react";
 
-import logo from "../../assets/Temveris_Logo_PNG.png";
+const logo = BRAND.wordmark;
 import ActivationProgress from "./ActivationProgress";
 
 export default function ActivationHeader({ current = 1, steps = true, className = "" }) {
@@ -47,7 +48,7 @@ export default function ActivationHeader({ current = 1, steps = true, className 
           from `sm` up — where the centred indicator leaves room beside it. */}
       <img
         src={logo}
-        alt="Temveris"
+        alt={`${BRAND.name}`}
         draggable={false}
         className="h-7 w-auto select-none sm:absolute sm:left-0 sm:top-0.5 sm:h-8"
       />

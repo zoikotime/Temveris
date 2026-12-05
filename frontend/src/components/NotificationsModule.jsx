@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 /**
  * NotificationsModule.jsx — worker-facing Notifications settings.
  *
@@ -577,7 +578,7 @@ export default function NotificationsModule() {
               Notifications
             </h1>
             <p style={{ fontSize: 13, color: C.textSub, margin: "6px 0 0", lineHeight: 1.6, maxWidth: 720 }}>
-              Choose how Temveris keeps you informed. Some notifications are required by your
+              Choose how {BRAND.name} keeps you informed. Some notifications are required by your
               workspace and cannot be turned off — including workspace policies, account security,
               payroll, and critical schedule changes.
             </p>

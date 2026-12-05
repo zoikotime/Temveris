@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 /**
  * Super-Admin Portal — platform-ops view of every commercial tenant.
  * Endpoints used:
@@ -17,8 +18,8 @@ import { API_BASE } from "../config";
 import { useTheme } from "../context/ThemeContext";
 import { writeToken, mirrorUserToStorage, clearAuthStorage } from "../api/authStorage";
 import { useAuth } from "../context/AuthContext";
-import TemverisLogo from "../assets/Temveris_Logo.svg";
-import TemverisLogoWhite from "../assets/Temveris_Logo_White.svg";
+const TemverisLogo = BRAND.wordmarkSvg;
+const TemverisLogoWhite = BRAND.wordmarkWhite;
 
 const TOKEN = () => localStorage.getItem("zt_token") || localStorage.getItem("token") || "";
 
@@ -1116,7 +1117,7 @@ export default function SuperAdmin() {
         position: "sticky", top: 0, zIndex: 40,
       }}>
         {/* Brand */}
-        <img src={isDark ? TemverisLogoWhite : TemverisLogo} alt="Temveris" style={{ height: 32, width: "auto" }} />
+        <img src={isDark ? TemverisLogoWhite : TemverisLogo} alt={`${BRAND.name}`} style={{ height: 32, width: "auto" }} />
 
         {/* Page title */}
         <div style={{ display: "flex", flexDirection: "column", lineHeight: 1.2, marginLeft: 4 }}>
@@ -2036,7 +2037,7 @@ export default function SuperAdmin() {
         >
           <p style={{ margin: "0 0 12px", color: D.txtMute, fontSize: 13.5, lineHeight: 1.5 }}>
             {stateModal.action === "suspend"
-              ? "Everyone in this organization is signed out and blocked from Temveris immediately — web, API and desktop tracker. No data is deleted, and reactivating restores full access."
+              ? `Everyone in this organization is signed out and blocked from ${BRAND.name} immediately — web, API and desktop tracker. No data is deleted, and reactivating restores full access.`
               : "This restores tenant access. Everyone will need to sign in again. Confirm billing or security concerns have been resolved."}
           </p>
           <div style={{ fontSize: 10.5, textTransform: "uppercase", letterSpacing: .5, color: D.txtMute, fontWeight: 600, margin: "13px 0 6px" }}>

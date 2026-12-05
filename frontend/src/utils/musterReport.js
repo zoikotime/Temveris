@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 // Attendance Muster Report — styled .xlsx generator.
 //
 // Replaces the old raw per-day CSV grid (P/A/W…) that payroll teams found
@@ -214,7 +215,7 @@ function headerRow(ws, rowIdx, labels) {
 export async function renderWorkbook(model) {
   const ExcelJS = (await import("exceljs")).default;
   const wb = new ExcelJS.Workbook();
-  wb.creator = "Temveris";
+  wb.creator = `${BRAND.name}`;
 
   // ── Sheet 1: Attendance Report ──────────────────────────────────────────
   const COLS = [

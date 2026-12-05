@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 /**
  * Temveris for Linux — download + install guide.
  *
@@ -18,7 +19,7 @@
 import React from "react";
 import { FaLinux } from "react-icons/fa";
 import { Download, Terminal, Rocket, LogIn, AlertTriangle } from "lucide-react";
-import logo from "../assets/Temveris_Logo_PNG.png";
+const logo = BRAND.wordmark;
 import { Step, Command, GuideShell } from "../components/install/installGuideParts";
 import { DESKTOP_DOWNLOADS } from "../config";
 
@@ -27,7 +28,7 @@ const DEB_URL = DESKTOP_DOWNLOADS.linux;
 // Verified against the published object: 74,541,716 bytes.
 const SIZE_LABEL = "Ubuntu 22.04+ / Debian 12+ · 64-bit · 71 MB";
 
-const INSTALL_CMD = "sudo apt install ~/Downloads/Temveris-linux.deb";
+const INSTALL_CMD = `sudo apt install ~/Downloads/Temveris-linux.deb`;
 const FIX_DEPS_CMD = "sudo apt --fix-broken install";
 
 export default function LinuxInstallGuide() {
@@ -35,7 +36,7 @@ export default function LinuxInstallGuide() {
     <GuideShell
       logo={logo}
       icon={FaLinux}
-      title="Temveris for Linux"
+      title={`${BRAND.name} for Linux`}
       subtitle="Download and install the desktop tracker on Ubuntu or Debian."
     >
       {/* ── 1. Download ───────────────────────────────────────────── */}
@@ -97,8 +98,8 @@ export default function LinuxInstallGuide() {
       <Step
         n={3}
         icon={Rocket}
-        title="Launch Temveris"
-        body="Press the Super key (the Windows key), type “temveris”, and open Temveris."
+        title={`Launch ${BRAND.name}`}
+        body={`Press the Super key (the Windows key), type “temveris”, and open ${BRAND.name}.`}
       />
 
       {/* ── 4. Sign in ────────────────────────────────────────────── */}
@@ -106,7 +107,7 @@ export default function LinuxInstallGuide() {
         n={4}
         icon={LogIn}
         title="Sign in and clock in"
-        body="Use the same email and password you set for your Temveris account, then press Clock In to start tracking."
+        body={`Use the same email and password you set for your ${BRAND.name} account, then press Clock In to start tracking.`}
         last
       />
     </GuideShell>

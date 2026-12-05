@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 /**
  * Desktop app download page — public route `/download`.
  *
@@ -42,10 +43,10 @@ export default function DownloadApp() {
 
       <div className="text-center space-y-3">
         <h1 className="text-[26px] sm:text-[30px] font-bold tracking-tight text-slate-900">
-          Download Temveris
+          Download {BRAND.name}
         </h1>
         <p className="mx-auto max-w-[46ch] text-[15px] text-slate-500 leading-relaxed">
-          Install the Temveris Desktop App to track work automatically. It runs
+          Install the {BRAND.name} Desktop App to track work automatically. It runs
           quietly in the background once you sign in.
         </p>
 
@@ -55,7 +56,7 @@ export default function DownloadApp() {
           </p>
           <p className="text-sm text-slate-500 mb-5 leading-relaxed">
             Pick the installer for your operating system, then sign in with your
-            Temveris email and password.
+            {BRAND.name} email and password.
           </p>
 
           <DesktopDownloadCards />

@@ -1,3 +1,4 @@
+import { BRAND } from "../../brand";
 import { create } from "zustand";
 import {
   clearDraft,
@@ -13,13 +14,21 @@ import { fetchHistory } from "../services/api";
 
 const defaultAssistantContext = {
   assistantName: "Kairos",
-  productName: "Temveris Desktop Application",
+  productName: `${BRAND.name} Desktop Application`,
   assistantBadge: "AI WORK ASSISTANT",
   statusText: "Live knowledge base active",
   welcomeMessage:
-    "Hey there! I'm Kairos, your Temveris support assistant.\n\nI can help with attendance, activity tracking, screenshots, leave, pay, privacy, settings, and technical issues.\n\nWhat would you like help with today?",
+    `Hey there! I'm Kairos, your ${BRAND.name} support assistant.
+
+I can help with attendance, activity tracking, screenshots, leave, pay, privacy, settings, and technical issues.
+
+What would you like help with today?`,
   welcomeMessageHi:
-    "Namaste! Main Kairos hoon, aapka Temveris support assistant.\n\nMain attendance, activity tracking, screenshots, leave, pay, privacy, settings aur technical issues mein help kar sakta hoon.\n\nAaj main kis cheez mein help karun?",
+    `Namaste! Main Kairos hoon, aapka ${BRAND.name} support assistant.
+
+Main attendance, activity tracking, screenshots, leave, pay, privacy, settings aur technical issues mein help kar sakta hoon.
+
+Aaj main kis cheez mein help karun?`,
   quickActions: [],
   defaultSuggestions: [],
   retentionHours: 24,

@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 import { useParams, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 
@@ -115,10 +116,10 @@ export default function InviteSignup() {
         {/* Header */}
         <div style={{ textAlign: "center", marginBottom: 32 }}>
           <div style={{ fontSize: 24, fontWeight: 800, letterSpacing: -0.5, marginBottom: 16 }}>
-            <span style={{ color: "#11496A" }}>Temveris</span>
+            <span style={{ color: "#11496A" }}>{BRAND.name}</span>
           </div>
           <h1 style={{ fontSize: 22, fontWeight: 700, color: "#101828", margin: "0 0 6px" }}>Set Up Your Account</h1>
-          <p style={{ fontSize: 14, color: "#667085", margin: 0 }}>You've been invited to join Temveris</p>
+          <p style={{ fontSize: 14, color: "#667085", margin: 0 }}>You've been invited to join {BRAND.name}</p>
         </div>
 
         {/* Work Email (read-only) */}

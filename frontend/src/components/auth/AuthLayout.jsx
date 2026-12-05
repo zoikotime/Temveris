@@ -1,4 +1,5 @@
-import logo from "../../assets/Temveris_Logo_PNG.png";
+import { BRAND } from "../../brand";
+const logo = BRAND.wordmark;
 
 export default function AuthLayout({
   children,
@@ -29,7 +30,7 @@ export default function AuthLayout({
               <div className="flex justify-center mb-5">
                 <img
                   src={logo}
-                  alt="Temveris"
+                  alt={`${BRAND.name}`}
                   className="h-9 sm:h-10 w-auto logo-glow select-none"
                   draggable={false}
                 />

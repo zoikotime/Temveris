@@ -1,9 +1,10 @@
+import { BRAND } from "../brand";
 import React, { useState, useEffect, useCallback, useMemo, useRef, lazy, Suspense } from "react";
 import { getOrgTimeZone, orgDayBoundsUTC, orgHourOf } from "../lib/orgTime";
 import { useNavigate, useLocation } from "react-router-dom";
 import AdminSidebar from "../components/AdminSidebar";
-import TemverisLogo from "../assets/Temveris_Logo_PNG.png";
-import TemverisIcon from "../assets/Temveris_Icon_PNG.png";
+const TemverisLogo = BRAND.wordmark;
+const TemverisIcon = BRAND.icon;
 import { API_BASE, WS_URL, fetchWithRetry } from "../config";
 import * as holidayApi from "../api/holidays";
 import {
@@ -1425,7 +1426,7 @@ const EmpDetailPanel = ({ emp, onClose, token }) => {
                             <Icon n="monitor" s={16} c={C.textLight} style={{ flexShrink: 0, marginTop: 1 }} />
                             <div>
                               <p style={{ margin: 0, fontSize: 12, fontWeight: 600, color: C.text }}>{T.browserExtensionTitle || "Want URL-level tracking?"}</p>
-                              <p style={{ margin: "3px 0 0", fontSize: 11, color: C.textSub }}>{T.browserExtensionNote || "Install the Temveris browser extension to see exact websites, tab titles, and per-domain time."}</p>
+                              <p style={{ margin: "3px 0 0", fontSize: 11, color: C.textSub }}>{T.browserExtensionNote || `Install the ${BRAND.name} browser extension to see exact websites, tab titles, and per-domain time.`}</p>
                             </div>
                           </div>
                         </>
@@ -1433,7 +1434,7 @@ const EmpDetailPanel = ({ emp, onClose, token }) => {
                         <div style={{ textAlign: "center", padding: "40px 0", color: C.textSub }}>
                           <div style={{ fontSize: 32, marginBottom: 8 }}>🌐</div>
                           <p style={{ margin: 0, fontSize: 13 }}>{T.noBrowserActivity || "No browser activity in this range"}</p>
-                          <p style={{ margin: "6px 0 0", fontSize: 11 }}>{T.browserExtensionNote || "Install the Temveris browser extension to capture URLs and tab titles."}</p>
+                          <p style={{ margin: "6px 0 0", fontSize: 11 }}>{T.browserExtensionNote || `Install the ${BRAND.name} browser extension to capture URLs and tab titles.`}</p>
                         </div>
                       )}
                     </div>
@@ -3074,7 +3075,7 @@ export default function AdminDashboard() {
   // sibling-orgs (Tech / Studios / Ventures) were UI-only placeholders and
   // were misleading users into thinking they could switch tenants.
   const ORGS = [
-    { id: "temveris", name: "Temveris", tagline: "Primary workspace" },
+    { id: "temveris", name: `${BRAND.name}`, tagline: "Primary workspace" },
   ];
   const [activeOrgId, setActiveOrgId] = useState(ORGS[0].id);
   const [orgPickerOpen, setOrgPickerOpen] = useState(false);
@@ -5242,7 +5243,7 @@ export default function AdminDashboard() {
           <div style={{ padding: "14px 12px 10px", borderBottom: `1px solid ${C.borderLight}`, display: "flex", flexDirection: "column", alignItems: "center", gap: 4, flexShrink: 0 }}>
             <img
               src={TemverisLogo}
-              alt="Temveris"
+              alt={`${BRAND.name}`}
               style={{ width: "100%", maxWidth: 180, height: "auto", maxHeight: 32, objectFit: "contain", display: "block" }}
             />
             <p style={{ fontSize: 9, color: C.textLight, fontWeight: 600, letterSpacing: 0.3, margin: 0, textAlign: "center", lineHeight: 1.2 }}>
@@ -5593,7 +5594,7 @@ export default function AdminDashboard() {
                           // No org-uploaded logo → show the official Temveris brand
                           // icon instead of a bare initial (per HR bug #4).
                           <div style={{ width: 32, height: 32, borderRadius: 6, background: C.brandBg, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, padding: 3, boxSizing: "border-box" }}>
-                            <img src={TemverisIcon} alt="Temveris" style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", display: "block" }} />
+                            <img src={TemverisIcon} alt={`${BRAND.name}`} style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", display: "block" }} />
                           </div>
                         )}
                         <span style={{ fontSize: 13, fontWeight: 600, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>

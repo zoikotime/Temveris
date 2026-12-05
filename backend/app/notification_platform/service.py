@@ -35,6 +35,7 @@ backstop rather than a parallel code path with its own state.
 """
 
 from __future__ import annotations
+from app.brand import BRAND_NAME
 
 import logging
 from typing import Optional, Tuple
@@ -157,7 +158,7 @@ def _render(handoff: NotificationHandoff) -> Tuple[str, str]:
     channel-specific body, which is why this lives here.
     """
     inputs = dict(handoff.content_inputs or {})
-    subject = str(inputs.get("subject") or "Temveris notification")
+    subject = str(inputs.get("subject") or f"{BRAND_NAME} notification")
     body = str(inputs.get("body") or "")
     html = body if body.lstrip().startswith("<") else f"<p>{body}</p>"
     return subject, html

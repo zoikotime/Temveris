@@ -9,6 +9,7 @@ for this volume of traffic.
 """
 
 from __future__ import annotations
+from app.brand import BRAND_NAME
 
 import threading
 import time
@@ -287,7 +288,7 @@ async def handle_chat_message(
     (sessionId, reply). Mirrors `sendChatMessage` in the Node controller."""
     user_email = user.email
     user_name  = getattr(user, "name", "") or ""
-    company    = getattr(user, "department", "") or "Temveris"
+    company    = getattr(user, "department", "") or f"{BRAND_NAME}"
     employee_code = getattr(user, "employee_id", "") or create_employee_id(company, user_email)
 
     if session_id:

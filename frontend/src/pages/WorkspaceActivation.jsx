@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 // Steps 3 and 4 of the commercial activation flow — Workspace and Ready.
 // Routes: /workspace/preparing and /workspace/ready.
 //
@@ -32,7 +33,7 @@ import { authFetch } from "../api/authFetch";
 import ActivationHeader from "../components/activation/ActivationHeader";
 
 const POLL_MS = 3000;
-const SUPPORT_EMAIL = "support@temveris.example";
+const SUPPORT_EMAIL = `${BRAND.supportEmail}`;
 // Where "Configure your subscription" goes: the billing page the product
 // already has. No second billing surface is introduced.
 const BILLING_PATH = "/subscription/configure";
@@ -380,7 +381,7 @@ function ReadyView({ status }) {
 
   const planLabel = useMemo(() => {
     const code = trial.plan_code;
-    return code ? `Temveris ${code.charAt(0).toUpperCase()}${code.slice(1)}` : "Temveris";
+    return code ? `${BRAND.name} ${code.charAt(0).toUpperCase()}${code.slice(1)}` : `${BRAND.name}`;
   }, [trial.plan_code]);
 
   const open = () => {

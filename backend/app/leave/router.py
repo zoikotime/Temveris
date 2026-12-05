@@ -6,6 +6,7 @@ Auto-LWP: missing docs, insufficient balance, late submission
 AWOL: unapproved absence
 Leave Types: 11 types based on Temveris Comprehensive Leave Policy
 """
+from app.brand import BRAND_NAME
 
 from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks, UploadFile, File, Form, Query
 from fastapi.responses import HTMLResponse, Response
@@ -787,7 +788,7 @@ def _compute_leave_eligibility(user: "models.User", db: Session) -> dict:
 def _assess_team_coverage(db: Session, user: "models.User", from_dt, to_dt) -> str:
     """Return a human-readable sentence on team coverage during the leave window."""
     if not getattr(user, "department", None):
-        return "Team coverage: department not set — please review staffing in Temveris."
+        return f"Team coverage: department not set — please review staffing in {BRAND_NAME}."
     teammates = db.query(models.User).filter(
         models.User.organization_id == user.organization_id,
         models.User.department == user.department,
@@ -2965,17 +2966,17 @@ def _redirect_to_app(leave_id: int) -> HTMLResponse:
     target = f"{frontend_url}/admin?leave={leave_id}"
     html = f"""<!DOCTYPE html><html><head><meta charset="UTF-8">
 <meta http-equiv="refresh" content="0;url={target}">
-<title>Redirecting to Temveris…</title></head>
+<title>Redirecting to {BRAND_NAME}…</title></head>
 <body style="margin:0;padding:60px 20px;background:#F1F5F9;font-family:'Segoe UI',Arial,sans-serif;text-align:center;">
   <div style="background:#fff;border-radius:12px;padding:40px;max-width:480px;margin:0 auto;box-shadow:0 4px 24px rgba(0,0,0,0.08);">
-    <h2 style="color:#0F172A;margin:0 0 12px;">Opening Temveris…</h2>
+    <h2 style="color:#0F172A;margin:0 0 12px;">Opening {BRAND_NAME}…</h2>
     <p style="color:#64748B;font-size:14px;margin:0 0 20px;">
-      Leave requests must be reviewed inside Temveris so you can see the employee's
+      Leave requests must be reviewed inside {BRAND_NAME} so you can see the employee's
       balance, attachments and coverage context before approving or declining.
     </p>
     <a href="{target}" style="display:inline-block;background:#009BD6;color:#fff;
        padding:12px 28px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px;">
-      Continue to Temveris
+      Continue to {BRAND_NAME}
     </a>
   </div>
 </body></html>"""

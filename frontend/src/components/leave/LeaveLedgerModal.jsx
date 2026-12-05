@@ -1,3 +1,4 @@
+import { BRAND } from "../../brand";
 /**
  * Leave Ledger: the admin review modal for one leave request (Leave
  * Management → View / Review).
@@ -14,8 +15,8 @@ import {
   Info, FileText, Layers, Briefcase, ChartColumn, Flag, Lock, Check, X, Pencil,
   Clock, Paperclip, Search,
 } from "lucide-react";
-import TemverisLogo from "../../assets/Temveris_Logo.svg";
-import TemverisLogoWhite from "../../assets/Temveris_Logo_White.svg";
+const TemverisLogo = BRAND.wordmarkSvg;
+const TemverisLogoWhite = BRAND.wordmarkWhite;
 import { fmtDateTime } from "../../lib/orgTime";
 import LeaveBalanceCard from "./LeaveBalanceCard";
 import WorkedDateChips from "./WorkedDateChips";
@@ -164,7 +165,7 @@ export default function LeaveLedgerModal({
           boxShadow: "0 24px 64px rgba(0,0,0,0.28)", border: `1px solid ${C.border}`,
         }}>
         <header style={{ background: C.surface, borderBottom: `1px solid ${C.border}`, padding: "14px 22px", display: "flex", alignItems: "center", gap: 16, flexShrink: 0, flexWrap: "wrap" }}>
-          <img src={isDark ? TemverisLogoWhite : TemverisLogo} alt="Temveris" style={{ height: 28, width: "auto", display: "block" }} />
+          <img src={isDark ? TemverisLogoWhite : TemverisLogo} alt={`${BRAND.name}`} style={{ height: 28, width: "auto", display: "block" }} />
           <span aria-hidden style={{ width: 1, height: 30, background: C.border }} />
           <h2 id="leave-ledger-title" style={{ margin: 0, fontSize: 23, fontWeight: 800, color: C.text, letterSpacing: "-.3px" }}>
             {T.leaveLedger || "Leave Ledger"}

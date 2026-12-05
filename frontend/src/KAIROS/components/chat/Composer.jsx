@@ -1,7 +1,8 @@
+import { BRAND } from "../../../brand";
 import { useRef } from "react";
 import { HiOutlinePaperAirplane, HiOutlineTrash } from "react-icons/hi2";
 
-const FOOTER_TAGS = ["Kairos", "Temveris AI", "Source-grounded", "Governed"];
+const FOOTER_TAGS = ["Kairos", `${BRAND.name} AI`, "Source-grounded", "Governed"];
 
 export default function Composer({
   input,
@@ -47,7 +48,7 @@ export default function Composer({
         .zt-composer-shell:focus-within {
           box-shadow: 0 0 0 3px rgba(17,73,106,0.18);
         }
-        /* Temveris brand gradient: navy → emerald */
+        /* ${BRAND.name} brand gradient: navy → emerald */
         .zt-send-btn {
           background: linear-gradient(135deg, #11496A 0%, #2F8F5C 55%, #44B97B 100%);
           color: #FFFFFF;
@@ -101,7 +102,7 @@ export default function Composer({
             )}px`;
           }}
           onKeyDown={handleKeyDown}
-          placeholder="Ask Kairos anything about Temveris…"
+          placeholder={`Ask Kairos anything about ${BRAND.name}…`}
           rows={1}
           disabled={isTyping}
           className={`flex-1 resize-none self-center bg-transparent text-sm leading-relaxed outline-none disabled:opacity-50 ${

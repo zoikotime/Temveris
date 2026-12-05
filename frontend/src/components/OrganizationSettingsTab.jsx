@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 /**
  * Organization Settings — 3-tier settings cascade admin UI.
  * ---------------------------------------------------------
@@ -409,7 +410,7 @@ export default function OrganizationSettingsTab({ isAdmin, showToast }) {
   return (
     <div style={{ padding: "28px 36px", maxWidth: 900 }}>
       <p style={{ fontSize: 14, color: C.textSub, marginBottom: 20, lineHeight: 1.6 }}>
-        Configure how Temveris behaves for your company. Settings cascade{" "}
+        Configure how {BRAND.name} behaves for your company. Settings cascade{" "}
         <b>Employee → Team → Organization → System default</b> — an override at a narrower scope wins.
         Trackers and dashboards pick up changes automatically.
       </p>

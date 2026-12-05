@@ -15,6 +15,7 @@ that nobody is surprised by losing write access on day 14.
 """
 
 from __future__ import annotations
+from app.brand import BRAND_NAME
 
 import logging
 from typing import Optional, Tuple
@@ -25,7 +26,7 @@ from database import models
 
 _log = logging.getLogger("zoiko.billing.dunning_email")
 
-_BRAND = "Temveris"
+_BRAND = f"{BRAND_NAME}"
 
 
 def _shell(heading: str, body_html: str, cta_label: str, cta_url: str,

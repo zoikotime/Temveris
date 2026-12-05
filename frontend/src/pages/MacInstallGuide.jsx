@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 /**
  * Temveris for macOS — download + install guide.
  *
@@ -27,7 +28,7 @@ import { FaApple } from "react-icons/fa";
 import {
   Download, FolderOpen, MoveRight, Rocket, ShieldAlert, LifeBuoy, AlertTriangle,
 } from "lucide-react";
-import logo from "../assets/Temveris_Logo_PNG.png";
+const logo = BRAND.wordmark;
 import { Step, Command, GuideShell } from "../components/install/installGuideParts";
 import { DESKTOP_DOWNLOADS } from "../config";
 
@@ -37,25 +38,25 @@ const DMG_URL = DESKTOP_DOWNLOADS.mac;
 const SIZE_LABEL = "macOS 12 or later · Apple silicon & Intel · 94 MB";
 
 const QUARANTINE_APPLICATIONS =
-  "xattr -dr com.apple.quarantine /Applications/Temveris.app";
+  `xattr -dr com.apple.quarantine /Applications/Temveris.app`;
 const QUARANTINE_DOWNLOADS =
-  "xattr -dr com.apple.quarantine ~/Downloads/Temveris.app";
-const OPEN_CMD = "open /Applications/Temveris.app";
-const SPCTL_CMD = "spctl -a -vv /Applications/Temveris.app";
+  `xattr -dr com.apple.quarantine ~/Downloads/Temveris.app`;
+const OPEN_CMD = `open /Applications/Temveris.app`;
+const SPCTL_CMD = `spctl -a -vv /Applications/Temveris.app`;
 
 export default function MacInstallGuide() {
   return (
     <GuideShell
       logo={logo}
       icon={FaApple}
-      title="Temveris for macOS"
+      title={`${BRAND.name} for macOS`}
       subtitle="Download and install the desktop tracker on your Mac."
     >
       {/* ── 1. Download ───────────────────────────────────────────── */}
       <Step
         n={1}
         icon={Download}
-        title="Download Temveris"
+        title={`Download ${BRAND.name}`}
         body="Save the disk image to your Downloads folder and wait for it to finish."
       >
         <a
@@ -75,15 +76,15 @@ export default function MacInstallGuide() {
         n={2}
         icon={FolderOpen}
         title="Open the disk image"
-        body="Open your Downloads folder and double-click Temveris.dmg. An installation window opens."
+        body={`Open your Downloads folder and double-click Temveris.dmg. An installation window opens.`}
       />
 
       {/* ── 3. Move to Applications ───────────────────────────────── */}
       <Step
         n={3}
         icon={MoveRight}
-        title="Move Temveris to Applications"
-        body="In that window, drag the Temveris app onto the Applications folder and wait for the copy to finish. You can then eject the Temveris disk image from Finder."
+        title={`Move ${BRAND.name} to Applications`}
+        body={`In that window, drag the ${BRAND.name} app onto the Applications folder and wait for the copy to finish. You can then eject the ${BRAND.name} disk image from Finder.`}
       >
         <div className="rounded-xl border border-slate-200 bg-white p-3">
           <p className="text-xs leading-relaxed text-slate-600">
@@ -100,13 +101,13 @@ export default function MacInstallGuide() {
         icon={ShieldAlert}
         tone="warning"
         title="Only if macOS says the app is damaged"
-        body="Skip this step unless you see the message below. Most Macs open Temveris without it."
+        body={`Skip this step unless you see the message below. Most Macs open ${BRAND.name} without it.`}
       >
         <div className="flex gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3">
           <AlertTriangle size={16} className="mt-0.5 shrink-0 text-amber-600" aria-hidden />
           <div className="text-xs leading-relaxed text-amber-900">
             <p className="font-semibold">
-              “Temveris” is damaged and can’t be opened. You should move it to
+              “{BRAND.name}” is damaged and can’t be opened. You should move it to
               the Bin.
             </p>
             <p className="mt-1">
@@ -142,8 +143,8 @@ export default function MacInstallGuide() {
       <Step
         n={5}
         icon={Rocket}
-        title="Open Temveris"
-        body="Open Finder → Applications and double-click Temveris. Then sign in with your Temveris email and password and press Clock In."
+        title={`Open ${BRAND.name}`}
+        body={`Open Finder → Applications and double-click ${BRAND.name}. Then sign in with your ${BRAND.name} email and password and press Clock In.`}
       >
         <details className="rounded-xl border border-slate-200 bg-white p-3">
           <summary className="cursor-pointer text-xs font-semibold text-slate-700">
@@ -161,7 +162,7 @@ export default function MacInstallGuide() {
         icon={LifeBuoy}
         tone="warning"
         title="Still won’t open?"
-        body="Don’t reinstall repeatedly — it won’t change the outcome. Run this and send the output to your Temveris administrator so the app's signing status can be checked."
+        body={`Don’t reinstall repeatedly — it won’t change the outcome. Run this and send the output to your ${BRAND.name} administrator so the app's signing status can be checked.`}
         last
       >
         <Command value={SPCTL_CMD} />

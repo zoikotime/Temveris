@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 // Public unsubscribe landing page (no auth required).
 //
 // Backs the List-Unsubscribe link. Reads `email` + `token` from the query
@@ -9,7 +10,7 @@
 import { useEffect, useState } from "react";
 import { API_BASE } from "../config";
 
-const BRAND = "#009BD6";
+const ACCENT = "#009BD6";
 
 function useQuery() {
   const params = new URLSearchParams(window.location.search);
@@ -82,7 +83,7 @@ export default function Unsubscribe() {
         }}
       >
         <div style={{ fontSize: 24, fontWeight: 700, marginBottom: 20 }}>
-          <span style={{ color: BRAND }}>Temveris</span>
+          <span style={{ color: ACCENT }}>{BRAND.name}</span>
         </div>
 
         {state === "working" && (
@@ -95,13 +96,13 @@ export default function Unsubscribe() {
               You&rsquo;re unsubscribed
             </h1>
             <p style={{ color: "#475569", fontSize: 15, lineHeight: 1.6, margin: 0 }}>
-              <strong>{email}</strong> will no longer receive Temveris marketing email.
+              <strong>{email}</strong> will no longer receive {BRAND.name} marketing email.
             </p>
             <button
               onClick={handleResubscribe}
               style={{
                 marginTop: 24,
-                background: BRAND,
+                background: ACCENT,
                 color: "#fff",
                 border: 0,
                 borderRadius: 8,
@@ -122,7 +123,7 @@ export default function Unsubscribe() {
               You&rsquo;re re-subscribed
             </h1>
             <p style={{ color: "#475569", fontSize: 15, lineHeight: 1.6, margin: 0 }}>
-              <strong>{email}</strong> will receive Temveris marketing email again.
+              <strong>{email}</strong> will receive {BRAND.name} marketing email again.
             </p>
           </>
         )}
@@ -134,13 +135,13 @@ export default function Unsubscribe() {
             </h1>
             <p style={{ color: "#475569", fontSize: 15, lineHeight: 1.6, margin: 0 }}>
               This unsubscribe link is invalid or has expired. Please use the link from a
-              recent Temveris email, or contact support@temveris.example.
+              recent {BRAND.name} email, or contact {BRAND.supportEmail}.
             </p>
           </>
         )}
 
         <p style={{ color: "#94A3B8", fontSize: 13, marginTop: 24, lineHeight: 1.6 }}>
-          This affects Temveris marketing email only. Essential account, security,
+          This affects {BRAND.name} marketing email only. Essential account, security,
           attendance, approval, and billing communications are always delivered.
         </p>
       </div>

@@ -5,6 +5,7 @@
  * so the reviewer can confirm the work happened before approving the comp-off.
  */
 import React from "react";
+import { BRAND } from "../../brand";
 
 /** "7h 30m" / "45m" / "0m". */
 export function fmtWorked(seconds) {
@@ -44,7 +45,7 @@ export default function WorkedDateChips({ dates, evidence, loading = false, T = 
       </div>
       {showVerdicts && (
         <div style={{ fontSize: 12, color: "#166534", marginBottom: 8 }}>
-          {T.workedDatesEvidenceHint || "What Temveris recorded on each date."}
+          {T.workedDatesEvidenceHint || `What ${BRAND.name} recorded on each date.`}
         </div>
       )}
       <div style={{ display: "flex", flexDirection: showVerdicts ? "column" : "row", gap: 6, flexWrap: "wrap" }}>

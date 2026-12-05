@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 /**
  * Temveris — Admin Billing Module
  * ================================
@@ -538,7 +539,7 @@ export default function BillingModule() {
     // button being individually hidden.
     if (isInternalTenant) {
       showToast(tr("billingInternalTenant",
-        "This is an internal Temveris organization and is not billed. Plan changes do not apply."),
+        `This is an internal ${BRAND.name} organization and is not billed. Plan changes do not apply.`),
         "error");
       return;
     }
@@ -617,7 +618,7 @@ export default function BillingModule() {
     // open it even though it may still hold a stripe_customer_id.
     if (isInternalTenant) {
       showToast(tr("billingInternalTenant",
-        "This is an internal Temveris organization and is not billed. There is no billing portal for it."),
+        `This is an internal ${BRAND.name} organization and is not billed. There is no billing portal for it.`),
         "error");
       return;
     }
@@ -725,7 +726,7 @@ export default function BillingModule() {
   const startCardSetup = async () => {
     if (isInternalTenant) {
       showToast(tr("billingInternalTenant",
-        "This is an internal Temveris organization and is not billed."), "error");
+        `This is an internal ${BRAND.name} organization and is not billed.`), "error");
       return;
     }
     const r = await fetch(`${API_BASE}/api/admin/billing/payment-method/session`, {
@@ -1214,7 +1215,7 @@ export default function BillingModule() {
                     </p>
                     <p style={{ fontSize: 12, color: C.textSub, margin: "3px 0 0" }}>
                       {tr("billingInternalBody",
-                        "This workspace belongs to Temveris and has full plan features at no charge. Plan purchases, payment methods and the billing portal do not apply.")}
+                        `This workspace belongs to ${BRAND.name} and has full plan features at no charge. Plan purchases, payment methods and the billing portal do not apply.`)}
                     </p>
                   </div>
                 </div>
@@ -1366,7 +1367,7 @@ export default function BillingModule() {
                   {
                     title: tr("billingActionAddPaymentTitle", "Payment method"),
                     // The trial reference was not always true; state what it does.
-                    body:  tr("billingActionAddPaymentBody", "Card details are entered securely on Stripe. Temveris never sees your card number."),
+                    body:  tr("billingActionAddPaymentBody", `Card details are entered securely on Stripe. ${BRAND.name} never sees your card number.`),
                     cta:   tr("billingAddPaymentMethod", "Add payment method"),
                     tint:  { color: C.amber, bg: C.amberBg },
                     onClick: () => startCardSetup(),
@@ -1632,7 +1633,7 @@ export default function BillingModule() {
               old cards or add additional ones without leaving the profile. */}
           <SectionCard C={C}
             title={tr("billingPaymentTitle", "Payment methods on file")}
-            subtitle={tr("billingPaymentSubtitle", "Cards on file are tokenized via Stripe. Temveris never stores raw card numbers.")}
+            subtitle={tr("billingPaymentSubtitle", `Cards on file are tokenized via Stripe. ${BRAND.name} never stores raw card numbers.`)}
             action={
               <button onClick={() => openCustomerPortal()} style={btnPrimary(C)}>
                 <BIcon n="plus" s={13} c="#fff" strokeWidth={2.6} />
@@ -1683,7 +1684,7 @@ export default function BillingModule() {
               </div>
             )}
             <p style={{ fontSize: 12, color: C.textLight, marginTop: 14 }}>
-              <BIcon n="lock" s={11} c={C.textLight} /> {tr("billingPaymentSecurity", "All card details are tokenized through Stripe. Temveris stores token references only.")}
+              <BIcon n="lock" s={11} c={C.textLight} /> {tr("billingPaymentSecurity", `All card details are tokenized through Stripe. ${BRAND.name} stores token references only.`)}
             </p>
           </SectionCard>
         </>

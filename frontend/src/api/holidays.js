@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 /**
  * holidays — the single client for every holiday call.
  *
@@ -52,7 +53,7 @@ export const HOLIDAY_ERROR_MESSAGE = {
     "The holiday provider is temporarily unavailable. Please try again.",
   [HOLIDAY_ERROR.FORBIDDEN]: "You do not have permission to manage holidays.",
   [HOLIDAY_ERROR.NETWORK]:
-    "Could not reach Temveris. Check your connection and try again.",
+    `Could not reach ${BRAND.name}. Check your connection and try again.`,
   [HOLIDAY_ERROR.UNKNOWN]: "Something went wrong loading holidays.",
 };
 

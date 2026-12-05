@@ -25,6 +25,7 @@ What this module deliberately does NOT do:
     the multi-tenancy phase-2 work the user opted to defer.
 """
 from __future__ import annotations
+from app.brand import BRAND_NAME
 
 import logging
 import os 
@@ -1588,7 +1589,7 @@ def provision_organization(
             to_email      = admin_email,
             employee_name = admin_name,
             invite_link   = invite_link,
-            inviter_name  = f"Temveris Platform ({super_admin.email})",
+            inviter_name  = f"{BRAND_NAME} Platform ({super_admin.email})",
         ))
     except Exception as e:
         email_error = str(e)

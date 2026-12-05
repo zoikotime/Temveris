@@ -35,6 +35,7 @@ SCOPE — still intentionally narrow
 """
 
 from __future__ import annotations
+from app.brand import BRAND_NAME
 
 import logging
 from typing import Optional
@@ -49,7 +50,7 @@ log = logging.getLogger(__name__)
 # calls the API directly instead of going through the UI.
 DESKTOP_APP_REQUIRED = "DESKTOP_APP_REQUIRED"
 
-USER_MESSAGE = "Please clock in using the Temveris Desktop App."
+USER_MESSAGE = f"Please clock in using the {BRAND_NAME} Desktop App."
 
 # Only these roles are restricted. Anything not listed here keeps working from
 # both the website and the desktop app.
@@ -103,7 +104,7 @@ def desktop_clock_in_required(user, db=None) -> bool:
 WEB_ATTENDANCE_DISABLED = True
 
 WEB_ATTENDANCE_MESSAGE = (
-    "Attendance actions are available in the Temveris Desktop App."
+    f"Attendance actions are available in the {BRAND_NAME} Desktop App."
 )
 
 

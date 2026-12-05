@@ -18,6 +18,7 @@ doesn't fire 12× per hour.
 """
 
 from __future__ import annotations
+from app.brand import BRAND_NAME
 
 import asyncio
 import json
@@ -262,7 +263,7 @@ def _fire_alert(db: Session, *, alert_id: str, summary: str, severity: str, deta
     )
     db.commit()
 
-    text = f"[Temveris · {severity.upper()}] {summary}"
+    text = f"[{BRAND_NAME} · {severity.upper()}] {summary}"
     _dispatch_webhook(
         text,
         blocks=[{

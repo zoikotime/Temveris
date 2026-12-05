@@ -4,6 +4,7 @@ Creates a checkout session for the authenticated user's tenant.
 """
 
 from __future__ import annotations
+from app.brand import BRAND_NAME
 
 import logging
 from datetime import datetime, timedelta, timezone
@@ -156,7 +157,7 @@ def preview_offer(
 
     return SignupOfferResponse(
         plan=plan,
-        plan_label=f"Temveris {plan_name}",
+        plan_label=f"{BRAND_NAME} {plan_name}",
         currency="USD",
         unit_price_monthly_cents=amounts["monthly_unit_cents"],
         effective_unit_price_monthly_cents=amounts["effective_monthly_unit_cents"],

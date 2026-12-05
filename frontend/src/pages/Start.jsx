@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 // Step 1 — Account. The public entry point of the commercial activation flow
 // (Tier-0 spec v3.0 §6.1 / §14.1), at temveris.example/start.
 //
@@ -409,7 +410,7 @@ export default function Start() {
           {/* ── Account card ─────────────────────────────────────────── */}
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-6">
             <h1 className="text-[21px] font-bold tracking-tight text-slate-900 sm:text-[23px]">
-              Create your Temveris account
+              Create your {BRAND.name} account
             </h1>
             <p className="mt-1 text-[13.5px] text-slate-500">
               {subscribing
@@ -622,7 +623,7 @@ export default function Start() {
             <div className="mt-3 space-y-1 text-center">
               <p className="text-[11.5px] leading-snug text-slate-500">
                 This creates a new organization. Joining a team that already uses
-                Temveris? Ask your administrator for an invite link.
+                {BRAND.name}? Ask your administrator for an invite link.
               </p>
               <p className="text-[12.5px]">
                 <span className="text-slate-500">Already have an account? </span>

@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { API_BASE } from "../config";
@@ -1189,7 +1190,7 @@ function RebrandTab({ isAdmin, showToast }) {
       </div>
       <div style={{ marginBottom:32 }}>
         <label style={{ fontSize:14, fontWeight:600, color:C.text, display:"block", marginBottom:4 }}>{T.companyLogo || "Company Logo"}</label>
-        <p style={{ fontSize:13, color:C.textSub, marginBottom:16 }}>{T.logoUploadDescription || "You can replace the Temveris logo by uploading your company logo."}</p>
+        <p style={{ fontSize:13, color:C.textSub, marginBottom:16 }}>{T.logoUploadDescription || `You can replace the ${BRAND.name} logo by uploading your company logo.`}</p>
         <div style={{ display:"flex", alignItems:"center", gap:20 }}>
           <div style={{ width:80, height:80, border:`1px solid ${C.border}`, borderRadius:8, overflow:"hidden", display:"flex", alignItems:"center", justifyContent:"center", background:C.surfaceAlt || C.bg, flexShrink:0 }}>
             {fullLogoUrl ? (
@@ -1580,7 +1581,7 @@ function PublicHolidaysTab({ isAdmin, showToast }) {
         })));
         if (payload.provider_available === false) {
           setError(T.settingsPageProviderUnavailable
-            || "The external holiday provider is unavailable — countries Temveris maintains itself are still listed.");
+            || `The external holiday provider is unavailable — countries ${BRAND.name} maintains itself are still listed.`);
         }
       })
       .catch(() => {

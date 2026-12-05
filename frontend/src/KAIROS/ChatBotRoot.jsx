@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 import { useEffect } from "react";
 import ChatPage from "./pages/ChatPage";
 import { useStore } from "./store/useStore";
@@ -29,7 +30,7 @@ export default function ChatBotRoot() {
     return (
       <BootstrapState
         title="Starting Kairos"
-        description="Checking your Temveris session and preparing the assistant."
+        description={`Checking your ${BRAND.name} session and preparing the assistant.`}
       />
     );
   }

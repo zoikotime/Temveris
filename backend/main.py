@@ -3,6 +3,7 @@ Temveris -- FastAPI Entry Point
 Workforce Assurance Platform
 Operational Truth + Intelligence + Governance layers
 """
+from app.brand import BRAND_NAME
 
 # Force UTF-8 on stdout/stderr BEFORE anything else imports. Windows defaults
 # to cp1252 which can't encode the emojis in our config/log lines (📧, →, ✅,
@@ -821,7 +822,7 @@ async def lifespan(_):
 # APP
 # ----------------------------------------------
 app = FastAPI(
-    title="Temveris API",
+    title=f"{BRAND_NAME} API",
     description="Workforce Assurance Platform - Operational Truth + Intelligence + Governance",
     version="2.0.0",
     lifespan=lifespan,
@@ -1246,7 +1247,7 @@ app.include_router(employees_router, prefix="/v1/admin/users", tags=["V1 Admin"]
 @app.get("/api", tags=["Health"])
 def home():
     return {
-        "message": "Temveris API v2.0 - Workforce Assurance Platform",
+        "message": f"{BRAND_NAME} API v2.0 - Workforce Assurance Platform",
         "status": "operational",
     }
 
@@ -1461,7 +1462,7 @@ def app_info():
         "available": bool(url),
         "download_url": url or None,
         "platform": "windows",
-        "name": "Temveris Work Tracker",
+        "name": f"{BRAND_NAME} Work Tracker",
         "description": "Silent background tracker -- auto-starts with Windows, captures screenshots, monitors activity.",
         "version": "1.0.0",
     }

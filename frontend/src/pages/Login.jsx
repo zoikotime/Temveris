@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
@@ -277,7 +278,7 @@ function Login() {
       </form>
 
       <div className="mt-5 text-center text-[14px]">
-        <span className="text-slate-500">New to Temveris? </span>
+        <span className="text-slate-500">New to {BRAND.name}? </span>
         <Link
           to="/start"
           className="font-semibold text-brand-green-dark hover:underline underline-offset-2"

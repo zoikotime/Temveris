@@ -5,6 +5,7 @@ welcome message — same shape the Node service produced.
 """
 
 from __future__ import annotations
+from app.brand import BRAND_NAME
 
 import json
 import logging
@@ -19,7 +20,7 @@ logger = logging.getLogger(__name__)
 _DATA_PATH = Path(__file__).parent / "data" / "knowledge.json"
 
 _DEFAULT_DOC: dict[str, Any] = {
-    "_meta": {"assistantName": "Kairos", "product": "Temveris"},
+    "_meta": {"assistantName": "Kairos", "product": f"{BRAND_NAME}"},
     "intents": [],
     "fallback": "Knowledge base failed to load",
     "default_suggestions": [],
@@ -185,7 +186,7 @@ def chat_context() -> dict[str, Any]:
     ]
     return {
         "assistantName":       _personalize((KNOWLEDGE.get("_meta") or {}).get("assistantName") or "Kairos"),
-        "productName":         (KNOWLEDGE.get("_meta") or {}).get("product") or "Temveris",
+        "productName":         (KNOWLEDGE.get("_meta") or {}).get("product") or f"{BRAND_NAME}",
         "assistantBadge":      "AI WORK ASSISTANT",
         "statusText":          "Live knowledge base active",
         "welcomeMessage":      welcome,

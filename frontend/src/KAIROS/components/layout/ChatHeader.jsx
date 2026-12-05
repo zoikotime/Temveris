@@ -1,3 +1,4 @@
+import { BRAND } from "../../../brand";
 import { useEffect, useRef, useState } from "react";
 import {
   HiOutlineClock,
@@ -85,7 +86,7 @@ export default function ChatHeader({
           font-family: 'Sora', 'DM Sans', 'Inter', system-ui, sans-serif;
           font-weight: 800;
           font-feature-settings: "ss01", "cv11";
-          /* Temveris brand gradient: navy → emerald */
+          /* ${BRAND.name} brand gradient: navy → emerald */
           background: linear-gradient(90deg, #11496A 0%, #2F8F5C 50%, #44B97B 100%, #11496A 150%);
           background-size: 200% 100%;
           -webkit-background-clip: text;
@@ -183,7 +184,7 @@ export default function ChatHeader({
             >
               <path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z" />
             </svg>
-            Temveris Assistant
+            {BRAND.name} Assistant
           </span>
         </div>
       </div>

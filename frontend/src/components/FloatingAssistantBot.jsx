@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 import { useState, useEffect, lazy, Suspense } from "react";
 // PERF: the KAIROS chat tree (~47 kB) used to be a static import, so it loaded
 // on every dashboard even though the panel only opens on click. Lazy-load it so
@@ -168,8 +169,8 @@ export default function FloatingAssistantBot({ right = 24, bottom = 24 } = {}) {
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        aria-label={isOpen ? "Close Temveris Assistant" : "Open Temveris Assistant"}
-        title="Temveris Assistant"
+        aria-label={isOpen ? `Close ${BRAND.name} Assistant` : `Open ${BRAND.name} Assistant`}
+        title={`${BRAND.name} Assistant`}
         className={`zt-fab${isOpen ? " zt-fab-open" : ""}`}
         style={{
           bottom,

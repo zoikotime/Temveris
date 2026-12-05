@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 /**
  * Organization setup wizard — the three steps a newly self-registered admin
  * walks before entering the product.
@@ -40,7 +41,7 @@ import {
 } from "lucide-react";
 import { API_BASE } from "../config";
 import { readToken } from "../api/authStorage";
-import logo from "../assets/Temveris_Logo_PNG.png";
+const logo = BRAND.wordmark;
 import DesktopDownloadCards from "../components/auth/DesktopDownloadCards";
 
 const STEPS = [
@@ -189,16 +190,16 @@ function Shell({ children }) {
           against the right, the way every other chrome bar in the app sits. */}
       <header className="relative border-b border-white/70 bg-white/70 backdrop-blur-md">
         <div className="flex w-full items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
-          <a href="/" aria-label="Temveris home" className="shrink-0">
+          <a href="/" aria-label={`${BRAND.name} home`} className="shrink-0">
             <img
               src={logo}
-              alt="Temveris"
+              alt={`${BRAND.name}`}
               className="logo-glow h-7 w-auto select-none sm:h-8"
               draggable={false}
             />
           </a>
           <a
-            href="mailto:support@temveris.example"
+            href={`mailto:${BRAND.supportEmail}`}
             className="text-[13px] font-semibold text-brand-blue hover:underline underline-offset-2"
           >
             Need help?
@@ -480,7 +481,7 @@ function OrganizationStep({ state, onDone }) {
     <Card
       eyebrow="Step 1 of 3"
       title="Create your organization"
-      subtitle="Welcome to Temveris — let's get you set up. You can change any of this later in Organization Settings."
+      subtitle={`Welcome to ${BRAND.name} — let's get you set up. You can change any of this later in Organization Settings.`}
       icon={Building2}
     >
       <form onSubmit={submit} noValidate>
@@ -870,7 +871,7 @@ function CompletionStep({ state }) {
           Congratulations!
         </h1>
         <p className="mx-auto mt-1.5 max-w-[46ch] text-[14px] leading-relaxed text-slate-500">
-          Your organization is ready to use Temveris.
+          Your organization is ready to use {BRAND.name}.
         </p>
       </div>
 

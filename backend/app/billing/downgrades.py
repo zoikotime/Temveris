@@ -27,6 +27,7 @@ a super-admin can green-light a change that takes effect on the requested date.
 """
 
 from __future__ import annotations
+from app.brand import BRAND_NAME
 
 import logging
 import os
@@ -127,7 +128,7 @@ def _validate(db: Session, req: models.BillingDowngradeRequest):
         raise DowngradeError(409, "This request has no organization and cannot be applied.")
     if billing_service.is_internal_tenant(db, org_id):
         raise DowngradeError(
-            403, "This organization is an internal Temveris tenant and is not billed.")
+            403, f"This organization is an internal {BRAND_NAME} tenant and is not billed.")
 
     target = (db.query(models.BillingPlan)
                 .filter(models.BillingPlan.id == req.requested_plan_id).first())

@@ -1,6 +1,7 @@
+import { BRAND } from "../brand";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import TemverisLogoWhite from "../assets/Temveris_Logo_White.svg";
+const TemverisLogoWhite = BRAND.wordmarkWhite;
 import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
 import { useAuth } from "../context/AuthContext";
@@ -321,7 +322,7 @@ function AdminSidebar({ activeKey }) {
         ) : (
           <img
             src={TemverisLogoWhite}
-            alt="Temveris"
+            alt={`${BRAND.name}`}
             onClick={() => navigate("/admin?tab=overview")}
             style={{ width: "100%", maxWidth: 190, height: "auto", display: "block", cursor: "pointer" }}
           />

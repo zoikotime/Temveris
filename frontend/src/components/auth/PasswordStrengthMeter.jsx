@@ -1,3 +1,4 @@
+import { BRAND } from "../../brand";
 import { PASSWORD_RULES_STRICT } from "./passwordRules";
 
 const STRENGTH_LABELS = ["Too weak", "Weak", "Fair", "Strong", "Strong"];
@@ -49,7 +50,7 @@ export default function PasswordStrengthMeter({
           >
             {isStrong
               ? "Great job! This password meets all security requirements."
-              : "This password does not meet Temveris's security standard. Please create a stronger password before continuing."}
+              : `This password does not meet ${BRAND.name}'s security standard. Please create a stronger password before continuing.`}
           </div>
         </div>
       )}

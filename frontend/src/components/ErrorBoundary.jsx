@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 import React from "react";
 // TEMPORARY: blink/reload investigation. Remove with the rest of the
 // instrumentation once the root cause is confirmed.
@@ -180,7 +181,7 @@ export default class ErrorBoundary extends React.Component {
             App was updated
           </h2>
           <p style={{ fontSize: 14, color: "#475569", margin: "0 0 6px", maxWidth: 380, textAlign: "center", lineHeight: 1.6 }}>
-            A newer version of Temveris is available. Reload to load the latest build — your work session is safe.
+            A newer version of {BRAND.name} is available. Reload to load the latest build — your work session is safe.
           </p>
           <p style={{ fontSize: 12, color: "#94A3B8", margin: "10px 0 28px", maxWidth: 380, textAlign: "center", lineHeight: 1.6 }}>
             If reload doesn't fix it: press <strong>Ctrl+Shift+R</strong>, or quit and re-open the app.

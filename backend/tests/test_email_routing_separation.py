@@ -223,8 +223,9 @@ def test_routing_code_hard_codes_no_mailbox():
         offenders = [path for path, text in sources.items() if literal in text]
         assert offenders == [], f"{literal} hard-coded in {offenders}"
 
-    # The platform support inbox appears as a string literal only in
-    # email_service (FROM_EMAIL/SMTP_USER defaults + the Need Help recipient).
+    # The platform support inbox appears as a string literal only in the brand
+    # module; email_service's FROM_EMAIL/SMTP_USER defaults and the Need Help
+    # recipient read BRAND_SUPPORT_EMAIL from it (Phase 7A).
     users = [path for path, text in sources.items()
              if f'"{PLATFORM_SUPPORT}"' in text]
-    assert users == ["app/email_service.py"]
+    assert users == ["app/brand.py"]
