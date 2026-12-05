@@ -39,7 +39,7 @@ import requests
 
 from app.holidays import catalog
 
-_log = logging.getLogger("zoikotime.holidays.provider")
+_log = logging.getLogger("temveris.holidays.provider")
 
 PROVIDER_NAME = "Nager.Date"
 BASE_URL = "https://date.nager.at/api/v3"

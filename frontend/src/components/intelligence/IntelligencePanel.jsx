@@ -33,28 +33,28 @@ function useGlassStyle() {
       backdropFilter: "blur(20px) saturate(140%)",
       WebkitBackdropFilter: "blur(20px) saturate(140%)",
       border: isDark
-        ? "1px solid rgba(68,185,123,0.18)"
-        : "1px solid rgba(17,73,106,0.10)",
+        ? "1px solid rgba(42,157,111,0.18)"
+        : "1px solid rgba(79,70,184,0.10)",
       boxShadow: isDark
         ? "0 1px 0 rgba(255,255,255,0.04) inset, 0 14px 40px rgba(0,0,0,0.32)"
-        : "0 1px 0 rgba(255,255,255,0.9) inset, 0 14px 36px rgba(17,73,106,0.10)",
+        : "0 1px 0 rgba(255,255,255,0.9) inset, 0 14px 36px rgba(79,70,184,0.10)",
       overflow: "hidden",
     },
     accent: {
-      base: C.brandAccent || "#44B97B",
+      base: C.brandAccent || "#2A9D6F",
       ring: isDark
-        ? "0 0 0 1px rgba(68,185,123,0.35), 0 0 24px rgba(68,185,123,0.18)"
-        : "0 0 0 1px rgba(68,185,123,0.30), 0 0 18px rgba(68,185,123,0.15)",
+        ? "0 0 0 1px rgba(42,157,111,0.35), 0 0 24px rgba(42,157,111,0.18)"
+        : "0 0 0 1px rgba(42,157,111,0.30), 0 0 18px rgba(42,157,111,0.15)",
     },
     headerLabel: {
       fontSize: 10,
       letterSpacing: "1.4px",
       textTransform: "uppercase",
-      color: isDark ? "rgba(255,255,255,0.55)" : "rgba(17,73,106,0.7)",
+      color: isDark ? "rgba(255,255,255,0.55)" : "rgba(79,70,184,0.7)",
       fontWeight: 700,
     },
     gradientText: {
-      backgroundImage: "linear-gradient(135deg,#11496A 0%,#44B97B 100%)",
+      backgroundImage: "linear-gradient(135deg,#4F46B8 0%,#3B3494 100%)",
       WebkitBackgroundClip: "text",
       backgroundClip: "text",
       color: "transparent",
@@ -76,7 +76,7 @@ const fmtTime = (iso) => {
   } catch { return "—"; }
 };
 const catColor = (cat, C) => {
-  if (cat === "work")        return { fg: "#1f8a4c", bg: "rgba(68,185,123,0.14)", glow: "rgba(68,185,123,0.35)" };
+  if (cat === "work")        return { fg: "#1f8a4c", bg: "rgba(42,157,111,0.14)", glow: "rgba(42,157,111,0.35)" };
   if (cat === "neutral")     return { fg: "#7c5cd6", bg: "rgba(124,92,214,0.12)", glow: "rgba(124,92,214,0.30)" };
   if (cat === "distraction") return { fg: "#d6675c", bg: "rgba(214,103,92,0.14)",  glow: "rgba(214,103,92,0.30)" };
   return                          { fg: C.textSub, bg: C.bg, glow: "rgba(0,0,0,0.10)" };
@@ -84,7 +84,7 @@ const catColor = (cat, C) => {
 const burnoutColor = (band) => {
   if (band === "high")     return { fg: "#d6675c", bg: "rgba(214,103,92,0.14)", glow: "rgba(214,103,92,0.4)", label: "High" };
   if (band === "moderate") return { fg: "#d6a55c", bg: "rgba(214,165,92,0.14)", glow: "rgba(214,165,92,0.4)", label: "Moderate" };
-  return                          { fg: "#44B97B", bg: "rgba(68,185,123,0.14)", glow: "rgba(68,185,123,0.4)", label: "Low" };
+  return                          { fg: "#2A9D6F", bg: "rgba(42,157,111,0.14)", glow: "rgba(42,157,111,0.4)", label: "Low" };
 };
 
 // ─── AI Summary ──────────────────────────────────────────────────────
@@ -112,7 +112,7 @@ function AISummaryCard({ data, loading, onRefresh, isDark }) {
   return (
     <div style={glass.base}>
       <div style={{ position: "absolute", inset: 0, opacity: 0.5, background:
-        "radial-gradient(80% 60% at 100% 0%, rgba(68,185,123,0.16) 0%, rgba(68,185,123,0) 60%)" }} />
+        "radial-gradient(80% 60% at 100% 0%, rgba(42,157,111,0.16) 0%, rgba(42,157,111,0) 60%)" }} />
       <div style={{ position: "relative" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
           <div>
@@ -123,16 +123,16 @@ function AISummaryCard({ data, loading, onRefresh, isDark }) {
           </div>
           <button onClick={onRefresh} title="Recompute"
             style={{
-              border: "1px solid rgba(68,185,123,0.4)",
-              background: "rgba(68,185,123,0.08)",
-              color: "#44B97B", padding: "5px 10px", borderRadius: 8,
+              border: "1px solid rgba(42,157,111,0.4)",
+              background: "rgba(42,157,111,0.08)",
+              color: "#2A9D6F", padding: "5px 10px", borderRadius: 8,
               fontSize: 10, fontWeight: 800, letterSpacing: "0.6px",
               cursor: "pointer", textTransform: "uppercase",
             }}>{data.generator === "claude" ? "AI · Claude" : "AI · Rules"}</button>
         </div>
         <p style={{
           marginTop: 14, fontSize: 14, lineHeight: 1.55,
-          color: isDark ? "rgba(255,255,255,0.88)" : "rgba(17,73,106,0.92)",
+          color: isDark ? "rgba(255,255,255,0.88)" : "rgba(79,70,184,0.92)",
         }}>{data.narrative}</p>
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 10, marginTop: 16 }}>
@@ -151,11 +151,11 @@ function Metric({ label, value, color }) {
   return (
     <div style={{
       borderRadius: 10, padding: "10px 12px",
-      background: isDark ? "rgba(255,255,255,0.04)" : "rgba(17,73,106,0.04)",
-      border: isDark ? "1px solid rgba(255,255,255,0.06)" : "1px solid rgba(17,73,106,0.07)",
+      background: isDark ? "rgba(255,255,255,0.04)" : "rgba(79,70,184,0.04)",
+      border: isDark ? "1px solid rgba(255,255,255,0.06)" : "1px solid rgba(79,70,184,0.07)",
     }}>
       <div style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.8px",
-                    color: isDark ? "rgba(255,255,255,0.50)" : "rgba(17,73,106,0.55)", textTransform: "uppercase" }}>{label}</div>
+                    color: isDark ? "rgba(255,255,255,0.50)" : "rgba(79,70,184,0.55)", textTransform: "uppercase" }}>{label}</div>
       <div style={{ marginTop: 4, fontSize: 18, fontWeight: 800, color: color || C.text, fontVariantNumeric: "tabular-nums" }}>{value}</div>
     </div>
   );
@@ -187,7 +187,7 @@ function LiveActivityCard({ live, isDark }) {
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 10 }}>
         {live.favicon_url
           ? <img src={live.favicon_url} alt="" width={28} height={28}
-                 style={{ borderRadius: 6, background: isDark ? "rgba(255,255,255,0.06)" : "rgba(17,73,106,0.04)" }}
+                 style={{ borderRadius: 6, background: isDark ? "rgba(255,255,255,0.06)" : "rgba(79,70,184,0.04)" }}
                  onError={(e) => { e.currentTarget.style.display = "none"; }} />
           : <div style={{ width: 28, height: 28, borderRadius: 6, background: cc.bg }} />}
         <div style={{ minWidth: 0, flex: 1 }}>
@@ -241,15 +241,15 @@ function WorkflowItem({ w, isDark }) {
   return (
     <div style={{
       borderRadius: 12, padding: "12px 14px",
-      background: isDark ? "rgba(255,255,255,0.025)" : "rgba(17,73,106,0.03)",
-      border: isDark ? "1px solid rgba(255,255,255,0.06)" : "1px solid rgba(17,73,106,0.07)",
+      background: isDark ? "rgba(255,255,255,0.025)" : "rgba(79,70,184,0.03)",
+      border: isDark ? "1px solid rgba(255,255,255,0.06)" : "1px solid rgba(79,70,184,0.07)",
     }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <span style={{
             fontSize: 10, fontWeight: 800, letterSpacing: "0.5px", textTransform: "uppercase",
             padding: "3px 8px", borderRadius: 99,
-            backgroundImage: "linear-gradient(135deg,#11496A,#44B97B)",
+            backgroundImage: "linear-gradient(135deg,#4F46B8,#3B3494)",
             color: "#fff",
           }}>{w.label}</span>
           <span style={{ fontSize: 11, color: C.textSub }}>{w.hops} hops · {fmtHM(total / 60)}</span>
@@ -323,7 +323,7 @@ function FocusTimeline({ data, switches, isDark }) {
 
       {/* Focus band */}
       <div style={{ position: "relative", height: 22, borderRadius: 6, overflow: "hidden",
-                    background: isDark ? "rgba(255,255,255,0.04)" : "rgba(17,73,106,0.05)" }}>
+                    background: isDark ? "rgba(255,255,255,0.04)" : "rgba(79,70,184,0.05)" }}>
         {lane.map((cell, m) => {
           if (!cell) return null;
           const cc = catColor(cell.category, C);
@@ -356,8 +356,8 @@ function FocusTimeline({ data, switches, isDark }) {
                 flex: 1,
                 height: `${Math.max(4, (v / maxHourly) * 100)}%`,
                 background: v > 0
-                  ? "linear-gradient(to top, #11496A, #44B97B)"
-                  : (isDark ? "rgba(255,255,255,0.04)" : "rgba(17,73,106,0.05)"),
+                  ? "linear-gradient(to top, #4F46B8, #3B3494)"
+                  : (isDark ? "rgba(255,255,255,0.04)" : "rgba(79,70,184,0.05)"),
                 borderRadius: "3px 3px 0 0",
                 opacity: v > 0 ? 0.9 : 1,
               }} />
@@ -399,11 +399,11 @@ function BurnoutMeter({ data, isDark }) {
 
       {/* Gauge */}
       <div style={{ position: "relative", height: 10, borderRadius: 99,
-                    background: isDark ? "rgba(255,255,255,0.06)" : "rgba(17,73,106,0.06)", overflow: "hidden" }}>
+                    background: isDark ? "rgba(255,255,255,0.06)" : "rgba(79,70,184,0.06)", overflow: "hidden" }}>
         <div style={{
           position: "absolute", left: 0, top: 0, bottom: 0,
           width: `${pct}%`,
-          background: `linear-gradient(90deg, #44B97B 0%, #d6a55c 60%, #d6675c 100%)`,
+          background: `linear-gradient(90deg, #2A9D6F 0%, #d6a55c 60%, #d6675c 100%)`,
           boxShadow: `0 0 14px ${band.glow}`,
           transition: "width .6s ease",
         }} />
@@ -424,8 +424,8 @@ function BurnoutMeter({ data, isDark }) {
           <div key={i} style={{
             display: "flex", alignItems: "center", gap: 10,
             padding: "10px 12px", borderRadius: 10,
-            background: isDark ? "rgba(255,255,255,0.03)" : "rgba(17,73,106,0.03)",
-            border: isDark ? "1px solid rgba(255,255,255,0.05)" : "1px solid rgba(17,73,106,0.07)",
+            background: isDark ? "rgba(255,255,255,0.03)" : "rgba(79,70,184,0.03)",
+            border: isDark ? "1px solid rgba(255,255,255,0.05)" : "1px solid rgba(79,70,184,0.07)",
           }}>
             <span style={{ width: 32, height: 32, borderRadius: 8, flexShrink: 0,
               display: "grid", placeItems: "center", fontWeight: 800, fontSize: 11,
@@ -500,8 +500,8 @@ export default function IntelligencePanel({ emp, date }) {
       {/* keyframes for the live pulse dot */}
       <style>{`
         @keyframes ztPulse {
-          0%, 100% { transform: scale(1);   box-shadow: 0 0 0 0 rgba(68,185,123,0.55); }
-          50%      { transform: scale(1.4); box-shadow: 0 0 0 6px rgba(68,185,123,0); }
+          0%, 100% { transform: scale(1);   box-shadow: 0 0 0 0 rgba(42,157,111,0.55); }
+          50%      { transform: scale(1.4); box-shadow: 0 0 0 6px rgba(42,157,111,0); }
         }
       `}</style>
 

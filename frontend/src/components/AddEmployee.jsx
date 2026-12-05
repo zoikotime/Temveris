@@ -95,9 +95,9 @@ function AddEmployee() {
           borderRadius: 6,
           fontSize: 13,
           fontWeight: 600,
-          background: message.type === "error" ? "#FEF3F2" : "#E8F7EE",
-          color: message.type === "error" ? "#B42318" : "#2F8F5C",
-          border: `1px solid ${message.type === "error" ? "#FECDCA" : "#A8E0BD"}`
+          background: message.type === "error" ? "#FEF3F2" : "#E5F4EE",
+          color: message.type === "error" ? "#B42318" : "#1F7A55",
+          border: `1px solid ${message.type === "error" ? "#FECDCA" : "#A6D9C3"}`
         }}>
           {message.text}
         </div>

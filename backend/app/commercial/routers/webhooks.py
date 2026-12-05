@@ -18,7 +18,7 @@ from app.commercial.billing.providers import get_provider
 from app.commercial.audit import emit_event
 from app.commercial import constants
 
-_log = logging.getLogger("zoiko.commercial.routers.webhooks")
+_log = logging.getLogger("temveris.commercial.routers.webhooks")
 router = APIRouter(prefix="/api/v1/billing/webhooks", tags=["Commercial v1 Billing"])
 
 

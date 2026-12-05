@@ -35,7 +35,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from app.holidays import catalog, provider
 
-_log = logging.getLogger("zoikotime.holidays.service")
+_log = logging.getLogger("temveris.holidays.service")
 
 # A country's calendar for a past or current year is effectively immutable, but
 # governments do amend upcoming years, so this is hours rather than forever.

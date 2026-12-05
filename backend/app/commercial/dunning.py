@@ -31,7 +31,7 @@ from app.commercial.models import (
 )
 from app.commercial.notifications import send_dunning_email, _DUNNING_DAY_NUMBERS  # type: ignore
 
-_log = logging.getLogger("zoiko.commercial.dunning")
+_log = logging.getLogger("temveris.commercial.dunning")
 
 
 def _now() -> datetime:

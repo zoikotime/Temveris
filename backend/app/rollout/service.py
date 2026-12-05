@@ -61,7 +61,7 @@ from .states import (
     requires_observation_window,
 )
 
-_log = logging.getLogger("zoiko.rollout")
+_log = logging.getLogger("temveris.rollout")
 
 #: Control keys this system recognises. A transition against anything else is
 #: refused. Adding a control is a deliberate edit here, not a side effect of

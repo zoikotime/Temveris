@@ -384,7 +384,6 @@ export const EN_STRINGS = {
   idleTimePctLabel: "Idle Time %", clockIn: "CLOCK-IN", clockOut: "CLOCK-OUT",
   breakLabelUpper: "BREAK", confidence: "confidence",
   // Brand tagline — shown under the Temveris logo
-  brandTagline: "Workforce Truth • Financial Control",
   // Workforce status (renamed from "Idle")
   stoppedWorking: "Stopped Working",
   // ClockInWidget — employee dashboard

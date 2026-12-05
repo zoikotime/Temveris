@@ -42,7 +42,7 @@ from .outcomes import (
     RefusalReason,
 )
 
-_log = logging.getLogger("zoiko.eco_day_alert")
+_log = logging.getLogger("temveris.eco_day_alert")
 
 #: The one state §24.3 attaches this alert to.
 ALERTABLE_STATE = "REQUIREMENT_UNRESOLVED"

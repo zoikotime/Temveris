@@ -34,7 +34,7 @@ from database.database import SessionLocal
 from database import models
 from app.breaks import governance as gov
 
-_log = logging.getLogger("zoiko.breaks.monitor")
+_log = logging.getLogger("temveris.breaks.monitor")
 
 
 def _now() -> datetime:

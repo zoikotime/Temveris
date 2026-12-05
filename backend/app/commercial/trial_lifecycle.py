@@ -33,7 +33,7 @@ from app.commercial.models import (
 )
 from app.commercial.notifications import send_trial_email
 
-_log = logging.getLogger("zoiko.commercial.trial_lifecycle")
+_log = logging.getLogger("temveris.commercial.trial_lifecycle")
 
 
 TRIAL_DAY_MARKERS = ["day_0", "day_1", "day_7", "day_14", "day_18",

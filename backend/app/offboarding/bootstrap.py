@@ -10,7 +10,7 @@ import logging
 from database.database import engine
 from app.offboarding import models as _models  # noqa: F401 — registers tables on Base
 
-_log = logging.getLogger("zoiko.offboarding.bootstrap")
+_log = logging.getLogger("temveris.offboarding.bootstrap")
 
 
 def ensure_tables() -> None:

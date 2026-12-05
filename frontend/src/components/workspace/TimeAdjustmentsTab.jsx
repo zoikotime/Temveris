@@ -185,7 +185,7 @@ export default function TimeAdjustmentsTab({ isAdmin, showToast }) {
       }}>
         <StatCard C={C} label="Employees" value={employees.length} accent={C.brand} />
         <StatCard C={C} label="Adjustments (14d)" value={recent.filter(r => r.is_active).length}
-                  accent="#44B97B" />
+                  accent="#2A9D6F" />
         <StatCard C={C} label="Added Today" value={formatDuration(todaysAdjustmentSecs)}
                   accent="#F59E0B" />
       </div>
@@ -261,7 +261,7 @@ export default function TimeAdjustmentsTab({ isAdmin, showToast }) {
                 </span>
                 <span style={{
                   padding: "5px 10px", borderRadius: 6,
-                  background: C.brandBg || "rgba(17,73,106,0.10)",
+                  background: C.brandBg || "rgba(79,70,184,0.10)",
                   color: C.brand, fontSize: 11, fontWeight: 700,
                 }}>
                   + Add Time
@@ -303,7 +303,7 @@ export default function TimeAdjustmentsTab({ isAdmin, showToast }) {
                 <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
                   <span style={{
                     padding: "3px 8px", borderRadius: 6,
-                    background: adj.is_active ? "rgba(68,185,123,0.14)" : "rgba(148,163,184,0.18)",
+                    background: adj.is_active ? "rgba(42,157,111,0.14)" : "rgba(148,163,184,0.18)",
                     color: adj.is_active ? "#10854b" : C.textSub,
                     fontSize: 11, fontWeight: 700, letterSpacing: 0.2,
                   }}>
@@ -411,7 +411,7 @@ function Avatar({ name, C }) {
   return (
     <div style={{
       width: 34, height: 34, borderRadius: "50%",
-      background: C.brandBg || "rgba(17,73,106,0.12)",
+      background: C.brandBg || "rgba(79,70,184,0.12)",
       color: C.brand, display: "flex", alignItems: "center", justifyContent: "center",
       fontSize: 12, fontWeight: 700, flexShrink: 0,
     }}>

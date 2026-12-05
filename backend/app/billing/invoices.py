@@ -40,7 +40,7 @@ from sqlalchemy.orm import Session
 from app.billing import service as billing_service
 from database import models
 
-_log = logging.getLogger("zoiko.billing.invoices")
+_log = logging.getLogger("temveris.billing.invoices")
 
 # Stripe invoice status -> the local vocabulary the UI already renders.
 # Stripe: draft | open | paid | uncollectible | void

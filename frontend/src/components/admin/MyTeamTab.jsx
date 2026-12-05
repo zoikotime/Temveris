@@ -35,14 +35,14 @@ export default function MyTeamTab({
               // the rest of the page; break is amber (not blue) to match the
               // on-break chip in the Overview header.
               const STATE_THEME = isDark ? {
-                working:  { bg: "#0D2A1A", border: "#22C55E", progress: "#5FCC93", progressTrack: "#1F5A3D", accent: "#86EFAC", cardText: "#86EFAC", cardSub: "#86EFAC" },
+                working:  { bg: "#0E2A22", border: "#22C55E", progress: "#4FC193", progressTrack: "#1D5A45", accent: "#86EFAC", cardText: "#86EFAC", cardSub: "#86EFAC" },
                 break:    { bg: "#3D2A0A", border: "#F59E0B", progress: "#F59E0B", progressTrack: "#92400E", accent: "#FCD34D", cardText: "#FCD34D", cardSub: "#FCD34D" },
                 stopped:  { bg: "#1F2937", border: "#6B7280", progress: "#9CA3AF", progressTrack: "#374151", accent: "#D1D5DB", cardText: "#E5E7EB", cardSub: "#9CA3AF" },
                 yet:      { bg: "#0D2847", border: "#3B82F6", progress: "#60A5FA", progressTrack: "#1E40AF", accent: "#93C5FD", cardText: "#BFDBFE", cardSub: "#93C5FD" },
                 absent:   { bg: "#3D1F1A", border: "#EF4444", progress: "#F87171", progressTrack: "#991B1B", accent: "#FCA5A5", cardText: "#FCA5A5", cardSub: "#FCA5A5" },
                 on_leave: { bg: "#2A1140", border: "#A855F7", progress: "#C084FC", progressTrack: "#6B21A8", accent: "#D8B4FE", cardText: "#D8B4FE", cardSub: "#D8B4FE" },
               } : {
-                working:  { bg: "#DCFCE7", border: "#22C55E", progress: "#2F8F5C", progressTrack: "#86EFAC", accent: "#14532D", cardText: "#111827", cardSub: "#6B7280" },
+                working:  { bg: "#DCFCE7", border: "#22C55E", progress: "#1F7A55", progressTrack: "#86EFAC", accent: "#14532D", cardText: "#111827", cardSub: "#6B7280" },
                 break:    { bg: "#FEF3C7", border: "#F59E0B", progress: "#D97706", progressTrack: "#FCD34D", accent: "#78350F", cardText: "#111827", cardSub: "#6B7280" },
                 stopped:  { bg: "#F3F4F6", border: "#9CA3AF", progress: "#4B5563", progressTrack: "#D1D5DB", accent: "#1F2937", cardText: "#111827", cardSub: "#6B7280" },
                 yet:      { bg: "#DBEAFE", border: "#3B82F6", progress: "#1D4ED8", progressTrack: "#93C5FD", accent: "#1E3A8A", cardText: "#111827", cardSub: "#6B7280" },

@@ -31,7 +31,7 @@ from .rbac import ResourceAttrs
 from .repository import Repository
 from .services import OffboardingContext, OffboardingService, ServiceError
 
-_log = logging.getLogger("zoiko.offboarding.security")
+_log = logging.getLogger("temveris.offboarding.security")
 
 
 _CONFLICT_TYPES = frozenset(c.value for c in IdentityConflictType)

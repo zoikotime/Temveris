@@ -20,7 +20,7 @@ import logging
 from fastapi import WebSocket
 from typing import Dict, List, Optional
 
-_log = logging.getLogger("zoiko.ws")
+_log = logging.getLogger("temveris.ws")
 
 
 class ConnectionManager:

@@ -46,16 +46,16 @@ export default function Composer({
           transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
         }
         .zt-composer-shell:focus-within {
-          box-shadow: 0 0 0 3px rgba(17,73,106,0.18);
+          box-shadow: 0 0 0 3px rgba(79,70,184,0.18);
         }
         /* ${BRAND.name} brand gradient: navy → emerald */
         .zt-send-btn {
-          background: linear-gradient(135deg, #11496A 0%, #2F8F5C 55%, #44B97B 100%);
+          background: linear-gradient(135deg, #4F46B8 0%, #3B3494 55%, #3B3494 100%);
           color: #FFFFFF;
           transition: transform .15s ease, box-shadow .2s ease, opacity .2s ease, filter .2s ease;
         }
         .zt-send-btn:not(:disabled) {
-          box-shadow: 0 4px 14px rgba(17,73,106,0.4), inset 0 1px 0 rgba(255,255,255,0.25);
+          box-shadow: 0 4px 14px rgba(79,70,184,0.4), inset 0 1px 0 rgba(255,255,255,0.25);
         }
         .zt-send-btn:not(:disabled):hover {
           transform: translateY(-1px);
@@ -86,8 +86,8 @@ export default function Composer({
       <div
         className={`zt-composer-shell flex items-end gap-2 rounded-2xl border px-3 py-2 ${
           isDark
-            ? "border-[#2D3748] bg-[#0F172A] focus-within:border-[#3D8AB5]"
-            : "border-[#E4E7EC] bg-[#F8FAFC] focus-within:border-[#11496A] shadow-sm"
+            ? "border-[#2D3748] bg-[#0F172A] focus-within:border-[#8B83E6]"
+            : "border-[#E4E7EC] bg-[#F8FAFC] focus-within:border-[#4F46B8] shadow-sm"
         }`}
       >
         <textarea
@@ -144,7 +144,7 @@ export default function Composer({
         }`}
       >
         <span
-          className="zt-footer-pulse inline-block h-1.5 w-1.5 rounded-full bg-[#44B97B]"
+          className="zt-footer-pulse inline-block h-1.5 w-1.5 rounded-full bg-[#2A9D6F]"
           aria-hidden="true"
         />
         {FOOTER_TAGS.map((tag, i) => (

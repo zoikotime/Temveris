@@ -34,7 +34,7 @@ import time as _time
 from datetime import date, datetime, timedelta, timezone, tzinfo
 from typing import Optional, Tuple
 
-_log = logging.getLogger("zoiko.tz")
+_log = logging.getLogger("temveris.tz")
 
 # The offset every existing hardcoded IST literal uses. Keeping the same value
 # is what makes the fallback path a no-op relative to current behaviour.

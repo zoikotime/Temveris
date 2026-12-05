@@ -61,7 +61,7 @@ from app.clock_session_boundary import (
 )
 
 import logging as _logging_att
-_log_att = _logging_att.getLogger("zoiko.attendance")
+_log_att = _logging_att.getLogger("temveris.attendance")
 
 
 def _device_info(request) -> dict:
@@ -2302,7 +2302,7 @@ def resume_work(
 # ===========================
 
 import logging as _logging_offline
-_offline_log = _logging_offline.getLogger("zoiko.attendance.offline")
+_offline_log = _logging_offline.getLogger("temveris.attendance.offline")
 
 # Defaults; both overridable per-org via app_settings (see _offline_caps).
 _OFFLINE_SINGLE_CAP_KEY   = "disconnect_grace_minutes"
@@ -3138,7 +3138,7 @@ def _auto_close_stale_sessions(db: Session, org_id: Optional[int] = None,
 
 import logging as _logging
 from app.commercial.enforcement import shadow_capability as _shadow
-_log = _logging.getLogger("zoiko.attendance.autoclose")
+_log = _logging.getLogger("temveris.attendance.autoclose")
 
 # Whether to auto-close abandoned sessions, and how long the tracker may stay
 # silent first, are BOTH per-organization policy:

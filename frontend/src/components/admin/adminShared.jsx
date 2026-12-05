@@ -301,7 +301,7 @@ export const normEmpType = (v) => {
   return s || "full_time";
 };
 
-export const KpiSparkline = ({ values = [], color = "#11496A", height = 28 }) => {
+export const KpiSparkline = ({ values = [], color = "#4F46B8", height = 28 }) => {
   const data = Array.isArray(values) && values.length ? values : [0, 0];
   const max = Math.max(...data, 0.01);
   const min = Math.min(...data, 0);

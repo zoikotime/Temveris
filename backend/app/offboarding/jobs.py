@@ -49,7 +49,7 @@ from .models import AccessRevocationRecord, OffboardingCase
 from .rbac import AuthzContext, Role
 from .services import OffboardingContext, OffboardingService
 
-_log = logging.getLogger("zoiko.offboarding.jobs")
+_log = logging.getLogger("temveris.offboarding.jobs")
 
 
 def _now() -> datetime:

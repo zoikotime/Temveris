@@ -11,7 +11,7 @@ export default function TypingDots() {
           40%           { transform: translateY(-4px); opacity: 1;    }
         }
         .zt-typing-dots span {
-          background: linear-gradient(135deg, #11496A 0%, #44B97B 100%);
+          background: linear-gradient(135deg,#4F46B8 0%,#3B3494 100%);
           animation: ztTypingWave 1.1s ease-in-out infinite;
         }
       `}</style>
@@ -19,7 +19,7 @@ export default function TypingDots() {
         <span
           key={i}
           style={{ animationDelay: `${i * 0.16}s` }}
-          className="h-2 w-2 rounded-full shadow-[0_0_6px_rgba(68,185,123,0.45)]"
+          className="h-2 w-2 rounded-full shadow-[0_0_6px_rgba(42,157,111,0.45)]"
         />
       ))}
     </div>

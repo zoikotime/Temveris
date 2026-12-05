@@ -110,7 +110,7 @@ export default function SetPassword() {
   if (step === "loading") return (
     <AuthLayout>
       <div className="py-8 flex flex-col items-center gap-3">
-        <span className="loader" style={{ borderColor: "rgba(17,73,106,0.2)", borderTopColor: "#11496A" }} />
+        <span className="loader" style={{ borderColor: "rgba(79,70,184,0.2)", borderTopColor: "#4F46B8" }} />
         <p className="text-slate-500 text-sm">Verifying invite link…</p>
       </div>
     </AuthLayout>
@@ -135,7 +135,7 @@ export default function SetPassword() {
         <button
           onClick={() => navigate("/")}
           className="btn-hover w-full text-white py-3 rounded-xl text-[15px] font-semibold shadow-brandSoft hover:shadow-brand mt-2"
-          style={{ background: "linear-gradient(135deg,#11496A 0%,#44B97B 100%)" }}
+          style={{ background: "linear-gradient(135deg,#4F46B8 0%,#3B3494 100%)" }}
         >
           Back to sign in
         </button>
@@ -150,8 +150,8 @@ export default function SetPassword() {
   if (step === "done") return (
     <AuthLayout maxWidth="max-w-[680px]">
       <div className="flex justify-center mb-6">
-        <div className="w-16 h-16 rounded-2xl bg-brand-green/10 ring-1 ring-brand-green/20 flex items-center justify-center">
-          <CheckCircle className="text-brand-green-dark" size={32} />
+        <div className="w-16 h-16 rounded-2xl bg-brand-blue/10 ring-1 ring-brand-blue/20 flex items-center justify-center">
+          <CheckCircle className="text-brand-blue-dark" size={32} />
         </div>
       </div>
       <div className="text-center space-y-3">
@@ -308,7 +308,7 @@ export default function SetPassword() {
               onChange={e => setConfirm(e.target.value)}
               className={`w-full bg-slate-50/70 border rounded-xl px-4 py-3 pr-11 text-[15px] text-slate-800 placeholder-slate-400 input-glow focus:outline-none focus:bg-white ${
                 confirm.length > 0
-                  ? passwordsMatch ? "border-brand-green" : "border-red-400"
+                  ? passwordsMatch ? "border-brand-blue" : "border-red-400"
                   : "border-slate-200"
               }`}
               autoComplete="new-password"
@@ -333,7 +333,7 @@ export default function SetPassword() {
             type="checkbox"
             checked={acceptTos}
             onChange={e => setAcceptTos(e.target.checked)}
-            className="mt-0.5 w-4 h-4 rounded accent-brand-green cursor-pointer"
+            className="mt-0.5 w-4 h-4 rounded accent-brand-blue cursor-pointer"
           />
           <span className="leading-snug">
             I agree to {BRAND.name}'s{" "}
@@ -357,7 +357,7 @@ export default function SetPassword() {
           type="submit"
           disabled={submitting || !canSubmit}
           className="btn-hover w-full text-white py-3 rounded-xl text-[15px] font-semibold flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-brandSoft hover:shadow-brand mt-1"
-          style={{ background: "linear-gradient(135deg,#11496A 0%,#44B97B 100%)" }}
+          style={{ background: "linear-gradient(135deg,#4F46B8 0%,#3B3494 100%)" }}
         >
           {submitting ? (
             <>

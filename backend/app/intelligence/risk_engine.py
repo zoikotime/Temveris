@@ -20,7 +20,7 @@ from typing import List, Dict, Any, Optional
 from app._time_utils import iso_z
 
 import logging as _logging_ri
-_log_ri = _logging_ri.getLogger("zoiko.intelligence.risk")
+_log_ri = _logging_ri.getLogger("temveris.intelligence.risk")
 
 
 # Last-resort value if the canonical resolver itself fails. NOT a policy: the

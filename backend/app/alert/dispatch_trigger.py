@@ -60,7 +60,7 @@ from .dispatch_processing import (
     process_pending_notification_dispatches,
 )
 
-_log = logging.getLogger("zoiko.alert.dispatch_trigger")
+_log = logging.getLogger("temveris.alert.dispatch_trigger")
 
 
 @dataclass(frozen=True)

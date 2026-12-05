@@ -21,7 +21,7 @@ from app.rate_limit import limiter
 from datetime import datetime, timezone
 
 
-_log = logging.getLogger("zoiko.commercial.routers.verification")
+_log = logging.getLogger("temveris.commercial.routers.verification")
 router = APIRouter(prefix="/api/v1", tags=["Commercial v1"])
 
 

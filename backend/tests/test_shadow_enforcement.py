@@ -56,7 +56,7 @@ def _tenant(db, *, plan="verified", state="active", identity=True,
 
 
 def _records(caplog):
-    return [r for r in caplog.records if r.name == "zoiko.entitlement.shadow"
+    return [r for r in caplog.records if r.name == "temveris.entitlement.shadow"
             and r.levelno >= logging.INFO]
 
 
@@ -86,7 +86,7 @@ def test_read_only_also_continues(db):
 
 def test_unknown_capability_records_deny_but_continues(db, caplog):
     _, _, u = _tenant(db, plan="sovereign")
-    with caplog.at_level(logging.INFO, logger="zoiko.entitlement.shadow"):
+    with caplog.at_level(logging.INFO, logger="temveris.entitlement.shadow"):
         assert enforcement.shadow_capability(
             db, u, "not.a.capability", route="test") is None
     rec = _records(caplog)[-1].getMessage()
@@ -96,7 +96,7 @@ def test_unknown_capability_records_deny_but_continues(db, caplog):
 
 def test_missing_commercial_identity_records_deny_but_continues(db, caplog):
     _, _, u = _tenant(db, identity=False, subscription=False)
-    with caplog.at_level(logging.INFO, logger="zoiko.entitlement.shadow"):
+    with caplog.at_level(logging.INFO, logger="temveris.entitlement.shadow"):
         assert enforcement.shadow_capability(
             db, u, "reports.standard", route="test") is None
     rec = _records(caplog)[-1].getMessage()
@@ -128,7 +128,7 @@ def test_a_broken_resolver_does_not_break_the_caller(db, monkeypatch):
 # ══════════════════════════════════════════════════════════════════════════════
 def test_the_record_carries_the_rollout_fields(db, caplog):
     _, org_id, u = _tenant(db, plan="governed", state="active")
-    with caplog.at_level(logging.INFO, logger="zoiko.entitlement.shadow"):
+    with caplog.at_level(logging.INFO, logger="temveris.entitlement.shadow"):
         enforcement.shadow_capability(db, u, "reports.advanced",
                                       route="GET /reports/advanced")
     msg = _records(caplog)[-1].getMessage()
@@ -141,7 +141,7 @@ def test_the_record_carries_the_rollout_fields(db, caplog):
 
 def test_the_record_carries_no_credentials_or_personal_data(db, caplog):
     _, _, u = _tenant(db, plan="governed")
-    with caplog.at_level(logging.INFO, logger="zoiko.entitlement.shadow"):
+    with caplog.at_level(logging.INFO, logger="temveris.entitlement.shadow"):
         enforcement.shadow_capability(db, u, "reports.advanced", route="r")
     msg = _records(caplog)[-1].getMessage()
     for leak in ("password", "token", "secret", "sk_", "email", u.email):
@@ -151,7 +151,7 @@ def test_the_record_carries_no_credentials_or_personal_data(db, caplog):
 def test_would_block_distinguishes_read_from_write(db, caplog):
     """READ_ONLY passes a read and fails a write - the record must say which."""
     _, _, u = _tenant(db, plan="sovereign", state="suspended")
-    with caplog.at_level(logging.INFO, logger="zoiko.entitlement.shadow"):
+    with caplog.at_level(logging.INFO, logger="temveris.entitlement.shadow"):
         enforcement.shadow_capability(db, u, "reports.standard", route="r",
                                       writable=False)
         enforcement.shadow_capability(db, u, "reports.standard", route="w",
@@ -214,7 +214,7 @@ def test_privacy_denied_in_shadow_for_the_internal_tenant(db, key, caplog):
     db.add(u)
     db.flush()
 
-    with caplog.at_level(logging.INFO, logger="zoiko.entitlement.shadow"):
+    with caplog.at_level(logging.INFO, logger="temveris.entitlement.shadow"):
         enforcement.shadow_capability(db, u, key, route="internal")
     msg = _records(caplog)[-1].getMessage()
     assert '"decision": "deny"' in msg

@@ -51,14 +51,14 @@ export default function ChatHeader({
   // accent on hover (matches `.ztsb-btn` palette in AdminSidebar).
   const iconButton = `flex h-9 min-w-9 items-center justify-center rounded-[10px] border transition-all duration-200 ${
     isDark
-      ? "border-[#1F3D55] bg-[#0E2B3D] text-[#A6C7DC] hover:border-[#5FCC93] hover:bg-[#0D2A1A] hover:text-[#5FCC93]"
-      : "border-[#A6C7DC] bg-[#E7F0F6] text-[#11496A] hover:border-[#44B97B] hover:bg-[#E8F7EE] hover:text-[#2F8F5C]"
+      ? "border-[#343066] bg-[#1E1A3D] text-[#C3BFF0] hover:border-[#4FC193] hover:bg-[#0E2A22] hover:text-[#4FC193]"
+      : "border-[#C3BFF0] bg-[#EEEDFB] text-[#4F46B8] hover:border-[#2A9D6F] hover:bg-[#E5F4EE] hover:text-[#1F7A55]"
   }`;
 
   const wideButton = `flex h-9 items-center gap-1.5 rounded-[10px] border px-2.5 text-[0.65rem] font-bold transition-all duration-200 ${
     isDark
-      ? "border-[#1F3D55] bg-[#0E2B3D] text-[#A6C7DC] hover:border-[#5FCC93] hover:bg-[#0D2A1A] hover:text-[#5FCC93]"
-      : "border-[#A6C7DC] bg-[#E7F0F6] text-[#11496A] hover:border-[#44B97B] hover:bg-[#E8F7EE] hover:text-[#2F8F5C]"
+      ? "border-[#343066] bg-[#1E1A3D] text-[#C3BFF0] hover:border-[#4FC193] hover:bg-[#0E2A22] hover:text-[#4FC193]"
+      : "border-[#C3BFF0] bg-[#EEEDFB] text-[#4F46B8] hover:border-[#2A9D6F] hover:bg-[#E5F4EE] hover:text-[#1F7A55]"
   }`;
 
   return (
@@ -75,8 +75,8 @@ export default function ChatHeader({
           100% { background-position: 200% 50%; }
         }
         @keyframes ztKairosDotPulse {
-          0%, 100% { box-shadow: 0 0 0 0 rgba(68,185,123,0.55); }
-          50%      { box-shadow: 0 0 0 5px rgba(68,185,123,0); }
+          0%, 100% { box-shadow: 0 0 0 0 rgba(42,157,111,0.55); }
+          50%      { box-shadow: 0 0 0 5px rgba(42,157,111,0); }
         }
         @keyframes ztBadgeSheen {
           0%   { transform: translateX(-120%); }
@@ -87,7 +87,7 @@ export default function ChatHeader({
           font-weight: 800;
           font-feature-settings: "ss01", "cv11";
           /* ${BRAND.name} brand gradient: navy → emerald */
-          background: linear-gradient(90deg, #11496A 0%, #2F8F5C 50%, #44B97B 100%, #11496A 150%);
+          background: linear-gradient(90deg, #4F46B8 0%, #3B3494 50%, #3B3494 100%, #4F46B8 150%);
           background-size: 200% 100%;
           -webkit-background-clip: text;
           background-clip: text;
@@ -100,10 +100,10 @@ export default function ChatHeader({
           font-weight: 700;
         }
         .zt-kairos-title-light {
-          filter: drop-shadow(0 1px 0 rgba(17,73,106,0.10));
+          filter: drop-shadow(0 1px 0 rgba(79,70,184,0.10));
         }
         .zt-kairos-title-dark {
-          filter: drop-shadow(0 1px 6px rgba(68,185,123,0.28));
+          filter: drop-shadow(0 1px 6px rgba(42,157,111,0.28));
         }
         .zt-kairos-logo-ring::before {
           content: "";
@@ -111,7 +111,7 @@ export default function ChatHeader({
           inset: -2px;
           border-radius: 14px;
           padding: 2px;
-          background: conic-gradient(from 180deg at 50% 50%, #11496A, #44B97B, #3D8AB5, #11496A);
+          background: conic-gradient(from 180deg at 50% 50%, #4F46B8, #2A9D6F, #8B83E6, #4F46B8);
           -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
           -webkit-mask-composite: xor;
                   mask-composite: exclude;
@@ -153,7 +153,7 @@ export default function ChatHeader({
             }}
           />
           <span
-            className={`zt-kairos-dot absolute bottom-1 right-1 h-2 w-2 rounded-full bg-[#44B97B] ring-2 z-10 ${
+            className={`zt-kairos-dot absolute bottom-1 right-1 h-2 w-2 rounded-full bg-[#2A9D6F] ring-2 z-10 ${
               isDark ? "ring-[#0F1117]" : "ring-white"
             }`}
             aria-hidden="true"
@@ -172,8 +172,8 @@ export default function ChatHeader({
           <span
             className={`zt-kairos-badge zt-kairos-badge-text inline-flex w-fit items-center gap-1 rounded-full px-2.5 py-[3px] text-[0.6rem] uppercase tracking-[0.18em] leading-none shadow-sm ${
               isDark
-                ? "bg-gradient-to-r from-[rgba(17,73,106,0.45)] via-[rgba(47,143,92,0.35)] to-[rgba(68,185,123,0.35)] text-[#A6C7DC] ring-1 ring-[#1F3D55]"
-                : "bg-gradient-to-r from-[#E7F0F6] via-[#E8F7EE] to-[#E7F0F6] text-[#11496A] ring-1 ring-[#A6C7DC]"
+                ? "bg-gradient-to-r from-[rgba(79,70,184,0.45)] via-[rgba(47,143,92,0.35)] to-[rgba(42,157,111,0.35)] text-[#C3BFF0] ring-1 ring-[#343066]"
+                : "bg-gradient-to-r from-[#EEEDFB] via-[#E5F4EE] to-[#EEEDFB] text-[#4F46B8] ring-1 ring-[#C3BFF0]"
             }`}
           >
             <svg
@@ -251,8 +251,8 @@ export default function ChatHeader({
                 }}
                 className={`flex items-center gap-2 w-full px-4 py-2.5 text-sm transition-all ${
                   isDark
-                    ? "text-[#A0ADB9] hover:bg-[#0D2A1A] hover:text-[#5FCC93]"
-                    : "text-[#475467] hover:bg-[#E8F7EE] hover:text-[#2F8F5C]"
+                    ? "text-[#A0ADB9] hover:bg-[#0E2A22] hover:text-[#4FC193]"
+                    : "text-[#475467] hover:bg-[#E5F4EE] hover:text-[#1F7A55]"
                 }`}
               >
                 <HiOutlineChatAlt2 className="h-4 w-4 shrink-0" /> New
@@ -267,8 +267,8 @@ export default function ChatHeader({
                 }}
                 className={`flex items-center gap-2 w-full px-4 py-2.5 text-sm transition-all ${
                   isDark
-                    ? "text-[#A0ADB9] hover:bg-[#0D2A1A] hover:text-[#5FCC93]"
-                    : "text-[#475467] hover:bg-[#E8F7EE] hover:text-[#2F8F5C]"
+                    ? "text-[#A0ADB9] hover:bg-[#0E2A22] hover:text-[#4FC193]"
+                    : "text-[#475467] hover:bg-[#E5F4EE] hover:text-[#1F7A55]"
                 }`}
               >
                 <HiOutlineMail className="h-4 w-4 shrink-0" /> Mail

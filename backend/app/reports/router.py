@@ -68,7 +68,7 @@ router = APIRouter(prefix="/reports", tags=["Reports"],
 # this way omitting it is a TypeError instead.
 # ──────────────────────────────────────────────────────────────────────
 import logging as _rpt_logging
-_rpt_log = _rpt_logging.getLogger("zoiko.reports")
+_rpt_log = _rpt_logging.getLogger("temveris.reports")
 
 _RPT_CACHE: dict = {}
 _RPT_TTL_SECONDS = 30

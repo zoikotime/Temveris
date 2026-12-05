@@ -16,10 +16,10 @@ const C = {
   text:        "#101828",
   textSub:     "#475467",
   textLight:   "#98A2B3",
-  brand:       "#11496A",
-  brandDark:   "#0E3B57",
-  brandBg:     "#E7F0F6",
-  brandAccent: "#44B97B",
+  brand:       "#4F46B8",
+  brandDark:   "#3B3494",
+  brandBg:     "#EEEDFB",
+  brandAccent: "#2A9D6F",
   danger:      "#B42318",
   r:           10,
   rSm:         6,
@@ -249,7 +249,7 @@ export default function AccountSettings() {
                 padding: "11px 22px", borderRadius: C.rSm, border: "none",
                 background: saving ? C.textLight : C.brand, color: "#fff",
                 fontWeight: 700, fontSize: 14, cursor: saving ? "default" : "pointer",
-                fontFamily: "inherit", boxShadow: "0 1px 2px rgba(17,73,106,0.25)",
+                fontFamily: "inherit", boxShadow: "0 1px 2px rgba(79,70,184,0.25)",
               }}>
               {saving ? (T.savingDots || "Saving…") : (T.savePersonalInfo || "Save Personal Info")}
             </button>

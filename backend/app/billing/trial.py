@@ -48,7 +48,7 @@ from sqlalchemy.orm import Session
 from app.billing import service as billing_service
 from database import models
 
-_log = logging.getLogger("zoiko.billing.trial")
+_log = logging.getLogger("temveris.billing.trial")
 
 # ── The single source of truth for trial length ──────────────────────────────
 # ``service.ensure_subscription`` imports this, so the stored trial_end_date and

@@ -49,7 +49,7 @@ from sqlalchemy.orm import Session
 
 from database import models
 
-_log = logging.getLogger("zoikotime.holidays.org_calendar")
+_log = logging.getLogger("temveris.holidays.org_calendar")
 
 
 def org_primary_country(db: Session, org_id) -> Optional[str]:

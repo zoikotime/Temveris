@@ -61,7 +61,7 @@ from app.notification_platform import (
 
 from .models import EcoNotification, EcoNotificationDeliveryAttempt
 
-_log = logging.getLogger("zoiko.alert.dispatch_processing")
+_log = logging.getLogger("temveris.alert.dispatch_processing")
 
 #: D-C, ruled: a HARD maximum, never a default a caller may raise. A pass that
 #: finds more eligible recipients stops at this bound and leaves the rest for

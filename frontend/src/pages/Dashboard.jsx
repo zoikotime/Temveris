@@ -69,7 +69,7 @@ const DESKTOP_APP_CLOCK_IN_MSG =
   `Please clock in using the ${BRAND.name} Desktop App.`;
 
 const TabFallback = () => (
-  <div style={{ padding: 24, color: "#11496A", fontSize: 13, fontWeight: 600 }}>
+  <div style={{ padding: 24, color: "#4F46B8", fontSize: 13, fontWeight: 600 }}>
     Loading…
   </div>
 );
@@ -329,20 +329,20 @@ const getColors = (isDark) => ({
   text: isDark ? "#F5F5F5" : "#101828",
   textSub: isDark ? "#A3A3A3" : "#475467",
   textLight: isDark ? "#737373" : "#98A2B3",
-  brand: "#11496A",
-  brandDark: "#0E3B57",
-  brandBg: isDark ? "#0E2B3D" : "#E7F0F6",
-  brandBdr: "#A6C7DC",
+  brand: "#4F46B8",
+  brandDark: "#3B3494",
+  brandBg: isDark ? "#1E1A3D" : "#EEEDFB",
+  brandBdr: "#C3BFF0",
   // Green accent — same palette as ThemeContext / AdminSidebar so the
   // sidebar hover system (zte-nav rules below) actually paints. Without
   // these the CSS evaluates to `background: undefined !important` and
   // the green hover state silently disappears.
-  brandAccent: isDark ? "#5FCC93" : "#44B97B",
-  brandAccentDark: isDark ? "#3FAF77" : "#2F8F5C",
-  brandAccentBg: isDark ? "#0D2A1A" : "#E8F7EE",
-  green: "#2F8F5C",
-  greenBg: isDark ? "#0D2A1A" : "#E8F7EE",
-  greenBdr: "#A8E0BD",
+  brandAccent: isDark ? "#4FC193" : "#2A9D6F",
+  brandAccentDark: isDark ? "#34A47E" : "#1F7A55",
+  brandAccentBg: isDark ? "#0E2A22" : "#E5F4EE",
+  green: "#1F7A55",
+  greenBg: isDark ? "#0E2A22" : "#E5F4EE",
+  greenBdr: "#A6D9C3",
   amber: "#B54708",
   amberBg: isDark ? "#3D2A0A" : "#FFFAEB",
   amberBdr: "#FEDF89",
@@ -2376,14 +2376,14 @@ export default function EmployeeDashboard() {
           100% { transform: translateX(220%)  skewX(-18deg); opacity: 0; }
         }
         @keyframes zteGlow {
-          0%,100% { box-shadow: inset 3px 0 0 ${C.brand}, 0 0 0 rgba(68,185,123,0); }
-          50%     { box-shadow: inset 3px 0 0 ${C.brand}, 0 0 14px rgba(68,185,123,.28); }
+          0%,100% { box-shadow: inset 3px 0 0 ${C.brand}, 0 0 0 rgba(42,157,111,0); }
+          50%     { box-shadow: inset 3px 0 0 ${C.brand}, 0 0 14px rgba(42,157,111,.28); }
         }
 
         .zte-nav { isolation: isolate; transition: background .18s ease, color .18s ease, transform .18s cubic-bezier(.34,1.56,.64,1); }
         .zte-nav::before {
           content: ""; position: absolute; inset: 0;
-          background: linear-gradient(120deg, transparent 0%, rgba(68,185,123,.22) 50%, transparent 100%);
+          background: linear-gradient(120deg, transparent 0%, rgba(42,157,111,.22) 50%, transparent 100%);
           transform: translateX(-120%) skewX(-18deg);
           pointer-events: none; opacity: 0; z-index: 0;
         }
@@ -2397,7 +2397,7 @@ export default function EmployeeDashboard() {
         }
         .zte-nav[data-active="false"]:hover svg { stroke: ${C.brandAccent} !important; }
         .zte-nav[data-active="false"]:hover .zte-nav-ic {
-          background: ${isDark ? "rgba(95,204,147,.16)" : "rgba(68,185,123,.14)"} !important;
+          background: ${isDark ? "rgba(95,204,147,.16)" : "rgba(42,157,111,.14)"} !important;
         }
         .zte-nav[data-active="false"]:hover .zte-nav-dot {
           background: ${C.brandAccent} !important;
@@ -2435,7 +2435,7 @@ export default function EmployeeDashboard() {
         @keyframes zteRipple { to { transform: scale(2.2); opacity: 0; } }
         .zte-ripple {
           position: absolute; border-radius: 50%;
-          background: rgba(68,185,123,.28); pointer-events: none;
+          background: rgba(42,157,111,.28); pointer-events: none;
           width: 14px; height: 14px; transform: scale(0); opacity: 1;
           animation: zteRipple .45s ease-out forwards; z-index: 0;
         }
@@ -2465,7 +2465,7 @@ export default function EmployeeDashboard() {
               width: 32,
               height: 32,
               border: "3px solid #E5E7EB",
-              borderTopColor: "#11496A",
+              borderTopColor: "#4F46B8",
               borderRadius: "50%",
               animation: "spin 0.8s linear infinite",
             }}
@@ -2569,7 +2569,7 @@ export default function EmployeeDashboard() {
                   {empLightbox.appName && (
                     <p
                       style={{
-                        color: "#11496A",
+                        color: "#4F46B8",
                         fontSize: 11,
                         fontWeight: 600,
                         margin: 0,
@@ -2777,7 +2777,7 @@ export default function EmployeeDashboard() {
                     width: 40,
                     height: 40,
                     borderRadius: 12,
-                    background: "linear-gradient(135deg,#11496A,#44B97B)",
+                    background: "linear-gradient(135deg,#4F46B8,#3B3494)",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -2785,7 +2785,7 @@ export default function EmployeeDashboard() {
                     fontWeight: 700,
                     fontSize: 14,
                     flexShrink: 0,
-                    boxShadow: "0 2px 8px rgba(17,73,106,0.25)",
+                    boxShadow: "0 2px 8px rgba(79,70,184,0.25)",
                   }}
                 >
                   {init}
@@ -2811,7 +2811,7 @@ export default function EmployeeDashboard() {
                         style={{
                           fontSize: 8,
                           fontWeight: 800,
-                          color: "#44B97B",
+                          color: "#2A9D6F",
                           background: "#EDE9FE",
                           padding: "2px 6px",
                           borderRadius: 4,
@@ -2878,7 +2878,7 @@ export default function EmployeeDashboard() {
                     color: onBreak
                       ? "#B45309"
                       : clockedIn
-                        ? "#2F8F5C"
+                        ? "#1F7A55"
                         : C.textLight,
                   }}
                 >
@@ -3330,17 +3330,17 @@ export default function EmployeeDashboard() {
                       width: 36,
                       height: 36,
                       borderRadius: 10,
-                      background: "linear-gradient(135deg,#11496A,#44B97B)",
+                      background: "linear-gradient(135deg,#4F46B8,#3B3494)",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
                       color: "#fff",
                       fontWeight: 700,
                       fontSize: 14,
-                      boxShadow: "0 2px 8px rgba(17,73,106,0.25)",
+                      boxShadow: "0 2px 8px rgba(79,70,184,0.25)",
                       cursor: "pointer",
                       border: profileMenuOpen
-                        ? "2px solid #44B97B"
+                        ? "2px solid #2A9D6F"
                         : "2px solid transparent",
                       outline: "none",
                       transition: "border-color .15s",
@@ -3379,7 +3379,7 @@ export default function EmployeeDashboard() {
                             height: 40,
                             borderRadius: 10,
                             background:
-                              "linear-gradient(135deg,#11496A,#44B97B)",
+                              "linear-gradient(135deg,#4F46B8,#3B3494)",
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",
@@ -3711,11 +3711,11 @@ export default function EmployeeDashboard() {
                               height: 56,
                               borderRadius: 16,
                               background:
-                                "linear-gradient(135deg,#11496A,#44B97B)",
+                                "linear-gradient(135deg,#4F46B8,#3B3494)",
                               display: "flex",
                               alignItems: "center",
                               justifyContent: "center",
-                              boxShadow: "0 4px 16px rgba(17,73,106,0.3)",
+                              boxShadow: "0 4px 16px rgba(79,70,184,0.3)",
                             }}
                           >
                             <Ico n="clock" s={26} c="#fff" />
@@ -3780,7 +3780,7 @@ export default function EmployeeDashboard() {
                               padding: "12px 24px",
                               borderRadius: 10,
                               border: "none",
-                              background: onBreak ? "#11496A" : "#FEF3C7",
+                              background: onBreak ? "#4F46B8" : "#FEF3C7",
                               color: onBreak ? "#fff" : "#92400E",
                               fontWeight: 700,
                               fontSize: 14,
@@ -3791,7 +3791,7 @@ export default function EmployeeDashboard() {
                               gap: 8,
                               transition: "all .15s",
                               boxShadow: onBreak
-                                ? "0 2px 10px rgba(17,73,106,0.3)"
+                                ? "0 2px 10px rgba(79,70,184,0.3)"
                                 : "0 1px 4px rgba(0,0,0,0.06)",
                             }}
                           >
@@ -3889,7 +3889,7 @@ export default function EmployeeDashboard() {
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "space-between",
-                        background: `linear-gradient(135deg, ${isDark ? "#0F1F14" : "#F0FDF4"}, ${isDark ? "#0F0F0F" : "#E7F0F6"})`,
+                        background: `linear-gradient(135deg, ${isDark ? "#0F1F14" : "#F0FDF4"}, ${isDark ? "#0F0F0F" : "#EEEDFB"})`,
                         border: `1px solid ${isDark ? "#166534" : "#BBF7D0"}`,
                       }}
                     >
@@ -4075,15 +4075,15 @@ export default function EmployeeDashboard() {
                           label: T.total_worked || "Total Worked",
                           value: fmtHM(dailyWorkedSecs),
                           icon: "clock",
-                          color: "#11496A",
-                          bg: isDark ? "#0D2847" : "#E7F0F6",
+                          color: "#4F46B8",
+                          bg: isDark ? "#0D2847" : "#EEEDFB",
                           bdr: "#B2DDFF",
                         },
                         {
                           label: T.active_time || "Active Time",
                           value: fmtHM(activeSecs),
                           icon: "check",
-                          color: "#2F8F5C",
+                          color: "#1F7A55",
                           bg: isDark ? "#0D3D1F" : "#F0FDF4",
                           bdr: "#A9EFC5",
                         },
@@ -4099,7 +4099,7 @@ export default function EmployeeDashboard() {
                           label: T.productive_apps || "Productive Apps",
                           value: `${productivePct}%`,
                           icon: "check",
-                          color: "#44B97B",
+                          color: "#2A9D6F",
                           bg: isDark ? "#1A1A1A" : "#F5F3FF",
                           bdr: "#C4B5FD",
                         },
@@ -4412,7 +4412,7 @@ export default function EmployeeDashboard() {
                                         : "3px",
                                     background:
                                       h > 0
-                                        ? `linear-gradient(180deg,${C.brand},#44B97B)`
+                                        ? `linear-gradient(180deg,${C.brand},#3B3494)`
                                         : isDark
                                           ? "#374151"
                                           : "#E5E7EB",
@@ -4482,7 +4482,7 @@ export default function EmployeeDashboard() {
                             justifyContent: "center",
                           }}
                         >
-                          <Ico n="globe" s={15} c="#44B97B" />
+                          <Ico n="globe" s={15} c="#2A9D6F" />
                         </div>
                         <p
                           style={{
@@ -4720,7 +4720,7 @@ export default function EmployeeDashboard() {
                           justifyContent: "center",
                         }}
                       >
-                        <Ico n="check" s={15} c="#2F8F5C" />
+                        <Ico n="check" s={15} c="#1F7A55" />
                       </div>
                       <p
                         style={{ fontSize: 14, fontWeight: 700, color: C.text }}
@@ -4755,14 +4755,14 @@ export default function EmployeeDashboard() {
                         {
                           label: T.workHoursSummary || "Work Hours",
                           value: fmtHM(dailyWorkedSecs),
-                          color: "#11496A",
+                          color: "#4F46B8",
                         },
                         {
                           label: T.activeTimeSummary || "Active Time",
                           // Real active duration (from the existing /activity-log
                           // summary state) — NOT dailyWorkedSecs, which is Work Hours.
                           value: fmtHM(todayActivity.activeSecs),
-                          color: "#2F8F5C",
+                          color: "#1F7A55",
                         },
                         {
                           label: T.breakTimeSummary || "Break Time",
@@ -4774,7 +4774,7 @@ export default function EmployeeDashboard() {
                           // Real productivity % from the same summary state
                           // (safe 0% when there is no categorised activity).
                           value: `${todayActivity.productivePct || 0}%`,
-                          color: "#44B97B",
+                          color: "#2A9D6F",
                         },
                         {
                           label: T.status || "Status",
@@ -5605,7 +5605,7 @@ export default function EmployeeDashboard() {
                         alignItems: "center",
                         gap: 7,
                         boxShadow: tsView.hasData
-                          ? "0 2px 8px rgba(17,73,106,0.2)"
+                          ? "0 2px 8px rgba(79,70,184,0.2)"
                           : "none",
                       }}
                     >
@@ -5704,7 +5704,7 @@ export default function EmployeeDashboard() {
                             height: 40,
                             borderRadius: 12,
                             background:
-                              "linear-gradient(135deg,#11496A,#44B97B)",
+                              "linear-gradient(135deg,#4F46B8,#3B3494)",
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",
@@ -5712,7 +5712,7 @@ export default function EmployeeDashboard() {
                             fontWeight: 700,
                             fontSize: 14,
                             flexShrink: 0,
-                            boxShadow: "0 2px 8px rgba(17,73,106,0.2)",
+                            boxShadow: "0 2px 8px rgba(79,70,184,0.2)",
                           }}
                         >
                           {init}
@@ -5801,8 +5801,8 @@ export default function EmployeeDashboard() {
                                 color: tsView.clockedIn ? C.brand : C.textSub,
                                 bg: tsView.clockedIn
                                   ? isDark
-                                    ? "rgba(17,73,106,0.08)"
-                                    : "#E7F0F6"
+                                    ? "rgba(79,70,184,0.08)"
+                                    : "#EEEDFB"
                                   : isDark
                                     ? "#1F2937"
                                     : "#F9FAFB",
@@ -5819,7 +5819,7 @@ export default function EmployeeDashboard() {
                                 label: T.activeLabel || "ACTIVE",
                                 value: fmtHM(tsView.activeSecs),
                                 color: C.brand,
-                                bg: isDark ? "rgba(17,73,106,0.08)" : "#E7F0F6",
+                                bg: isDark ? "rgba(79,70,184,0.08)" : "#EEEDFB",
                                 bdr: "#B2DDFF",
                               },
                             ].map((m) => (
@@ -5895,12 +5895,12 @@ export default function EmployeeDashboard() {
                             [
                               fmtHM(tsView.workedSecs),
                               T.workedHours || "Worked",
-                              "#11496A",
+                              "#4F46B8",
                             ],
                             [
                               fmtHM(tsView.activeSecs),
                               T.activeDuration || "Active",
-                              "#2F8F5C",
+                              "#1F7A55",
                             ],
                             [
                               String(tsView.workedDays),
@@ -6064,7 +6064,7 @@ export default function EmployeeDashboard() {
                             const typeColors = {
                               Public: {
                                 bg: "#DCFCE7",
-                                text: "#2F8F5C",
+                                text: "#1F7A55",
                                 border: "#BBF7D0",
                               },
                               Company: {
@@ -6153,7 +6153,7 @@ export default function EmployeeDashboard() {
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "space-between",
-                      background: `linear-gradient(135deg, ${isDark ? "#1A1A1A" : "#E7F0F6"}, ${isDark ? "#0F0F0F" : "#F5F3FF"})`,
+                      background: `linear-gradient(135deg, ${isDark ? "#1A1A1A" : "#EEEDFB"}, ${isDark ? "#0F0F0F" : "#F5F3FF"})`,
                       border: `1px solid ${isDark ? "#1E40AF" : "#BFDBFE"}`,
                     }}
                   >
@@ -6182,7 +6182,7 @@ export default function EmployeeDashboard() {
                         fontSize: 13,
                         cursor: "pointer",
                         fontFamily: "inherit",
-                        boxShadow: "0 2px 8px rgba(17,73,106,0.2)",
+                        boxShadow: "0 2px 8px rgba(79,70,184,0.2)",
                         transition: "all .15s",
                       }}
                     >
@@ -8474,13 +8474,13 @@ export default function EmployeeDashboard() {
                   padding: "9px 20px",
                   borderRadius: 8,
                   border: "none",
-                  background: `linear-gradient(135deg,${C.brand},#44B97B)`,
+                  background: `linear-gradient(135deg,${C.brand},#3B3494)`,
                   color: "#fff",
                   fontSize: 13,
                   fontWeight: 700,
                   cursor: "pointer",
                   fontFamily: "inherit",
-                  boxShadow: "0 4px 12px rgba(17,73,106,.3)",
+                  boxShadow: "0 4px 12px rgba(79,70,184,.3)",
                 }}
               >
                 {T.resumeWork || "Resume Work"}

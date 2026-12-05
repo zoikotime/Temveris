@@ -147,7 +147,7 @@ export default function MessageBubble({
         out.push(text.slice(lastIndex, m.index));
       }
       const token = m[0];
-      const linkColor = isDark ? "#5FCC93" : "#2F8F5C";
+      const linkColor = isDark ? "#4FC193" : "#1F7A55";
       if (m[1]) {
         out.push(
           <strong key={`${keyPrefix}-b-${i}`} style={{ fontWeight: 700 }}>
@@ -247,12 +247,12 @@ export default function MessageBubble({
           className="relative h-8 w-8 flex-shrink-0 rounded-full p-[1.5px]"
           style={{
             background:
-              "conic-gradient(from 180deg at 50% 50%, #11496A, #44B97B, #3D8AB5, #11496A)",
+              "conic-gradient(from 180deg at 50% 50%, #4F46B8, #2A9D6F, #8B83E6, #4F46B8)",
           }}
         >
           <div
             className={`h-full w-full rounded-full flex items-center justify-center overflow-hidden ${
-              isDark ? "bg-[#0E2B3D]" : "bg-[#E7F0F6]"
+              isDark ? "bg-[#1E1A3D]" : "bg-[#EEEDFB]"
             }`}
           >
             <img
@@ -270,7 +270,7 @@ export default function MessageBubble({
         {!isUser && (
           <div
             className={`flex items-center gap-1.5 px-1 text-[0.6rem] font-bold uppercase tracking-[0.16em] ${
-              isDark ? "text-[#5FCC93]" : "text-[#2F8F5C]"
+              isDark ? "text-[#4FC193]" : "text-[#1F7A55]"
             }`}
             style={{ fontFamily: "'Space Grotesk','DM Sans',sans-serif" }}
           >
@@ -290,10 +290,10 @@ export default function MessageBubble({
         <div
           className={
             isUser
-              ? "rounded-2xl rounded-tr-sm px-4 py-2.5 text-white font-semibold text-sm shadow-[0_4px_14px_rgba(17,73,106,0.28)] bg-gradient-to-br from-[#11496A] via-[#2F8F5C] to-[#44B97B]"
+              ? "rounded-2xl rounded-tr-sm px-4 py-2.5 text-white font-semibold text-sm shadow-[0_4px_14px_rgba(79,70,184,0.28)] bg-gradient-to-br from-[#4F46B8] via-[#1F7A55] to-[#2A9D6F]"
               : isDark
                 ? "rounded-2xl rounded-tl-sm border border-[#2D3748] bg-[#0F172A] px-4 py-3 text-[#F0F4F8] text-sm shadow-[0_2px_10px_rgba(0,0,0,0.25)]"
-                : "rounded-2xl rounded-tl-sm border border-[#E4E7EC] bg-[#F8FAFC] px-4 py-3 text-[#101828] text-sm shadow-[0_2px_10px_rgba(17,73,106,0.06)]"
+                : "rounded-2xl rounded-tl-sm border border-[#E4E7EC] bg-[#F8FAFC] px-4 py-3 text-[#101828] text-sm shadow-[0_2px_10px_rgba(79,70,184,0.06)]"
           }
         >
           {msg.typing ? (
@@ -324,8 +324,8 @@ export default function MessageBubble({
                 key={i}
                 className={`rounded-full border px-2 py-0.5 text-[0.55rem] font-medium ${
                   isDark
-                    ? "border-[#1F3D55] bg-[#0E2B3D] text-[#A6C7DC]"
-                    : "border-[#A6C7DC] bg-[#E7F0F6] text-[#11496A]"
+                    ? "border-[#343066] bg-[#1E1A3D] text-[#C3BFF0]"
+                    : "border-[#C3BFF0] bg-[#EEEDFB] text-[#4F46B8]"
                 }`}
               >
                 {c.title}
@@ -348,8 +348,8 @@ export default function MessageBubble({
                   style={{ animationDelay: `${i * 60}ms` }}
                   className={`zt-sug rounded-xl border px-2.5 py-1.5 text-[0.68rem] font-semibold text-left leading-snug transition-all active:scale-95 hover:translate-y-[-1px] ${
                     isDark
-                      ? "border-[#1F3D55] bg-[#0E2B3D] text-[#A6C7DC] hover:border-[#5FCC93] hover:bg-[#0D2A1A] hover:text-[#5FCC93] hover:shadow-[0_4px_12px_rgba(95,204,147,0.18)]"
-                      : "border-[#A6C7DC] bg-[#E7F0F6] text-[#11496A] hover:border-[#44B97B] hover:bg-[#E8F7EE] hover:text-[#2F8F5C] hover:shadow-[0_4px_12px_rgba(68,185,123,0.18)]"
+                      ? "border-[#343066] bg-[#1E1A3D] text-[#C3BFF0] hover:border-[#4FC193] hover:bg-[#0E2A22] hover:text-[#4FC193] hover:shadow-[0_4px_12px_rgba(95,204,147,0.18)]"
+                      : "border-[#C3BFF0] bg-[#EEEDFB] text-[#4F46B8] hover:border-[#2A9D6F] hover:bg-[#E5F4EE] hover:text-[#1F7A55] hover:shadow-[0_4px_12px_rgba(42,157,111,0.18)]"
                   }`}
                 >
                   {s}

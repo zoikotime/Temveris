@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 BRAND = ROOT / "brand"
-COLOR = "#11496A"  # current brand-blue in frontend/tailwind.config.js
+COLOR = "#4F46B8"  # current brand-blue (Temveris iris) in frontend/tailwind.config.js
 NAME = "Temveris"
 
 ICON_SVG = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">

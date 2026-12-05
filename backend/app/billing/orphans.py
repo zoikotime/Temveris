@@ -54,7 +54,7 @@ from app.billing import service as billing_service
 from app.billing import webhooks as billing_webhooks
 from database import models
 
-_log = logging.getLogger("zoiko.billing.orphans")
+_log = logging.getLogger("temveris.billing.orphans")
 
 _g = billing_webhooks._g
 

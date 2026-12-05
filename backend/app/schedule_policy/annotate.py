@@ -40,7 +40,7 @@ from sqlalchemy.orm import Session
 
 from app import _tz
 
-_log = logging.getLogger("zoiko.schedule.annotate")
+_log = logging.getLogger("temveris.schedule.annotate")
 
 
 def arrival_for(sched, clock_in_utc: Optional[datetime],

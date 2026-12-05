@@ -2974,7 +2974,7 @@ def _redirect_to_app(leave_id: int) -> HTMLResponse:
       Leave requests must be reviewed inside {BRAND_NAME} so you can see the employee's
       balance, attachments and coverage context before approving or declining.
     </p>
-    <a href="{target}" style="display:inline-block;background:#009BD6;color:#fff;
+    <a href="{target}" style="display:inline-block;background:#4F46B8;color:#fff;
        padding:12px 28px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px;">
       Continue to {BRAND_NAME}
     </a>

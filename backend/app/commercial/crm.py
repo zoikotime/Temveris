@@ -23,7 +23,7 @@ from app.commercial import ids, routing, constants
 from app.commercial.audit import emit_event
 from app.commercial.models import CrmLead
 
-_log = logging.getLogger("zoiko.commercial.crm")
+_log = logging.getLogger("temveris.commercial.crm")
 
 
 # ──────────────────────────────────────────────────────────────────────────

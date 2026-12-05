@@ -270,7 +270,7 @@ const Button = ({ children, variant = "primary", onClick, disabled, icon, size =
         fontWeight: 600, fontSize: fs, cursor: disabled ? "not-allowed" : "pointer",
         fontFamily: "inherit", whiteSpace: "nowrap",
         display: "inline-flex", alignItems: "center", gap: 6, minHeight: mh,
-        boxShadow: variant === "primary" && !disabled ? "0 1px 2px rgba(17,73,106,0.25)" : "none",
+        boxShadow: variant === "primary" && !disabled ? "0 1px 2px rgba(79,70,184,0.25)" : "none",
         opacity: disabled ? 0.7 : 1,
         ...style,
       }}>

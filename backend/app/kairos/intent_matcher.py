@@ -120,8 +120,8 @@ _SUBSTRING_SHORTCUTS: list[tuple[str, str]] = [
     ("how do i sign up",             "commercial_signup_routes"),
     ("how to sign up",               "commercial_signup_routes"),
     ("how do i buy",                 "commercial_signup_routes"),
-    ("is this surveillance",         "what_is_zoikotime"),
-    ("employee surveillance",        "what_is_zoikotime"),
+    ("is this surveillance",         "what_is_temveris"),
+    ("employee surveillance",        "what_is_temveris"),
 ]
 
 

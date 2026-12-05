@@ -40,7 +40,7 @@ from .security_service import CrossTenantOrMissing
 from .services import OffboardingContext, OffboardingService, ServiceError
 from . import ids
 
-_log = logging.getLogger("zoiko.offboarding.governance")
+_log = logging.getLogger("temveris.offboarding.governance")
 
 
 def _now() -> datetime:

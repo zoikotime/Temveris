@@ -24,7 +24,7 @@ from sqlalchemy.orm import Session
 from app.commercial import constants
 from app.commercial.models import FraudSignal, SignupRateBucket
 
-_log = logging.getLogger("zoiko.commercial.fraud")
+_log = logging.getLogger("temveris.commercial.fraud")
 
 
 # ──────────────────────────────────────────────────────────────────────────

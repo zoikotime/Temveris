@@ -78,7 +78,7 @@ export default function NetworkInterruptOverlay() {
         position: "fixed",
         inset: 0,
         zIndex: 100000,
-        background: "linear-gradient(135deg,#E7F0F6 0%,#E8F7EE 100%)",
+        background: "linear-gradient(135deg,#EEEDFB 0%,#E5F4EE 100%)",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
@@ -96,10 +96,10 @@ export default function NetworkInterruptOverlay() {
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
         >
-          <path d="M30 55 Q90 5 150 55" stroke="#5EEAD4" strokeWidth="10" strokeLinecap="round" fill="none"/>
-          <path d="M50 72 Q90 40 130 72" stroke="#2DD4BF" strokeWidth="10" strokeLinecap="round" fill="none"/>
-          <path d="M70 88 Q90 72 110 88" stroke="#14B8A6" strokeWidth="10" strokeLinecap="round" fill="none"/>
-          <circle cx="90" cy="102" r="6" fill="#0F766E"/>
+          <path d="M30 55 Q90 5 150 55" stroke="#C3BFF0" strokeWidth="10" strokeLinecap="round" fill="none"/>
+          <path d="M50 72 Q90 40 130 72" stroke="#8B83E6" strokeWidth="10" strokeLinecap="round" fill="none"/>
+          <path d="M70 88 Q90 72 110 88" stroke="#6F66D9" strokeWidth="10" strokeLinecap="round" fill="none"/>
+          <circle cx="90" cy="102" r="6" fill="#4F46B8"/>
         </svg>
         <div
           style={{
@@ -146,7 +146,7 @@ export default function NetworkInterruptOverlay() {
           alignItems: "center",
           gap: 10,
           padding: "12px 32px",
-          background: refreshing ? "#A6C7DC" : "linear-gradient(135deg,#11496A 0%,#44B97B 100%)",
+          background: refreshing ? "#C3BFF0" : "linear-gradient(135deg,#4F46B8 0%,#3B3494 100%)",
           color: "#fff",
           border: "none",
           borderRadius: 10,
@@ -155,7 +155,7 @@ export default function NetworkInterruptOverlay() {
           cursor: refreshing ? "wait" : "pointer",
           fontFamily: "inherit",
           letterSpacing: ".2px",
-          boxShadow: "0 4px 14px rgba(17,73,106,.35)",
+          boxShadow: "0 4px 14px rgba(79,70,184,.35)",
           transition: "background .15s",
         }}
       >

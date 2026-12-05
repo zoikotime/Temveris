@@ -50,7 +50,7 @@ from app.commercial.enforcement import (
     require_writable_capability,
 )
 
-_log = logging.getLogger("zoiko.workspace")
+_log = logging.getLogger("temveris.workspace")
 
 router = APIRouter(prefix="/api/workspace", tags=["Workspace Settings"])
 

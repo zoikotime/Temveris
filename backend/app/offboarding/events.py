@@ -31,7 +31,7 @@ from . import ids
 from .constants import SOURCE_SERVICE
 from .models import AuditEvent, DomainEvent
 
-_log = logging.getLogger("zoiko.offboarding.events")
+_log = logging.getLogger("temveris.offboarding.events")
 
 
 def _now() -> datetime:

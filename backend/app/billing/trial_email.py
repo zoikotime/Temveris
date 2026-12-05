@@ -29,7 +29,7 @@ from sqlalchemy.orm import Session
 from app.billing.dunning_email import _BRAND, _billing_url, _p, _shell
 from database import models
 
-_log = logging.getLogger("zoiko.billing.trial_email")
+_log = logging.getLogger("temveris.billing.trial_email")
 
 _SIGNOFF = ("You're receiving this because you're the billing contact for this "
             f"{_BRAND} workspace.")

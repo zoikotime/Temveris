@@ -24,7 +24,7 @@ from sqlalchemy.orm import Session
 
 from database import models
 
-_log = logging.getLogger("zoiko.billing.dunning_email")
+_log = logging.getLogger("temveris.billing.dunning_email")
 
 _BRAND = f"{BRAND_NAME}"
 

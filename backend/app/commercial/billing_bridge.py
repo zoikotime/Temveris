@@ -25,7 +25,7 @@ from sqlalchemy.orm import Session
 from app.billing import webhooks as billing_webhooks
 from app.commercial.subscription_ops import sync_from_billing
 
-_log = logging.getLogger("zoiko.commercial.billing_bridge")
+_log = logging.getLogger("temveris.commercial.billing_bridge")
 
 
 def on_billing_state_applied(db: Session, sub, *, plan_code=None,

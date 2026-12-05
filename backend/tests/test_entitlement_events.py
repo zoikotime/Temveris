@@ -21,7 +21,7 @@ from app.commercial.bootstrap import ensure_internal_identity
 from app.commercial.models import CommercialOrganization, CommercialSubscription
 from database import models
 
-EVENTS_LOGGER = "zoiko.entitlement.events"
+EVENTS_LOGGER = "temveris.entitlement.events"
 CREATED = entitlements.EVENT_SNAPSHOT_CREATED
 CHANGED = entitlements.EVENT_CHANGED
 

@@ -24,7 +24,7 @@ from app.commercial.models import CommercialOrganization
 from app.commercial.routers._helpers import error_payload
 from app.commercial.enforcement import shadow_capability as _shadow
 
-_log = logging.getLogger("zoiko.commercial.routers.subscription")
+_log = logging.getLogger("temveris.commercial.routers.subscription")
 router = APIRouter(prefix="/api/v1/subscription", tags=["Commercial v1"])
 
 

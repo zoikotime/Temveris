@@ -27,7 +27,7 @@ from app.commercial.models import CommercialWorkspace
 from app.commercial.tenant_resolver import resolve_commercial_org
 from app.commercial.routers._helpers import error_payload
 
-_log = logging.getLogger("zoiko.commercial.routers.activation")
+_log = logging.getLogger("temveris.commercial.routers.activation")
 router = APIRouter(prefix="/api/v1/activation", tags=["Commercial v1"])
 
 

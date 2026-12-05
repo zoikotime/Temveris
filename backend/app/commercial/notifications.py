@@ -26,7 +26,7 @@ from app.commercial.models import CommercialOrganization
 from app.notifications import classification as _notif_classification
 from database.models import User
 
-_log = logging.getLogger("zoiko.commercial.notifications")
+_log = logging.getLogger("temveris.commercial.notifications")
 
 
 def _verify_url(raw_token: str) -> str:
@@ -378,7 +378,7 @@ def send_dunning_email(
         return False
 
     cta_url = _app_url().rstrip("/") + tpl["cta_path"]
-    accent = {"neutral": "#11496A", "warning": "#B45309", "danger": "#B91C1C"}.get(tpl["tone"], "#11496A")
+    accent = {"neutral": "#4F46B8", "warning": "#B45309", "danger": "#B91C1C"}.get(tpl["tone"], "#4F46B8")
     content = f"""
       <h2 style="margin:0 0 12px 0;color:{accent};">{tpl['heading']}</h2>
       <p style="color:#334155;line-height:1.55;">Hi {first_name},</p>

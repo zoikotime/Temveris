@@ -147,7 +147,7 @@ describe("BillingOverdueBanner", () => {
 describe("event name stability", () => {
   it("keeps the documented event name", () => {
     // The name is part of the contract between api/axios.js and the banner.
-    expect(BILLING_BLOCKED_EVENT).toBe("zoiko:billing-blocked");
+    expect(BILLING_BLOCKED_EVENT).toBe("temveris:billing-blocked");
     expect(BILLING_RECOVERY_PATH).toBe("/settings/billing-subscription");
   });
 });

@@ -22,7 +22,7 @@
  * handling is untouched — this adds an explanation, it does not swallow the failure.
  */
 
-export const BILLING_BLOCKED_EVENT = "zoiko:billing-blocked";
+export const BILLING_BLOCKED_EVENT = "temveris:billing-blocked";
 
 /** Where the customer goes to fix it. The billing pages are exempt from the 402 gate. */
 export const BILLING_RECOVERY_PATH = "/settings/billing-subscription";

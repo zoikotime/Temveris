@@ -47,7 +47,7 @@ from .constants import (
 )
 from .models import DEFAULT_TENANT, OffboardingCase, TelemetryQuarantineRecord
 
-_log = logging.getLogger("zoiko.offboarding.enforcement")
+_log = logging.getLogger("temveris.offboarding.enforcement")
 
 
 def _now() -> datetime:

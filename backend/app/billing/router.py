@@ -37,7 +37,7 @@ from app.billing.schemas import (
 
 router = APIRouter(prefix="/api/admin/billing", tags=["Billing"])
 
-_log = logging.getLogger("zoiko.billing.router")
+_log = logging.getLogger("temveris.billing.router")
 
 
 # ── Permission helpers ────────────────────────────────────────────────────────

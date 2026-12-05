@@ -151,14 +151,14 @@ def load_overrides(db: Session, organization_id: Optional[int] = None) -> Dict[s
         # (previously swallowed silently) and roll back to restore the session,
         # while preserving the existing empty-overrides fallback.
         import logging
-        logging.getLogger("zoiko.browser").exception(
+        logging.getLogger("temveris.browser").exception(
             "load_overrides: DomainCategory query failed; rolling back so the "
             "shared session stays usable"
         )
         try:
             db.rollback()
         except Exception:
-            logging.getLogger("zoiko.browser").exception(
+            logging.getLogger("temveris.browser").exception(
                 "load_overrides: rollback after query failure also failed"
             )
         return {}

@@ -57,7 +57,7 @@ from .models import (
     FormerWorkerPortalSession, PortalAccessLog,
 )
 
-_log = logging.getLogger("zoiko.offboarding.portal_auth")
+_log = logging.getLogger("temveris.offboarding.portal_auth")
 
 
 def _now() -> datetime:

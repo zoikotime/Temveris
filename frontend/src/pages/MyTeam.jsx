@@ -34,7 +34,7 @@ function MyTeam() {
   }, []);
 
   const getColor = (status) => {
-    if (status === "Currently Working") return "#E8F7EE"; // logo green tint
+    if (status === "Currently Working") return "#E5F4EE"; // logo green tint
     if (status === "On Break") return "#fff3cd"; // yellow
     if (status === "Stopped Work") return "#f8d7da"; // red
     return "#e2e3e5"; // gray

@@ -49,7 +49,7 @@ from app.commercial import constants, entitlements
 from app.commercial.models import CommercialSubscription
 from app.commercial.tenant_resolver import resolve_commercial_org
 
-_log = logging.getLogger("zoiko.commercial.enforcement")
+_log = logging.getLogger("temveris.commercial.enforcement")
 
 
 def _resolvable_limits(db: Session, user: models.User) -> Optional[dict]:
@@ -217,7 +217,7 @@ SHADOW_CAPABILITIES: set = set()
 # them instantly. Every layer below fails to OFF, so a missing or malformed
 # config, a restart, or an unrelated setting change can never enable enforcement.
 # ══════════════════════════════════════════════════════════════════════════════
-_rollout_log = logging.getLogger("zoiko.entitlement.rollout")
+_rollout_log = logging.getLogger("temveris.entitlement.rollout")
 
 #: Deployment master switch. Declared, not sniffed, and default OFF: an unset or
 #: malformed value means "do not enforce", never "enforce". Mirrors the billing
@@ -542,7 +542,7 @@ def _assert_capability(db: Session, user: models.User, feature_key: str,
 # Calling it from handlers that already injected `current_user` avoids both, and
 # reuses the one resolver rather than adding another.
 
-_shadow_log = logging.getLogger("zoiko.entitlement.shadow")
+_shadow_log = logging.getLogger("temveris.entitlement.shadow")
 
 
 def shadow_capability(db: Session, user: models.User, feature_key: str, *,

@@ -34,7 +34,7 @@ from sqlalchemy.orm import Session
 
 from database.models import EmailSuppression
 
-_log = logging.getLogger("zoiko.notifications.suppression")
+_log = logging.getLogger("temveris.notifications.suppression")
 
 # Signing secret for the unsubscribe token. Reuses an existing app secret when
 # present so links stay valid across restarts; a dev fallback keeps local runs

@@ -35,7 +35,7 @@ from .models import (
     OffboardingCase,
 )
 
-_log = logging.getLogger("zoiko.offboarding.audit_checker")
+_log = logging.getLogger("temveris.offboarding.audit_checker")
 
 
 # Audit actions that MUST be present once a case has reached a given lifecycle

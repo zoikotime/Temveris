@@ -78,8 +78,8 @@ export default function ContactSales() {
             <button type="button" key={v}
                     onClick={() => update("intent", v)}
                     style={{ ...styles.toggleBtn,
-                             background: form.intent === v ? "#11496A" : "#fff",
-                             color: form.intent === v ? "#fff" : "#11496A" }}>
+                             background: form.intent === v ? "#4F46B8" : "#fff",
+                             color: form.intent === v ? "#fff" : "#4F46B8" }}>
               {v === "assisted" ? "Assisted (50–249 users)" : "Enterprise (250+ users)"}
             </button>
           ))}
@@ -152,13 +152,13 @@ const styles = {
   card: { maxWidth: 620, margin: "0 auto", background: "#fff",
           padding: 32, borderRadius: 14, boxShadow: "0 4px 16px rgba(15,23,42,0.06)" },
   toggle: { display: "flex", gap: 8, marginTop: 18, marginBottom: 18 },
-  toggleBtn: { flex: 1, padding: "10px 12px", border: "1px solid #11496A",
+  toggleBtn: { flex: 1, padding: "10px 12px", border: "1px solid #4F46B8",
                borderRadius: 8, cursor: "pointer", fontWeight: 600, fontSize: 13 },
   row: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 },
   input: { width: "100%", padding: "10px 12px", border: "1px solid #CBD5E1",
            borderRadius: 8, fontSize: 14, fontFamily: "inherit" },
   submit: { width: "100%", marginTop: 8, padding: "12px 16px",
-            background: "#11496A", color: "#fff", border: "none",
+            background: "#4F46B8", color: "#fff", border: "none",
             borderRadius: 10, fontSize: 15, fontWeight: 600 },
   error: { background: "#FEF2F2", color: "#991B1B", padding: "10px 12px",
            borderRadius: 8, marginTop: 12, fontSize: 13 },

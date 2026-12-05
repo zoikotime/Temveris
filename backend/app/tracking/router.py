@@ -104,7 +104,7 @@ def _enforce_tracking_stop(db: Session, user: "models.User", kind: str, *,
         # error evaluating it should not take down tracking for active staff. We
         # log and allow; the background tracking-stop sweep is the backstop.
         import logging
-        logging.getLogger("zoiko.tracking").exception(
+        logging.getLogger("temveris.tracking").exception(
             "offboarding enforcement gate error for user=%s", user.id)
         return
     if not decision.allowed:
@@ -938,7 +938,7 @@ def _stage_active_time_window(db, *, user, session_id, activity, payload, has_im
         )
     except Exception:
         import logging
-        logging.getLogger("zoiko.active_time").exception(
+        logging.getLogger("temveris.active_time").exception(
             "ActivityWindow staging failed for user=%s — screenshot + Activity insert unaffected",
             getattr(user, "id", None),
         )
@@ -986,7 +986,7 @@ def _recompute_and_broadcast_active_time(user_id: int, organization_id):
         )
     except Exception:
         import logging
-        logging.getLogger("zoiko.active_time").exception(
+        logging.getLogger("temveris.active_time").exception(
             "active_time recompute/broadcast failed for user=%s", user_id
         )
     finally:
@@ -1278,7 +1278,7 @@ def upload_screenshot(
             db.rollback()
             if _stage_window:
                 import logging
-                logging.getLogger("zoiko.active_time").exception(
+                logging.getLogger("temveris.active_time").exception(
                     "Active Time window commit failed — retrying Activity insert alone"
                 )
                 _stage_window = False

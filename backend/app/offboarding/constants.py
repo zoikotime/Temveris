@@ -212,7 +212,7 @@ class ReconciliationStatus(str, enum.Enum):
 
 
 class IdentityConflictType(str, enum.Enum):
-    IDP_ACTIVE_ZOIKO_REVOKED = "idp_active_zoiko_revoked"   # IdP still grants, Temveris revoked
+    IDP_ACTIVE_TEMVERIS_REVOKED = "idp_active_temveris_revoked"   # IdP still grants, Temveris revoked
     SCIM_FAILURE             = "scim_deprovision_failure"
     STALE_SSO_STATE          = "stale_sso_state"             # SSO not torn down post-exit
     MULTIPLE_IDENTITIES      = "multiple_identities"         # duplicate accounts for a worker
@@ -271,7 +271,7 @@ INCIDENT_SEVERITY: dict = {
 
 # Identity-conflict scenario → severity.
 CONFLICT_SEVERITY: dict = {
-    IdentityConflictType.IDP_ACTIVE_ZOIKO_REVOKED.value: IncidentSeverity.CRITICAL.value,
+    IdentityConflictType.IDP_ACTIVE_TEMVERIS_REVOKED.value: IncidentSeverity.CRITICAL.value,
     IdentityConflictType.SCIM_FAILURE.value:             IncidentSeverity.HIGH.value,
     IdentityConflictType.STALE_SSO_STATE.value:          IncidentSeverity.HIGH.value,
     IdentityConflictType.MULTIPLE_IDENTITIES.value:      IncidentSeverity.MEDIUM.value,

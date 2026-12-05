@@ -66,7 +66,7 @@ from app.billing import service as billing_service
 from app.org.provisioning_service import TenantProvisioningError
 from app.rate_limit import limiter
 
-_log = logging.getLogger("zoiko.commercial.routers.signup")
+_log = logging.getLogger("temveris.commercial.routers.signup")
 router = APIRouter(prefix="/api/v1", tags=["Commercial v1"])
 
 # Hand-off slot for the web refresh token, keyed by signup_id.

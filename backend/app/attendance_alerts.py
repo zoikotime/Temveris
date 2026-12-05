@@ -66,7 +66,7 @@ from app.email_service import (
 from app.notifications.recipients import alert_recipients
 from websocket_manager import manager
 
-_log = logging.getLogger("zoiko.attendance_alerts")
+_log = logging.getLogger("temveris.attendance_alerts")
 
 # Roles we never alert about (no point telling an admin they're "late" — and
 # the seeded Administrator/CEO seat is stripped via exclude_system_admin).

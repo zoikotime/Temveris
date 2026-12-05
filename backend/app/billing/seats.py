@@ -32,7 +32,7 @@ from database import models
 from app.billing import service as billing_service
 from app.billing import worker_state
 
-_log = logging.getLogger("zoiko.billing.seats")
+_log = logging.getLogger("temveris.billing.seats")
 
 # Stripe is charged the absolute seat count, but a subscription cannot have
 # quantity 0 — an org with no billable workers still holds its subscription.

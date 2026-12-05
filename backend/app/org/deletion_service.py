@@ -56,7 +56,7 @@ from sqlalchemy.orm import Session
 
 from database import models
 
-_log = logging.getLogger("zoiko.org.deletion")
+_log = logging.getLogger("temveris.org.deletion")
 
 
 class OrganizationDeletionError(Exception):

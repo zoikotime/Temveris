@@ -39,7 +39,7 @@ from app.commercial.models import (
     EntitlementsCache,
 )
 
-_log = logging.getLogger("zoiko.commercial.entitlements")
+_log = logging.getLogger("temveris.commercial.entitlements")
 
 # Entitlement observability (spec §18). A dedicated structured logger, mirroring
 # the shadow logger, so snapshot lifecycle events can be filtered and shipped
@@ -48,7 +48,7 @@ _log = logging.getLogger("zoiko.commercial.entitlements")
 # poison the session. Persisting these to commercial_events is a clean future
 # step (the payload already maps to emit_event's fields) but is deliberately kept
 # out of the hot path here — see _emit_snapshot_events.
-_events_log = logging.getLogger("zoiko.entitlement.events")
+_events_log = logging.getLogger("temveris.entitlement.events")
 
 #: The two §18 events this phase implements. The enforcement-dependent ones
 #: (feature.access.denied, feature.configuration_required) and the override

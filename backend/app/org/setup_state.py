@@ -38,7 +38,7 @@ from sqlalchemy.orm import Session
 
 from database import models
 
-_log = logging.getLogger("zoiko.org.setup_state")
+_log = logging.getLogger("temveris.org.setup_state")
 
 KEY_CURRENT_STEP = "onboarding.setup_current_step"
 KEY_COMPLETED_AT = "onboarding.setup_completed_at"

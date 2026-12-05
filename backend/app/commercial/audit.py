@@ -26,7 +26,7 @@ from sqlalchemy.orm import Session
 from app.commercial import constants, ids
 from app.commercial.models import CommercialEvent
 
-_log = logging.getLogger("zoiko.commercial.audit")
+_log = logging.getLogger("temveris.commercial.audit")
 
 
 def emit_event(

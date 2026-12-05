@@ -55,7 +55,7 @@ from .portal_auth import (
     log_action, logout as auth_logout, verify_mfa, verify_mfa_enrollment,
 )
 
-_log = logging.getLogger("zoiko.offboarding.portal")
+_log = logging.getLogger("temveris.offboarding.portal")
 
 router = APIRouter(prefix="/api/offboarding/former-worker", tags=["Former Worker Portal"])
 

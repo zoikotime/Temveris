@@ -105,7 +105,7 @@ if (process.platform === "win32") {
 
 // ─── CONFIG ───────────────────────────────────────────────────────────────────
 // Placeholder default until the real domain exists (see TEMVERIS_TODO.md).
-const WEBSITE_URL = process.env.ZOIKO_URL || "https://app.temveris.example";
+const WEBSITE_URL = process.env.TEMVERIS_URL || "https://app.temveris.example";
 const API_BASE = WEBSITE_URL;
 // Fallbacks used only until GET /settings answers (and if it never does).
 // They MUST equal the backend system defaults in app/settings/router.py —

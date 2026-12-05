@@ -26,15 +26,15 @@ style { display: none !important; }
    Temveris — Global theme tokens
    ===================================================================== */
 :root {
-  --zt-brand: #11496a;
-  --zt-brand-dark: #0e3b57;
-  --zt-brand-soft: #e7f0f6;
-  --zt-brand-mid: #a6c7dc;
-  --zt-accent: #44b97b;
-  --zt-accent-dark: #2f8f5c;
-  --zt-accent-soft: #e8f7ee;
-  --zt-brand-rgb: 17, 73, 106;
-  --zt-accent-rgb: 68, 185, 123;
+  --zt-brand: #4f46b8;
+  --zt-brand-dark: #3b3494;
+  --zt-brand-soft: #eeedfb;
+  --zt-brand-mid: #c3bff0;
+  --zt-accent: #2a9d6f;
+  --zt-accent-dark: #1f7a55;
+  --zt-accent-soft: #e5f4ee;
+  --zt-brand-rgb: 79, 70, 184;
+  --zt-accent-rgb: 42, 157, 111;
 }
 
 * {
@@ -212,8 +212,8 @@ input:focus::placeholder { opacity: 0.5; transform: translateX(6px); }
   /* 200%-wide gradient scrolled by exactly one tile; it starts and ends
      on the brand blue so the loop has no visible seam. */
   background: linear-gradient(90deg,
-    var(--zt-brand) 0%, var(--zt-accent-dark) 28%, var(--zt-accent) 50%,
-    var(--zt-accent-dark) 72%, var(--zt-brand) 100%);
+    var(--zt-brand) 0%, var(--zt-brand-dark) 28%, #6F66D9 50%,
+    var(--zt-brand-dark) 72%, var(--zt-brand) 100%);
   background-size: 200% 100%;
   color: #fff;
   font-family: inherit; font-size: 13px; font-weight: 700; letter-spacing: .1px;
@@ -271,18 +271,18 @@ input:focus::placeholder { opacity: 0.5; transform: translateX(6px); }
    after the base rules so it wins at equal specificity. */
 .zt-dl-btn--solid,
 .zt-dl-btn--solid:hover,
-.zt-dl-btn--solid:focus-visible { animation: none; background: #1E9E57; background-size: auto; }
+.zt-dl-btn--solid:focus-visible { animation: none; background: #4F46B8; background-size: auto; }
 .zt-dl-btn--solid { border-radius: 10px; padding: 9px 18px; box-shadow: 0 1px 2px rgba(16,24,40,.08); }
 /* No lift on hover: a moving button flickers when the pointer sits on its edge. */
-.zt-dl-btn--solid:hover { background: #188A4B; transform: none; box-shadow: 0 6px 16px -6px rgba(30,158,87,.65); }
+.zt-dl-btn--solid:hover { background: #3B3494; transform: none; box-shadow: 0 6px 16px -6px rgba(79,70,184,.6); }
 .zt-dl-btn--solid:active { transform: scale(.98); }
-.zt-dl-btn--solid:focus-visible { box-shadow: 0 0 0 3px var(--zt-dl-gap), 0 0 0 5px #1E9E57; }
+.zt-dl-btn--solid:focus-visible { box-shadow: 0 0 0 3px var(--zt-dl-gap), 0 0 0 5px #4F46B8; }
 .zt-dl-btn--solid::after { display: none; }
 .zt-dl-btn--solid .zt-dl-ic { animation: none; }
 
 /* ---------------- SCROLLBARS (all screens) ----------------
    Logo-themed wide scrollbars. Brand-blue thumb at rest; on hover the
-   thumb fills with the logo green (#44B97B). The !important flags here
+   thumb fills with the logo green (#2A9D6F). The !important flags here
    are deliberate — Dashboard / AdminDashboard each inject their own
    local <style> block at runtime, and without !important those local
    rules silently shrink scrollbars back to ~5 px. */

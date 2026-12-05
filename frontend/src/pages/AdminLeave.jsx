@@ -39,7 +39,7 @@ const apiFetch = async (path, opts = {}) => {
 const STATUS_CFG = {
   submitted:    { bg: "#EFF6FF", color: "#1D4ED8", border: "#93C5FD", label: "Submitted",    dot: "#3B82F6" },
   under_review: { bg: "#FFF7ED", color: "#C2410C", border: "#FED7AA", label: "Under Review", dot: "#F97316" },
-  approved:     { bg: "#F0FDF4", color: "#2F8F5C", border: "#A8E0BD", label: "Approved",      dot: "#44B97B" },
+  approved:     { bg: "#F0FDF4", color: "#1F7A55", border: "#A6D9C3", label: "Approved",      dot: "#2A9D6F" },
   rejected:     { bg: "#FEF2F2", color: "#B91C1C", border: "#FCA5A5", label: "Declined",      dot: "#EF4444" },
   locked_for_payroll: { bg: "#F5F3FF", color: "#6D28D9", border: "#C4B5FD", label: "Locked", dot: "#8B5CF6" },
 };
@@ -725,7 +725,7 @@ export default function AdminLeave() {
                               {["submitted","under_review"].includes(r.status) && (
                                 <button disabled={actioning === r.id}
                                   onClick={() => { setSelected(r); setComment(""); setCommentError(""); }}
-                                  style={btnStyle("#F0FDF4","#2F8F5C")}>✓ {T.review || "Review"}</button>
+                                  style={btnStyle("#F0FDF4","#1F7A55")}>✓ {T.review || "Review"}</button>
                               )}
                               {/* Admin Edit + Delete — useful for fixing typos
                                   and clearing test data. Both audited
@@ -927,7 +927,7 @@ export default function AdminLeave() {
                       <td style={{ padding: "12px 16px", color: C.error, fontWeight: 700 }}>{a.worked_display}</td>
                       <td style={{ padding: "12px 16px", color: C.sub }}>{a.threshold_display}</td>
                       <td style={{ padding: "12px 16px" }}>
-                        <span style={{ fontSize: 12, fontWeight: 600, color: a.email_sent ? "#2F8F5C" : "#94A3B8" }}>
+                        <span style={{ fontSize: 12, fontWeight: 600, color: a.email_sent ? "#1F7A55" : "#94A3B8" }}>
                           {a.email_sent ? `✅ ${T.sent || "Sent"}` : `⏳ ${T.pendingStatus || "Pending"}`}
                         </span>
                       </td>

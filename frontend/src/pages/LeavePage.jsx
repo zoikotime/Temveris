@@ -37,7 +37,7 @@ const apiFetch = async (path, opts = {}) => {
 const STATUS_COLORS = {
   submitted:    { bg: "#EFF6FF", color: "#1D4ED8", border: "#93C5FD", label: "Submitted" },
   under_review: { bg: "#FFF7ED", color: "#C2410C", border: "#FED7AA", label: "Under Review" },
-  approved:     { bg: "#F0FDF4", color: "#2F8F5C", border: "#A8E0BD", label: "Approved" },
+  approved:     { bg: "#F0FDF4", color: "#1F7A55", border: "#A6D9C3", label: "Approved" },
   rejected:     { bg: "#FEF2F2", color: "#B91C1C", border: "#FCA5A5", label: "Rejected" },
   locked_for_payroll: { bg: "#F5F3FF", color: "#6D28D9", border: "#C4B5FD", label: "Locked for Payroll" },
 };
@@ -780,7 +780,7 @@ export default function LeavePage({ embedded = false }) {
                         · {T.compLeaveWorkedDatesVerify || "No annual cap - HR verifies the worked dates"}
                       </span>
                     ) : showNumericBalance(currentBalance) && (
-                      <span style={{ marginLeft: 12, fontWeight: 400, color: currentBalance.remaining >= leaveDays() ? "#2F8F5C" : "#B91C1C" }}>
+                      <span style={{ marginLeft: 12, fontWeight: 400, color: currentBalance.remaining >= leaveDays() ? "#1F7A55" : "#B91C1C" }}>
                         · {T.leavePageBalanceLabel || "Balance"}: {currentBalance.remaining} / {currentBalance.total} {T.leavePageDays || "days"}
                       </span>
                     )}

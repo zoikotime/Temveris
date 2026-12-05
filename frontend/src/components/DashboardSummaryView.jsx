@@ -201,7 +201,7 @@ function DailySummaryView({
       <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
         <div style={{
           width: 38, height: 38, borderRadius: 10, flexShrink: 0,
-          background: "linear-gradient(135deg,#44B97B,#11496A)",
+          background: "linear-gradient(135deg,#3B3494,#4F46B8)",
           display: "flex", alignItems: "center", justifyContent: "center",
         }}>
           <Ico n="insights" s={20} c="#fff" />
@@ -248,14 +248,14 @@ function DailySummaryView({
             padding: 18,
             background: isDark
               ? "linear-gradient(135deg, #1A1A1A 0%, #0F0F0F 100%)"
-              : "linear-gradient(135deg, #F5F3FF 0%, #E7F0F6 100%)",
+              : "linear-gradient(135deg, #F5F3FF 0%, #EEEDFB 100%)",
             border: `1px solid ${isDark ? "#4C1D95" : "#C4B5FD"}`,
           }),
         }}>
           <div style={{ display: "flex", alignItems: "flex-start", gap: 14 }}>
             <div style={{
               width: 38, height: 38, borderRadius: 10, flexShrink: 0,
-              background: "linear-gradient(135deg,#44B97B,#3B82F6)",
+              background: "linear-gradient(135deg,#2A9D6F,#3B82F6)",
               display: "flex", alignItems: "center", justifyContent: "center",
             }}>
               <Ico n="star" s={18} c="#fff" />

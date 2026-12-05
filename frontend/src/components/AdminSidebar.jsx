@@ -229,14 +229,14 @@ function AdminSidebar({ activeKey }) {
   // theme tokens: the sidebar is dark in both themes, a shade deeper in dark
   // mode so it still separates from the near-black page.
   const S = {
-    bg:       isDark ? "linear-gradient(180deg, #0B1828 0%, #070F1B 100%)" : "linear-gradient(180deg, #0F2846 0%, #0A1D35 100%)",
+    bg:       isDark ? "linear-gradient(180deg, #15132A 0%, #0E0C1E 100%)" : "linear-gradient(180deg, #26224D 0%, #18152F 100%)",
     text:     "#E6EDF5",
     sub:      "#A9B9CC",
     section:  "#8FA3BC",
     icon:     "#C9D5E3",
     hover:    "rgba(255,255,255,.08)",
     divider:  "rgba(255,255,255,.10)",
-    active:   "linear-gradient(135deg, #2DB36A 0%, #1E9254 100%)",
+    active:   "linear-gradient(135deg, #6F66D9 0%, #4F46B8 100%)",
     activeGlow: "0 6px 16px -8px rgba(45,179,106,.75)",
   };
 
@@ -272,7 +272,7 @@ function AdminSidebar({ activeKey }) {
         .ztsb-btn[data-active="false"]:hover svg { stroke: #FFFFFF !important; }
         .ztsb-btn[data-active="true"]:hover { transform: translateX(2px); }
         .ztsb-btn:active { transform: translateX(2px) scale(.985); }
-        .ztsb-btn:focus-visible { outline: 2px solid #7CF0AE; outline-offset: 1px; }
+        .ztsb-btn:focus-visible { outline: 2px solid #F2C46D; outline-offset: 1px; }
         .ztsb-btn:hover .ztsb-icon { transform: rotate(-6deg) scale(1.12); }
         .ztsb-btn > * { position: relative; z-index: 1; }
         .ztsb-btn svg { transition: stroke .18s ease, background .18s ease, transform .2s ease; }
@@ -296,10 +296,10 @@ function AdminSidebar({ activeKey }) {
         }
         .ztsb-cta { transition: background .18s ease, transform .18s ease, border-color .18s ease; }
         .ztsb-cta:hover { background: rgba(255,255,255,.08) !important; border-color: #FFFFFF !important; transform: translateY(-1px); }
-        .ztsb-cta:focus-visible { outline: 2px solid #7CF0AE; outline-offset: 2px; }
+        .ztsb-cta:focus-visible { outline: 2px solid #F2C46D; outline-offset: 2px; }
         .ztsb-menu-item:hover { background: rgba(255,255,255,.08) !important; }
         .ztsb-user:hover { background: rgba(255,255,255,.06) !important; }
-        .ztsb-user:focus-visible { outline: 2px solid #7CF0AE; outline-offset: 1px; }
+        .ztsb-user:focus-visible { outline: 2px solid #F2C46D; outline-offset: 1px; }
         /* Thin, translucent scrollbar on the navy instead of the app-wide
            wide brand-blue one (index.css), which read as a bright stripe here. */
         .ztsb-scroll { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.22) transparent; }
@@ -328,7 +328,7 @@ function AdminSidebar({ activeKey }) {
           />
         )}
         <p style={{ fontSize: 8, color: S.sub, fontWeight: 700, letterSpacing: 0.3, margin: 0, textAlign: "center", lineHeight: 1.2, textTransform: "uppercase", whiteSpace: "nowrap" }}>
-          {T.brandTagline || "Workforce Truth • Financial Control"}
+          {BRAND.tagline}
         </p>
         {workspaceName && (
           <p style={{ fontSize: 13, color: S.text, fontWeight: 600, margin: "2px 0 0", textAlign: "center", lineHeight: 1.25 }}>
@@ -406,7 +406,7 @@ function AdminSidebar({ activeKey }) {
           aria-label={T.accountMenu || "Account menu"}
           onClick={() => setMenuOpen(o => !o)}
           style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "8px 6px", borderRadius: 10, border: "none", background: "transparent", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
-          <span style={{ width: 36, height: 36, borderRadius: "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 800, fontSize: 13, background: "linear-gradient(135deg, #2DB36A, #1E9254)" }}>{initials(adminUser.name)}</span>
+          <span style={{ width: 36, height: 36, borderRadius: "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 800, fontSize: 13, background: "linear-gradient(135deg, #6F66D9, #4F46B8)" }}>{initials(adminUser.name)}</span>
           <span style={{ overflow: "hidden", flex: 1, minWidth: 0 }}>
             <span style={{ display: "block", fontWeight: 700, fontSize: 13, color: "#FFFFFF", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{adminUser.name}</span>
             <span style={{ display: "block", fontSize: 11.5, color: S.sub, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{adminUser.email}</span>

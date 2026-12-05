@@ -43,7 +43,7 @@ from .models import (
 )
 from .repository import Repository
 
-_log = logging.getLogger("zoiko.offboarding.reconciliation")
+_log = logging.getLogger("temveris.offboarding.reconciliation")
 
 
 def _now() -> datetime:
@@ -292,7 +292,7 @@ def detect_conflicts_for_case(db: Session, case: OffboardingCase, *,
                                 correlation_id=correlation_id)
                 found.append(ctype)
             elif item.status == ReconciliationStatus.DEAD_LETTER.value:
-                ctype = (IdentityConflictType.IDP_ACTIVE_ZOIKO_REVOKED.value
+                ctype = (IdentityConflictType.IDP_ACTIVE_TEMVERIS_REVOKED.value
                          if item.integration == "sso"
                          else IdentityConflictType.SCIM_FAILURE.value)
                 _raise_conflict(db, case, ctype,

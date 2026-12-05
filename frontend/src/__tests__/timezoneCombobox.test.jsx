@@ -19,7 +19,7 @@ import TimezoneCombobox from "../components/TimezoneCombobox";
 import { isSelectableZone, listIanaZones, zoneLabel, zoneSearchText } from "../lib/orgTime";
 
 const C = { border: "#333", surface: "#111", text: "#eee", textLight: "#999",
-            brand: "#44B97B", danger: "#DC2626", hover: "#222" };
+            brand: "#2A9D6F", danger: "#DC2626", hover: "#222" };
 
 const openIt = () => fireEvent.click(screen.getByRole("combobox"));
 

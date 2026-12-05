@@ -41,7 +41,7 @@ export default function BrowserCategoriesTab({
               // works for live tiles (browser) and the table rows (apps).
               const catStyle = (cat) => {
                 if (cat === "work" || cat === "productive")
-                  return { bg: "#DCFCE7", color: "#2F8F5C", border: "#BBF7D0", label: T.appCatProductive || "Productive" };
+                  return { bg: "#DCFCE7", color: "#1F7A55", border: "#BBF7D0", label: T.appCatProductive || "Productive" };
                 if (cat === "distraction" || cat === "distracting")
                   return { bg: "#FEE2E2", color: "#DC2626", border: "#FCA5A5", label: T.appCatDistracting || "Distracting" };
                 if (cat === "blocked")
@@ -163,7 +163,7 @@ export default function BrowserCategoriesTab({
                           const denom = (selectedEmpData.active_seconds || 0) + (selectedEmpData.idle_seconds || 0);
                           const pct = denom ? Math.round((a.seconds / denom) * 100) : 0;
                           const barColor = (cat === "distraction" || cat === "distracting" || cat === "blocked") ? "#EF4444"
-                                         : (cat === "work" || cat === "productive") ? "#2F8F5C"
+                                         : (cat === "work" || cat === "productive") ? "#1F7A55"
                                          : C.brand;
                           return (
                             <div key={i} style={{ padding: "10px 12px", background: isDark ? "#1F2937" : "#F9FAFB", borderRadius: 8, border: `1px solid ${cs.border}` }}>

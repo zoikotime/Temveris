@@ -190,11 +190,11 @@ export default class ErrorBoundary extends React.Component {
             onClick={this.handleRetry}
             style={{
               padding: "11px 28px",
-              background: "linear-gradient(135deg,#11496A 0%,#44B97B 100%)",
+              background: "linear-gradient(135deg,#4F46B8 0%,#3B3494 100%)",
               color: "#fff", border: "none", borderRadius: 10,
               fontWeight: 700, fontSize: 14, cursor: "pointer",
               fontFamily: "inherit", letterSpacing: ".2px",
-              boxShadow: "0 4px 14px rgba(68,185,123,.45)",
+              boxShadow: "0 4px 14px rgba(42,157,111,.45)",
             }}
           >
             Reload Now
@@ -212,7 +212,7 @@ export default class ErrorBoundary extends React.Component {
         </p>
         <button
           onClick={this.handleRetry}
-          style={{ padding: "10px 24px", background: "linear-gradient(135deg,#11496A 0%,#44B97B 100%)", color: "#fff", border: "none", borderRadius: 8, fontWeight: 700, fontSize: 14, cursor: "pointer", boxShadow: "0 4px 14px rgba(17,73,106,0.30)" }}
+          style={{ padding: "10px 24px", background: "linear-gradient(135deg,#4F46B8 0%,#3B3494 100%)", color: "#fff", border: "none", borderRadius: 8, fontWeight: 700, fontSize: 14, cursor: "pointer", boxShadow: "0 4px 14px rgba(79,70,184,0.30)" }}
         >
           Reload Page
         </button>

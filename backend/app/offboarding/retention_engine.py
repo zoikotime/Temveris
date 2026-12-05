@@ -42,7 +42,7 @@ from .models import (
     RetentionPolicy, WorkflowBlocker,
 )
 
-_log = logging.getLogger("zoiko.offboarding.retention_engine")
+_log = logging.getLogger("temveris.offboarding.retention_engine")
 
 
 def _now() -> datetime:

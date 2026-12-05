@@ -203,7 +203,7 @@ const LanguageContext = createContext(null);
 function LangBootFallback() {
   return (
     <div style={{ position: "fixed", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "#fff" }}>
-      <div style={{ width: 36, height: 36, borderRadius: "50%", border: "3px solid #E7F0F6", borderTopColor: "#11496A", animation: "zt-spin 0.8s linear infinite" }} />
+      <div style={{ width: 36, height: 36, borderRadius: "50%", border: "3px solid #EEEDFB", borderTopColor: "#4F46B8", animation: "zt-spin 0.8s linear infinite" }} />
       <style>{`@keyframes zt-spin{to{transform:rotate(360deg)}}`}</style>
     </div>
   );
@@ -396,7 +396,7 @@ function LanguageProviderInner({ children }) {
           }}>
             <div style={{
               width: 56, height: 56, borderRadius: "50%",
-              background: "#E7F0F6", display: "flex", alignItems: "center",
+              background: "#EEEDFB", display: "flex", alignItems: "center",
               justifyContent: "center", margin: "0 auto 16px",
               fontSize: 28,
             }}>
@@ -405,7 +405,7 @@ function LanguageProviderInner({ children }) {
             <p style={{ fontSize: 18, fontWeight: 700, color: "#101828", marginBottom: 6 }}>
               {EN_STRINGS.langDetected}
             </p>
-            <p style={{ fontSize: 22, fontWeight: 800, color: "#11496A", marginBottom: 8 }}>
+            <p style={{ fontSize: 22, fontWeight: 800, color: "#4F46B8", marginBottom: 8 }}>
               {detectedLangName}
             </p>
             <p style={{ fontSize: 14, color: "#475467", marginBottom: 24 }}>
@@ -422,10 +422,10 @@ function LanguageProviderInner({ children }) {
               </button>
               <button onClick={acceptDetectedLang} style={{
                 padding: "10px 28px", borderRadius: 8,
-                border: "none", background: "linear-gradient(135deg,#11496A 0%,#44B97B 100%)",
+                border: "none", background: "linear-gradient(135deg,#4F46B8 0%,#3B3494 100%)",
                 color: "#fff", fontWeight: 700, fontSize: 14,
                 cursor: "pointer", fontFamily: "inherit",
-                boxShadow: "0 4px 14px rgba(17,73,106,0.35)",
+                boxShadow: "0 4px 14px rgba(79,70,184,0.35)",
               }}>
                 {EN_STRINGS.langYes}
               </button>

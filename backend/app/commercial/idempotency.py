@@ -34,7 +34,7 @@ from sqlalchemy.orm import Session
 from app.commercial.models import CommercialIdempotencyKey, _utcnow
 from app.commercial.routers._helpers import error_payload
 
-_log = logging.getLogger("zoiko.commercial.idempotency")
+_log = logging.getLogger("temveris.commercial.idempotency")
 
 TTL_HOURS = 24
 HEADER = "Idempotency-Key"

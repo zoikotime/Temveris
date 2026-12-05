@@ -116,7 +116,7 @@ export default function InviteSignup() {
         {/* Header */}
         <div style={{ textAlign: "center", marginBottom: 32 }}>
           <div style={{ fontSize: 24, fontWeight: 800, letterSpacing: -0.5, marginBottom: 16 }}>
-            <span style={{ color: "#11496A" }}>{BRAND.name}</span>
+            <span style={{ color: "#4F46B8" }}>{BRAND.name}</span>
           </div>
           <h1 style={{ fontSize: 22, fontWeight: 700, color: "#101828", margin: "0 0 6px" }}>Set Up Your Account</h1>
           <p style={{ fontSize: 14, color: "#667085", margin: 0 }}>You've been invited to join {BRAND.name}</p>
@@ -173,7 +173,7 @@ export default function InviteSignup() {
 
         {/* Submit */}
         <button onClick={handleSubmit} disabled={loading}
-          style={{ width: "100%", padding: "13px", borderRadius: 8, border: "none", background: loading ? "#7AA1B7" : "linear-gradient(135deg,#11496A 0%,#44B97B 100%)", color: "#fff", fontWeight: 700, fontSize: 15, cursor: loading ? "not-allowed" : "pointer", fontFamily: "inherit", transition: "background .2s, box-shadow .2s, transform .2s", boxShadow: loading ? "none" : "0 4px 14px rgba(17,73,106,0.30)" }}>
+          style={{ width: "100%", padding: "13px", borderRadius: 8, border: "none", background: loading ? "#7AA1B7" : "linear-gradient(135deg,#4F46B8 0%,#3B3494 100%)", color: "#fff", fontWeight: 700, fontSize: 15, cursor: loading ? "not-allowed" : "pointer", fontFamily: "inherit", transition: "background .2s, box-shadow .2s, transform .2s", boxShadow: loading ? "none" : "0 4px 14px rgba(79,70,184,0.30)" }}>
           {loading ? "Activating…" : "Activate Account & Sign In"}
         </button>
 

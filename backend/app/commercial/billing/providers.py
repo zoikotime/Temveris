@@ -16,7 +16,7 @@ from typing import Optional, Dict, Any
 
 from app.commercial import ids
 
-_log = logging.getLogger("zoiko.commercial.billing.providers")
+_log = logging.getLogger("temveris.commercial.billing.providers")
 
 
 def _allow_unverified_webhooks() -> bool:

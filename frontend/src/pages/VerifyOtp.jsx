@@ -185,7 +185,7 @@ function VerifyOtp() {
           onClick={submitOtp}
           disabled={!otpReady || verifying || expired}
           className="btn-hover w-full text-white py-3 rounded-xl text-[15px] font-semibold flex items-center justify-center gap-2 shadow-brandSoft hover:shadow-brand disabled:opacity-60 disabled:cursor-not-allowed"
-          style={{ background: "linear-gradient(135deg,#11496A 0%,#44B97B 100%)" }}
+          style={{ background: "linear-gradient(135deg,#4F46B8 0%,#3B3494 100%)" }}
         >
           {verifying ? (<><span className="loader" /> Verifying…</>) : "Verify code"}
         </button>
@@ -206,7 +206,7 @@ function VerifyOtp() {
         <div className="text-center pt-1">
           <Link
             to="/forgot-password"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-brand-blue hover:text-brand-green-dark transition-colors"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-brand-blue hover:text-brand-blue-dark transition-colors"
           >
             <ChevronLeft size={14} /> Use a different email
           </Link>

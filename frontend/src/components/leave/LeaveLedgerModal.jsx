@@ -49,8 +49,8 @@ function LedgerCard(props) {
       padding: "16px 20px 18px", boxShadow: "0 1px 2px rgba(16,24,40,.05)", minWidth: 0,
     }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12, paddingBottom: 12, marginBottom: 4, borderBottom: `1px solid ${C.borderLight || C.border}` }}>
-        <span aria-hidden style={{ width: 36, height: 36, borderRadius: 10, background: C.greenBg || "#E8F7EE", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-          <Icon size={20} color={C.green || "#2F8F5C"} />
+        <span aria-hidden style={{ width: 36, height: 36, borderRadius: 10, background: C.greenBg || "#E5F4EE", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+          <Icon size={20} color={C.green || "#1F7A55"} />
         </span>
         <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: C.text, letterSpacing: "-.2px" }}>{title}</h3>
       </div>
@@ -170,7 +170,7 @@ export default function LeaveLedgerModal({
           <h2 id="leave-ledger-title" style={{ margin: 0, fontSize: 23, fontWeight: 800, color: C.text, letterSpacing: "-.3px" }}>
             {T.leaveLedger || "Leave Ledger"}
           </h2>
-          <span data-testid="ledger-entry-pill" style={{ background: C.brandBg || "#E7F0F6", color: C.brand || "#11496A", borderRadius: 999, padding: "5px 14px", fontSize: 13, fontWeight: 700, whiteSpace: "nowrap" }}>
+          <span data-testid="ledger-entry-pill" style={{ background: C.brandBg || "#EEEDFB", color: C.brand || "#4F46B8", borderRadius: 999, padding: "5px 14px", fontSize: 13, fontWeight: 700, whiteSpace: "nowrap" }}>
             {T.ledgerEntry || "Ledger Entry"} #{request.id}
           </span>
           <span style={{ flex: 1 }} />
@@ -292,7 +292,7 @@ export default function LeaveLedgerModal({
                   {request.status === "approved" && (
                     <button type="button" className="zt-ll-btn" disabled={actioning}
                       onClick={() => onAction?.("locked_for_payroll", T.lockedForPayrollProcessing || "Locked for payroll processing")}
-                      style={actionBtn(isDark ? "#1F5F86" : "#11496A")}>
+                      style={actionBtn(isDark ? "#1F5F86" : "#4F46B8")}>
                       <Lock size={16} aria-hidden /> {T.lockForPayroll || "Lock for Payroll"}
                     </button>
                   )}

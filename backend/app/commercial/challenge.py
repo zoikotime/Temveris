@@ -45,7 +45,7 @@ import os
 from dataclasses import dataclass
 from typing import Optional
 
-_log = logging.getLogger("zoiko.commercial.challenge")
+_log = logging.getLogger("temveris.commercial.challenge")
 
 TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
 _VERIFY_TIMEOUT_SECONDS = 6.0

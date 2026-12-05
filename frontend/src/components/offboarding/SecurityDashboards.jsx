@@ -37,7 +37,7 @@ const QUEUES = [
     icon: <Network size={14} />,
     description: "SSO / SCIM drift, multiple identities, rehire conflicts.",
     types: [
-      "idp_active_zoiko_revoked", "scim_deprovision_failure",
+      "idp_active_temveris_revoked", "scim_deprovision_failure",
       "stale_sso_state", "multiple_identities", "rehire_conflict",
       "reconciliation_conflict",
     ],

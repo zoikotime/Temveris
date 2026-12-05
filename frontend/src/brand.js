@@ -14,7 +14,7 @@ export const BRAND = Object.freeze({
   supportEmail: "support@temveris.example",
   publicOrigin: (import.meta.env.VITE_PUBLIC_ORIGIN || "https://app.temveris.example").replace(/\/+$/, ""),
   copyrightHolder: "Temveris",
-  primaryColor: "#11496A",
+  primaryColor: "#4F46B8",
   wordmark,        // PNG wordmark, light backgrounds
   wordmarkSvg,     // vector wordmark, light backgrounds
   wordmarkWhite,   // vector wordmark, dark backgrounds (sidebars)

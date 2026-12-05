@@ -43,7 +43,7 @@ from app.billing import service as billing_service
 from app.billing import webhooks as billing_webhooks
 from database import models
 
-_log = logging.getLogger("zoiko.billing.reconcile")
+_log = logging.getLogger("temveris.billing.reconcile")
 
 DEFAULT_INTERVAL_SECONDS = 3600
 

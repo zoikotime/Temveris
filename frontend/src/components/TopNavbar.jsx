@@ -185,10 +185,10 @@ export default function TopNavbar({
               width: 34, height: 34, borderRadius: "50%",
               background: adminUser.profile_picture
                 ? `url(${adminUser.profile_picture}) center/cover`
-                : `linear-gradient(135deg,${C.brand} 0%,${C.brandAccent || "#44B97B"} 100%)`,
+                : `linear-gradient(135deg,${C.brand} 0%,${C.brandAccent || "#3B3494"} 100%)`,
               display: "flex", alignItems: "center", justifyContent: "center",
               color: "#fff", fontWeight: 800, fontSize: 13, cursor: "pointer",
-              boxShadow: profileOpen ? `0 0 0 3px ${C.brandBg}` : "0 2px 8px rgba(17,73,106,0.4)",
+              boxShadow: profileOpen ? `0 0 0 3px ${C.brandBg}` : "0 2px 8px rgba(79,70,184,0.4)",
               border: profileOpen ? `1.5px solid ${C.brand}` : "none",
               padding: 0, outline: "none",
               transition: "box-shadow .15s, border .15s",

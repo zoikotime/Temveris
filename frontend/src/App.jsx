@@ -237,12 +237,12 @@ const RouteFallback = () => (
   <div style={{
     position: "fixed", inset: 0, display: "flex",
     alignItems: "center", justifyContent: "center",
-    background: "#fff", color: "#11496A",
+    background: "#fff", color: "#4F46B8",
     fontFamily: "'DM Sans', sans-serif", fontWeight: 600,
   }}>
     <div style={{
       width: 36, height: 36, borderRadius: "50%",
-      border: "3px solid #E7F0F6", borderTopColor: "#11496A",
+      border: "3px solid #EEEDFB", borderTopColor: "#4F46B8",
       animation: "zt-spin 0.8s linear infinite",
     }} />
     <style>{`@keyframes zt-spin{to{transform:rotate(360deg)}}`}</style>

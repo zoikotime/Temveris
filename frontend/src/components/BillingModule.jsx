@@ -2072,7 +2072,7 @@ function PlanCard({ C, plan, cycle, currentPlan, onUpgrade, onDowngrade, onEnter
       padding: 22, borderRadius: 14,
       background: C.surface,
       border: `${highlighted ? 2 : 1}px solid ${highlighted ? C.brand : isCurrent ? C.green : C.border}`,
-      boxShadow: highlighted ? "0 6px 20px rgba(17,73,106,.12)" : "0 1px 3px rgba(16,24,40,.05)",
+      boxShadow: highlighted ? "0 6px 20px rgba(79,70,184,.12)" : "0 1px 3px rgba(16,24,40,.05)",
       transition: "transform .25s cubic-bezier(.34,1.56,.64,1), box-shadow .25s",
       animation: "billingPop .25s ease both",
     }}>
@@ -2133,7 +2133,7 @@ function PlanCard({ C, plan, cycle, currentPlan, onUpgrade, onDowngrade, onEnter
           background: cta.disabled ? C.surfaceAlt : cta.primary ? C.brand : C.surface,
           color: cta.disabled ? C.textLight : cta.primary ? "#fff" : C.brand,
           border: cta.disabled ? `1px solid ${C.border}` : cta.primary ? "none" : `1px solid ${C.brandBdr}`,
-          boxShadow: cta.primary && !cta.disabled ? "0 4px 14px rgba(17,73,106,.25)" : "none",
+          boxShadow: cta.primary && !cta.disabled ? "0 4px 14px rgba(79,70,184,.25)" : "none",
         }}>
         {cta.label}
       </button>
@@ -2631,7 +2631,7 @@ const btnPrimary = (C) => ({
   padding: "10px 18px", borderRadius: 10,
   background: C.brand, color: "#fff", border: "none",
   fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit",
-  boxShadow: "0 4px 12px rgba(17,73,106,.25)",
+  boxShadow: "0 4px 12px rgba(79,70,184,.25)",
   transition: "transform .14s, box-shadow .18s",
 });
 

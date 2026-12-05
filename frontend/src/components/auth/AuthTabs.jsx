@@ -51,7 +51,7 @@ export default function AuthTabs() {
               className={
                 "relative px-4 sm:px-5 pb-2.5 pt-2 text-[14px] sm:text-[15px] font-semibold transition-colors " +
                 (active
-                  ? "text-brand-green-dark"
+                  ? "text-brand-blue-dark"
                   : "text-slate-500 hover:text-slate-700")
               }
             >
@@ -60,7 +60,7 @@ export default function AuthTabs() {
                 aria-hidden
                 className={
                   "absolute left-2 right-2 -bottom-px h-[3px] rounded-t-full transition-all " +
-                  (active ? "bg-brand-green-dark" : "bg-transparent")
+                  (active ? "bg-brand-blue-dark" : "bg-transparent")
                 }
               />
             </NavLink>

@@ -27,22 +27,22 @@ const token = () => localStorage.getItem("zt_token") || localStorage.getItem("to
 // whole module looks correct in both light and dark mode without dual paths.
 
 const TIER_STYLE = (C, isDark) => ({
-  owner:      { bg: isDark ? "#0D2A1A" : "#ECFDF5", fg: isDark ? "#5FCC93" : "#047857", bd: isDark ? "#1F5A3D" : "#A7F3D0" },
+  owner:      { bg: isDark ? "#0E2A22" : "#ECFDF5", fg: isDark ? "#4FC193" : "#047857", bd: isDark ? "#1D5A45" : "#A7F3D0" },
   high:       { bg: isDark ? "#3D2A0A" : "#FFEDD5", fg: isDark ? "#FBBF24" : "#9A3412", bd: isDark ? "#92400E" : "#FDBA74" },
   moderate:   { bg: isDark ? "#1F2937" : "#F1F5F9", fg: isDark ? "#CBD5E1" : "#334155", bd: isDark ? "#374151" : "#CBD5E1" },
-  scoped:     { bg: isDark ? "#0E2B3D" : "#EFF6FF", fg: isDark ? "#7DD3FC" : "#1D4ED8", bd: isDark ? "#1F3D55" : "#BFDBFE" },
+  scoped:     { bg: isDark ? "#1E1A3D" : "#EFF6FF", fg: isDark ? "#7DD3FC" : "#1D4ED8", bd: isDark ? "#343066" : "#BFDBFE" },
   read_heavy: { bg: isDark ? "#2D1B69" : "#F4F0FF", fg: isDark ? "#C4B5FD" : "#6B21A8", bd: isDark ? "#4C1D95" : "#DDD6FE" },
 });
 
 const MFA_STYLE = (C, isDark) => ({
   required:    { fg: isDark ? "#FCA5A5" : "#B42318", icon: "🔒" },
   enforced:    { fg: isDark ? "#FBBF24" : "#B54708", icon: "🛡" },
-  recommended: { fg: isDark ? "#5FCC93" : "#047857", icon: "🛡" },
+  recommended: { fg: isDark ? "#4FC193" : "#047857", icon: "🛡" },
   optional:    { fg: isDark ? "#A0ADB9" : "#475467", icon: "○" },
 });
 
 const STAT_ACCENT = (C, isDark) => ({
-  privileged_access: isDark ? "#5FCC93" : "#10B981",
+  privileged_access: isDark ? "#4FC193" : "#10B981",
   mfa_coverage:      isDark ? "#FBBF24" : "#F59E0B",
   custom_roles:      isDark ? "#86EFAC" : "#10B981",
 });
@@ -503,9 +503,9 @@ export default function AccessGovernanceCenter({ isAdmin, showToast }) {
         <div style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
           <div style={{
             width: 44, height: 44, borderRadius: 12,
-            background: isDark ? "#0D2A1A" : "#E8F7EE",
+            background: isDark ? "#0E2A22" : "#E5F4EE",
             display: "flex", alignItems: "center", justifyContent: "center",
-            color: isDark ? "#5FCC93" : "#10B981",
+            color: isDark ? "#4FC193" : "#10B981",
             fontSize: 22, fontWeight: 800, flexShrink: 0,
           }}>🛡</div>
           <div style={{ minWidth: 0 }}>
@@ -678,7 +678,7 @@ export default function AccessGovernanceCenter({ isAdmin, showToast }) {
                     </td>
                     <td style={td(C)}>
                       {u.mfa_enrolled ? (
-                        <span style={{ color: isDark ? "#5FCC93" : "#047857", fontWeight: 700, fontSize: 12 }}>🔒 Enrolled</span>
+                        <span style={{ color: isDark ? "#4FC193" : "#047857", fontWeight: 700, fontSize: 12 }}>🔒 Enrolled</span>
                       ) : u.mfa_required ? (
                         <span style={{ color: isDark ? "#FCA5A5" : "#B42318", fontWeight: 700, fontSize: 12 }}>⚠ Missing</span>
                       ) : (
@@ -751,7 +751,7 @@ export default function AccessGovernanceCenter({ isAdmin, showToast }) {
                       return (
                         <td key={r.code} style={{ ...td(C), textAlign: "center" }}>
                           {has ? (
-                            <span style={{ color: isDark ? "#5FCC93" : "#10B981", fontSize: 16, fontWeight: 800 }}>✓</span>
+                            <span style={{ color: isDark ? "#4FC193" : "#10B981", fontSize: 16, fontWeight: 800 }}>✓</span>
                           ) : (
                             <span style={{ color: C.textLight, fontSize: 14 }}>—</span>
                           )}
@@ -993,7 +993,7 @@ export default function AccessGovernanceCenter({ isAdmin, showToast }) {
                     <label key={p.key} style={{
                       display: "flex", gap: 10, alignItems: "flex-start",
                       padding: 8, borderRadius: 6,
-                      background: on ? (isDark ? "#0D2A1A" : "#ECFDF5") : "transparent",
+                      background: on ? (isDark ? "#0E2A22" : "#ECFDF5") : "transparent",
                       cursor: "pointer",
                     }}>
                       <input type="checkbox" checked={on} onChange={() => {

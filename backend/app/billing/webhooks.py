@@ -47,7 +47,7 @@ from sqlalchemy.orm import Session
 from app.billing import service as billing_service
 from database import models
 
-_log = logging.getLogger("zoiko.billing.webhooks")
+_log = logging.getLogger("temveris.billing.webhooks")
 
 # ── Ledger statuses (K5) ─────────────────────────────────────────────────────
 RECEIVED = "received"

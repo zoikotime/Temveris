@@ -38,7 +38,7 @@ import logging
 import os
 from typing import Any, Dict, List, Optional
 
-_log = logging.getLogger("zoiko.billing.environment")
+_log = logging.getLogger("temveris.billing.environment")
 
 MODE_TEST = "test"
 MODE_LIVE = "live"

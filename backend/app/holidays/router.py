@@ -33,7 +33,7 @@ from app.holidays.permissions import holiday_admin
 
 router = APIRouter(prefix="/holidays", tags=["Holidays"])
 
-_log = logging.getLogger("zoikotime.holidays.router")
+_log = logging.getLogger("temveris.holidays.router")
 
 
 # ── Request models ────────────────────────────────────────────────────────────

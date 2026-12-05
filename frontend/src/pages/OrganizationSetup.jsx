@@ -217,7 +217,7 @@ function Shell({ children }) {
 /** The gradient-bordered white card used by every screen of the wizard. */
 function Panel({ children }) {
   return (
-    <div className="page-enter-active rounded-[28px] bg-gradient-to-b from-brand-green/35 via-brand-green/10 to-brand-blue/25 p-[1.5px] shadow-[0_30px_80px_-30px_rgba(17,73,106,0.25)]">
+    <div className="page-enter-active rounded-[28px] bg-gradient-to-b from-brand-green/35 via-brand-green/10 to-brand-blue/25 p-[1.5px] shadow-[0_30px_80px_-30px_rgba(79,70,184,0.25)]">
       <div className="rounded-[22px] bg-white px-5 py-6 sm:px-8 sm:py-8">
         {children}
       </div>

@@ -103,7 +103,7 @@ export default function OfflineBanner() {
 
   const accent = isBack ? "#34D399" : "#FCA5A5";
   const gradient = isBack
-    ? "linear-gradient(90deg, #1F7A4D 0%, #2F8F5C 50%, #1F7A4D 100%)"
+    ? "linear-gradient(90deg, #1F7A4D 0%, #1F7A55 50%, #1F7A4D 100%)"
     : "linear-gradient(90deg, #B91C1C 0%, #DC2626 50%, #B91C1C 100%)";
 
   return (

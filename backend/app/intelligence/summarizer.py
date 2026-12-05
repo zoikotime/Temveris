@@ -32,7 +32,7 @@ from app.intelligence.workflow import detect_workflows
 from app.intelligence.focus import detect_focus_sessions, DEEP_FOCUS_MINUTES
 from app.intelligence.burnout import compute_burnout
 
-CLAUDE_MODEL = os.getenv("ZOIKO_AI_MODEL", "claude-sonnet-4-6")
+CLAUDE_MODEL = os.getenv("TEMVERIS_AI_MODEL", "claude-sonnet-4-6")
 CLAUDE_API_URL = "https://api.anthropic.com/v1/messages"
 ANTHROPIC_VERSION = "2023-06-01"
 

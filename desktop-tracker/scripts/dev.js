@@ -8,7 +8,7 @@
  *   (`NODE_ENV=development electron .`) which break on Windows PowerShell
  *   with: "'NODE_ENV' is not recognized as an internal or external command".
  *
- *   We also need ZOIKO_URL pointed at the local Vite dev server so the
+ *   We also need TEMVERIS_URL pointed at the local Vite dev server so the
  *   Electron window loads YOUR LOCAL React code with hot-reload, instead
  *   of https://app.temveris.example.
  *
@@ -29,12 +29,12 @@ const electronBin = require("electron"); // string path to electron.exe
 const env = {
   ...process.env,
   NODE_ENV: "development",
-  ZOIKO_URL: process.env.ZOIKO_URL || "http://localhost:5173",
+  TEMVERIS_URL: process.env.TEMVERIS_URL || "http://localhost:5180",
 };
 
 const appRoot = path.join(__dirname, "..");
 
-console.log(`[dev] ZOIKO_URL = ${env.ZOIKO_URL}`);
+console.log(`[dev] TEMVERIS_URL = ${env.TEMVERIS_URL}`);
 console.log(`[dev] NODE_ENV  = ${env.NODE_ENV}`);
 console.log(`[dev] electron  = ${electronBin}`);
 console.log(`[dev] Launching Electron…\n`);

@@ -27,7 +27,7 @@ from app.commercial.audit import emit_event
 from app.commercial.models import CommercialSubscription, CommercialOrganization
 from database.models import User
 
-_log = logging.getLogger("zoiko.commercial.subscription_ops")
+_log = logging.getLogger("temveris.commercial.subscription_ops")
 
 
 def _now() -> datetime:

@@ -27,7 +27,7 @@ from app.commercial.schemas import (
 from app.rate_limit import limiter
 
 
-_log = logging.getLogger("zoiko.commercial.routers.checkout")
+_log = logging.getLogger("temveris.commercial.routers.checkout")
 router = APIRouter(prefix="/api/v1/billing", tags=["Commercial v1 Billing"])
 
 

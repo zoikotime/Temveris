@@ -82,7 +82,7 @@ from sqlalchemy.orm import Session
 from database import models
 from app._tz import is_valid_timezone
 
-_log = logging.getLogger("zoiko.org.provisioning")
+_log = logging.getLogger("temveris.org.provisioning")
 
 # Same rule the super-admin portal has always enforced on slugs.
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")

@@ -61,7 +61,7 @@ from app.org.provisioning_service import (
     provision_tenant,
 )
 
-_log = logging.getLogger("zoiko.super_admin")
+_log = logging.getLogger("temveris.super_admin")
 router = APIRouter(prefix="/api/super-admin", tags=["Super Admin"])
 
 # Slug validation now lives with the provisioning logic it guards, in

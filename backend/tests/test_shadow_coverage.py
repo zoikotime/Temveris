@@ -26,7 +26,7 @@ from database import models
 
 APP = pathlib.Path(__file__).resolve().parents[1] / "app"
 FRONTEND_SRC = pathlib.Path(__file__).resolve().parents[2] / "frontend" / "src"
-SHADOW_LOGGER = "zoiko.entitlement.shadow"
+SHADOW_LOGGER = "temveris.entitlement.shadow"
 
 #: Every capability the hooks are expected to observe after this phase.
 EXPECTED_COVERAGE = {

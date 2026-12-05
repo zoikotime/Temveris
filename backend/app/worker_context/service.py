@@ -59,7 +59,7 @@ from .vocabulary import (
     parse_provenance,
 )
 
-_log = logging.getLogger("zoiko.worker_context")
+_log = logging.getLogger("temveris.worker_context")
 
 
 class ContextOutcome(str, enum.Enum):

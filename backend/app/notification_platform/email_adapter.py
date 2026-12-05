@@ -62,7 +62,7 @@ from sqlalchemy.orm import Session
 
 from .contracts import Channel, ReasonCode
 
-_log = logging.getLogger("zoiko.notification_platform.email")
+_log = logging.getLogger("temveris.notification_platform.email")
 
 
 def resolve_destination(db: Session, user_id: int) -> Optional[str]:

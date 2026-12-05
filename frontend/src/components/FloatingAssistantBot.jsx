@@ -5,9 +5,8 @@ import { useState, useEffect, lazy, Suspense } from "react";
 // the chunk is fetched the first time the assistant is actually opened.
 const ChatBotRoot = lazy(() => import("../KAIROS/ChatBotRoot"));
 
-// Brand mark — navy rounded square with a thin white inner border, four
-// cardinal clock ticks, and a stylized emerald "Z" with two white highlight
-// slashes. Matches the official Temveris logo.
+// Assistant mark: the Temveris "T" on the brand plate, with a thin inner
+// border and four clock ticks.
 const KairosMark = ({ size = 60 }) => (
   <svg
     width={size}
@@ -16,8 +15,8 @@ const KairosMark = ({ size = 60 }) => (
     xmlns="http://www.w3.org/2000/svg"
     aria-hidden="true"
   >
-    {/* Navy rounded-square plate */}
-    <rect x="3" y="3" width="58" height="58" rx="12" fill="#11496A" />
+    {/* Brand-colour rounded-square plate */}
+    <rect x="3" y="3" width="58" height="58" rx="12" fill="#4F46B8" />
     {/* Thin white inner border */}
     <rect
       x="7" y="7" width="50" height="50" rx="9"
@@ -30,16 +29,8 @@ const KairosMark = ({ size = 60 }) => (
       <line x1="32" y1="53" x2="32" y2="49" />
       <line x1="11" y1="32" x2="15" y2="32" />
     </g>
-    {/* Emerald stylized "Z" */}
-    <path
-      d="M20 20 L44 20 L44 26 L30 38 L44 38 L44 44 L20 44 L20 38 L34 26 L20 26 Z"
-      fill="#44B97B"
-    />
-    {/* White diagonal highlight slashes — top-left and bottom-right of the Z */}
-    <g stroke="#FFFFFF" strokeWidth="1.6" strokeLinecap="round" opacity="0.95">
-      <line x1="22.5" y1="22" x2="26" y2="25.5" />
-      <line x1="38" y1="38.5" x2="41.5" y2="42" />
-    </g>
+    {/* The "T" of the Temveris icon */}
+    <path d="M21 21 H43 V27 H35 V44 H29 V27 H21 Z" fill="#FFFFFF" />
   </svg>
 );
 
@@ -76,16 +67,16 @@ export default function FloatingAssistantBot({ right = 24, bottom = 24 } = {}) {
   return (
     <>
       <style>{`
-        /* One subtle pulse — a single emerald ring breathing once every 2.4s.
+        /* One subtle pulse — a single green ring breathing once every 2.4s.
            Just enough motion to signal "live"; the rounded-square FAB casts
-           a soft navy drop shadow with an emerald halo on the breath crest. */
+           a soft brand-colour drop shadow with a green halo on the breath crest. */
         @keyframes ztFabPulse {
-          0%   { box-shadow: 0 6px 18px rgba(17,73,106,0.30),
-                              0 0 0 0 rgba(68,185,123,0.45); }
-          70%  { box-shadow: 0 10px 24px rgba(17,73,106,0.34),
-                              0 0 0 8px rgba(68,185,123,0); }
-          100% { box-shadow: 0 6px 18px rgba(17,73,106,0.30),
-                              0 0 0 0 rgba(68,185,123,0); }
+          0%   { box-shadow: 0 6px 18px rgba(79,70,184,0.30),
+                              0 0 0 0 rgba(42,157,111,0.45); }
+          70%  { box-shadow: 0 10px 24px rgba(79,70,184,0.34),
+                              0 0 0 8px rgba(42,157,111,0); }
+          100% { box-shadow: 0 6px 18px rgba(79,70,184,0.30),
+                              0 0 0 0 rgba(42,157,111,0); }
         }
         @keyframes ztFadeIn {
           from { opacity: 0; }
@@ -105,7 +96,7 @@ export default function FloatingAssistantBot({ right = 24, bottom = 24 } = {}) {
         .zt-fab:active { transform: translateY(0) scale(.97); }
         .zt-fab-open {
           animation: none !important;
-          box-shadow: 0 8px 22px rgba(17,73,106,0.35) !important;
+          box-shadow: 0 8px 22px rgba(79,70,184,0.35) !important;
         }
 
         .zt-backdrop   { animation: ztFadeIn .18s ease-out; }
@@ -165,7 +156,7 @@ export default function FloatingAssistantBot({ right = 24, bottom = 24 } = {}) {
 
       {/* FAB — rounded-square plate that IS the brand mark. Logo fills the
           button edge-to-edge; no extra background needed because the SVG
-          already draws the navy plate and white border. */}
+          already draws the brand plate and white border. */}
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
@@ -180,7 +171,7 @@ export default function FloatingAssistantBot({ right = 24, bottom = 24 } = {}) {
           borderRadius: 14,
           border: "none",
           cursor: "pointer",
-          background: isOpen ? "#11496A" : "transparent",
+          background: isOpen ? "#4F46B8" : "transparent",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",

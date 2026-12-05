@@ -54,8 +54,8 @@ export default function LeaveBalanceCard({
   const title = (
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, gap: 12, flexWrap: "wrap" }}>
       <span style={{ display: "inline-flex", alignItems: "center", gap: 12 }}>
-        <span aria-hidden style={{ width: 40, height: 40, borderRadius: 10, background: C.greenBg || "#E8F7EE", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-          <CalendarDays size={22} color={C.green || "#2F8F5C"} />
+        <span aria-hidden style={{ width: 40, height: 40, borderRadius: 10, background: C.greenBg || "#E5F4EE", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+          <CalendarDays size={22} color={C.green || "#1F7A55"} />
         </span>
         <span style={{ fontSize: 20, fontWeight: 800, color: C.text, letterSpacing: "-.2px" }}>{T.leaveBalance || "Leave Balance"}</span>
       </span>

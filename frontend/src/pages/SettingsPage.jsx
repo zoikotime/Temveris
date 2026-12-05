@@ -872,7 +872,7 @@ function ManageEmployeesTab({ isAdmin, showToast }) {
 
   const StatusBadge = ({ status }) => {
     const map = {
-      active:   { bg:"#DCFCE7", color:"#2F8F5C", label:(T.active || "Active") },
+      active:   { bg:"#DCFCE7", color:"#1F7A55", label:(T.active || "Active") },
       invited:  { bg:"#FEF9C3", color:"#92400E", label:(T.settingsPageInvited || "Invited") },
       inactive: { bg:"#F1F5F9", color:"#475569", label:(T.inactive || "Inactive") },
     };
@@ -2203,17 +2203,17 @@ function HolidayListView({ C, isDark, rows, loadingHolidays, country, fmtDate, f
           </div>
           <div style={{ color: C.textSub, fontSize: 12 }}>{fmtDate(h.date)}</div>
           <div style={{ color: C.textSub, fontSize: 12 }}>{fmtDay(h.date)}</div>
-          <div><PhBadge bg={isDark ? "#0E2B3D" : "#F0F9FF"} fg={isDark ? "#7DD3FC" : "#075985"}>{HOLIDAY_FLAG_MAP[h.country] || ""} {h.country}</PhBadge></div>
+          <div><PhBadge bg={isDark ? "#1E1A3D" : "#F0F9FF"} fg={isDark ? "#7DD3FC" : "#075985"}>{HOLIDAY_FLAG_MAP[h.country] || ""} {h.country}</PhBadge></div>
           <div style={{ color: C.textSub, fontSize: 12 }}>{h.region}</div>
           <div><PhTypeBadge type={h.type} /></div>
           <div><PhBadge bg={isDark ? "#1F2937" : "#F3F4F6"} fg={isDark ? "#D1D5DB" : "#4B5563"}>{h.source}</PhBadge></div>
-          <div><PhBadge bg={isDark ? "#0D2A1A" : "#D1FAE5"} fg={isDark ? "#5FCC93" : "#065F46"}>{h.payImpact}</PhBadge></div>
+          <div><PhBadge bg={isDark ? "#0E2A22" : "#D1FAE5"} fg={isDark ? "#4FC193" : "#065F46"}>{h.payImpact}</PhBadge></div>
           <div>
             {h.status === "Conflict"
               ? <PhBadge bg={isDark ? "#3D1F1A" : "#FEE2E2"} fg={isDark ? "#F87171" : "#991B1B"}>{T.settingsPageConflictBadge || "Conflict"}</PhBadge>
               : h.status === "Archived"
                 ? <PhBadge bg={isDark ? "#1F2937" : "#F3F4F6"} fg={isDark ? "#D1D5DB" : "#4B5563"}>{T.settingsPageArchivedBadge || "Archived"}</PhBadge>
-                : <PhBadge bg={isDark ? "#0D2A1A" : "#D1FAE5"} fg={isDark ? "#5FCC93" : "#065F46"}>{T.active || "Active"}</PhBadge>}
+                : <PhBadge bg={isDark ? "#0E2A22" : "#D1FAE5"} fg={isDark ? "#4FC193" : "#065F46"}>{T.active || "Active"}</PhBadge>}
           </div>
           <div style={{ textAlign: "right", fontSize: 12 }}>
             {h.status === "Conflict" ? (
@@ -2347,9 +2347,9 @@ function ImportConflictsView({ C, countries, loadingCountries, country, year, on
 
 function ApplicabilityRulesView({ C, isDark, profiles, country, applicability, setApplicability, isAdmin, onLog }) {
   const { T } = useLanguage();
-  const okBg   = isDark ? "#0D2A1A" : "#ECFDF5";
-  const okBdr  = isDark ? "#1F5A3D" : "#A7F3D0";
-  const okText = isDark ? "#5FCC93" : "#065F46";
+  const okBg   = isDark ? "#0E2A22" : "#ECFDF5";
+  const okBdr  = isDark ? "#1D5A45" : "#A7F3D0";
+  const okText = isDark ? "#4FC193" : "#065F46";
 
   const rows = useMemo(() => {
     const set = new Map();
@@ -2389,7 +2389,7 @@ function ApplicabilityRulesView({ C, isDark, profiles, country, applicability, s
             )}
             {rows.map((r) => (
               <div key={r.code} style={{ display: "grid", gridTemplateColumns: "140px 1fr 80px 100px", padding: "14px 16px", borderBottom: `1px solid ${C.borderLight}`, fontSize: 13, alignItems: "center" }}>
-                <div><PhBadge bg={isDark ? "#0E2B3D" : "#F0F9FF"} fg={isDark ? "#7DD3FC" : "#075985"}>{HOLIDAY_FLAG_MAP[r.code] || ""} {r.name}</PhBadge></div>
+                <div><PhBadge bg={isDark ? "#1E1A3D" : "#F0F9FF"} fg={isDark ? "#7DD3FC" : "#075985"}>{HOLIDAY_FLAG_MAP[r.code] || ""} {r.name}</PhBadge></div>
                 <div style={{ color: C.textSub, fontSize: 12 }}>All {r.code}-based workers</div>
                 <div style={{ color: C.text, fontWeight: 700 }}>—</div>
                 <div><button style={phLink(C.brand)}>Configure</button></div>

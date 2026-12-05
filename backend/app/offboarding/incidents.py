@@ -39,7 +39,7 @@ from .constants import (
 )
 from .models import DEFAULT_TENANT, SecurityIncident
 
-_log = logging.getLogger("zoiko.offboarding.incidents")
+_log = logging.getLogger("temveris.offboarding.incidents")
 
 
 def _now() -> datetime:

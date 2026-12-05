@@ -45,7 +45,7 @@ function DailyHoursChartBase({ C, T, daily, dailyHoursHover, dailyHoursSeries, i
                                 {/* Vibrant gradient fills — green→blue for worked, light-blue for break. */}
                                 <linearGradient id="ztBarWorkedGrad" x1="0" y1="0" x2="0" y2="1">
                                   <stop offset="0%"   stopColor="#22C55E" stopOpacity={1.0} />
-                                  <stop offset="100%" stopColor="#11496A" stopOpacity={0.9} />
+                                  <stop offset="100%" stopColor="#4F46B8" stopOpacity={0.9} />
                                 </linearGradient>
                                 <linearGradient id="ztBarBreakGrad" x1="0" y1="0" x2="0" y2="1">
                                   <stop offset="0%"   stopColor="#60A5FA" stopOpacity={0.95} />

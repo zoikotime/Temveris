@@ -31,7 +31,7 @@ export const fmtHm = (s) => {
   return `${Math.floor(v / 3600)}h ${String(Math.floor((v % 3600) / 60)).padStart(2, "0")}m`;
 };
 
-export const navyFor = (isDark) => (isDark ? "#1F4B7A" : "#0F2846");
+export const navyFor = (isDark) => (isDark ? "#1F4B7A" : "#26224D");
 
 // A live-update socket can drop for a moment (a network blip, a token
 // refresh) and reconnect on its own. Only a drop that lasts this long changes

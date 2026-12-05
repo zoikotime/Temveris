@@ -366,7 +366,7 @@ Sign in again and reopen Kairos to continue the chat.`;
         className={`w-full flex flex-col flex-1 min-h-0 border rounded-2xl overflow-hidden shadow-2xl transition-all duration-300 ${
           isDark
             ? "border-[#2D3748] bg-[#1A1F2E] shadow-[0_8px_40px_rgba(14,43,61,0.6)]"
-            : "border-[#E4E7EC] bg-white shadow-[0_8px_40px_rgba(17,73,106,0.1)]"
+            : "border-[#E4E7EC] bg-white shadow-[0_8px_40px_rgba(79,70,184,0.1)]"
         }`}
       >
         <ChatHeader

@@ -271,20 +271,20 @@ const makeC = (dark) => ({
   text: dark ? "#F5F5F5" : "#0F172A",
   textSub: dark ? "#A3A3A3" : "#475569",
   textLight: dark ? "#737373" : "#94A3B8",
-  brand: "#11496A",
-  brandDark: "#0E3B57",
-  brandBg: dark ? "#0E2B3D" : "#E7F0F6",
-  brandBdr: dark ? "#1F3D55" : "#A6C7DC",
+  brand: "#4F46B8",
+  brandDark: "#3B3494",
+  brandBg: dark ? "#1E1A3D" : "#EEEDFB",
+  brandBdr: dark ? "#343066" : "#C3BFF0",
   // Green accent — same palette as ThemeContext / AdminSidebar so the
   // hover treatments and gradient buttons that already reference these
   // tokens (search for `C.brandAccent`) actually paint instead of
   // evaluating to `undefined`.
-  brandAccent:     dark ? "#5FCC93" : "#44B97B",
-  brandAccentDark: dark ? "#3FAF77" : "#2F8F5C",
-  brandAccentBg:   dark ? "#0D2A1A" : "#E8F7EE",
-  green: "#2F8F5C",
-  greenBg: dark ? "#0D2A1A" : "#E8F7EE",
-  greenBdr: dark ? "#1F5A3D" : "#A8E0BD",
+  brandAccent:     dark ? "#4FC193" : "#2A9D6F",
+  brandAccentDark: dark ? "#34A47E" : "#1F7A55",
+  brandAccentBg:   dark ? "#0E2A22" : "#E5F4EE",
+  green: "#1F7A55",
+  greenBg: dark ? "#0E2A22" : "#E5F4EE",
+  greenBdr: dark ? "#1D5A45" : "#A6D9C3",
   amber: "#B54708",
   amberBg: dark ? "#3D2A0A" : "#FFFAEB",
   amberBdr: dark ? "#92400E" : "#FEDF89",
@@ -1267,7 +1267,7 @@ const EmpDetailPanel = ({ emp, onClose, token }) => {
                               <span style={{ fontSize: 11, fontWeight: 700, color: C.brand, flexShrink: 0 }}>{pct}%</span>
                             </div>
                             <div style={{ height: 3, borderRadius: 99, background: C.borderLight, overflow: "hidden" }}>
-                              <div style={{ height: "100%", width: `${pct}%`, background: `linear-gradient(90deg,${C.brand},#44B97B)`, borderRadius: 99 }} />
+                              <div style={{ height: "100%", width: `${pct}%`, background: `linear-gradient(90deg,${C.brand},#3B3494)`, borderRadius: 99 }} />
                             </div>
                           </div>
                         );
@@ -1415,7 +1415,7 @@ const EmpDetailPanel = ({ emp, onClose, token }) => {
                                     <span style={{ fontSize: 11, fontWeight: 700, color: C.brand }}>{pct}%</span>
                                   </div>
                                   <div style={{ height: 4, borderRadius: 99, background: C.borderLight, overflow: "hidden" }}>
-                                    <div style={{ height: "100%", width: `${pct}%`, background: `linear-gradient(90deg,${C.brand},#44B97B)`, borderRadius: 99 }} />
+                                    <div style={{ height: "100%", width: `${pct}%`, background: `linear-gradient(90deg,${C.brand},#3B3494)`, borderRadius: 99 }} />
                                   </div>
                                 </div>
                               );
@@ -1558,8 +1558,8 @@ const EmpDetailPanel = ({ emp, onClose, token }) => {
                         const isBreak       = row.type === "break";
                         const isOngoingBreak = row.type === "break_ongoing";
                         const isOffline     = row.type === "offline";
-                        const rowBg = (isWork || isWorkOngoing) ? (isDark ? "#0D2A1A" : "#F0FDF4") : isOngoingBreak ? (isDark ? "#3D2A0A" : "#FFFBEB") : isOffline ? (isDark ? "#2A1A2E" : "#FAF5FF") : C.surface;
-                        const workTextColor = isDark ? "#5FCC93" : C.text;
+                        const rowBg = (isWork || isWorkOngoing) ? (isDark ? "#0E2A22" : "#F0FDF4") : isOngoingBreak ? (isDark ? "#3D2A0A" : "#FFFBEB") : isOffline ? (isDark ? "#2A1A2E" : "#FAF5FF") : C.surface;
+                        const workTextColor = isDark ? "#4FC193" : C.text;
                         const durBadgeBg = isDark ? "#243042" : "#E5E7EB";
                         const durBadgeColor = isDark ? "#F0F4F8" : "#0F172A";
                         return (
@@ -2751,7 +2751,7 @@ const PerformanceAnalyticsCard = React.memo(({ overviewStats, weekBars, isDark, 
     }}>
       {/* Background decorations */}
       <div style={{ position: "absolute", top: -60, right: -60, width: 220, height: 220, borderRadius: "50%", background: "radial-gradient(circle, rgba(124,58,237,0.15) 0%, transparent 70%)", pointerEvents: "none" }} />
-      <div style={{ position: "absolute", bottom: -40, left: -40, width: 180, height: 180, borderRadius: "50%", background: "radial-gradient(circle, rgba(17,73,106,0.1) 0%, transparent 70%)", pointerEvents: "none" }} />
+      <div style={{ position: "absolute", bottom: -40, left: -40, width: 180, height: 180, borderRadius: "50%", background: "radial-gradient(circle, rgba(79,70,184,0.1) 0%, transparent 70%)", pointerEvents: "none" }} />
       <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 1, background: "linear-gradient(90deg, transparent, rgba(129,140,248,0.4), transparent)" }} />
 
       {/* Header */}
@@ -5056,7 +5056,7 @@ export default function AdminDashboard() {
     return `${s}s`;
   };
 
-  const APP_COLORS = ["#11496A","#22C55E","#F59E0B","#EF4444","#8B5CF6","#EC4899","#06B6D4","#F97316","#6366F1","#14B8A6"];
+  const APP_COLORS = ["#4F46B8","#22C55E","#F59E0B","#EF4444","#8B5CF6","#EC4899","#06B6D4","#F97316","#6366F1","#14B8A6"];
 
   return (
     <>
@@ -5084,7 +5084,7 @@ export default function AdminDashboard() {
         .zt-nav-child:hover { background: ${isDark ? "#1F2937" : "#F3F4F6"}; }
         /* Open My Dashboard CTA */
         .zt-cta { transition: background .15s ease, box-shadow .15s ease; }
-        .zt-cta:hover { box-shadow: 0 4px 12px rgba(17,73,106,.25); }
+        .zt-cta:hover { box-shadow: 0 4px 12px rgba(79,70,184,.25); }
         .zt-cta-arrow { display: inline-block; }
         /* Sign-out */
         .zt-signout { transition: background .15s ease; }
@@ -5094,7 +5094,7 @@ export default function AdminDashboard() {
         @keyframes ztRipple { to { transform: scale(2.2); opacity: 0; } }
         .zt-ripple {
           position: absolute; border-radius: 50%;
-          background: rgba(17,73,106,.18); pointer-events: none;
+          background: rgba(79,70,184,.18); pointer-events: none;
           width: 14px; height: 14px; transform: scale(0); opacity: 1;
           animation: ztRipple .45s ease-out forwards;
           z-index: 0;
@@ -5189,10 +5189,10 @@ export default function AdminDashboard() {
           <div onClick={e => e.stopPropagation()} style={{ position: "relative", maxWidth: "92vw", borderRadius: 12, overflow: "hidden", boxShadow: "0 24px 80px rgba(0,0,0,0.7)", display: "flex", flexDirection: "column" }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 16px", background: "rgba(10,13,22,0.95)", backdropFilter: "blur(12px)", borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <div style={{ width: 34, height: 34, borderRadius: "50%", background: "linear-gradient(135deg,#11496A,#0E3B57)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 800, fontSize: 13, flexShrink: 0 }}>{((lightboxUrl.name || "?")[0]).toUpperCase()}</div>
+                <div style={{ width: 34, height: 34, borderRadius: "50%", background: "linear-gradient(135deg,#4F46B8,#3B3494)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 800, fontSize: 13, flexShrink: 0 }}>{((lightboxUrl.name || "?")[0]).toUpperCase()}</div>
                 <div>
                   <p style={{ color: "#fff", fontWeight: 700, fontSize: 13, margin: 0, lineHeight: 1.3 }}>{lightboxUrl.name || (T.adminDashboardUnknown || "Unknown")}</p>
-                  {lightboxUrl.appName && <p style={{ color: "#11496A", fontSize: 11, fontWeight: 600, margin: 0 }}>{lightboxUrl.appName}</p>}
+                  {lightboxUrl.appName && <p style={{ color: "#4F46B8", fontSize: 11, fontWeight: 600, margin: 0 }}>{lightboxUrl.appName}</p>}
                 </div>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 16, marginLeft: 24 }}>
@@ -5247,7 +5247,7 @@ export default function AdminDashboard() {
               style={{ width: "100%", maxWidth: 180, height: "auto", maxHeight: 32, objectFit: "contain", display: "block" }}
             />
             <p style={{ fontSize: 9, color: C.textLight, fontWeight: 600, letterSpacing: 0.3, margin: 0, textAlign: "center", lineHeight: 1.2 }}>
-              {T.brandTagline || "Workforce Truth • Financial Control"}
+              {BRAND.tagline}
             </p>
           </div>
           <nav style={{ flex: 1, padding: "8px", overflowY: "auto" }}>
@@ -5308,7 +5308,7 @@ export default function AdminDashboard() {
                           fontWeight: isActive ? 700 : 500, fontSize: 13,
                           cursor: "pointer", fontFamily: "inherit", marginBottom: 1, textAlign: "left",
                           transition: "background .18s ease, color .18s ease, transform .18s cubic-bezier(.34,1.56,.64,1)",
-                          boxShadow: isActive ? `inset 3px 0 0 ${C.brand}, 0 1px 6px ${isDark ? "rgba(17,73,106,.18)" : "rgba(17,73,106,.10)"}` : "none",
+                          boxShadow: isActive ? `inset 3px 0 0 ${C.brand}, 0 1px 6px ${isDark ? "rgba(79,70,184,.18)" : "rgba(79,70,184,.10)"}` : "none",
                         }}
                       >
                         <span className="zt-nav-icon" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 22, height: 22, borderRadius: 6, transition: "transform .25s cubic-bezier(.34,1.56,.64,1)" }}>
@@ -5466,7 +5466,7 @@ export default function AdminDashboard() {
             {/* ── Notification Bell ── */}
             <div style={{ position: "relative" }}>
               <button ref={bellRef} onClick={() => { setShowNotifPanel(p => !p); if (!showNotifPanel) { setUnreadCount(0); setNotifications(prev => prev.map(n => ({ ...n, read: true }))); } }}
-                style={{ width: 38, height: 38, borderRadius: "50%", border: `1.5px solid ${unreadCount > 0 ? C.brand : C.border}`, background: unreadCount > 0 ? C.brandBg : C.surface, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0, position: "relative", transition: "all 0.2s", animation: bellShake ? "bellShake 0.6s ease" : "none", boxShadow: unreadCount > 0 ? "0 0 0 3px rgba(17,73,106,.12)" : "none" }}>
+                style={{ width: 38, height: 38, borderRadius: "50%", border: `1.5px solid ${unreadCount > 0 ? C.brand : C.border}`, background: unreadCount > 0 ? C.brandBg : C.surface, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0, position: "relative", transition: "all 0.2s", animation: bellShake ? "bellShake 0.6s ease" : "none", boxShadow: unreadCount > 0 ? "0 0 0 3px rgba(79,70,184,.12)" : "none" }}>
                 <Icon n="bell" s={17} c={unreadCount > 0 ? C.brand : C.textSub} />
                 {unreadCount > 0 && (
                   <span style={{ position: "absolute", top: -2, right: -2, width: 18, height: 18, borderRadius: "50%", background: "#EF4444", color: "#fff", fontSize: 10, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", border: "2px solid " + C.surface, animation: "notifPop 0.3s ease" }}>
@@ -5507,7 +5507,7 @@ export default function AdminDashboard() {
                         return new Date(n.time).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
                       })();
                       return (
-                        <div key={n.id || i} style={{ display: "flex", gap: 12, padding: "12px 20px", borderBottom: `1px solid ${C.borderLight}`, background: n.read ? "transparent" : (isDark ? "rgba(17,73,106,0.06)" : "rgba(17,73,106,0.03)"), transition: "background 0.2s", cursor: "default", animation: !n.read ? `notifFadeIn 0.4s ease ${i * 0.05}s both` : "none" }}>
+                        <div key={n.id || i} style={{ display: "flex", gap: 12, padding: "12px 20px", borderBottom: `1px solid ${C.borderLight}`, background: n.read ? "transparent" : (isDark ? "rgba(79,70,184,0.06)" : "rgba(79,70,184,0.03)"), transition: "background 0.2s", cursor: "default", animation: !n.read ? `notifFadeIn 0.4s ease ${i * 0.05}s both` : "none" }}>
                           <div style={{ width: 34, height: 34, borderRadius: 10, background: cfg.bg, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                             <Icon n={cfg.icon} s={15} c={cfg.color} />
                           </div>
@@ -5927,14 +5927,14 @@ export default function AdminDashboard() {
                     {
                       label: T.totalEmployees || "Total Employees",
                       val: total,
-                      icon: "users", color: "#11496A", bg: "#E7F0F6",
+                      icon: "users", color: "#4F46B8", bg: "#EEEDFB",
                       sub: `${att.on_leave || 0} on leave today`,
                       action: { kind: "drill", filter: "all", hint: T.adminDashboardViewAllWorkersHint || "View all workers →" },
                     },
                     {
                       label: T.presentToday || "Present Today",
                       val: att.present || 0,
-                      icon: "check", color: "#2F8F5C", bg: "#F0FDF4",
+                      icon: "check", color: "#1F7A55", bg: "#F0FDF4",
                       sub: `${presentPct}% attendance · ${att.absent || 0} absent`,
                       progress: presentPct,
                       action: { kind: "drill", filter: "present", hint: T.adminDashboardSeeWhosInHint || "See who's in →" },
@@ -6078,7 +6078,7 @@ export default function AdminDashboard() {
                                 <button key={d} onClick={() => setAnalyticsDays(d)}
                                   style={{
                                     padding: "5px 12px", border: "none",
-                                    background: analyticsDays === d ? "linear-gradient(135deg,#11496A,#22C55E)" : "transparent",
+                                    background: analyticsDays === d ? "linear-gradient(135deg,#4F46B8,#22C55E)" : "transparent",
                                     color: analyticsDays === d ? "#fff" : C.textSub,
                                     fontWeight: 700, fontSize: 11, cursor: "pointer", fontFamily: "inherit",
                                     transition: "all .2s",
@@ -6090,7 +6090,7 @@ export default function AdminDashboard() {
                           {/* Clickable legend chips — toggle each series. */}
                           <div style={{ display: "flex", gap: 8, marginBottom: 6, flexWrap: "wrap", position: "relative" }}>
                             {[
-                              { key: "worked", label: T.worked || "Worked", color: "#11496A", grad: "ztBarWorkedGrad" },
+                              { key: "worked", label: T.worked || "Worked", color: "#4F46B8", grad: "ztBarWorkedGrad" },
                               { key: "break",  label: T.breakLabel || "Break", color: "#3B82F6", grad: "ztBarBreakGrad" },
                             ].map(s => {
                               const on = dailyHoursSeries[s.key];
@@ -6552,7 +6552,7 @@ export default function AdminDashboard() {
                               : (isLeave ? "#86EFAC" : "#FCA5A5");
                             const subColor = isDark
                               ? (isLeave ? "#4ADE80" : "#FCA5A5")
-                              : (isLeave ? "#2F8F5C" : "#DC2626");
+                              : (isLeave ? "#1F7A55" : "#DC2626");
                             return (
                               <div key={emp.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", background: chipBg, borderRadius: 10, border: `1px solid ${chipBdr}` }}>
                                 <div style={{ width: 28, height: 28, borderRadius: 7, background: avatarBg, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 700, fontSize: 10, flexShrink: 0 }}>{(emp.name || "?")[0]}</div>
@@ -6671,8 +6671,8 @@ export default function AdminDashboard() {
                 {/* ── Work Hours Summary ── */}
                 <div style={{ background: C.surface, borderRadius: 16, border: `1px solid ${C.border}`, padding: "22px 24px", boxShadow: C.shadow }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 18 }}>
-                    <div style={{ width: 32, height: 32, borderRadius: 10, background: "#E7F0F6", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                      <Icon n="clock" s={16} c="#11496A" />
+                    <div style={{ width: 32, height: 32, borderRadius: 10, background: "#EEEDFB", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                      <Icon n="clock" s={16} c="#4F46B8" />
                     </div>
                     <div>
                       <p style={{ fontWeight: 700, fontSize: 14, color: C.text }}>{T.workHoursSummary || "Work Hours Summary"}</p>
@@ -7094,7 +7094,7 @@ export default function AdminDashboard() {
                   <p style={{ fontSize: 18, fontWeight: 800, color: C.text, marginBottom: 6 }}>{T.organisationSettings || "Organization Settings"}</p>
                   <p style={{ fontSize: 13, color: C.textSub, marginBottom: 24, maxWidth: 320 }}>{T.settingsDescription || "Manage track settings, teams, screenshot intervals, idle time, payroll, permissions and more."}</p>
                   <button onClick={() => navigate("/settings")}
-                    style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "11px 28px", borderRadius: C.rSm, border: "none", background: C.brand, color: "#fff", fontWeight: 700, fontSize: 14, cursor: "pointer", fontFamily: "inherit", boxShadow: "0 4px 14px rgba(17,73,106,0.35)" }}>
+                    style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "11px 28px", borderRadius: C.rSm, border: "none", background: C.brand, color: "#fff", fontWeight: 700, fontSize: 14, cursor: "pointer", fontFamily: "inherit", boxShadow: "0 4px 14px rgba(79,70,184,0.35)" }}>
                     <Icon n="settings" s={15} c="#fff" /> {T.openSettings || "Open Settings"}
                   </button>
                 </div>
@@ -7154,7 +7154,7 @@ export default function AdminDashboard() {
             {/* ─── MANAGE HOLIDAY ─── */}
             {tab === "manageholiday" && (() => {
               const TYPE_COLORS = {
-                Public:   { bg: "#DCFCE7", text: "#2F8F5C", border: "#BBF7D0" },
+                Public:   { bg: "#DCFCE7", text: "#1F7A55", border: "#BBF7D0" },
                 Company:  { bg: "#DBEAFE", text: "#1D4ED8", border: "#BFDBFE" },
                 Optional: { bg: "#FEF9C3", text: "#B45309", border: "#FDE68A" },
               };
@@ -7522,7 +7522,7 @@ export default function AdminDashboard() {
                         ))}
                       </div>
                       <button onClick={openAdd}
-                        style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 18px", borderRadius: 8, border: "none", background: C.brand, color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", boxShadow: "0 2px 8px rgba(17,73,106,.25)" }}>
+                        style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 18px", borderRadius: 8, border: "none", background: C.brand, color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", boxShadow: "0 2px 8px rgba(79,70,184,.25)" }}>
                         <Icon n="plus" s={14} c="#fff" />{T.addHoliday || "Add Holiday"}
                       </button>
                     </div>

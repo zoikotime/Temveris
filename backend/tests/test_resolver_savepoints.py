@@ -102,7 +102,7 @@ def test_the_failure_is_logged_not_swallowed(db, caplog):
     u = _mk_user(db, org, employment_type="full_time")
     _break_shift_assignments(db)
     try:
-        with caplog.at_level(logging.WARNING, logger="zoiko.schedule.resolver"):
+        with caplog.at_level(logging.WARNING, logger="temveris.schedule.resolver"):
             build_context(db, org, [u], [WORKDAY])
         assert any("load failed" in r.message or "load failed" in r.getMessage()
                    for r in caplog.records), "the failure must be logged"
@@ -116,7 +116,7 @@ def test_healthy_path_logs_nothing(db, caplog):
     """Noise discipline: the dashboard polls this endpoint every 30s."""
     org = _new_org(db)
     u = _mk_user(db, org, employment_type="full_time")
-    with caplog.at_level(logging.WARNING, logger="zoiko.schedule.resolver"):
+    with caplog.at_level(logging.WARNING, logger="temveris.schedule.resolver"):
         build_context(db, org, [u], [WORKDAY])
     assert [r for r in caplog.records if "load failed" in r.getMessage()] == []
 

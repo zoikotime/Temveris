@@ -56,7 +56,7 @@ from .contracts import (
 )
 from .correlation import new_correlation_id
 
-_log = logging.getLogger("zoiko.notification_platform")
+_log = logging.getLogger("temveris.notification_platform")
 
 #: Suppression reasons ``evaluate_send`` can return, mapped onto the platform's
 #: CLOSED vocabulary. A reason this map does not know becomes the generic

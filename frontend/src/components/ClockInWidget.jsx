@@ -69,11 +69,11 @@ export default function ClockInWidget({ isDark = false }) {
     border: isDark ? "#262626" : "#E2E8F0",
     text: isDark ? "#F5F5F5" : "#1E293B",
     textSub: isDark ? "#A3A3A3" : "#64748B",
-    brand: "#11496A",
-    brandBg: isDark ? "rgba(17,73,106,0.18)" : "#E7F0F6",
-    green: "#44B97B",
-    greenBg: isDark ? "rgba(68,185,123,0.14)" : "#E8F7EE",
-    greenBdr: isDark ? "rgba(68,185,123,0.4)" : "#A8E0BD",
+    brand: "#4F46B8",
+    brandBg: isDark ? "rgba(79,70,184,0.18)" : "#EEEDFB",
+    green: "#2A9D6F",
+    greenBg: isDark ? "rgba(42,157,111,0.14)" : "#E5F4EE",
+    greenBdr: isDark ? "rgba(42,157,111,0.4)" : "#A6D9C3",
     amber: "#F59E0B",
     amberBg: isDark ? "rgba(245,158,11,0.12)" : "#FEF3C7",
     amberBdr: isDark ? "rgba(245,158,11,0.4)" : "#FCD34D",
@@ -1186,7 +1186,7 @@ export default function ClockInWidget({ isDark = false }) {
               fontFamily: "inherit",
               boxShadow: clockingIn
                 ? "none"
-                : "0 4px 20px rgba(68,185,123,0.4)",
+                : "0 4px 20px rgba(42,157,111,0.4)",
               transition: "all .2s",
             }}
           >
@@ -1551,7 +1551,7 @@ export default function ClockInWidget({ isDark = false }) {
                 fontSize: 14,
                 cursor: clockingIn ? "wait" : "pointer",
                 fontFamily: "inherit",
-                boxShadow: "0 4px 16px rgba(17,73,106,0.35)",
+                boxShadow: "0 4px 16px rgba(79,70,184,0.35)",
               }}
             >
               <Svg d={ICONS.play} s={14} c="#fff" fw="2.5" />

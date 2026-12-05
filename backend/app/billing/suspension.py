@@ -37,7 +37,7 @@ from sqlalchemy.orm import Session
 
 from database import models
 
-_log = logging.getLogger("zoiko.billing.suspension")
+_log = logging.getLogger("temveris.billing.suspension")
 
 # Methods that only read. Never blocked.
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})

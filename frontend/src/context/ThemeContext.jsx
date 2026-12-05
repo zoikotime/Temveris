@@ -37,23 +37,23 @@ export const makeC = (dark) => ({
   // back-compat alias used by older pages (LeavePage / AdminLeave)
   sub:          dark ? "#A3A3A3" : "#475467",
 
-  // brand — logo dark blue (#11496A)
-  brand:        dark ? "#3D8AB5" : "#11496A",
-  brandDark:    dark ? "#2A6F94" : "#0E3B57",
-  brandBg:      dark ? "#0E2B3D" : "#E7F0F6",
-  brandBdr:     dark ? "#1F3D55" : "#A6C7DC",
-  // logo green accent (#44B97B) — pairs with the logo's blue
-  brandAccent:     dark ? "#5FCC93" : "#44B97B",
-  brandAccentDark: dark ? "#3FAF77" : "#2F8F5C",
-  brandAccentBg:   dark ? "#0D2A1A" : "#E8F7EE",
+  // brand — logo dark blue (#4F46B8)
+  brand:        dark ? "#8B83E6" : "#4F46B8",
+  brandDark:    dark ? "#6F66D9" : "#3B3494",
+  brandBg:      dark ? "#1E1A3D" : "#EEEDFB",
+  brandBdr:     dark ? "#343066" : "#C3BFF0",
+  // logo green accent (#2A9D6F) — pairs with the logo's blue
+  brandAccent:     dark ? "#4FC193" : "#2A9D6F",
+  brandAccentDark: dark ? "#34A47E" : "#1F7A55",
+  brandAccentBg:   dark ? "#0E2A22" : "#E5F4EE",
 
   // success / green — aligned with logo green
-  green:        dark ? "#5FCC93" : "#2F8F5C",
-  greenBg:      dark ? "#0D2A1A" : "#E8F7EE",
-  greenBdr:     dark ? "#1F5A3D" : "#A8E0BD",
-  success:      dark ? "#5FCC93" : "#2F8F5C",
-  successBg:    dark ? "#0D2A1A" : "#E8F7EE",
-  successBorder: dark ? "#1F5A3D" : "#A8E0BD",
+  green:        dark ? "#4FC193" : "#1F7A55",
+  greenBg:      dark ? "#0E2A22" : "#E5F4EE",
+  greenBdr:     dark ? "#1D5A45" : "#A6D9C3",
+  success:      dark ? "#4FC193" : "#1F7A55",
+  successBg:    dark ? "#0E2A22" : "#E5F4EE",
+  successBorder: dark ? "#1D5A45" : "#A6D9C3",
 
   // amber / warn
   amber:        dark ? "#FBBF24" : "#B54708",

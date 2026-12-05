@@ -45,7 +45,7 @@ from sqlalchemy.orm import Session
 from database.models import User
 from app.commercial.models import CommercialOrganization
 
-_log = logging.getLogger("zoiko.commercial.tenant_resolver")
+_log = logging.getLogger("temveris.commercial.tenant_resolver")
 
 
 def resolve_commercial_org(

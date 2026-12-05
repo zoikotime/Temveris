@@ -1594,10 +1594,10 @@ export default function ElectronDashboard() {
           --text:         #0F172A;
           --text-sub:     #475569;
           --text-muted:   #6B7280;
-          --brand:        #11496A;
+          --brand:        #4F46B8;
           --brand-2:      #1E5C7F;
-          --brand-soft:   rgba(17,73,106,0.08);
-          --accent:       #44B97B;
+          --brand-soft:   rgba(79,70,184,0.08);
+          --accent:       #2A9D6F;
           --accent-2:     #38A06B;
           --status:       #16A34A;
           --break:        #F59E0B;
@@ -1606,24 +1606,24 @@ export default function ElectronDashboard() {
           --danger:       #EF4444;
           --danger-2:     #DC2626;
           --danger-text:  #FFFFFF;
-          --help-grad:    linear-gradient(135deg, #11496A 0%, #1E5C7F 100%);
+          --help-grad:    linear-gradient(135deg, #4F46B8 0%, #1E5C7F 100%);
           --help-text:    #FFFFFF;
           --shadow-sm:    0 2px 8px rgba(15, 23, 42, 0.06);
           --shadow-md:    0 6px 20px rgba(15, 23, 42, 0.08);
-          --shadow-lg:    0 14px 32px -8px rgba(17, 73, 106, 0.28);
+          --shadow-lg:    0 14px 32px -8px rgba(79, 70, 184, 0.28);
           --widget-bg:    linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%);
           --avatar-bg:    #E7F6F0; /* soft mint for the initials chip */
-          --blob-1:       rgba(68, 185, 123, 0.14);
-          --blob-2:       rgba(17, 73, 106, 0.10);
+          --blob-1:       rgba(42, 157, 111, 0.14);
+          --blob-2:       rgba(79, 70, 184, 0.10);
           --status-halo:  rgba(22, 163, 74, 0.18);
           --break-halo:   rgba(245, 158, 11, 0.22);
           --offline-halo: rgba(148, 163, 184, 0.18);
-          --grid-dot:     rgba(17, 73, 106, 0.07);
+          --grid-dot:     rgba(79, 70, 184, 0.07);
           --ring-grad:    conic-gradient(from 0deg,
-                            #44B97B, #11496A, #5DC9B0, #44B97B);
+                            #2A9D6F, #4F46B8, #5DC9B0, #2A9D6F);
           --divider-grad: linear-gradient(90deg,
                             transparent 0%,
-                            rgba(17,73,106,0.18) 50%,
+                            rgba(79,70,184,0.18) 50%,
                             transparent 100%);
           --chip-bg:      rgba(22, 163, 74, 0.10);
           --chip-bg-2:    rgba(22, 163, 74, 0.22);
@@ -1751,7 +1751,7 @@ export default function ElectronDashboard() {
         }
         .zte-logo:hover {
           transform: scale(1.05);
-          filter: brightness(1.08) saturate(1.1) drop-shadow(0 4px 10px rgba(17,73,106,0.25));
+          filter: brightness(1.08) saturate(1.1) drop-shadow(0 4px 10px rgba(79,70,184,0.25));
         }
         @media (prefers-reduced-motion: reduce) {
           .zte-ambient::before, .zte-ambient::after { animation: none; }
@@ -1902,10 +1902,10 @@ export default function ElectronDashboard() {
           100% { transform: translateX(240%)  skewX(-22deg); opacity: 0; }
         }
         @keyframes zteBreath {
-          0%,100% { box-shadow: 0 8px 22px -6px rgba(17,73,106,0.45),
-                                  0 0 0 0 rgba(68,185,123,0.0); }
-          50%     { box-shadow: 0 12px 28px -6px rgba(17,73,106,0.55),
-                                  0 0 0 10px rgba(68,185,123,0.0); }
+          0%,100% { box-shadow: 0 8px 22px -6px rgba(79,70,184,0.45),
+                                  0 0 0 0 rgba(42,157,111,0.0); }
+          50%     { box-shadow: 0 12px 28px -6px rgba(79,70,184,0.55),
+                                  0 0 0 10px rgba(42,157,111,0.0); }
         }
         @keyframes ztePopIn {
           0%   { transform: scale(.85); opacity: 0; }
@@ -2044,7 +2044,7 @@ export default function ElectronDashboard() {
         .zte-btn-clockin:hover:not(:disabled) {
           background-position: 100% 50%;
           transform: translateY(-2px) scale(1.05);
-          box-shadow: 0 18px 32px -8px rgba(17,73,106,0.6);
+          box-shadow: 0 18px 32px -8px rgba(79,70,184,0.6);
           animation-play-state: paused, paused;
         }
         @media (prefers-reduced-motion: reduce) {
@@ -2226,7 +2226,7 @@ export default function ElectronDashboard() {
           width: 30%;
           background: linear-gradient(120deg,
             transparent 0%,
-            rgba(17,73,106,0.10) 50%,
+            rgba(79,70,184,0.10) 50%,
             transparent 100%);
           transform: skewX(-22deg);
           opacity: 0;
@@ -2288,10 +2288,10 @@ export default function ElectronDashboard() {
           50%     { transform: translateY(-3px); }
         }
         @keyframes zteHelpHalo {
-          0%,100% { box-shadow: 0 8px 22px -6px rgba(17,73,106,0.45),
-                                  0 0 0 0 rgba(17,73,106,0.25); }
-          70%     { box-shadow: 0 8px 22px -6px rgba(17,73,106,0.45),
-                                  0 0 0 10px rgba(17,73,106,0); }
+          0%,100% { box-shadow: 0 8px 22px -6px rgba(79,70,184,0.45),
+                                  0 0 0 0 rgba(79,70,184,0.25); }
+          70%     { box-shadow: 0 8px 22px -6px rgba(79,70,184,0.45),
+                                  0 0 0 10px rgba(79,70,184,0); }
         }
         .zte-help {
           position: absolute !important;
@@ -2352,7 +2352,7 @@ export default function ElectronDashboard() {
         .zte-help:hover {
           transform: translateY(-3px) scale(1.07);
           background-position: 100% 50%;
-          box-shadow: 0 18px 32px -8px rgba(17,73,106,0.6);
+          box-shadow: 0 18px 32px -8px rgba(79,70,184,0.6);
           animation-play-state: paused, paused;
           filter: brightness(1.08);
         }
@@ -2616,7 +2616,7 @@ export default function ElectronDashboard() {
         .zte-modal-btn-submit:hover:not(:disabled) {
           transform: translateY(-1.5px) scale(1.03);
           background-position: 100% 50%;
-          box-shadow: 0 14px 26px -8px rgba(17,73,106,0.55);
+          box-shadow: 0 14px 26px -8px rgba(79,70,184,0.55);
           filter: brightness(1.05);
         }
         .zte-modal-btn-submit:active:not(:disabled) { transform: translateY(0) scale(.98); }
@@ -2660,14 +2660,14 @@ export default function ElectronDashboard() {
           margin: 10px 14px 0;
           padding: 13px 15px 12px;
           border-radius: 14px;
-          background: linear-gradient(135deg, rgba(68,185,123,0.10), rgba(17,73,106,0.08));
-          border: 1px solid rgba(68,185,123,0.36);
+          background: linear-gradient(135deg, rgba(42,157,111,0.10), rgba(79,70,184,0.08));
+          border: 1px solid rgba(42,157,111,0.36);
           color: var(--text);
-          box-shadow: 0 8px 20px -12px rgba(17,73,106,0.35);
+          box-shadow: 0 8px 20px -12px rgba(79,70,184,0.35);
           animation: zteUpdateIn .35s cubic-bezier(.34,1.56,.64,1);
         }
         .zte-shell.dark .zte-update-card {
-          background: linear-gradient(135deg, rgba(68,185,123,0.14), rgba(94,159,255,0.10));
+          background: linear-gradient(135deg, rgba(42,157,111,0.14), rgba(94,159,255,0.10));
           border-color: rgba(94,159,255,0.40);
         }
         @keyframes zteUpdateIn {
@@ -3640,7 +3640,7 @@ export default function ElectronDashboard() {
         <span className="zte-brand-strip-name">{BRAND.name}</span>
         <span className="zte-brand-strip-dot" />
         <span className="zte-brand-strip-tag">
-          Workforce Truth • Financial Control
+          {BRAND.tagline}
         </span>
       </div>
     </div>

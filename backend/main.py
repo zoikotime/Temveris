@@ -904,7 +904,7 @@ _logging.getLogger("sqlalchemy.engine").setLevel(_logging.WARNING)
 # neither depends on nor disturbs any other logging). It changes no entitlement
 # decision and turns on no enforcement.
 import sys as _sys
-_shadow_logger = _logging.getLogger("zoiko.entitlement.shadow")
+_shadow_logger = _logging.getLogger("temveris.entitlement.shadow")
 _shadow_logger.setLevel(_logging.INFO)
 if not _shadow_logger.handlers:
     _shadow_handler = _logging.StreamHandler(_sys.stdout)
@@ -966,7 +966,7 @@ for _h in _logging.getLogger().handlers:
 # Throttle: only log the first DB failure per minute so a flapping connection
 # (e.g. IPv6 route blip) doesn't fill the terminal with identical errors.
 _DB_ERR_LOG_INTERVAL_S = 60.0
-_db_err_logger = _logging.getLogger("zoikotime.db")
+_db_err_logger = _logging.getLogger("temveris.db")
 _db_err_last_logged = {"ts": 0.0, "msg": ""}
 
 
@@ -1056,7 +1056,7 @@ async def spa_collision_guard(request: Request, call_next):
 # (default 200 ms) so slow endpoints can be identified from the logs without
 # any external APM. Registered last → outermost → measures total handling time.
 # Purely observational: it never alters status, body, or behaviour.
-_perf_logger = _logging.getLogger("zoikotime.perf")
+_perf_logger = _logging.getLogger("temveris.perf")
 _SLOW_REQUEST_MS = float(os.getenv("SLOW_REQUEST_MS", "200"))
 
 

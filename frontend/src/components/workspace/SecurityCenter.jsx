@@ -238,7 +238,7 @@ export function SecurityCenter({ isAdmin, showToast }) {
         <div style={{ display: "flex", gap: 14, alignItems: "flex-start", minWidth: 0 }}>
           <div style={{
             width: 38, height: 38, borderRadius: 10,
-            background: isDark ? "#0D2A1A" : "#ECFDF5",
+            background: isDark ? "#0E2A22" : "#ECFDF5",
             display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
           }}>
             <span style={{ width: 14, height: 14, borderRadius: 4, background: "#10B981" }} />
@@ -260,7 +260,7 @@ export function SecurityCenter({ isAdmin, showToast }) {
       {/* ─── Banner ──────────────────────────────────────────────── */}
       {banner && (
         <div style={{
-          background: banner.state === "ok" ? (isDark ? "#0D2A1A" : "#ECFDF5") : (isDark ? "#3D2A0A" : "#FFFBEB"),
+          background: banner.state === "ok" ? (isDark ? "#0E2A22" : "#ECFDF5") : (isDark ? "#3D2A0A" : "#FFFBEB"),
           border:     `1px solid ${banner.state === "ok" ? "#A7F3D0" : "#FDE68A"}`,
           borderRadius: 12, padding: "14px 18px", marginBottom: 18,
           display: "flex", justifyContent: "space-between", gap: 16, alignItems: "flex-start", flexWrap: "wrap",

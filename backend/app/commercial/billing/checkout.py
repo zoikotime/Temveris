@@ -29,7 +29,7 @@ from app.commercial.notifications import (
     send_billing_document, send_subscription_confirmation, send_payment_recovery,
 )
 
-_log = logging.getLogger("zoiko.commercial.billing.checkout")
+_log = logging.getLogger("temveris.commercial.billing.checkout")
 
 
 def _monthly_price_cents(plan_code: str, billing_cycle: str) -> int:

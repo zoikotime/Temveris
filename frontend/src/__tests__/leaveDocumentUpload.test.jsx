@@ -17,7 +17,7 @@ import DocumentUpload, { validateDocument, formatBytes } from "../components/lea
 const C = {
   text: "#101828", textSub: "#475467", textLight: "#98A2B3",
   border: "#E4E7EC", surface: "#fff", surfaceAlt: "#F8FAFC",
-  brand: "#11496A", brandBg: "#E7F0F6",
+  brand: "#4F46B8", brandBg: "#EEEDFB",
   error: "#B91C1C", errorBg: "#FEF2F2", errorBorder: "#FCA5A5",
   successBg: "#E8F7EE", successBorder: "#A8E0BD",
 };

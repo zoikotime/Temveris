@@ -59,7 +59,7 @@ _MAX_WORK_SECONDS = 24 * 3600
 # A cutoff more than a day past the shift start cannot be meant literally.
 _MAX_ABSENT_AFTER_MINUTES = 24 * 60
 
-_log = logging.getLogger("zoiko.schedule.resolver")
+_log = logging.getLogger("temveris.schedule.resolver")
 
 
 def _org_calendar():

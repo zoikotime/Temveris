@@ -40,7 +40,7 @@ from typing import List, Optional
 
 from sqlalchemy.orm import Session
 
-_log = logging.getLogger("zoiko.notifications.recipients")
+_log = logging.getLogger("temveris.notifications.recipients")
 
 SETTING_ALERT_RECIPIENTS = "notifications.alert_recipients"
 SETTING_LEAVE_RECIPIENTS = "notifications.leave_recipients"

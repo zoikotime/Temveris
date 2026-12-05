@@ -32,7 +32,7 @@ from .rbac import ResourceAttrs
 from .repository import Repository
 from .services import OffboardingContext, OffboardingService, ServiceError
 
-_log = logging.getLogger("zoiko.offboarding.edge_cases")
+_log = logging.getLogger("temveris.offboarding.edge_cases")
 
 
 # Dependencies whose unavailability blocks a closure step rather than failing it.

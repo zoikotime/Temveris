@@ -28,7 +28,7 @@ from app.commercial.models import (
     CommercialOrganization, CommercialSubscription, CheckoutSession,
 )
 
-_log = logging.getLogger("zoiko.commercial.reconciliation")
+_log = logging.getLogger("temveris.commercial.reconciliation")
 
 
 def reconcile_subscriptions() -> dict:

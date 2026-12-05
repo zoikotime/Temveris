@@ -77,8 +77,8 @@ function ResetPassword() {
     <AuthLayout>
       <ResetStepper current={2} />
       <div className="flex justify-center mb-5">
-        <div className="w-14 h-14 rounded-2xl bg-brand-green/10 ring-1 ring-brand-green/20 flex items-center justify-center">
-          <CheckCircle className="text-brand-green-dark" size={26} />
+        <div className="w-14 h-14 rounded-2xl bg-brand-blue/10 ring-1 ring-brand-blue/20 flex items-center justify-center">
+          <CheckCircle className="text-brand-blue-dark" size={26} />
         </div>
       </div>
       <div className="text-center space-y-2">
@@ -162,7 +162,7 @@ function ResetPassword() {
             onChange={e => setConfirm(e.target.value)}
             className={`w-full bg-slate-50/70 border rounded-xl px-4 py-3 text-[15px] text-slate-800 placeholder-slate-400 input-glow focus:outline-none focus:bg-white ${
               confirm.length > 0
-                ? passwordsMatch ? "border-brand-green" : "border-red-400"
+                ? passwordsMatch ? "border-brand-blue" : "border-red-400"
                 : "border-slate-200"
             }`}
             autoComplete="new-password"
@@ -177,7 +177,7 @@ function ResetPassword() {
           type="submit"
           disabled={loading || !allRulesMet || !passwordsMatch}
           className="btn-hover w-full text-white py-3 rounded-xl text-[15px] font-semibold flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-brandSoft hover:shadow-brand mt-1"
-          style={{ background: "linear-gradient(135deg,#11496A 0%,#44B97B 100%)" }}
+          style={{ background: "linear-gradient(135deg,#4F46B8 0%,#3B3494 100%)" }}
         >
           {loading ? (<><span className="loader" />Updating…</>) : "Update password"}
         </button>
@@ -185,7 +185,7 @@ function ResetPassword() {
         <div className="text-center pt-1">
           <Link
             to="/"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-brand-blue hover:text-brand-green-dark transition-colors"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-brand-blue hover:text-brand-blue-dark transition-colors"
           >
             <ChevronLeft size={14} /> Back to sign in
           </Link>

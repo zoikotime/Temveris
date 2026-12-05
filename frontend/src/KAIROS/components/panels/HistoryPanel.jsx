@@ -32,7 +32,7 @@ export default function HistoryPanel({ sessions, onClose, onSelect, onNewChat, t
       >
         <span
           className={`text-[0.62rem] font-black uppercase tracking-[0.18em] ${
-            isDark ? "text-[#5FCC93]" : "text-[#2F8F5C]"
+            isDark ? "text-[#4FC193]" : "text-[#1F7A55]"
           }`}
           style={{ fontFamily: "'Space Grotesk','DM Sans',sans-serif" }}
         >
@@ -65,9 +65,9 @@ export default function HistoryPanel({ sessions, onClose, onSelect, onNewChat, t
           className="flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-white transition-all hover:brightness-110 active:scale-[0.98]"
           style={{
             background:
-              "linear-gradient(135deg, #11496A 0%, #2F8F5C 55%, #44B97B 100%)",
+              "linear-gradient(135deg, #4F46B8 0%, #3B3494 55%, #3B3494 100%)",
             boxShadow:
-              "0 4px 14px rgba(17,73,106,0.32), inset 0 1px 0 rgba(255,255,255,0.18)",
+              "0 4px 14px rgba(79,70,184,0.32), inset 0 1px 0 rgba(255,255,255,0.18)",
           }}
         >
           <HiOutlinePlus className="h-4 w-4" />
@@ -89,13 +89,13 @@ export default function HistoryPanel({ sessions, onClose, onSelect, onNewChat, t
               }}
               className={`mb-1 flex w-full items-start gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm transition-all ${
                 isDark
-                  ? "text-[#F0F4F8] hover:bg-[#0E2B3D]"
-                  : "text-[#101828] hover:bg-[#E7F0F6]"
+                  ? "text-[#F0F4F8] hover:bg-[#1E1A3D]"
+                  : "text-[#101828] hover:bg-[#EEEDFB]"
               }`}
             >
               <HiOutlineChatBubbleLeft
                 className={`mt-0.5 h-4 w-4 flex-shrink-0 ${
-                  isDark ? "text-[#5FCC93]" : "text-[#44B97B]"
+                  isDark ? "text-[#4FC193]" : "text-[#2A9D6F]"
                 }`}
               />
               <div className="min-w-0 flex-1">

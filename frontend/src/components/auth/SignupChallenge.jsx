@@ -127,5 +127,5 @@ export default function SignupChallenge({ onToken }) {
 const hint = { fontSize: 12, color: "#64748B", marginTop: 6 };
 const linkBtn = {
   background: "none", border: "none", padding: 0, font: "inherit",
-  color: "#11496A", textDecoration: "underline", cursor: "pointer",
+  color: "#4F46B8", textDecoration: "underline", cursor: "pointer",
 };

@@ -30,7 +30,7 @@ from app.commercial.models import (
     OnboardingChecklist,
 )
 
-_log = logging.getLogger("zoiko.commercial.phase5")
+_log = logging.getLogger("temveris.commercial.phase5")
 
 
 # ══════════════════════════════════════════════════════════════════════════

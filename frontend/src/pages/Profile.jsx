@@ -142,9 +142,9 @@ const ProfileFx = () => (
       100% { opacity: 1; transform: translateY(0)   }
     }
     @keyframes zt-pulse-ring {
-      0%   { box-shadow: 0 0 0 0   rgba(68,185,123,.55) }
-      70%  { box-shadow: 0 0 0 12px rgba(68,185,123,0)  }
-      100% { box-shadow: 0 0 0 0   rgba(68,185,123,0)  }
+      0%   { box-shadow: 0 0 0 0   rgba(42,157,111,.55) }
+      70%  { box-shadow: 0 0 0 12px rgba(42,157,111,0)  }
+      100% { box-shadow: 0 0 0 0   rgba(42,157,111,0)  }
     }
     @keyframes zt-progress-shimmer {
       0%   { background-position: -200% 0 }
@@ -264,7 +264,7 @@ const Input = ({ value, onChange, type = "text", placeholder, disabled, autoComp
         // Smooth, brand-tinted focus ring — the previous step change felt
         // abrupt; this animates the border + ring + lift in unison.
         transition: "border-color .18s ease, box-shadow .18s ease, background .18s ease, transform .18s ease",
-        boxShadow: "0 0 0 0 rgba(17,73,106,0)",
+        boxShadow: "0 0 0 0 rgba(79,70,184,0)",
       }}
       onFocus={(e) => {
         if (disabled) return;
@@ -275,7 +275,7 @@ const Input = ({ value, onChange, type = "text", placeholder, disabled, autoComp
       onBlur={(e) => {
         e.target.style.borderColor = C.border;
         e.target.style.background  = disabled ? C.borderLight : C.bg;
-        e.target.style.boxShadow   = "0 0 0 0 rgba(17,73,106,0)";
+        e.target.style.boxShadow   = "0 0 0 0 rgba(79,70,184,0)";
       }}
     />
   );
@@ -352,7 +352,7 @@ const Button = ({ children, variant = "primary", onClick, disabled, type = "butt
     // Primary swaps the flat brand fill for a brand → green gradient so
     // the CTA reads as the most important action on the page.
     primary:   {
-      bg: disabled ? C.textLight : `linear-gradient(135deg, ${C.brand} 0%, #44B97B 100%)`,
+      bg: disabled ? C.textLight : `linear-gradient(135deg, ${C.brand} 0%, #3B3494 100%)`,
       color: "#fff", border: "none",
     },
     secondary: { bg: C.surface, color: C.text,     border: `1px solid ${C.border}` },
@@ -403,7 +403,7 @@ const Button = ({ children, variant = "primary", onClick, disabled, type = "butt
         transform: !disabled && pressed ? "translateY(1px)" :
                    !disabled && hover   ? "translateY(-1px)" : "translateY(0)",
         boxShadow: variant === "primary" && !disabled
-          ? (hover ? "0 8px 20px rgba(17,73,106,0.35)" : "0 2px 6px rgba(17,73,106,0.22)")
+          ? (hover ? "0 8px 20px rgba(79,70,184,0.35)" : "0 2px 6px rgba(79,70,184,0.22)")
           : "none",
         transition: "transform .15s ease, box-shadow .15s ease, filter .15s ease",
         filter: hover && !disabled ? "brightness(1.05)" : "brightness(1)",
@@ -856,7 +856,7 @@ export function ProfileContent({ embedded = false, maxWidth = 980, userId = null
           <span style={{
             position: "absolute", bottom: 2, right: 2, zIndex: 2,
             width: 16, height: 16, borderRadius: "50%",
-            background: "#44B97B",
+            background: "#2A9D6F",
             border: `3px solid ${C.surface}`,
             animation: "zt-pulse-ring 2s ease-out infinite",
           }} />
@@ -911,8 +911,8 @@ export function ProfileContent({ embedded = false, maxWidth = 980, userId = null
           <div style={{
             width: `${progressPct}%`, height: "100%",
             background: progressPct >= 100
-              ? `linear-gradient(90deg, ${C.green} 0%, #44B97B 100%)`
-              : `linear-gradient(90deg, ${C.brand} 0%, #44B97B 100%)`,
+              ? `linear-gradient(90deg, ${C.green} 0%, #2A9D6F 100%)`
+              : `linear-gradient(90deg, ${C.brand} 0%, #3B3494 100%)`,
             transition: "width .6s cubic-bezier(.22,1,.36,1)",
             position: "relative",
           }}>

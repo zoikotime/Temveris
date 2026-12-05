@@ -49,7 +49,7 @@ from database.database import Base, engine, get_db
 from database import models
 from app.auth.service import get_current_user
 
-_log = logging.getLogger("zoiko.workspace.security_center")
+_log = logging.getLogger("temveris.workspace.security_center")
 
 router = APIRouter(prefix="/api/workspace/security-center", tags=["Security"])
 

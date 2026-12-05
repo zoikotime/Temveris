@@ -103,7 +103,7 @@ function ForgotPassword() {
         <div>
           <label
             htmlFor="zt-fp-email"
-            className="block text-[13px] font-semibold text-brand-green-dark mb-1.5"
+            className="block text-[13px] font-semibold text-brand-blue-dark mb-1.5"
           >
             Work Email <span className="text-red-500">*</span>
           </label>
@@ -115,8 +115,8 @@ function ForgotPassword() {
             onChange={(e) => { setEmail(e.target.value); if (serverError) setServerError(""); }}
             onBlur={() => setTouched(true)}
             className={
-              "w-full bg-white border rounded-xl px-4 py-3 text-[15px] text-slate-800 placeholder-slate-400 input-glow focus:outline-none focus:ring-2 focus:ring-brand-green/15 " +
-              (showFormatError || serverError ? "border-red-400" : "border-slate-200 focus:border-brand-green")
+              "w-full bg-white border rounded-xl px-4 py-3 text-[15px] text-slate-800 placeholder-slate-400 input-glow focus:outline-none focus:ring-2 focus:ring-brand-blue/15 " +
+              (showFormatError || serverError ? "border-red-400" : "border-slate-200 focus:border-brand-blue")
             }
             autoFocus
             autoComplete="email"
@@ -134,7 +134,7 @@ function ForgotPassword() {
           type="submit"
           disabled={loading || !emailValid}
           className="btn-hover w-full text-white py-3 rounded-xl text-[15px] font-semibold flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed mt-1 shadow-brandSoft hover:shadow-brand"
-          style={{ background: "linear-gradient(135deg,#11496A 0%,#44B97B 100%)" }}
+          style={{ background: "linear-gradient(135deg,#4F46B8 0%,#3B3494 100%)" }}
         >
           {loading ? (<><span className="loader" /> Sending…</>) : "Send OTP"}
         </button>

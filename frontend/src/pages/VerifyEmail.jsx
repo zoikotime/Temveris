@@ -64,7 +64,7 @@ const TZ_TOKENS = {
   text: "#1E293B",
   textLight: "#64748B",
   hover: "#F1F5F9",
-  brand: "#1FB389",
+  brand: "#4F46B8",
   danger: "#DC2626",
 };
 
@@ -435,7 +435,7 @@ function VerificationSection({
             type="button"
             onClick={onResend}
             disabled={resending}
-            className="font-semibold text-brand-green-dark underline-offset-2 hover:underline disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal/40"
+            className="font-semibold text-brand-blue-dark underline-offset-2 hover:underline disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal/40"
           >
             {resending ? "Sending…" : "Resend code"}
           </button>
@@ -447,7 +447,7 @@ function VerificationSection({
             through a new endpoint. */}
         <Link
           to="/start"
-          className="font-semibold text-brand-green-dark underline-offset-2 hover:underline"
+          className="font-semibold text-brand-blue-dark underline-offset-2 hover:underline"
         >
           Use a different email
         </Link>

@@ -52,8 +52,8 @@ export default function LangSwitcher({ isDark = false }) {
   const border   = isDark ? "#334155" : "#E2E8F0";
   const text     = isDark ? "#F1F5F9" : "#1E293B";
   const textSub  = isDark ? "#94A3B8" : "#64748B";
-  const brand    = "#11496A";
-  const brandBg  = isDark ? "rgba(17,73,106,0.18)" : "#E7F0F6";
+  const brand    = "#4F46B8";
+  const brandBg  = isDark ? "rgba(79,70,184,0.18)" : "#EEEDFB";
   const hoverBg  = isDark ? "#334155" : "#F8FAFC";
   const inputBg  = isDark ? "#0F172A" : "#F8FAFC";
 

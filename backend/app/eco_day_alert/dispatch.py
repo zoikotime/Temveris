@@ -56,7 +56,7 @@ from .models import EcoDayAdministratorAlert, EcoDayAlertDeliveryAttempt
 from .outcomes import DayAlertType
 from .service import RECIPIENT_RESOLVED
 
-_log = logging.getLogger("zoiko.eco_day_alert.dispatch")
+_log = logging.getLogger("temveris.eco_day_alert.dispatch")
 
 #: The same hard ceiling D-C carries, for the same reason: a pass that found
 #: more work stops here and leaves the rest for the next explicit invocation.

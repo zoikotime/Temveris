@@ -91,7 +91,7 @@ from sqlalchemy.orm import Session
 
 from database.models import Organization, User
 
-_log = logging.getLogger("zoiko.org.lifecycle")
+_log = logging.getLogger("temveris.org.lifecycle")
 
 
 # ──────────────────────────────────────────────────────────────────────────

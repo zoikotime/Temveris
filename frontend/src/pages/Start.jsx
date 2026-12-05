@@ -518,7 +518,7 @@ export default function Start() {
                       href="/terms"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-semibold text-brand-green-dark underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal/40"
+                      className="font-semibold text-brand-blue-dark underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal/40"
                     >
                       Terms of Service
                     </a>{" "}
@@ -527,7 +527,7 @@ export default function Start() {
                       href="/privacy"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-semibold text-brand-green-dark underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal/40"
+                      className="font-semibold text-brand-blue-dark underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal/40"
                     >
                       Privacy Policy
                     </a>.
@@ -566,7 +566,7 @@ export default function Start() {
               {success && success.kind !== "ok" && (
                 <div
                   aria-live="polite"
-                  className="rounded-xl border border-brand-green-mid bg-brand-green-light px-3.5 py-2.5 text-[12.5px] leading-snug text-brand-green-dark"
+                  className="rounded-xl border border-brand-blue-mid bg-brand-blue-light px-3.5 py-2.5 text-[12.5px] leading-snug text-brand-blue-dark"
                 >
                   {success.message}
                   {success.kind === "handoff" && success.redirect && (
@@ -630,7 +630,7 @@ export default function Start() {
                 <Link
                   to="/"
                   onClick={goToLogin}
-                  className="font-semibold text-brand-green-dark underline-offset-2 hover:underline"
+                  className="font-semibold text-brand-blue-dark underline-offset-2 hover:underline"
                 >
                   Sign in
                 </Link>

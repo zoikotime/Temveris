@@ -37,7 +37,7 @@ from app.commercial import constants
 from app.commercial.audit import emit_event
 from app.commercial.models import CommercialEvent
 
-_log = logging.getLogger("zoiko.commercial.alerts")
+_log = logging.getLogger("temveris.commercial.alerts")
 
 
 # ──────────────────────────────────────────────────────────────────────────

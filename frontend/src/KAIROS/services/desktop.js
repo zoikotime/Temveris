@@ -7,15 +7,15 @@ export function getSessionStorageKey() {
 }
 
 export async function saveSession(session) {
-  if (window.zoikoDesktop?.session?.save) {
-    await window.zoikoDesktop.session.save(session);
+  if (window.temverisDesktop?.session?.save) {
+    await window.temverisDesktop.session.save(session);
   }
   localStorage.setItem(SESSION_KEY, JSON.stringify(session));
 }
 
 export async function loadSession() {
-  if (window.zoikoDesktop?.session?.get) {
-    const session = await window.zoikoDesktop.session.get();
+  if (window.temverisDesktop?.session?.get) {
+    const session = await window.temverisDesktop.session.get();
     if (session) {
       localStorage.setItem(SESSION_KEY, JSON.stringify(session));
       return session;
@@ -35,8 +35,8 @@ export async function loadSession() {
 }
 
 export async function clearSession() {
-  if (window.zoikoDesktop?.session?.clear) {
-    await window.zoikoDesktop.session.clear();
+  if (window.temverisDesktop?.session?.clear) {
+    await window.temverisDesktop.session.clear();
   }
   localStorage.removeItem(SESSION_KEY);
 }

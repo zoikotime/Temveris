@@ -37,7 +37,7 @@ from sqlalchemy.orm import Session
 from app.billing import service as billing_service
 from database import models
 
-_log = logging.getLogger("zoiko.billing.payment_methods")
+_log = logging.getLogger("temveris.billing.payment_methods")
 
 # Subscription states in which a customer must keep a way to pay. Deleting the last
 # card while one of these is in force would silently guarantee the next renewal fails.

@@ -114,7 +114,7 @@ export default function CommercialAdmin() {
         ].map(([k, label]) => (
           <button key={k} onClick={() => setTab(k)}
                   style={{ ...styles.tab,
-                           background: tab === k ? "#11496A" : "transparent",
+                           background: tab === k ? "#4F46B8" : "transparent",
                            color: tab === k ? "#fff" : "#0F172A" }}>
             {label}
           </button>
@@ -460,7 +460,7 @@ function PaymentRecovery() {
               <td>{s.updated_at?.slice(0, 16)?.replace("T", " ")}</td>
               <td>
                 <button onClick={() => retry(s.checkout_session_id)} disabled={busy === s.checkout_session_id}
-                  style={{ marginRight: 6, padding: "4px 10px", borderRadius: 4, border: "1px solid #11496A", background: "#11496A", color: "#fff", cursor: "pointer", fontSize: 12 }}>
+                  style={{ marginRight: 6, padding: "4px 10px", borderRadius: 4, border: "1px solid #4F46B8", background: "#4F46B8", color: "#fff", cursor: "pointer", fontSize: 12 }}>
                   Retry
                 </button>
                 <button onClick={() => refund(s.checkout_session_id)} disabled={busy === s.checkout_session_id}
@@ -528,7 +528,7 @@ function WebhookDLQ() {
               <td>{r.received_at?.slice(0, 16)?.replace("T", " ")}</td>
               <td>
                 <button onClick={() => replay(r.id)} disabled={busy === r.id}
-                  style={{ padding: "4px 10px", borderRadius: 4, border: "1px solid #11496A", background: "#11496A", color: "#fff", cursor: "pointer", fontSize: 12 }}>
+                  style={{ padding: "4px 10px", borderRadius: 4, border: "1px solid #4F46B8", background: "#4F46B8", color: "#fff", cursor: "pointer", fontSize: 12 }}>
                   Replay
                 </button>
               </td>
@@ -549,7 +549,7 @@ const styles = {
   header: { display: "grid", gridTemplateColumns: "120px 1fr 120px",
             alignItems: "center", padding: "16px 24px", background: "#fff",
             borderBottom: "1px solid #E5E7EB" },
-  brand: { color: "#11496A", textDecoration: "none", fontWeight: 600 },
+  brand: { color: "#4F46B8", textDecoration: "none", fontWeight: 600 },
   title: { margin: 0, textAlign: "center", fontSize: 18, color: "#0F172A" },
   tabs: { display: "flex", gap: 6, padding: "10px 24px", background: "#fff",
           borderBottom: "1px solid #E5E7EB" },
@@ -561,7 +561,7 @@ const styles = {
   input: { flex: 1, padding: "8px 10px", border: "1px solid #CBD5E1",
            borderRadius: 8, fontSize: 13 },
   btn: { padding: "8px 12px", background: "#fff", border: "1px solid #CBD5E1",
-         borderRadius: 8, cursor: "pointer", fontSize: 13, color: "#11496A" },
+         borderRadius: 8, cursor: "pointer", fontSize: 13, color: "#4F46B8" },
   btnWarn: { padding: "8px 12px", background: "#FEF3C7", border: "1px solid #FDE68A",
              borderRadius: 8, cursor: "pointer", fontSize: 13, color: "#92400E" },
   btnDanger: { padding: "8px 12px", background: "#FEF2F2", border: "1px solid #FECACA",

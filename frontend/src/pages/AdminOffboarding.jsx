@@ -361,7 +361,7 @@ function AdminTopNav({
           display: "flex", alignItems: "center", justifyContent: "center",
           color: "#fff", fontWeight: 800, fontSize: 14,
           cursor: "pointer",
-          boxShadow: "0 2px 8px rgba(17,73,106,0.35)",
+          boxShadow: "0 2px 8px rgba(79,70,184,0.35)",
           border: "2px solid transparent",
           padding: 0, outline: "none",
           transition: "box-shadow .2s, transform .2s",

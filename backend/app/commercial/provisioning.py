@@ -61,7 +61,7 @@ from app.commercial.models import (
     CommercialSignup, OnboardingChecklist,
 )
 
-_log = logging.getLogger("zoiko.commercial.provisioning")
+_log = logging.getLogger("temveris.commercial.provisioning")
 
 
 # ──────────────────────────────────────────────────────────────────────────

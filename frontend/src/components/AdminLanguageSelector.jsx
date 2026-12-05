@@ -68,8 +68,8 @@ export default function AdminLanguageSelector({ currentLang, setLang, onClose })
             onClick={() => { setLang(lang.code); onClose && onClose(); }}
             style={{
               width: "100%", display: "flex", alignItems: "center", gap: 8,
-              padding: "8px 12px", border: "none", background: currentLang === lang.code ? "#E7F0F6" : "transparent",
-              color: currentLang === lang.code ? "#11496A" : "#101828",
+              padding: "8px 12px", border: "none", background: currentLang === lang.code ? "#EEEDFB" : "transparent",
+              color: currentLang === lang.code ? "#4F46B8" : "#101828",
               fontWeight: currentLang === lang.code ? 700 : 400,
               fontSize: 13, cursor: "pointer", textAlign: "left", fontFamily: "inherit",
             }}
@@ -77,7 +77,7 @@ export default function AdminLanguageSelector({ currentLang, setLang, onClose })
             <span style={{ fontSize: 18 }}>{lang.flag}</span>
             <span>{lang.name}</span>
             {currentLang === lang.code && (
-              <span style={{ marginLeft: "auto", color: "#11496A", fontWeight: 700 }}>✓</span>
+              <span style={{ marginLeft: "auto", color: "#4F46B8", fontWeight: 700 }}>✓</span>
             )}
           </button>
         ))}

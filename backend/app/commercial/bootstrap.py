@@ -15,7 +15,7 @@ from app.commercial import models as _commercial_models  # noqa: F401 — regist
 # follow Stripe without app/billing having to know this package exists.
 from app.commercial import billing_bridge as _billing_bridge  # noqa: F401
 
-_log = logging.getLogger("zoiko.commercial.bootstrap")
+_log = logging.getLogger("temveris.commercial.bootstrap")
 
 
 def _session():

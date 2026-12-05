@@ -174,7 +174,8 @@ function Login() {
       const detail = error.response?.data?.detail;
       const backendMessage =
         typeof detail === "string" ? detail : detail?.message;
-      toast.error(backendMessage || "Invalid credentials ❌");
+      // No response at all (server down, network, CORS) is not a wrong password.
+      toast.error(backendMessage || (error.response ? "Invalid credentials ❌" : "Can't reach the server. Check your connection and try again."));
     } finally {
       setLoading(false);
     }
@@ -204,7 +205,7 @@ function Login() {
         <div>
           <label
             htmlFor="zt-email"
-            className="block text-[13px] font-semibold text-brand-green-dark mb-1.5"
+            className="block text-[13px] font-semibold text-brand-blue-dark mb-1.5"
           >
             Username or Email Address
           </label>
@@ -215,7 +216,7 @@ function Login() {
             autoComplete="username"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-[15px] text-slate-800 placeholder-slate-400 input-glow focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/15"
+            className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-[15px] text-slate-800 placeholder-slate-400 input-glow focus:outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/15"
             required
           />
         </div>
@@ -223,7 +224,7 @@ function Login() {
         <div>
           <label
             htmlFor="zt-password"
-            className="block text-[13px] font-semibold text-brand-green-dark mb-1.5"
+            className="block text-[13px] font-semibold text-brand-blue-dark mb-1.5"
           >
             Password
           </label>
@@ -235,7 +236,7 @@ function Login() {
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full bg-white border border-slate-200 rounded-xl px-4 pr-11 py-3 text-[15px] text-slate-800 placeholder-slate-400 input-glow focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/15"
+              className="w-full bg-white border border-slate-200 rounded-xl px-4 pr-11 py-3 text-[15px] text-slate-800 placeholder-slate-400 input-glow focus:outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/15"
               required
             />
             <button
@@ -250,7 +251,7 @@ function Login() {
           <div className="flex justify-end mt-1.5">
             <Link
               to="/forgot-password"
-              className="text-[13px] font-semibold text-brand-green-dark hover:underline underline-offset-2"
+              className="text-[13px] font-semibold text-brand-blue-dark hover:underline underline-offset-2"
             >
               Forgot Password?
             </Link>
@@ -262,7 +263,7 @@ function Login() {
             type="checkbox"
             checked={rememberMe}
             onChange={(e) => handleRememberChange(e.target.checked)}
-            className="w-4 h-4 rounded border-slate-300 accent-brand-green cursor-pointer"
+            className="w-4 h-4 rounded border-slate-300 accent-brand-blue cursor-pointer"
           />
           Remember for 30 days
         </label>
@@ -271,7 +272,7 @@ function Login() {
           type="submit"
           disabled={loading}
           className="w-full text-white py-3 rounded-xl text-[15px] font-semibold flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed mt-1 transition-colors"
-          style={{ background: loading ? "#2F8F5C" : "#1FB389" }}
+          style={{ background: loading ? "#3B3494" : "#4F46B8" }}
         >
           {loading ? (<><span className="loader" /> Signing in…</>) : "Log In"}
         </button>
@@ -281,7 +282,7 @@ function Login() {
         <span className="text-slate-500">New to {BRAND.name}? </span>
         <Link
           to="/start"
-          className="font-semibold text-brand-green-dark hover:underline underline-offset-2"
+          className="font-semibold text-brand-blue-dark hover:underline underline-offset-2"
         >
           Create Account
         </Link>

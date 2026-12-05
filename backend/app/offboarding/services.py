@@ -66,7 +66,7 @@ from .repository import CLOSED_CASE_STATES, Repository
 from .schemas import CaseCreate, CaseUpdate, CompletionReadiness
 from .state_machine import assert_transition, can_unblock
 
-_log = logging.getLogger("zoiko.offboarding.services")
+_log = logging.getLogger("temveris.offboarding.services")
 
 
 def _now() -> datetime:

@@ -17,7 +17,7 @@ from database import models
 from app.billing import worker_state
 
 
-_log = logging.getLogger("zoiko.billing.service")
+_log = logging.getLogger("temveris.billing.service")
 
 
 class StripePlanChangeError(Exception):

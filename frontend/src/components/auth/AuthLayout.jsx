@@ -1,6 +1,12 @@
 import { BRAND } from "../../brand";
+
 const logo = BRAND.wordmark;
 
+/**
+ * Auth screens: a quiet ledger-ruled page with one record card. The card is
+ * white with a thin rule border and a single brand-coloured top edge, like an
+ * index card in a register. No animated blobs or gradient frames.
+ */
 export default function AuthLayout({
   children,
   footer,
@@ -9,29 +15,27 @@ export default function AuthLayout({
   aside = null,
 }) {
   const card = (
-    <div className="relative min-h-screen w-full flex items-center justify-center px-4 py-10 overflow-hidden bg-[#F4FAF7]">
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-30 bg-gradient-to-br from-brand-green-light via-white to-brand-blue-light bg-[length:200%_200%] animate-[gradientMove_14s_ease_infinite]"
-      />
-      <div
-        aria-hidden
-        className="absolute -z-20 w-[520px] h-[520px] -top-32 -left-32 rounded-full bg-brand-green/20 blur-[140px]"
-      />
-      <div
-        aria-hidden
-        className="absolute -z-20 w-[460px] h-[460px] -bottom-40 -right-32 rounded-full bg-brand-blue/15 blur-[150px]"
-      />
-
+    <div
+      className="relative min-h-screen w-full flex items-center justify-center px-4 py-10"
+      style={{
+        backgroundColor: "#F5F6FA",
+        // Faint ledger rules: the page reads as paper from a time register.
+        backgroundImage:
+          "repeating-linear-gradient(180deg, transparent 0 31px, rgba(30,27,58,0.045) 31px 32px)",
+      }}
+    >
       <div className={`w-full ${maxWidth} page-enter-active`}>
-        <div className="rounded-[28px] p-[1.5px] bg-gradient-to-b from-brand-green/35 via-brand-green/10 to-brand-blue/25 shadow-[0_30px_80px_-30px_rgba(17,73,106,0.25)]">
-          <div className="rounded-[22px] bg-white px-6 sm:px-7 py-7 sm:py-8">
+        <div
+          className="rounded-2xl bg-white border border-[#DCDFEA] shadow-[0_18px_40px_-24px_rgba(30,27,58,0.35)] overflow-hidden"
+        >
+          <div aria-hidden className="h-1 w-full" style={{ background: BRAND.primaryColor }} />
+          <div className="px-6 sm:px-8 py-7 sm:py-8">
             {showLogo && (
-              <div className="flex justify-center mb-5">
+              <div className="flex justify-start mb-6">
                 <img
                   src={logo}
-                  alt={`${BRAND.name}`}
-                  className="h-9 sm:h-10 w-auto logo-glow select-none"
+                  alt={BRAND.name}
+                  className="h-8 sm:h-9 w-auto select-none"
                   draggable={false}
                 />
               </div>
@@ -49,17 +53,15 @@ export default function AuthLayout({
     </div>
   );
 
-  // Optional panel on the left at desktop widths (the login shell's marketing
-  // panel). Below `lg` it is not rendered visibly and the card stands alone.
-  // The panel scrolls with the page at its natural height so the whole
-  // artwork can be seen; the form column keeps the card pinned in view.
+  // Optional brand panel on the left at desktop widths. Below `lg` it is not
+  // rendered and the card stands alone.
   if (!aside) return card;
   return (
     <div className="flex min-h-screen w-full items-stretch">
-      <aside className="hidden lg:block lg:w-[52%] xl:w-1/2 shrink-0">
+      <aside className="hidden lg:block lg:w-[48%] xl:w-[46%] shrink-0">
         {aside}
       </aside>
-      <div className="flex-1 min-w-0 bg-[#F4FAF7]">
+      <div className="flex-1 min-w-0">
         <div className="lg:sticky lg:top-0">{card}</div>
       </div>
     </div>

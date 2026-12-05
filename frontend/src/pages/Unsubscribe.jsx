@@ -10,7 +10,7 @@ import { BRAND } from "../brand";
 import { useEffect, useState } from "react";
 import { API_BASE } from "../config";
 
-const ACCENT = "#009BD6";
+const ACCENT = "#4F46B8";
 
 function useQuery() {
   const params = new URLSearchParams(window.location.search);

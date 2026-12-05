@@ -300,7 +300,7 @@ def test_missing_timezone_is_logged_not_silent(db, caplog):
     clock unnoticed. Free text already warned; absence must too."""
     import logging
     org = _mk_org(db, None)
-    with caplog.at_level(logging.WARNING, logger="zoiko.tz"):
+    with caplog.at_level(logging.WARNING, logger="temveris.tz"):
         _tz.org_timezone_name(db, org)
     assert any("NO default_timezone" in r.getMessage() for r in caplog.records), \
         [r.getMessage() for r in caplog.records]
