@@ -1,7 +1,6 @@
 import { BRAND } from "../brand";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useMemo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-const TemverisLogoWhite = BRAND.wordmarkWhite;
 import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
 import { useAuth } from "../context/AuthContext";
@@ -10,6 +9,7 @@ import { useEntitlements } from "../context/EntitlementsContext";
 import {
   presentationForNav, shouldRenderNav, PRESENTATION,
 } from "../entitlements/registry";
+import ShellNav from "./shell/ShellNav";
 
 const ICON_PATHS = {
   dashboard:     "M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z M9 22V12h6v10",
@@ -47,35 +47,32 @@ const Icon = ({ n, s = 16, c = "#475467" }) => {
   );
 };
 
-const initials = (name) =>
-  (name || "").split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 2) || "U";
-
 const NAV_ITEMS = [
-  { section: "OVERVIEW", items: [
+  { section: "OVERVIEW", icon: "dashboard", items: [
     { k: "overview",     icon: "dashboard",  label: "Overview",                 route: "/admin" },
   ]},
-  { section: "TEAM MANAGEMENT", items: [
+  { section: "TEAM MANAGEMENT", icon: "users", items: [
     { k: "myteam",       icon: "users",      label: "Team Directory",           route: "/admin", tab: "myteam" },
     { k: "screenshots",  icon: "camera",     label: "Screenshots",              route: "/admin", tab: "screenshots" },
     { k: "timesheets",   icon: "clock",      label: "Attendance & Timesheets",  route: "/admin", tab: "timesheets" },
     { k: "reports",      icon: "bar_chart",  label: "Reporting",                route: "/admin", tab: "reports" },
     { k: "offboarding",  icon: "shield",     label: "Offboarding",              route: "/admin/offboarding" },
   ]},
-  { section: "PRODUCTIVITY", items: [
+  { section: "PRODUCTIVITY", icon: "activity", items: [
     { k: "activitylog",       icon: "activity", label: "Activity Log",          route: "/admin", tab: "activitylog" },
     { k: "appshistory",       icon: "activity", label: "Apps History",          route: "/admin", tab: "appshistory" },
     { k: "browsercategories", icon: "tag",      label: "Website Categories",    route: "/admin", tab: "browsercategories" },
   ]},
-  { section: "LEAVE", items: [
+  { section: "LEAVE", icon: "calendar", items: [
     { k: "manageleave",   icon: "calendar",  label: "Leave Management", route: "/admin/leave" },
     { k: "leavesummary",  icon: "briefcase", label: "Leave Summary",    route: "/admin", tab: "leavesummary" },
     { k: "manageholiday", icon: "tag",       label: "Public Holidays",  route: "/admin", tab: "manageholiday" },
   ]},
-  { section: "FINANCE", items: [
+  { section: "FINANCE", icon: "dollar", items: [
     { k: "payroll",      icon: "dollar",     label: "Payroll Calculator", route: "/admin", tab: "payroll" },
     { k: "billing",      icon: "briefcase",  label: "Billing",            route: "/admin", tab: "billing" },
   ]},
-  { section: "SYSTEM", items: [
+  { section: "SYSTEM", icon: "settings", items: [
     { k: "settings",     icon: "settings",   label: "Workspace Settings", route: "/settings" },
   ]},
 ];
@@ -126,18 +123,6 @@ function AdminSidebar({ activeKey }) {
     settings:          T.workspaceSettings      || "Workspace Settings",
   }), [T]);
 
-  const [menuOpen, setMenuOpen] = useState(false);
-  // The account menu closes on a click anywhere outside it, or Escape.
-  const footerRef = useRef(null);
-  useEffect(() => {
-    if (!menuOpen) return undefined;
-    const onDown = (e) => { if (footerRef.current && !footerRef.current.contains(e.target)) setMenuOpen(false); };
-    const onKey = (e) => { if (e.key === "Escape") setMenuOpen(false); };
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
-  }, [menuOpen]);
-
   // Live user from AuthContext; fall back to localStorage on first paint.
   const adminUser = (() => {
     if (user) return { name: user.name || "Admin", email: user.email || "" };
@@ -170,23 +155,22 @@ function AdminSidebar({ activeKey }) {
     return "overview";
   };
 
-  const active = getActive();
-
   // Presentation affordance for a nav key: a small badge for LOCK (upgrade),
   // READ_ONLY (view-only) or CONFIGURATION_REQUIRED (setup — never an upsell).
   // Returns null for SHOW / unmapped / not-yet-loaded, so today's look is
   // unchanged for entitled items. Purely decorative; it changes nothing about
   // navigation, which is deliberately left working (no client-side blocking).
-  const PresBadge = ({ navKey }) => {
-    const p = presentationForNav(navKey, projection);
+  const badge = { fontSize: 9, fontWeight: 700, padding: "1px 6px", borderRadius: 999, whiteSpace: "nowrap", lineHeight: 1.5 };
+  const renderBadge = (item) => {
+    const p = presentationForNav(item.k, projection);
     if (p === PRESENTATION.LOCK) {
-      return <span className="tvsb-badge-pres tvsb-badge-lock" title="Available on a higher plan">🔒</span>;
+      return <span title="Available on a higher plan" style={{ fontSize: 11 }}>🔒</span>;
     }
     if (p === PRESENTATION.READ_ONLY) {
-      return <span className="tvsb-badge-pres tvsb-badge-ro" title="Read-only">RO</span>;
+      return <span title="Read-only" style={{ ...badge, background: "#EEEDFB", color: "#3B3494" }}>RO</span>;
     }
     if (p === PRESENTATION.CONFIGURATION_REQUIRED) {
-      return <span className="tvsb-badge-pres tvsb-badge-cfg" title="Setup required">SET UP</span>;
+      return <span title="Setup required" style={{ ...badge, background: "#FEF3C7", color: "#92400E" }}>SET UP</span>;
     }
     return null;
   };
@@ -210,214 +194,40 @@ function AdminSidebar({ activeKey }) {
     }
   };
 
-  // uiverse-style click ripple — appends a short-lived span at the cursor.
-  const spawnRipple = (e) => {
-    try {
-      const btn = e.currentTarget;
-      if (!btn) return;
-      const rect = btn.getBoundingClientRect();
-      const span = document.createElement("span");
-      span.className = "tvsb-ripple";
-      span.style.left = (e.clientX - rect.left - 7) + "px";
-      span.style.top  = (e.clientY - rect.top  - 7) + "px";
-      btn.appendChild(span);
-      setTimeout(() => span.remove(), 600);
-    } catch { /* no-op */ }
-  };
-
-  // Navy shell (Live Workforce Overview design). Fixed colours rather than
-  // theme tokens: the sidebar is dark in both themes, a shade deeper in dark
-  // mode so it still separates from the near-black page.
-  const S = {
-    bg:       isDark ? "linear-gradient(180deg, #15132A 0%, #0E0C1E 100%)" : "linear-gradient(180deg, #26224D 0%, #18152F 100%)",
-    text:     "#E6EDF5",
-    sub:      "#A9B9CC",
-    section:  "#8FA3BC",
-    icon:     "#C9D5E3",
-    hover:    "rgba(255,255,255,.08)",
-    divider:  "rgba(255,255,255,.10)",
-    active:   "linear-gradient(135deg, #6F66D9 0%, #4F46B8 100%)",
-    activeGlow: "0 6px 16px -8px rgba(45,179,106,.75)",
-  };
-
-  const itemStyle = (on, child = false) => ({
-    position: "relative", overflow: "hidden",
-    width: "100%", display: "flex", alignItems: "center", gap: child ? 9 : 12,
-    padding: child ? "8px 12px" : "10px 12px", borderRadius: 10, border: "none",
-    background: on ? S.active : "transparent",
-    boxShadow: on ? S.activeGlow : "none",
-    color: on ? "#FFFFFF" : S.text,
-    fontWeight: on ? 700 : 500, fontSize: child ? 13 : 14,
-    cursor: "pointer", fontFamily: "inherit", marginBottom: 2, textAlign: "left",
-    transition: "background .18s ease, color .18s ease, transform .18s cubic-bezier(.34,1.56,.64,1)",
-  });
+  // HIDE removes the item entirely (spec §7). Unmapped items and the
+  // load/error fallback keep rendering — see registry.shouldRenderNav.
+  const sections = useMemo(() => NAV_ITEMS.map(({ section, icon, items }) => ({
+    key: section,
+    label: sectionLabelMap[section] || section,
+    icon,
+    items: items
+      .filter((item) => shouldRenderNav(item.k, projection))
+      .map((item) => ({ ...item, label: itemLabelMap[item.k] || item.label })),
+  })).filter((s) => s.items.length), [sectionLabelMap, itemLabelMap, projection]);
 
   return (
-    <>
-    <aside data-testid="admin-sidebar" className="tvsb-scroll" style={{ width: 236, flexShrink: 0, background: S.bg, display: "flex", flexDirection: "column", height: "100vh", overflowY: "auto", color: S.text }}>
-      <style>{`
-        @keyframes tvsbSheen {
-          0%   { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
-          40%  { opacity: 1; }
-          100% { transform: translateX(220%)  skewX(-18deg); opacity: 0; }
-        }
-        .tvsb-btn { isolation: isolate; }
-        .tvsb-btn::before {
-          content:""; position:absolute; inset:0;
-          background: linear-gradient(120deg, transparent 0%, rgba(255,255,255,.10) 50%, transparent 100%);
-          transform: translateX(-120%) skewX(-18deg); pointer-events:none; opacity:0; z-index:0;
-        }
-        .tvsb-btn:hover::before { animation: tvsbSheen .65s ease forwards; }
-        .tvsb-btn[data-active="false"]:hover { background: ${S.hover} !important; color: #FFFFFF !important; transform: translateX(2px); }
-        .tvsb-btn[data-active="false"]:hover svg { stroke: #FFFFFF !important; }
-        .tvsb-btn[data-active="true"]:hover { transform: translateX(2px); }
-        .tvsb-btn:active { transform: translateX(2px) scale(.985); }
-        .tvsb-btn:focus-visible { outline: 2px solid #F2C46D; outline-offset: 1px; }
-        .tvsb-btn:hover .tvsb-icon { transform: rotate(-6deg) scale(1.12); }
-        .tvsb-btn > * { position: relative; z-index: 1; }
-        .tvsb-btn svg { transition: stroke .18s ease, background .18s ease, transform .2s ease; }
-        /* Presentation badges (Phase 3.7) — decorative only, no interaction. */
-        .tvsb-badge-pres {
-          display: inline-flex; align-items: center; justify-content: center;
-          font-size: 8px; font-weight: 800; letter-spacing: .3px;
-          padding: 1px 6px; border-radius: 999px; margin-left: 4px;
-          white-space: nowrap; line-height: 1.4;
-        }
-        .tvsb-badge-lock { background: transparent; font-size: 11px; padding: 0; }
-        .tvsb-badge-ro  { background: rgba(255,255,255,.14); color: #FFFFFF; }
-        .tvsb-badge-cfg { background: #FEF3C7; color: #92400E; }
-        /* Ripple */
-        @keyframes tvsbRipple { to { transform: scale(2.6); opacity: 0; } }
-        .tvsb-ripple {
-          position: absolute; border-radius: 50%;
-          background: rgba(255,255,255,.28); pointer-events: none;
-          width: 14px; height: 14px; transform: scale(0); opacity: 1;
-          animation: tvsbRipple .55s ease-out forwards; z-index: 0;
-        }
-        .tvsb-cta { transition: background .18s ease, transform .18s ease, border-color .18s ease; }
-        .tvsb-cta:hover { background: rgba(255,255,255,.08) !important; border-color: #FFFFFF !important; transform: translateY(-1px); }
-        .tvsb-cta:focus-visible { outline: 2px solid #F2C46D; outline-offset: 2px; }
-        .tvsb-menu-item:hover { background: rgba(255,255,255,.08) !important; }
-        .tvsb-user:hover { background: rgba(255,255,255,.06) !important; }
-        .tvsb-user:focus-visible { outline: 2px solid #F2C46D; outline-offset: 1px; }
-        /* Thin, translucent scrollbar on the navy instead of the app-wide
-           wide brand-blue one (index.css), which read as a bright stripe here. */
-        .tvsb-scroll { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.22) transparent; }
-        .tvsb-scroll::-webkit-scrollbar { width: 6px !important; height: 6px !important; }
-        .tvsb-scroll::-webkit-scrollbar-track { background: transparent !important; }
-        .tvsb-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,.22) !important; border: none !important; border-radius: 6px !important; }
-        .tvsb-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.38) !important; }
-      `}</style>
-      <div style={{ padding: "20px 16px 14px", display: "flex", flexDirection: "column", alignItems: "center", gap: 6, flexShrink: 0 }}>
-        {workspaceLogo ? (
-          // An uploaded logo may be dark-on-transparent, so it sits on a white
-          // tile rather than straight on the navy.
-          <span style={{ background: "#FFFFFF", borderRadius: 10, padding: "6px 10px", display: "inline-flex", maxWidth: "100%", boxSizing: "border-box" }}>
-            <img
-              src={workspaceLogo}
-              alt={workspaceName || "Workspace"}
-              style={{ maxWidth: 176, height: "auto", maxHeight: 34, objectFit: "contain", display: "block", borderRadius: 4 }}
-            />
-          </span>
-        ) : (
-          <img
-            src={TemverisLogoWhite}
-            alt={`${BRAND.name}`}
-            onClick={() => navigate("/admin?tab=overview")}
-            style={{ width: "100%", maxWidth: 190, height: "auto", display: "block", cursor: "pointer" }}
-          />
-        )}
-        <p style={{ fontSize: 8, color: S.sub, fontWeight: 700, letterSpacing: 0.3, margin: 0, textAlign: "center", lineHeight: 1.2, textTransform: "uppercase", whiteSpace: "nowrap" }}>
-          {BRAND.tagline}
-        </p>
-        {workspaceName && (
-          <p style={{ fontSize: 13, color: S.text, fontWeight: 600, margin: "2px 0 0", textAlign: "center", lineHeight: 1.25 }}>
-            {workspaceName}
-          </p>
-        )}
-      </div>
-      <nav className="tvsb-scroll" style={{ flex: 1, padding: "4px 12px 8px", overflowY: "auto" }}>
-        {/* ── Open My Dashboard CTA — admins can jump to their personal
-             worker dashboard from anywhere in the admin surface. ── */}
-        <button
-          className="tvsb-cta"
-          onClick={() => navigate("/dashboard")}
-          style={{
-            width: "100%", margin: "4px 0 12px", padding: "10px 12px",
-            borderRadius: 10, border: "1.5px solid rgba(255,255,255,.55)",
-            background: "transparent",
-            color: "#FFFFFF", fontWeight: 700, fontSize: 13.5, cursor: "pointer",
-            fontFamily: "inherit", textAlign: "center", letterSpacing: ".2px",
-            display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-          }}
-        >
-          {T.openMyDashboard || "Open My Dashboard"}
-          <Icon n="external" s={14} c="#FFFFFF" />
-        </button>
-
-        {NAV_ITEMS.map(({ section, items }) => (
-          <div key={section} style={{ marginBottom: 6 }}>
-            <p style={{ fontSize: 11, fontWeight: 700, color: S.section, letterSpacing: 1.6, padding: "12px 12px 6px", margin: 0, textTransform: "uppercase" }}>{sectionLabelMap[section] || section}</p>
-            {items.map((item) => {
-              // HIDE removes the item entirely (spec §7). Unmapped items and the
-              // load/error fallback keep rendering — see registry.shouldRenderNav.
-              if (!shouldRenderNav(item.k, projection)) return null;
-              const isA = active === item.k;
-              return (
-                <button key={item.k}
-                  className="tvsb-btn"
-                  data-active={isA ? "true" : "false"}
-                  aria-current={isA ? "page" : undefined}
-                  onClick={(e) => { spawnRipple(e); handleClick(item); }}
-                  style={itemStyle(isA)}>
-                  <span className="tvsb-icon" style={{ display: "inline-flex", transition: "transform .25s cubic-bezier(.34,1.56,.64,1)" }}>
-                    <Icon n={item.icon} s={17} c={isA ? "#FFFFFF" : S.icon} />
-                  </span>
-                  <span style={{ flex: 1 }}>{itemLabelMap[item.k] || item.label}</span>
-                  <PresBadge navKey={item.k} />
-                </button>
-              );
-            })}
-          </div>
-        ))}
-      </nav>
-      <div ref={footerRef} style={{ padding: "12px", borderTop: `1px solid ${S.divider}`, flexShrink: 0, position: "relative" }}>
-        {menuOpen && (
-          <div role="menu" style={{
-            position: "absolute", left: 12, right: 12, bottom: "calc(100% - 4px)", zIndex: 5,
-            background: "#132F52", border: `1px solid ${S.divider}`, borderRadius: 10, padding: 6,
-            boxShadow: "0 -12px 28px rgba(0,0,0,.35)", display: "flex", flexDirection: "column",
-          }}>
-            {[
-              { k: "profile", label: T.myProfile || "My Profile",             icon: "users",    onClick: () => navigate("/profile") },
-              { k: "account", label: T.accountSettings || "Account Settings", icon: "settings", onClick: () => navigate("/account-settings") },
-              { k: "signout", label: T.signOut || "Sign Out",                 icon: "log_out",  danger: true,
-                onClick: () => { logout({ redirect: false }); navigate("/", { replace: true }); } },
-            ].map((m) => (
-              <button key={m.k} type="button" role="menuitem" className="tvsb-menu-item"
-                onClick={() => { setMenuOpen(false); m.onClick(); }}
-                style={{ display: "flex", alignItems: "center", gap: 9, padding: "9px 10px", borderRadius: 8, border: "none", background: "transparent", color: m.danger ? "#FCA5A5" : S.text, fontWeight: 600, fontSize: 13, cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
-                <Icon n={m.icon} s={14} c={m.danger ? "#FCA5A5" : S.icon} />{m.label}
-              </button>
-            ))}
-          </div>
-        )}
-        <button type="button" className="tvsb-user" aria-haspopup="menu" aria-expanded={menuOpen}
-          aria-label={T.accountMenu || "Account menu"}
-          onClick={() => setMenuOpen(o => !o)}
-          style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "8px 6px", borderRadius: 10, border: "none", background: "transparent", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
-          <span style={{ width: 36, height: 36, borderRadius: "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 800, fontSize: 13, background: "linear-gradient(135deg, #6F66D9, #4F46B8)" }}>{initials(adminUser.name)}</span>
-          <span style={{ overflow: "hidden", flex: 1, minWidth: 0 }}>
-            <span style={{ display: "block", fontWeight: 700, fontSize: 13, color: "#FFFFFF", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{adminUser.name}</span>
-            <span style={{ display: "block", fontSize: 11.5, color: S.sub, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{adminUser.email}</span>
-          </span>
-          <span style={{ display: "inline-flex", transition: "transform .18s ease", transform: menuOpen ? "rotate(180deg)" : "none" }}>
-            <Icon n="chevron_down" s={15} c={S.sub} />
-          </span>
-        </button>
-      </div>
-    </aside>
-    </>
+    <ShellNav
+      testId="admin-sidebar"
+      sections={sections}
+      activeKey={getActive()}
+      onSelect={handleClick}
+      renderIcon={(n, s, c) => <Icon n={n} s={s} c={c} />}
+      renderBadge={renderBadge}
+      logo={workspaceLogo || null}
+      title={workspaceName || BRAND.name}
+      subtitle={T.adminConsole || "Admin console"}
+      cta={{ label: T.openMyDashboard || "Open My Dashboard", icon: "external", onClick: () => navigate("/dashboard") }}
+      user={adminUser}
+      accountLabel={T.accountMenu || "Account menu"}
+      menuItems={[
+        { k: "profile", label: T.myProfile || "My Profile",             icon: "users",    onClick: () => navigate("/profile") },
+        { k: "account", label: T.accountSettings || "Account Settings", icon: "settings", onClick: () => navigate("/account-settings") },
+        { k: "signout", label: T.signOut || "Sign Out",                 icon: "log_out",  danger: true,
+          onClick: () => { logout({ redirect: false }); navigate("/", { replace: true }); } },
+      ]}
+      onHome={() => navigate("/admin?tab=overview")}
+      isDark={isDark}
+    />
   );
 }
 

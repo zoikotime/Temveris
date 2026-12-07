@@ -11,7 +11,6 @@ import React, {
 import { getOrgTimeZone } from "../lib/orgTime";
 import { useNavigate } from "react-router-dom";
 const TemverisLogo = BRAND.wordmark;
-const TemverisLogoWhite = BRAND.wordmarkWhite;
 import { useWorkspace } from "../context/WorkspaceContext";
 import EarlyClockOutModal, {
   EARLY_CLOCK_OUT_ENABLED,
@@ -34,6 +33,7 @@ import FloatingAssistantBot from "../components/FloatingAssistantBot";
 import DownloadAppButton from "../components/DownloadAppButton";
 import { refreshAccessToken } from "../api/refresh";
 import AuthImage from "../components/admin/AuthImage";
+import ShellNav from "../components/shell/ShellNav";
 import { csvRows } from "../utils/csv";
 
 // Tab modules are conditionally rendered by `tab === "..."` further down.
@@ -276,24 +276,6 @@ const PATHS = {
     "M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24 M1 1l22 22",
 };
 
-// uiverse-style click ripple — appends a short-lived span at the cursor.
-// Caller's button must be position:relative + overflow:hidden.
-const spawnRipple = (e) => {
-  try {
-    const btn = e.currentTarget;
-    if (!btn) return;
-    const rect = btn.getBoundingClientRect();
-    const span = document.createElement("span");
-    span.className = "tve-ripple";
-    span.style.left = e.clientX - rect.left - 7 + "px";
-    span.style.top = e.clientY - rect.top - 7 + "px";
-    btn.appendChild(span);
-    setTimeout(() => span.remove(), 600);
-  } catch {
-    /* no-op */
-  }
-};
-
 // Exported so the lazy-split DashboardSummaryView chunk can reuse this shared
 // icon helper (and its PATHS map) without duplicating it.
 export const Ico = ({ n, s = 16, c = "#98A2B3", fw = "2" }) => {
@@ -334,10 +316,7 @@ const getColors = (isDark) => ({
   brandDark: "#3B3494",
   brandBg: isDark ? "#1E1A3D" : "#EEEDFB",
   brandBdr: "#C3BFF0",
-  // Green accent — same palette as ThemeContext / AdminSidebar so the
-  // sidebar hover system (tve-nav rules below) actually paints. Without
-  // these the CSS evaluates to `background: undefined !important` and
-  // the green hover state silently disappears.
+  // Green accent for row and card hovers.
   brandAccent: isDark ? "#4FC193" : "#2A9D6F",
   brandAccentDark: isDark ? "#34A47E" : "#1F7A55",
   brandAccentBg: isDark ? "#0E2A22" : "#E5F4EE",
@@ -603,10 +582,6 @@ export default function EmployeeDashboard() {
     },
     [workerPrefs.number_format],
   );
-  // Sidebar group expand state
-  const [openGroups, setOpenGroups] = useState({
-    "my-pay": true,
-  });
   const [now, setNow] = useState(new Date());
 
   // Employee info — initial seed from localStorage, then kept in sync with
@@ -1991,6 +1966,7 @@ export default function EmployeeDashboard() {
     () => [
       {
         key: "HOME",
+        icon: "home",
         label: T.sectionHome || "Home",
         items: [
           { id: "my-work", icon: "home", label: T.today || "Today" },
@@ -2003,6 +1979,7 @@ export default function EmployeeDashboard() {
       },
       {
         key: "WORK_ACTIVITY",
+        icon: "activity",
         label: T.sectionWorkActivity || "Work & Activity",
         items: [
           {
@@ -2023,6 +2000,7 @@ export default function EmployeeDashboard() {
       },
       {
         key: "TIME_ATTENDANCE",
+        icon: "clock",
         label: T.sectionTimeAttendance || "Time & Attendance",
         items: [
           ...(appSettings.perm_emp_see_timesheet
@@ -2038,6 +2016,7 @@ export default function EmployeeDashboard() {
       },
       {
         key: "TIME_OFF",
+        icon: "leaf",
         label: T.sectionTimeOff || "Time Off",
         items: [
           {
@@ -2054,6 +2033,7 @@ export default function EmployeeDashboard() {
       },
       {
         key: "PAY",
+        icon: "dollar",
         label: T.sectionPay || "Pay",
         items: [
           {
@@ -2082,6 +2062,7 @@ export default function EmployeeDashboard() {
       },
       {
         key: "INSIGHTS",
+        icon: "insights",
         label: T.sectionInsights || "Insights",
         items: [
           {
@@ -2093,6 +2074,7 @@ export default function EmployeeDashboard() {
       },
       {
         key: "MY_DATA",
+        icon: "database",
         label: T.sectionMyData || "My Data",
         items: [
           {
@@ -2132,6 +2114,7 @@ export default function EmployeeDashboard() {
       },
       {
         key: "ACCOUNT",
+        icon: "user",
         label: T.sectionAccount || "Account",
         items: [
           { id: "profile", icon: "user", label: T.profile || "Profile" },
@@ -2154,6 +2137,19 @@ export default function EmployeeDashboard() {
       SECTIONS.flatMap((s) =>
         s.items.flatMap((it) => (it.group ? [it, ...it.children] : [it])),
       ),
+    [SECTIONS],
+  );
+
+  const shellSections = useMemo(
+    () =>
+      SECTIONS.map(({ key, label, icon, items }) => ({
+        key,
+        label,
+        icon,
+        items: items
+          .flatMap((it) => (it.group ? it.children : [it]))
+          .map((it) => ({ ...it, k: it.id })),
+      })).filter((sec) => sec.items.length),
     [SECTIONS],
   );
 
@@ -2353,8 +2349,6 @@ export default function EmployeeDashboard() {
         @keyframes fadeIn{from{opacity:0}to{opacity:1}}
         @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
         @keyframes spin{to{transform:rotate(360deg)}}
-        .nav-item{transition:all 0.15s ease}
-        .nav-item[data-active="false"]:hover{background:${C.brandAccentBg} !important; color:${C.brandAccent} !important}
         /* Green hover system — matches the AdminSidebar accent so every
            interactive surface in the employee dashboard reads as part of the
            same family as the admin shell. */
@@ -2364,82 +2358,6 @@ export default function EmployeeDashboard() {
         .card-hover:hover{box-shadow:0 6px 18px ${C.brandAccent}1F;transform:translateY(-1px)}
         button:active{opacity:0.9;transform:scale(0.98)}
 
-        /* ── Employee Sidebar — interactive hover system, mirrors AdminSidebar
-              so the two surfaces feel like one product:
-              - Green-tinted background + text + icon on hover
-              - 2px slide-right + icon rotate / scale on hover
-              - Diagonal sheen swipe across the button
-              - Soft pulsing glow ring on the active item
-              - Click ripple at the cursor (handled by spawnRipple JS) */
-        @keyframes tveSheen {
-          0%   { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
-          40%  { opacity: 1; }
-          100% { transform: translateX(220%)  skewX(-18deg); opacity: 0; }
-        }
-        @keyframes tveGlow {
-          0%,100% { box-shadow: inset 3px 0 0 ${C.brand}, 0 0 0 rgba(42,157,111,0); }
-          50%     { box-shadow: inset 3px 0 0 ${C.brand}, 0 0 14px rgba(42,157,111,.28); }
-        }
-
-        .tve-nav { isolation: isolate; transition: background .18s ease, color .18s ease, transform .18s cubic-bezier(.34,1.56,.64,1); }
-        .tve-nav::before {
-          content: ""; position: absolute; inset: 0;
-          background: linear-gradient(120deg, transparent 0%, rgba(42,157,111,.22) 50%, transparent 100%);
-          transform: translateX(-120%) skewX(-18deg);
-          pointer-events: none; opacity: 0; z-index: 0;
-        }
-        .tve-nav:hover::before { animation: tveSheen .65s ease forwards; }
-        .tve-nav > * { position: relative; z-index: 1; }
-
-        .tve-nav[data-active="false"]:hover {
-          background: ${C.brandAccentBg} !important;
-          color: ${C.brandAccent} !important;
-          transform: translateX(2px);
-        }
-        .tve-nav[data-active="false"]:hover svg { stroke: ${C.brandAccent} !important; }
-        .tve-nav[data-active="false"]:hover .tve-nav-ic {
-          background: ${isDark ? "rgba(95,204,147,.16)" : "rgba(42,157,111,.14)"} !important;
-        }
-        .tve-nav[data-active="false"]:hover .tve-nav-dot {
-          background: ${C.brandAccent} !important;
-          transform: scale(1.4);
-        }
-        .tve-nav[data-active="true"]:hover { transform: translateX(2px); }
-        .tve-nav:active { transform: translateX(2px) scale(.985); }
-        .tve-nav:hover .tve-nav-ic { transform: rotate(-6deg) scale(1.12); }
-        .tve-nav[data-active="true"] { animation: tveGlow 2.6s ease-in-out infinite; }
-        .tve-nav[data-active="true"] .tve-nav-ic { transform: scale(1.08); }
-
-        .tve-nav-ic { transition: color .18s ease, background .18s ease, transform .25s cubic-bezier(.34,1.56,.64,1); }
-        .tve-nav svg { transition: stroke .18s ease, transform .25s ease; }
-
-        /* Sub-items inherit the same green system, just lighter motion. */
-        .tve-nav-child { transition: background .18s ease, color .18s ease, transform .18s cubic-bezier(.34,1.56,.64,1); }
-        .tve-nav-child[data-active="false"]:hover {
-          background: ${C.brandAccentBg} !important;
-          color: ${C.brandAccent} !important;
-          transform: translateX(3px);
-        }
-        .tve-nav-child[data-active="false"]:hover svg { stroke: ${C.brandAccent} !important; }
-        .tve-nav-child[data-active="false"]:hover .tve-nav-dot {
-          background: ${C.brandAccent} !important;
-          transform: scale(1.4);
-        }
-        .tve-nav-child[data-active="true"]:hover { transform: translateX(3px); }
-
-        /* Smooth grid-row collapse for sidebar groups (My Pay) */
-        .tve-collapse { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .22s ease; }
-        .tve-collapse[data-open="true"] { grid-template-rows: 1fr; }
-        .tve-collapse > .tve-collapse-inner { overflow: hidden; min-height: 0; }
-
-        /* Click ripple — subtle */
-        @keyframes tveRipple { to { transform: scale(2.2); opacity: 0; } }
-        .tve-ripple {
-          position: absolute; border-radius: 50%;
-          background: rgba(42,157,111,.28); pointer-events: none;
-          width: 14px; height: 14px; transform: scale(0); opacity: 1;
-          animation: tveRipple .45s ease-out forwards; z-index: 0;
-        }
       `}</style>
 
       {/* Loading screen */}
@@ -2728,479 +2646,54 @@ export default function EmployeeDashboard() {
           }}
         >
           {/* ══ SIDEBAR ══ */}
-          <aside
-            style={{
-              width: 220,
-              flexShrink: 0,
-              background: C.surface,
-              borderRight: `1px solid ${C.border}`,
-              display: "flex",
-              flexDirection: "column",
-              height: "100vh",
-            }}
-          >
-            <div
-              style={{
-                padding: "18px 20px 14px",
-                borderBottom: `1px solid ${C.borderLight}`,
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: 4,
-              }}
-            >
-              <img
-                src={workspaceLogo || (isDark ? TemverisLogoWhite : TemverisLogo)}
-                alt="Workspace"
-                onClick={() => setTab("today")}
-                style={{
-                  width: "100%",
-                  maxWidth: 180,
-                  height: "auto",
-                  maxHeight: 28,
-                  objectFit: "contain",
-                  display: "block",
-                  cursor: "pointer",
-                }}
-              />
-            </div>
-
-            {/* Profile section */}
-            <div
-              style={{
-                padding: "16px 16px 12px",
-                borderBottom: `1px solid ${C.borderLight}`,
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <div
-                  style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 12,
-                    background: "linear-gradient(135deg,#4F46B8,#3B3494)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color: "#fff",
-                    fontWeight: 700,
-                    fontSize: 14,
-                    flexShrink: 0,
-                    boxShadow: "0 2px 8px rgba(79,70,184,0.25)",
-                  }}
-                >
-                  {init}
-                </div>
-                <div style={{ minWidth: 0, flex: 1 }}>
-                  <div
-                    style={{ display: "flex", alignItems: "center", gap: 6 }}
-                  >
-                    <p
-                      style={{
-                        fontSize: 13,
-                        fontWeight: 700,
-                        color: C.text,
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        whiteSpace: "nowrap",
-                      }}
-                    >
-                      {name}
-                    </p>
-                    {["admin", "hr"].includes(localStorage.getItem("role")) && (
-                      <span
-                        style={{
-                          fontSize: 8,
-                          fontWeight: 800,
-                          color: "#2A9D6F",
-                          background: "#EDE9FE",
-                          padding: "2px 6px",
-                          borderRadius: 4,
-                          textTransform: "uppercase",
-                          letterSpacing: "0.5px",
-                          flexShrink: 0,
-                        }}
-                      >
-                        {localStorage.getItem("role")}
-                      </span>
-                    )}
-                  </div>
-                  <p
-                    style={{
-                      fontSize: 10,
-                      color: C.textSub,
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    {email}
-                  </p>
-                </div>
-              </div>
-              <div
+          <ShellNav
+            testId="employee-sidebar"
+            sections={shellSections}
+            activeKey={tab}
+            onSelect={(item) => setTab(item.id)}
+            renderIcon={(n, sz, c) => <Ico n={n} s={sz} c={c} />}
+            logo={workspaceLogo || null}
+            title={name}
+            subtitle={email}
+            status={
+              <p
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  gap: 6,
-                  marginTop: 10,
-                  padding: "6px 10px",
-                  borderRadius: 6,
-                  background: onBreak
-                    ? isDark
-                      ? "rgba(251,191,36,0.1)"
-                      : "#FFFBEB"
-                    : clockedIn
-                      ? isDark
-                        ? "rgba(34,197,94,0.1)"
-                        : "#F0FDF4"
-                      : isDark
-                        ? "#1F2937"
-                        : "#F9FAFB",
+                  gap: 7,
+                  margin: "10px 0 0",
+                  fontSize: 12,
+                  fontWeight: 600,
+                  color: onBreak ? "#E2A33B" : clockedIn ? "#2A9D6F" : C.textLight,
                 }}
               >
-                <div
+                <span
                   style={{
-                    width: 7,
-                    height: 7,
+                    width: 8,
+                    height: 8,
                     borderRadius: "50%",
-                    background: onBreak
-                      ? "#F59E0B"
-                      : clockedIn
-                        ? "#22C55E"
-                        : "#D1D5DB",
+                    background: "currentColor",
                     animation: clockedIn ? "pulse 2s infinite" : "none",
                   }}
                 />
-                <span
-                  style={{
-                    fontSize: 11,
-                    fontWeight: 600,
-                    color: onBreak
-                      ? "#B45309"
-                      : clockedIn
-                        ? "#1F7A55"
-                        : C.textLight,
-                  }}
-                >
-                  {onBreak
-                    ? T.on_break || "On Break"
-                    : clockedIn
-                      ? T.working || "Working"
-                      : T.not_clocked_in || "Offline"}
-                </span>
-              </div>
-            </div>
-
-            <nav
-              style={{
-                flex: 1,
-                overflowY: "auto",
-                padding: "10px 12px",
-                display: "flex",
-                flexDirection: "column",
-              }}
-            >
-              {SECTIONS.map(({ key, label, items }) => {
-                if (!items.length) return null;
-                return (
-                  <div
-                    key={key}
-                    style={{
-                      marginBottom: 6,
-                      ...(key === "ACCOUNT"
-                        ? { marginTop: "auto", paddingTop: 8 }
-                        : {}),
-                    }}
-                  >
-                    <p
-                      style={{
-                        fontSize: 10,
-                        fontWeight: 700,
-                        color: C.textLight,
-                        padding: "10px 8px 5px",
-                        textTransform: "uppercase",
-                        letterSpacing: "0.8px",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 5,
-                      }}
-                    >
-                      {label}
-                    </p>
-                    {items.map((item) => {
-                      // Group with sub-items ──
-                      if (item.group) {
-                        const childActive = item.children?.some(
-                          (c) => c.id === tab,
-                        );
-                        const isOpen = openGroups[item.id] ?? childActive;
-                        return (
-                          <div key={item.id}>
-                            <button
-                              className="tve-nav nav-item"
-                              data-active={childActive ? "true" : "false"}
-                              onClick={(e) => {
-                                spawnRipple(e);
-                                setOpenGroups((p) => ({
-                                  ...p,
-                                  [item.id]: !(p[item.id] ?? childActive),
-                                }));
-                                // My Pay group defaults to Estimate tab.
-                                if (item.id === "my-pay") setTab("earnings");
-                              }}
-                              style={{
-                                position: "relative",
-                                overflow: "hidden",
-                                width: "100%",
-                                display: "flex",
-                                alignItems: "center",
-                                gap: 10,
-                                padding: "9px 10px",
-                                borderRadius: 8,
-                                border: "none",
-                                background: childActive
-                                  ? C.brandBg
-                                  : "transparent",
-                                color: childActive ? C.brand : C.textSub,
-                                fontWeight: childActive ? 600 : 400,
-                                fontSize: 13,
-                                cursor: "pointer",
-                                fontFamily: "inherit",
-                                textAlign: "left",
-                                marginBottom: 2,
-                                transition:
-                                  "background .18s, color .18s, transform .18s cubic-bezier(.34,1.56,.64,1)",
-                              }}
-                            >
-                              <div
-                                className="tve-nav-ic"
-                                style={{
-                                  width: 28,
-                                  height: 28,
-                                  borderRadius: 7,
-                                  background: childActive
-                                    ? `${C.brand}15`
-                                    : "transparent",
-                                  display: "flex",
-                                  alignItems: "center",
-                                  justifyContent: "center",
-                                  transition:
-                                    "transform .25s cubic-bezier(.34,1.56,.64,1)",
-                                }}
-                              >
-                                <Ico
-                                  n={item.icon}
-                                  s={15}
-                                  c={childActive ? C.brand : C.textSub}
-                                />
-                              </div>
-                              <span style={{ flex: 1 }}>{item.label}</span>
-                              {item.children?.length > 0 && (
-                                <span
-                                  style={{
-                                    display: "inline-flex",
-                                    transition: "transform .22s ease",
-                                    transform: isOpen
-                                      ? "rotate(90deg)"
-                                      : "rotate(0deg)",
-                                  }}
-                                >
-                                  <Ico
-                                    n="chevron_right2"
-                                    s={12}
-                                    c={childActive ? C.brand : C.textLight}
-                                  />
-                                </span>
-                              )}
-                            </button>
-                            <div
-                              className="tve-collapse"
-                              data-open={
-                                isOpen && item.children?.length > 0
-                                  ? "true"
-                                  : "false"
-                              }
-                              aria-hidden={!isOpen || !item.children?.length}
-                            >
-                              <div className="tve-collapse-inner">
-                                <div style={{ paddingLeft: 18 }}>
-                                  {item.children.map((c) => {
-                                    const ca = tab === c.id;
-                                    return (
-                                      <button
-                                        key={c.id}
-                                        className="tve-nav tve-nav-child nav-item"
-                                        data-active={ca ? "true" : "false"}
-                                        onClick={(e) => {
-                                          spawnRipple(e);
-                                          setTab(c.id);
-                                        }}
-                                        style={{
-                                          position: "relative",
-                                          overflow: "hidden",
-                                          width: "100%",
-                                          display: "flex",
-                                          alignItems: "center",
-                                          gap: 8,
-                                          padding: "7px 10px",
-                                          borderRadius: 8,
-                                          border: "none",
-                                          background: ca
-                                            ? C.brandBg
-                                            : "transparent",
-                                          color: ca ? C.brand : C.textSub,
-                                          fontWeight: ca ? 600 : 400,
-                                          fontSize: 12.5,
-                                          cursor: "pointer",
-                                          fontFamily: "inherit",
-                                          marginBottom: 1,
-                                          textAlign: "left",
-                                          transition:
-                                            "background .18s, color .18s, transform .18s cubic-bezier(.34,1.56,.64,1)",
-                                        }}
-                                      >
-                                        <span
-                                          className="tve-nav-dot"
-                                          style={{
-                                            width: 4,
-                                            height: 4,
-                                            borderRadius: "50%",
-                                            background: ca
-                                              ? C.brand
-                                              : C.textLight,
-                                            flexShrink: 0,
-                                            transition:
-                                              "transform .2s, background .15s ease",
-                                            transform: ca
-                                              ? "scale(1.6)"
-                                              : "scale(1)",
-                                          }}
-                                        />
-                                        <span
-                                          className="tve-nav-ic"
-                                          style={{
-                                            display: "inline-flex",
-                                            transition:
-                                              "transform .25s cubic-bezier(.34,1.56,.64,1)",
-                                          }}
-                                        >
-                                          <Ico
-                                            n={c.icon}
-                                            s={13}
-                                            c={ca ? C.brand : C.textSub}
-                                          />
-                                        </span>
-                                        <span style={{ flex: 1 }}>
-                                          {c.label}
-                                        </span>
-                                      </button>
-                                    );
-                                  })}
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      }
-                      // Leaf item ──
-                      const active = tab === item.id;
-                      return (
-                        <button
-                          key={item.id}
-                          onClick={(e) => {
-                            spawnRipple(e);
-                            setTab(item.id);
-                          }}
-                          className="tve-nav nav-item"
-                          data-active={active ? "true" : "false"}
-                          style={{
-                            position: "relative",
-                            overflow: "hidden",
-                            width: "100%",
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 10,
-                            padding: "9px 10px",
-                            borderRadius: 8,
-                            border: "none",
-                            background: active ? C.brandBg : "transparent",
-                            color: active ? C.brand : C.textSub,
-                            fontWeight: active ? 600 : 400,
-                            fontSize: 13,
-                            cursor: "pointer",
-                            fontFamily: "inherit",
-                            textAlign: "left",
-                            marginBottom: 2,
-                            transition:
-                              "background .18s, color .18s, transform .18s cubic-bezier(.34,1.56,.64,1)",
-                          }}
-                        >
-                          <div
-                            className="tve-nav-ic"
-                            style={{
-                              width: 28,
-                              height: 28,
-                              borderRadius: 7,
-                              background: active
-                                ? `${C.brand}15`
-                                : "transparent",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              transition:
-                                "transform .25s cubic-bezier(.34,1.56,.64,1)",
-                            }}
-                          >
-                            <Ico
-                              n={item.icon}
-                              s={15}
-                              c={active ? C.brand : C.textSub}
-                            />
-                          </div>
-                          <span style={{ flex: 1 }}>{item.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                );
-              })}
-            </nav>
-
-            <div
-              style={{
-                padding: "12px 14px",
-                borderTop: `1px solid ${C.borderLight}`,
-              }}
-            >
-              <button
-                onClick={() => {
-                  logout({ redirect: false });
-                  navigate("/", { replace: true });
-                }}
-                style={{
-                  width: "100%",
-                  padding: "9px 12px",
-                  borderRadius: 8,
-                  border: `1px solid ${isDark ? "#7F1D1D" : "#FEE2E2"}`,
-                  background: isDark ? "rgba(239,68,68,0.08)" : "#FEF2F2",
-                  color: "#DC2626",
-                  fontWeight: 600,
-                  fontSize: 12,
-                  cursor: "pointer",
-                  fontFamily: "inherit",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 6,
-                  transition: "all .15s",
-                }}
-              >
-                <Ico n="logout" s={14} c="#DC2626" />
-                {T.sign_out || "Sign Out"}
-              </button>
-            </div>
-          </aside>
+                {onBreak
+                  ? T.on_break || "On Break"
+                  : clockedIn
+                    ? T.working || "Working"
+                    : T.not_clocked_in || "Offline"}
+              </p>
+            }
+            user={{ name, email }}
+            accountLabel={T.accountMenu || "Account menu"}
+            menuItems={[
+              { k: "profile", label: T.profile || "Profile", icon: "user", onClick: () => setTab("profile") },
+              { k: "settings", label: T.settings || "Settings", icon: "settings", onClick: () => setTab("settings") },
+              { k: "signout", label: T.sign_out || "Sign Out", icon: "logout", danger: true,
+                onClick: () => { logout({ redirect: false }); navigate("/", { replace: true }); } },
+            ]}
+            onHome={() => setTab("my-work")}
+            isDark={isDark}
+          />
 
           {/* ══ MAIN ══ */}
           <div
