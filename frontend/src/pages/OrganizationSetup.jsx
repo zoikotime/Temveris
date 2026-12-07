@@ -194,7 +194,7 @@ function Shell({ children }) {
             <img
               src={logo}
               alt={`${BRAND.name}`}
-              className="logo-glow h-7 w-auto select-none sm:h-8"
+              className="logo-glow h-10 w-auto select-none sm:h-11"
               draggable={false}
             />
           </a>

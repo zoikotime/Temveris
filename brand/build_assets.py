@@ -1,16 +1,19 @@
 """Derive every logo/icon file in the repo from the masters in ./brand/.
 
-Masters (each optional; a missing one falls back to a single-colour
-"Temveris" text placeholder):
+Masters (a missing PNG falls back to a single-colour "Temveris" text
+placeholder; a missing SVG is built from its PNG):
   brand/icon.png        square app icon, >= 1024 px, transparent background
-  brand/logo.png        horizontal wordmark, >= 1600 px wide, transparent
-  brand/icon.svg        copied to frontend/public/favicon.svg
-  brand/logo.svg        copied to frontend/src/assets/Temveris_Logo.svg
-  brand/logo-white.svg  copied to frontend/src/assets/Temveris_Logo_White.svg
+  brand/logo.png        horizontal logo for light backgrounds, transparent
+  brand/logo-white.png  the same logo for dark backgrounds, transparent
+  brand/icon.svg        optional vector, copied to frontend/public/favicon.svg
+  brand/logo.svg        optional vector, copied to frontend/src/assets/Temveris_Logo.svg
+  brand/logo-white.svg  optional vector, copied to frontend/src/assets/Temveris_Logo_White.svg
 
 Run from the repo root:  backend/venv/Scripts/python brand/build_assets.py
 (Pillow is the only dependency; it is already in backend/requirements.txt.)
 """
+import base64
+import io
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -71,6 +74,16 @@ def fit(im, w, h):
     return canvas
 
 
+def png_svg(im):
+    """An SVG that shows a raster master, for places that load an .svg file
+    until vector artwork is supplied."""
+    buf = io.BytesIO()
+    im.save(buf, "PNG", optimize=True)
+    data = base64.b64encode(buf.getvalue()).decode()
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {im.width} {im.height}">'
+            f'<image width="{im.width}" height="{im.height}" href="data:image/png;base64,{data}"/></svg>\n')
+
+
 def master(name, fallback):
     p = BRAND / name
     return Image.open(p).convert("RGBA") if p.exists() else fallback()
@@ -82,31 +95,41 @@ def text(name, fallback):
 
 
 def main():
-    # Raster and vector masters come in groups: one real file next to a generated
-    # placeholder twin would ship two different logos (e.g. real PNG icons, but
-    # the placeholder SVG favicon that browsers prefer).
-    for group in (("icon.png", "icon.svg"), ("logo.png", "logo.svg", "logo-white.svg")):
-        have = [n for n in group if (BRAND / n).exists()]
-        if have and len(have) != len(group):
-            raise SystemExit(f"brand/: supply {', '.join(group)} together (found only {', '.join(have)})")
+    # A real file next to a placeholder twin would ship two different logos
+    # (e.g. real PNG icons but the placeholder favicon browsers prefer), so the
+    # PNGs come together and a vector needs its PNG. A missing vector is built
+    # from its PNG instead.
+    pairs = (("icon.svg", "icon.png"), ("logo.svg", "logo.png"), ("logo-white.svg", "logo-white.png"))
+    for svg, png in pairs:
+        if (BRAND / svg).exists() and not (BRAND / png).exists():
+            raise SystemExit(f"brand/: {svg} needs {png} next to it")
+    if (BRAND / "logo.png").exists() != (BRAND / "logo-white.png").exists():
+        raise SystemExit("brand/: supply logo.png and logo-white.png together")
 
     icon = master("icon.png", placeholder_icon)
     logo = master("logo.png", lambda: placeholder_wordmark(COLOR))
+    logo_white = master("logo-white.png", lambda: placeholder_wordmark("#FFFFFF"))
+    vector = lambda name, im, fallback: text(name, png_svg(im) if (BRAND / name.replace(".svg", ".png")).exists() else fallback)  # noqa: E731
     out = lambda rel: ROOT / rel  # noqa: E731
 
     # Web app
     logo.save(out("frontend/src/assets/Temveris_Logo_PNG.png"))
     fit(icon, 512, 512).save(out("frontend/src/assets/Temveris_Icon_PNG.png"))
-    out("frontend/src/assets/Temveris_Logo.svg").write_text(text("logo.svg", wordmark_svg(COLOR)), encoding="utf-8")
+    out("frontend/src/assets/Temveris_Logo.svg").write_text(
+        vector("logo.svg", logo, wordmark_svg(COLOR)), encoding="utf-8")
     out("frontend/src/assets/Temveris_Logo_White.svg").write_text(
-        text("logo-white.svg", wordmark_svg("#FFFFFF")), encoding="utf-8")
-    out("frontend/public/favicon.svg").write_text(text("icon.svg", ICON_SVG), encoding="utf-8")
+        vector("logo-white.svg", logo_white, wordmark_svg("#FFFFFF")), encoding="utf-8")
+    # The favicon shows at 16-32 px; a 128 px raster keeps the file small.
+    out("frontend/public/favicon.svg").write_text(
+        vector("icon.svg", fit(icon, 128, 128), ICON_SVG), encoding="utf-8")
     og = Image.new("RGB", (1000, 1000), "white")  # favicon.jpg doubles as og:image
     og.paste(fit(icon, 1000, 1000), (0, 0), fit(icon, 1000, 1000))
     og.save(out("frontend/public/favicon.jpg"), quality=92)
 
-    # Email header (rendered at 180x28, so 2x)
-    fit(logo, 360, 56).save(out("backend/app/email_assets/temveris_logo.png"))
+    # Email header: shown 180 px wide, so 2x. Its height follows the logo's
+    # proportions; keep width/height on the <img> in app/email_service.py equal
+    # to half of this file's size.
+    fit(logo, 360, round(360 * logo.height / logo.width)).save(out("backend/app/email_assets/temveris_logo.png"))
 
     # Desktop app
     square = fit(icon, 1024, 1024)
@@ -121,7 +144,8 @@ def main():
     for n in (16, 48, 128):
         fit(icon, n, n).save(out(f"browser-extension/icons/icon{n}.png"))
 
-    used = [n for n in ("icon.png", "logo.png", "icon.svg", "logo.svg", "logo-white.svg") if (BRAND / n).exists()]
+    used = [n for n in ("icon.png", "logo.png", "logo-white.png", "icon.svg", "logo.svg", "logo-white.svg")
+            if (BRAND / n).exists()]
     print("masters used:", used or "none (placeholder)")
 
 

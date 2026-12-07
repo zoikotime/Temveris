@@ -1117,7 +1117,7 @@ export default function SuperAdmin() {
         position: "sticky", top: 0, zIndex: 40,
       }}>
         {/* Brand */}
-        <img src={isDark ? TemverisLogoWhite : TemverisLogo} alt={`${BRAND.name}`} style={{ height: 32, width: "auto" }} />
+        <img src={isDark ? TemverisLogoWhite : TemverisLogo} alt={`${BRAND.name}`} style={{ height: 44, width: "auto" }} />
 
         {/* Page title */}
         <div style={{ display: "flex", flexDirection: "column", lineHeight: 1.2, marginLeft: 4 }}>

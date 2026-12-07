@@ -132,7 +132,7 @@ export function GuideShell({ logo, icon, iconBg = "bg-slate-900", title, subtitl
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-4">
           <a href="/" aria-label={`${BRAND.name} home`}>
-            <img src={logo} alt={`${BRAND.name}`} className="h-7 w-auto" />
+            <img src={logo} alt={`${BRAND.name}`} className="h-10 w-auto" />
           </a>
           <a href="/" className="text-sm font-semibold text-brand-blue hover:underline">
             Sign in

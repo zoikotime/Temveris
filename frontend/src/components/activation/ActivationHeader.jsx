@@ -50,7 +50,7 @@ export default function ActivationHeader({ current = 1, steps = true, className 
         src={logo}
         alt={`${BRAND.name}`}
         draggable={false}
-        className="h-7 w-auto select-none sm:absolute sm:left-0 sm:top-0.5 sm:h-8"
+        className="h-10 w-auto select-none sm:absolute sm:left-0 sm:top-0 sm:h-11"
       />
       {/* `steps={false}` for surfaces that wear the same chrome but are not
           part of the four-step flow — the post-payment confirmation, which

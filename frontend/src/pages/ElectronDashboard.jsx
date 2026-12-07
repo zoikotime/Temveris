@@ -3008,7 +3008,7 @@ export default function ElectronDashboard() {
           src={workspaceLogo || (isDark ? logoWhite : logo)}
           alt="Workspace"
           className="tve-logo"
-          style={{ height: 26 }}
+          style={{ height: workspaceLogo ? 26 : 40 }}
         />
         <div className="tve-top-actions">
           <button

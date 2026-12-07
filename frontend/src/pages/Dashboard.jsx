@@ -2377,7 +2377,7 @@ export default function EmployeeDashboard() {
           <img
             src={activeLogo}
             alt="Workspace"
-            style={{ height: 40, width: "auto", objectFit: "contain" }}
+            style={{ height: workspaceLogo ? 40 : 56, width: "auto", objectFit: "contain" }}
           />
           <div
             style={{

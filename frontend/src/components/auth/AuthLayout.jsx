@@ -35,7 +35,7 @@ export default function AuthLayout({
                 <img
                   src={logo}
                   alt={BRAND.name}
-                  className="h-8 sm:h-9 w-auto select-none"
+                  className="h-12 sm:h-14 w-auto select-none"
                   draggable={false}
                 />
               </div>

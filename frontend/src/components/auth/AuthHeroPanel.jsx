@@ -30,7 +30,7 @@ export default function AuthHeroPanel() {
         src={BRAND.wordmarkWhite}
         alt=""
         aria-hidden="true"
-        className="h-8 w-auto self-start select-none"
+        className="h-14 w-auto self-start select-none"
         draggable={false}
       />
 

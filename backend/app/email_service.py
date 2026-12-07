@@ -242,7 +242,7 @@ def _base_layout(content_html: str, preheader: str = "") -> str:
     if EMAIL_LOGO_URL:
         logo_html = (
             f'<img src="{EMAIL_LOGO_URL}" alt="{BRAND_NAME}" '
-            f'width="180" height="28" '
+            f'width="180" height="51" '
             f'style="display:block;border:0;outline:none;text-decoration:none;'
             f'max-width:100%;height:auto;margin:0 auto;" />'
         )
