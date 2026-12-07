@@ -19,6 +19,8 @@ sys.path.insert(0, str(BACKEND_ROOT))
 
 # Override DATABASE_URL *before* importing anything that calls load_dotenv.
 os.environ["DATABASE_URL"] = "sqlite:///:memory:"
+# Tests never send real mail, whatever the developer's .env says.
+os.environ["DISABLE_EMAILS"] = "1"
 
 import pytest                                # noqa: E402
 from sqlalchemy import create_engine         # noqa: E402

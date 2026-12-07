@@ -49,7 +49,7 @@ FROM_EMAIL   = os.getenv("FROM_EMAIL",   f"{BRAND_SUPPORT_EMAIL}")
 # app/notifications/recipients.py.
 # PLATFORM address only: the Reply-To on platform mail (support form, billing).
 # Never a fallback recipient for tenant workforce alerts.
-ADMIN_EMAIL  = os.getenv("ADMIN_EMAIL",  "info@temveris.example")
+ADMIN_EMAIL  = os.getenv("ADMIN_EMAIL",  BRAND_SUPPORT_EMAIL)  # one mailbox for now
 # HR_EMAIL was removed. It was Temveris's own HR inbox used as the fallback
 # recipient for EVERY tenant's attendance and risk alerts.
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
@@ -165,6 +165,9 @@ _log_config_status()
 # ──────────────────────────────────────────────
 # UTILS
 # ──────────────────────────────────────────────
+_UNDELIVERABLE_TLDS = (".example", ".test", ".invalid", ".localhost")
+
+
 def _is_valid_email(email: str) -> bool:
     return bool(re.match(r"^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$", email))
 
@@ -728,6 +731,13 @@ def _send(to: str, subject: str, html: str, retry: int = 3, reply_to: Optional[s
             f"{'='*64}\n",
             flush=True,
         )
+        return True
+
+    # ponytail: RFC 2606/6761 reserved TLDs can never receive mail. Skip them so
+    # demo/test accounts (@temveris.example) don't hard-bounce on the real
+    # sending domain and hurt its reputation. True, like DISABLE_EMAILS above.
+    if (to or "").strip().lower().endswith(_UNDELIVERABLE_TLDS):
+        logger.info(f"[EMAIL NOT SENT] reserved test domain, cannot receive mail: {to}")
         return True
 
     print(f"📧 EMAIL → {to} | subject: {subject[:60]}")
@@ -2070,7 +2080,7 @@ def send_support_ticket_email(
     source: str = "desktop-tracker",
 ) -> bool:
     """
-    Forwards a help-form submission to support@temveris.example.
+    Forwards a help-form submission to BRAND_SUPPORT_EMAIL.
 
     `reply_to` is set to the user's work_email so a single Reply from the
     support inbox lands directly in their mailbox — no copy-paste, no

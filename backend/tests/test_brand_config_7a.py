@@ -11,7 +11,7 @@ import ast
 import pathlib
 
 BACKEND = pathlib.Path(__file__).resolve().parents[1]
-WORDS = ("Temveris", "support@temveris.example")
+WORDS = ("Temveris", "support@temveris.com")
 #: Copy pinned by golden/owner-ruled tests, routed through the brand in a later,
 #: reviewed change (listed in docs/LOCAL_WALKTHROUGH.md).
 ALLOWED = {
@@ -49,7 +49,7 @@ def test_defaults_are_temveris():
     from app import brand
     assert brand.BRAND_NAME == "Temveris"
     assert brand.BRAND_TAGLINE == "The Trusted Record of Work"
-    assert brand.BRAND_SUPPORT_EMAIL == "support@temveris.example"
+    assert brand.BRAND_SUPPORT_EMAIL == "support@temveris.com"
 
 
 def test_email_service_reads_the_brand_module():

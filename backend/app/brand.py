@@ -8,7 +8,7 @@ import os
 
 BRAND_NAME = os.getenv("BRAND_NAME", "Temveris")
 BRAND_TAGLINE = os.getenv("BRAND_TAGLINE", "The Trusted Record of Work")
-BRAND_SUPPORT_EMAIL = os.getenv("BRAND_SUPPORT_EMAIL", "support@temveris.example")
+BRAND_SUPPORT_EMAIL = os.getenv("BRAND_SUPPORT_EMAIL", "support@temveris.com")
 #: Accent colour of the HTML emails.
 BRAND_COLOR = os.getenv("BRAND_COLOR", "#4F46B8")
 #: Absolute URL of the email header logo. "" falls back to the text wordmark

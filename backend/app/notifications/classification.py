@@ -169,7 +169,7 @@ def is_suppressible(classification: Optional[str]) -> bool:
 #
 #   * Until ``ENABLE_SENDER_IDENTITIES`` is truthy, ``sender_for()`` returns
 #     None and every email keeps using the existing global FROM_EMAIL
-#     (support@temveris.example). Delivery is unchanged.
+#     (support@temveris.com). Delivery is unchanged.
 #   * When enabled, each family sends from its canonical address on the verified
 #     sending domain (default temveris.example). Enable ONLY after the domain's
 #     SPF/DKIM/DMARC are verified in the ESP, or new addresses will bounce.

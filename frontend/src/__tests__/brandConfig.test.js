@@ -12,7 +12,7 @@ import { parse } from "@babel/parser";
 import { BRAND } from "../brand";
 
 const SRC = path.resolve(__dirname, "..");
-const WORDS = ["Temveris", "support@temveris.example"];
+const WORDS = ["Temveris", "support@temveris.com"];
 const ALLOWED = new Set(["brand.js", "config.js"]);
 const INSTALLER = /\.(app|dmg|exe|deb)\b/;
 

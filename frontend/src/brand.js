@@ -11,7 +11,7 @@ export const BRAND = Object.freeze({
   name: "Temveris",
   shortName: "Temveris",
   tagline: "The Trusted Record of Work",
-  supportEmail: "support@temveris.example",
+  supportEmail: "support@temveris.com",
   publicOrigin: (import.meta.env.VITE_PUBLIC_ORIGIN || "https://app.temveris.example").replace(/\/+$/, ""),
   copyrightHolder: "Temveris",
   primaryColor: "#4F46B8",

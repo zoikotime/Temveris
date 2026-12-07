@@ -4,7 +4,7 @@
  * Flow:
  *   1. User enters their work email here → POST /auth/forgot-password
  *   2. Backend checks the account exists, then emails a 4-digit OTP from
- *      support@temveris.example (stored only as a hash) and returns
+ *      support@temveris.com (stored only as a hash) and returns
  *      { account_exists, email_sent, message }.
  *   3. On success we navigate to /verify-otp, carrying the email in router
  *      state (never the URL) so it can't leak via referrer or history.

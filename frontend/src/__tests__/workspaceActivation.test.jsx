@@ -255,7 +255,7 @@ describe("Step 3 — preparing", () => {
     expect(screen.getByText("TV-7F9A-3B2C")).toBeInTheDocument();
     expect(screen.getByText(/need help\?/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /contact support/i }))
-      .toHaveAttribute("href", "mailto:support@temveris.example");
+      .toHaveAttribute("href", "mailto:support@temveris.com");
   });
 
   it("polls the session-scoped endpoint when no identifier is in the URL", async () => {

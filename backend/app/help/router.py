@@ -594,7 +594,7 @@ def diagnostic_consent(
 # ─────────────────────────────────────────────────────────────────────────────
 # 8b. POST /worker/help/contact-support
 #     Lightweight "Need Help?" form from the Electron tracker. Forwards a
-#     name / work_email / issue to support@temveris.example via the email
+#     name / work_email / issue to BRAND_SUPPORT_EMAIL via the email
 #     service. Also writes an AuditLog row so we have a record on the
 #     server even if the email transport blips.
 # ─────────────────────────────────────────────────────────────────────────────

@@ -27,7 +27,7 @@ from app.notifications.recipients import (
 
 _org_seq = itertools.count(9100)
 
-PLATFORM_SUPPORT = "support@temveris.example"
+PLATFORM_SUPPORT = "support@temveris.com"
 
 # Purposes exactly as the live callers pass them.
 LEAVE_PURPOSES = ["leave.request"]
