@@ -18,7 +18,7 @@ which website each employee is working on — not just "Chrome".
 
 ## What it sends
 
-- **Heartbeat** (every 15s while a tab is active): `POST /browser/heartbeat`
+- **Heartbeat** (every 30s while a tab is active): `POST /browser/heartbeat`
 - **Tab session** (on tab switch, close, or browser blur): `POST /browser/event`
 
 Interaction counters (clicks, keys, scrolls) are collected **as counts only** —

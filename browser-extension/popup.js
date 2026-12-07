@@ -43,10 +43,14 @@ async function refreshLive() {
   const el = $("live");
   if (!current) { el.style.display = "none"; return; }
   el.style.display = "block";
-  el.innerHTML =
-    `<strong>${current.domain || "—"}</strong><br>` +
-    `<span>${(current.tabTitle || "").slice(0, 80)}</span><br>` +
-    `<small>started ${new Date(current.startedAt).toLocaleTimeString()}</small>`;
+  // Domain and title come from the page, so they are set as text, never HTML.
+  const strong = document.createElement("strong");
+  strong.textContent = current.domain || "—";
+  const title = document.createElement("span");
+  title.textContent = (current.tabTitle || "").slice(0, 80);
+  const started = document.createElement("small");
+  started.textContent = `started ${new Date(current.startedAt).toLocaleTimeString()}`;
+  el.replaceChildren(strong, document.createElement("br"), title, document.createElement("br"), started);
 }
 
 $("save").addEventListener("click", save);

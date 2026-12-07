@@ -68,7 +68,8 @@ if (!fs.existsSync(DIST_DIR)) {
   fail(`dist/ directory not found at ${DIST_DIR} — run electron-builder first.`);
 }
 
-const MANIFEST_NAME = "latest.yml";   // same name for all platforms
+// electron-builder names the update manifest per platform.
+const MANIFEST_NAME = { win: "latest.yml", mac: "latest-mac.yml", linux: "latest-linux.yml" }[PLATFORM];
 const manifestPath  = path.join(DIST_DIR, MANIFEST_NAME);
 if (!fs.existsSync(manifestPath)) {
   fail(`${MANIFEST_NAME} not found in dist/ — did electron-builder finish?`);

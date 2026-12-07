@@ -14,7 +14,8 @@
  * Authorization: Bearer {token} — both configured from the popup.
  */
 
-const HEARTBEAT_SEC = 15;
+// Chrome runs alarms at most every 30 s, so a shorter period is raised anyway.
+const HEARTBEAT_SEC = 30;
 const IDLE_THRESHOLD = 60; // seconds before the OS reports "idle"
 const STORAGE_KEYS = { apiBase: "apiBase", token: "token" };
 
@@ -83,7 +84,7 @@ async function post(path, body) {
 }
 
 async function openSession(tab) {
-  if (!isTrackable(tab.url)) { current = null; return; }
+  if (!isTrackable(tab.url) || tab.incognito) { current = null; return; }
   const now = new Date().toISOString();
   current = {
     tabId:       tab.id,

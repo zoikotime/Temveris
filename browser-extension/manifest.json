@@ -3,7 +3,8 @@
   "name": "Temveris Activity Tracker",
   "version": "1.0.0",
   "description": "Reports the active browser tab (URL, title, favicon, interactions) to the Temveris dashboard in real time.",
-  "permissions": ["tabs", "storage", "idle", "alarms", "activeTab"],
+  "permissions": ["tabs", "storage", "idle", "alarms"],
+  "incognito": "not_allowed",
   "host_permissions": ["<all_urls>"],
   "background": {
     "service_worker": "background.js",

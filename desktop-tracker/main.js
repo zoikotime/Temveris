@@ -107,6 +107,12 @@ if (process.platform === "win32") {
 // Placeholder default until the real domain exists (see TEMVERIS_TODO.md).
 const WEBSITE_URL = process.env.TEMVERIS_URL || "https://app.temveris.example";
 const API_BASE = WEBSITE_URL;
+const APP_ORIGIN = new URL(WEBSITE_URL).origin;
+// Only web links leave the app. file:, smb: and custom protocol handlers are a
+// known Electron code-execution route.
+const openExternalSafe = (url) => {
+  try { if (/^https?:$/.test(new URL(url).protocol)) shell.openExternal(url); } catch {}
+};
 // Fallbacks used only until GET /settings answers (and if it never does).
 // They MUST equal the backend system defaults in app/settings/router.py —
 // they were 30s / 3min, so a workspace whose settings fetch failed screenshotted
@@ -974,14 +980,30 @@ function performQuitAndInstall() {
 
 // ─── IPC HANDLERS (registered BEFORE app.whenReady) ──────────────────────────
 
+// Every IPC message must come from the app's own pages. A foreign page that
+// got into the window could otherwise read the session or the saved password.
+const fromApp = (event) => {
+  try { return new URL(event.senderFrame.url).origin === APP_ORIGIN; } catch { return false; }
+};
+function onIpc(channel, fn) {
+  ipcMain.on(channel, (event, ...args) => {
+    if (fromApp(event)) return fn(event, ...args);
+    console.warn(`[ipc] refused ${channel} from another origin`);
+    event.returnValue = null;
+  });
+}
+function handleIpc(channel, fn) {
+  ipcMain.handle(channel, (event, ...args) => (fromApp(event) ? fn(event, ...args) : null));
+}
+
 // Preload reads session synchronously — must be registered early
-ipcMain.on("preload:get-session", (event) => {
+onIpc("preload:get-session", (event) => {
   // savedSession is already populated by loadSavedSession() before loadURL()
   event.returnValue = savedSession || null;
 });
 
 // React pushes session after login — fastest possible path (no polling delay)
-ipcMain.on("auth:save-session", (_event, sessionData) => {
+onIpc("auth:save-session", (_event, sessionData) => {
   if (!sessionData || !sessionData.token) return;
   console.log(
     "[ipc] auth:save-session →",
@@ -1005,39 +1027,39 @@ ipcMain.on("auth:save-session", (_event, sessionData) => {
 //     session + tracking.
 //   • omitted/false — the renderer can't navigate itself (e.g. the 401
 //     interceptor via redirectToLogin). Main drives the window to /login.
-ipcMain.on("auth:logout", (_event, opts) => {
+onIpc("auth:logout", (_event, opts) => {
   const rendererNavigates = !!(opts && opts.rendererNavigates);
   console.log("[ipc] auth:logout (rendererNavigates=%s)", rendererNavigates);
   performLogout({ navigate: !rendererNavigates });
 });
 
 // Save email+password after a successful login when "Remember" is checked.
-ipcMain.on("auth:save-credentials", (_event, creds) => {
+onIpc("auth:save-credentials", (_event, creds) => {
   saveCredentials(creds);
 });
 
 // Synchronous read used by the renderer to prefill the login form on mount.
 // sendSync is acceptable here because the JSON file is tiny and decrypt is
 // near-instant — the renderer is blocked for well under a frame.
-ipcMain.on("auth:get-credentials", (event) => {
+onIpc("auth:get-credentials", (event) => {
   event.returnValue = loadSavedCredentials();
 });
 
 // Renderer calls this when the user submits the login form with "Remember"
 // unchecked, so a previously-saved password is forgotten.
-ipcMain.on("auth:clear-credentials", () => {
+onIpc("auth:clear-credentials", () => {
   clearCredentials();
 });
 
 // Silent token refresh — invoked by the renderer's axios 401 interceptor.
 // Returns { access_token } on success or null when the session is over. The
 // refresh token never leaves the main process.
-ipcMain.handle("auth:refresh", async () => {
+handleIpc("auth:refresh", async () => {
   return await refreshAccessToken();
 });
 
 // React pushes clock-in/out status immediately (no 60s poll lag)
-ipcMain.on("tracking:status-update", (_event, status) => {
+onIpc("tracking:status-update", (_event, status) => {
   const valid = ["working", "on_break", "not_clocked_in"];
   if (!valid.includes(status)) return;
   console.log("[ipc] tracking:status-update →", status);
@@ -1049,8 +1071,8 @@ ipcMain.on("tracking:status-update", (_event, status) => {
 });
 
 // Window controls
-ipcMain.on("window:minimize", () => mainWindow?.minimize());
-ipcMain.on("window:close", () => {
+onIpc("window:minimize", () => mainWindow?.minimize());
+onIpc("window:close", () => {
   if (!isQuiting) mainWindow?.hide();
 });
 
@@ -1059,7 +1081,7 @@ ipcMain.on("window:close", () => {
 // setupAutoUpdater runs inside a packaged build) — that keeps `electron .`
 // launches from throwing when the renderer subscribes on mount.
 
-ipcMain.handle("updater:check", async () => {
+handleIpc("updater:check", async () => {
   if (!autoUpdater) {
     return { ok: false, reason: "updater-not-initialised" };
   }
@@ -1073,7 +1095,7 @@ ipcMain.handle("updater:check", async () => {
   }
 });
 
-ipcMain.handle("updater:download", async () => {
+handleIpc("updater:download", async () => {
   if (!autoUpdater) {
     emitUpdaterStatus("error", { message: "Updater not initialised (dev mode?)" });
     return { ok: false, reason: "updater-not-initialised" };
@@ -1100,7 +1122,7 @@ ipcMain.handle("updater:download", async () => {
   }
 });
 
-ipcMain.on("updater:quit-and-install", () => {
+onIpc("updater:quit-and-install", () => {
   performQuitAndInstall();
 });
 
@@ -1119,7 +1141,8 @@ function buildAppMenu() {
         },
       ],
     },
-    {
+    { role: "editMenu" },
+    ...(app.isPackaged ? [] : [{
       label: "Developer",
       submenu: [
         {
@@ -1140,7 +1163,7 @@ function buildAppMenu() {
           click: () => mainWindow?.webContents.reload(),
         },
       ],
-    },
+    }]),
   ]);
 }
 
@@ -1213,19 +1236,22 @@ function createWindow() {
     console.warn("[ua] failed to stamp user-agent:", e && e.message);
   }
 
-  // Right-click → show a minimal context menu with Inspect Element
+  // Right-click → copy/paste and Reload; Inspect Element in dev builds only.
   mainWindow.webContents.on("context-menu", (e, params) => {
     e.preventDefault();
     Menu.buildFromTemplate([
-      {
-        label: "Inspect Element",
-        click: () => mainWindow.webContents.inspectElement(params.x, params.y),
-      },
+      { role: "cut" },
+      { role: "copy" },
+      { role: "paste" },
       { type: "separator" },
       {
         label: "Reload",
         click: () => mainWindow.webContents.reload(),
       },
+      ...(app.isPackaged ? [] : [{
+        label: "Inspect Element",
+        click: () => mainWindow.webContents.inspectElement(params.x, params.y),
+      }]),
     ]).popup({ window: mainWindow });
   });
 
@@ -1342,8 +1368,13 @@ function createWindow() {
     try {
       const u = new URL(url);
 
-      // Ignore navigations to other origins (handled by setWindowOpenHandler / OS)
-      if (u.origin !== new URL(WEBSITE_URL).origin) return;
+      // Other origins never load in the app window (the preload bridge and
+      // the saved session live here); they open in the user's browser.
+      if (u.origin !== APP_ORIGIN) {
+        _e.preventDefault();
+        openExternalSafe(url);
+        return;
+      }
 
       const p = u.pathname;
 
@@ -1357,9 +1388,18 @@ function createWindow() {
       if (!isAllowedPath(p)) {
         _e.preventDefault();
         blinkLogMain("main-navcage-willnav-external", { path: p });
-        shell.openExternal(url);
+        openExternalSafe(url);
       }
     } catch {}
+  });
+
+  // Server redirects to another origin are refused the same way.
+  mainWindow.webContents.on("will-redirect", (e, url) => {
+    try {
+      if (new URL(url).origin === APP_ORIGIN) return;
+    } catch {}
+    e.preventDefault();
+    openExternalSafe(url);
   });
 
   // SPA navigations (react-router pushState) don't trigger will-navigate.
@@ -1382,7 +1422,7 @@ function createWindow() {
           path: u.pathname,
           target: safeLandingPath(),
         });
-        shell.openExternal(url);
+        openExternalSafe(url);
         mainWindow.loadURL(WEBSITE_URL + safeLandingPath());
       }
     } catch {}
@@ -1390,7 +1430,7 @@ function createWindow() {
 
   // External links (target=_blank, window.open) → system browser
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    shell.openExternal(url);
+    openExternalSafe(url);
     return { action: "deny" };
   });
 
@@ -3187,9 +3227,9 @@ if (!gotLock) {
     const isAllowedTokenOrigin = (origin) => {
       if (!origin) return false; // a real browser caller always sends Origin
       try {
-        if (origin === new URL(WEBSITE_URL).origin) return true;
+        if (origin === APP_ORIGIN) return true;
         const u = new URL(origin);
-        return u.hostname === "localhost" || u.hostname === "127.0.0.1";
+        return !app.isPackaged && (u.hostname === "localhost" || u.hostname === "127.0.0.1");
       } catch {
         return false;
       }

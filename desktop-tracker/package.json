@@ -24,7 +24,6 @@
     "release:linux": "electron-builder --linux && node scripts/publish-update.js linux"
   },
   "dependencies": {
-    "@google-cloud/storage": "^7.19.0",
     "auto-launch": "^5.0.6",
     "electron-updater": "^6.8.3",
     "node-fetch": "^3.3.2"
@@ -71,6 +70,13 @@
             "x64",
             "arm64"
           ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
         }
       ],
       "icon": "assets/icon.icns",
@@ -99,7 +105,7 @@
       "installerIcon": "assets/icon.ico",
       "uninstallerIcon": "assets/icon.ico",
       "installerHeaderIcon": "assets/icon.ico",
-      "deleteAppDataOnUninstall": false
+      "deleteAppDataOnUninstall": true
     },
     "publish": {
       "provider": "generic",
