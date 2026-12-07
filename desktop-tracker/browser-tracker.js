@@ -131,9 +131,9 @@ Add-Type -AssemblyName WindowsBase        -ErrorAction SilentlyContinue
 $sig = @'
 [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
 '@
-Add-Type -MemberDefinition $sig -Name Win32Url -Namespace ZtNative -ErrorAction SilentlyContinue | Out-Null
+Add-Type -MemberDefinition $sig -Name Win32Url -Namespace TvNative -ErrorAction SilentlyContinue | Out-Null
 try {
-  $hwnd = [ZtNative.Win32Url]::GetForegroundWindow()
+  $hwnd = [TvNative.Win32Url]::GetForegroundWindow()
   if ($hwnd -eq [IntPtr]::Zero) { return "" }
   $root = [System.Windows.Automation.AutomationElement]::FromHandle($hwnd)
   if (-not $root) { return "" }

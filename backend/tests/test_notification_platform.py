@@ -2,7 +2,7 @@
 The notification platform foundation.
 =====================================
 
-ZT-SPEC-ECO-002 v2.0 §34; owner rulings D-1…D-4; architecture decisions D-A
+TV-SPEC-ECO-002 v2.0 §34; owner rulings D-1…D-4; architecture decisions D-A
 (internal platform module) and D-B (a distinct non-suppressible administrator
 class).
 

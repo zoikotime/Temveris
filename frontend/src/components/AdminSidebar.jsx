@@ -180,13 +180,13 @@ function AdminSidebar({ activeKey }) {
   const PresBadge = ({ navKey }) => {
     const p = presentationForNav(navKey, projection);
     if (p === PRESENTATION.LOCK) {
-      return <span className="ztsb-badge-pres ztsb-badge-lock" title="Available on a higher plan">🔒</span>;
+      return <span className="tvsb-badge-pres tvsb-badge-lock" title="Available on a higher plan">🔒</span>;
     }
     if (p === PRESENTATION.READ_ONLY) {
-      return <span className="ztsb-badge-pres ztsb-badge-ro" title="Read-only">RO</span>;
+      return <span className="tvsb-badge-pres tvsb-badge-ro" title="Read-only">RO</span>;
     }
     if (p === PRESENTATION.CONFIGURATION_REQUIRED) {
-      return <span className="ztsb-badge-pres ztsb-badge-cfg" title="Setup required">SET UP</span>;
+      return <span className="tvsb-badge-pres tvsb-badge-cfg" title="Setup required">SET UP</span>;
     }
     return null;
   };
@@ -217,7 +217,7 @@ function AdminSidebar({ activeKey }) {
       if (!btn) return;
       const rect = btn.getBoundingClientRect();
       const span = document.createElement("span");
-      span.className = "ztsb-ripple";
+      span.className = "tvsb-ripple";
       span.style.left = (e.clientX - rect.left - 7) + "px";
       span.style.top  = (e.clientY - rect.top  - 7) + "px";
       btn.appendChild(span);
@@ -254,59 +254,59 @@ function AdminSidebar({ activeKey }) {
 
   return (
     <>
-    <aside data-testid="admin-sidebar" className="ztsb-scroll" style={{ width: 236, flexShrink: 0, background: S.bg, display: "flex", flexDirection: "column", height: "100vh", overflowY: "auto", color: S.text }}>
+    <aside data-testid="admin-sidebar" className="tvsb-scroll" style={{ width: 236, flexShrink: 0, background: S.bg, display: "flex", flexDirection: "column", height: "100vh", overflowY: "auto", color: S.text }}>
       <style>{`
-        @keyframes ztsbSheen {
+        @keyframes tvsbSheen {
           0%   { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
           40%  { opacity: 1; }
           100% { transform: translateX(220%)  skewX(-18deg); opacity: 0; }
         }
-        .ztsb-btn { isolation: isolate; }
-        .ztsb-btn::before {
+        .tvsb-btn { isolation: isolate; }
+        .tvsb-btn::before {
           content:""; position:absolute; inset:0;
           background: linear-gradient(120deg, transparent 0%, rgba(255,255,255,.10) 50%, transparent 100%);
           transform: translateX(-120%) skewX(-18deg); pointer-events:none; opacity:0; z-index:0;
         }
-        .ztsb-btn:hover::before { animation: ztsbSheen .65s ease forwards; }
-        .ztsb-btn[data-active="false"]:hover { background: ${S.hover} !important; color: #FFFFFF !important; transform: translateX(2px); }
-        .ztsb-btn[data-active="false"]:hover svg { stroke: #FFFFFF !important; }
-        .ztsb-btn[data-active="true"]:hover { transform: translateX(2px); }
-        .ztsb-btn:active { transform: translateX(2px) scale(.985); }
-        .ztsb-btn:focus-visible { outline: 2px solid #F2C46D; outline-offset: 1px; }
-        .ztsb-btn:hover .ztsb-icon { transform: rotate(-6deg) scale(1.12); }
-        .ztsb-btn > * { position: relative; z-index: 1; }
-        .ztsb-btn svg { transition: stroke .18s ease, background .18s ease, transform .2s ease; }
+        .tvsb-btn:hover::before { animation: tvsbSheen .65s ease forwards; }
+        .tvsb-btn[data-active="false"]:hover { background: ${S.hover} !important; color: #FFFFFF !important; transform: translateX(2px); }
+        .tvsb-btn[data-active="false"]:hover svg { stroke: #FFFFFF !important; }
+        .tvsb-btn[data-active="true"]:hover { transform: translateX(2px); }
+        .tvsb-btn:active { transform: translateX(2px) scale(.985); }
+        .tvsb-btn:focus-visible { outline: 2px solid #F2C46D; outline-offset: 1px; }
+        .tvsb-btn:hover .tvsb-icon { transform: rotate(-6deg) scale(1.12); }
+        .tvsb-btn > * { position: relative; z-index: 1; }
+        .tvsb-btn svg { transition: stroke .18s ease, background .18s ease, transform .2s ease; }
         /* Presentation badges (Phase 3.7) — decorative only, no interaction. */
-        .ztsb-badge-pres {
+        .tvsb-badge-pres {
           display: inline-flex; align-items: center; justify-content: center;
           font-size: 8px; font-weight: 800; letter-spacing: .3px;
           padding: 1px 6px; border-radius: 999px; margin-left: 4px;
           white-space: nowrap; line-height: 1.4;
         }
-        .ztsb-badge-lock { background: transparent; font-size: 11px; padding: 0; }
-        .ztsb-badge-ro  { background: rgba(255,255,255,.14); color: #FFFFFF; }
-        .ztsb-badge-cfg { background: #FEF3C7; color: #92400E; }
+        .tvsb-badge-lock { background: transparent; font-size: 11px; padding: 0; }
+        .tvsb-badge-ro  { background: rgba(255,255,255,.14); color: #FFFFFF; }
+        .tvsb-badge-cfg { background: #FEF3C7; color: #92400E; }
         /* Ripple */
-        @keyframes ztsbRipple { to { transform: scale(2.6); opacity: 0; } }
-        .ztsb-ripple {
+        @keyframes tvsbRipple { to { transform: scale(2.6); opacity: 0; } }
+        .tvsb-ripple {
           position: absolute; border-radius: 50%;
           background: rgba(255,255,255,.28); pointer-events: none;
           width: 14px; height: 14px; transform: scale(0); opacity: 1;
-          animation: ztsbRipple .55s ease-out forwards; z-index: 0;
+          animation: tvsbRipple .55s ease-out forwards; z-index: 0;
         }
-        .ztsb-cta { transition: background .18s ease, transform .18s ease, border-color .18s ease; }
-        .ztsb-cta:hover { background: rgba(255,255,255,.08) !important; border-color: #FFFFFF !important; transform: translateY(-1px); }
-        .ztsb-cta:focus-visible { outline: 2px solid #F2C46D; outline-offset: 2px; }
-        .ztsb-menu-item:hover { background: rgba(255,255,255,.08) !important; }
-        .ztsb-user:hover { background: rgba(255,255,255,.06) !important; }
-        .ztsb-user:focus-visible { outline: 2px solid #F2C46D; outline-offset: 1px; }
+        .tvsb-cta { transition: background .18s ease, transform .18s ease, border-color .18s ease; }
+        .tvsb-cta:hover { background: rgba(255,255,255,.08) !important; border-color: #FFFFFF !important; transform: translateY(-1px); }
+        .tvsb-cta:focus-visible { outline: 2px solid #F2C46D; outline-offset: 2px; }
+        .tvsb-menu-item:hover { background: rgba(255,255,255,.08) !important; }
+        .tvsb-user:hover { background: rgba(255,255,255,.06) !important; }
+        .tvsb-user:focus-visible { outline: 2px solid #F2C46D; outline-offset: 1px; }
         /* Thin, translucent scrollbar on the navy instead of the app-wide
            wide brand-blue one (index.css), which read as a bright stripe here. */
-        .ztsb-scroll { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.22) transparent; }
-        .ztsb-scroll::-webkit-scrollbar { width: 6px !important; height: 6px !important; }
-        .ztsb-scroll::-webkit-scrollbar-track { background: transparent !important; }
-        .ztsb-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,.22) !important; border: none !important; border-radius: 6px !important; }
-        .ztsb-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.38) !important; }
+        .tvsb-scroll { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.22) transparent; }
+        .tvsb-scroll::-webkit-scrollbar { width: 6px !important; height: 6px !important; }
+        .tvsb-scroll::-webkit-scrollbar-track { background: transparent !important; }
+        .tvsb-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,.22) !important; border: none !important; border-radius: 6px !important; }
+        .tvsb-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.38) !important; }
       `}</style>
       <div style={{ padding: "20px 16px 14px", display: "flex", flexDirection: "column", alignItems: "center", gap: 6, flexShrink: 0 }}>
         {workspaceLogo ? (
@@ -336,11 +336,11 @@ function AdminSidebar({ activeKey }) {
           </p>
         )}
       </div>
-      <nav className="ztsb-scroll" style={{ flex: 1, padding: "4px 12px 8px", overflowY: "auto" }}>
+      <nav className="tvsb-scroll" style={{ flex: 1, padding: "4px 12px 8px", overflowY: "auto" }}>
         {/* ── Open My Dashboard CTA — admins can jump to their personal
              worker dashboard from anywhere in the admin surface. ── */}
         <button
-          className="ztsb-cta"
+          className="tvsb-cta"
           onClick={() => navigate("/dashboard")}
           style={{
             width: "100%", margin: "4px 0 12px", padding: "10px 12px",
@@ -365,12 +365,12 @@ function AdminSidebar({ activeKey }) {
               const isA = active === item.k;
               return (
                 <button key={item.k}
-                  className="ztsb-btn"
+                  className="tvsb-btn"
                   data-active={isA ? "true" : "false"}
                   aria-current={isA ? "page" : undefined}
                   onClick={(e) => { spawnRipple(e); handleClick(item); }}
                   style={itemStyle(isA)}>
-                  <span className="ztsb-icon" style={{ display: "inline-flex", transition: "transform .25s cubic-bezier(.34,1.56,.64,1)" }}>
+                  <span className="tvsb-icon" style={{ display: "inline-flex", transition: "transform .25s cubic-bezier(.34,1.56,.64,1)" }}>
                     <Icon n={item.icon} s={17} c={isA ? "#FFFFFF" : S.icon} />
                   </span>
                   <span style={{ flex: 1 }}>{itemLabelMap[item.k] || item.label}</span>
@@ -394,7 +394,7 @@ function AdminSidebar({ activeKey }) {
               { k: "signout", label: T.signOut || "Sign Out",                 icon: "log_out",  danger: true,
                 onClick: () => { logout({ redirect: false }); navigate("/", { replace: true }); } },
             ].map((m) => (
-              <button key={m.k} type="button" role="menuitem" className="ztsb-menu-item"
+              <button key={m.k} type="button" role="menuitem" className="tvsb-menu-item"
                 onClick={() => { setMenuOpen(false); m.onClick(); }}
                 style={{ display: "flex", alignItems: "center", gap: 9, padding: "9px 10px", borderRadius: 8, border: "none", background: "transparent", color: m.danger ? "#FCA5A5" : S.text, fontWeight: 600, fontSize: 13, cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
                 <Icon n={m.icon} s={14} c={m.danger ? "#FCA5A5" : S.icon} />{m.label}
@@ -402,7 +402,7 @@ function AdminSidebar({ activeKey }) {
             ))}
           </div>
         )}
-        <button type="button" className="ztsb-user" aria-haspopup="menu" aria-expanded={menuOpen}
+        <button type="button" className="tvsb-user" aria-haspopup="menu" aria-expanded={menuOpen}
           aria-label={T.accountMenu || "Account menu"}
           onClick={() => setMenuOpen(o => !o)}
           style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "8px 6px", borderRadius: 10, border: "none", background: "transparent", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>

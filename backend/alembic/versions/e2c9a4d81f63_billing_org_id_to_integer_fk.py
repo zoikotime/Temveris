@@ -1,4 +1,4 @@
-"""billing_*.organization_id -> INTEGER FK organizations.id (ZT-COM-BILL-001 §4)
+"""billing_*.organization_id -> INTEGER FK organizations.id (TV-COM-BILL-001 §4)
 
 Removes the shared-tenant assumption from the billing schema. Every billing
 table carried ``organization_id VARCHAR(80) DEFAULT 'default'`` with no foreign

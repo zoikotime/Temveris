@@ -2,7 +2,7 @@
 Temveris — EVAL-WEEK: the weekly attributable shortfall.
 =========================================================
 
-ZT-SPEC-ECO-002 v2.0. The third stage of the closed pipeline:
+TV-SPEC-ECO-002 v2.0. The third stage of the closed pipeline:
 
     EVAL-DAY  ->  EVAL-WEEK  ->  EVAL-EVENT  ->  NOTIF
 

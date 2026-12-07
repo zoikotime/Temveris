@@ -43,13 +43,13 @@ const SETTINGS_KEY_TO_SLUG = {
   "audit-compliance":   "audit-compliance",
 };
 
-const TOKEN = () => localStorage.getItem("zt_token") || localStorage.getItem("token");
+const TOKEN = () => localStorage.getItem("tv_token") || localStorage.getItem("token");
 
 // H1: delegate to the shared axios instance for in-flight GET dedup +
 // centralized 401 silent-refresh (+ Electron-safe logout). Preserves the
 // original contract: returns the parsed body, and on a non-2xx returns the
 // error body instead of throwing. Auth header + base URL come from the axios
-// interceptor (readToken() reads the same zt_token/token keys as TOKEN()).
+// interceptor (readToken() reads the same tv_token/token keys as TOKEN()).
 const apiFetch = async (path, opts = {}) => {
   const isForm = opts.body instanceof FormData;
   const headers = { ...(opts.headers || {}) };
@@ -1452,13 +1452,13 @@ function LeaveSettingsTab({ isAdmin, showToast }) {
 // unchanged — only this Settings surface gets the richer governance UI
 // (KPI cards, tabbed Holiday list / Import & conflicts / Applicability
 // rules / Audit trail, manual add, conflict resolution).
-const HOLIDAY_STORAGE_KEY       = "zt_org_holiday_country";
-const HOLIDAY_MANUAL_KEY        = "zt_org_holiday_manual";
-const HOLIDAY_APPLICABILITY_KEY = "zt_org_holiday_applicability";
-const HOLIDAY_AUDIT_KEY         = "zt_org_holiday_audit";
+const HOLIDAY_STORAGE_KEY       = "tv_org_holiday_country";
+const HOLIDAY_MANUAL_KEY        = "tv_org_holiday_manual";
+const HOLIDAY_APPLICABILITY_KEY = "tv_org_holiday_applicability";
+const HOLIDAY_AUDIT_KEY         = "tv_org_holiday_audit";
 // Imported (read-only) holidays the admin has resolved via the Conflicts
 // view. Stored as IDs so `allHolidays` can filter them out on every render.
-const HOLIDAY_SUPPRESSED_KEY    = "zt_org_holiday_suppressed";
+const HOLIDAY_SUPPRESSED_KEY    = "tv_org_holiday_suppressed";
 
 const HOLIDAY_FLAG_MAP = {
   US:"🇺🇸", IN:"🇮🇳", GB:"🇬🇧", CA:"🇨🇦", AU:"🇦🇺",
@@ -1660,7 +1660,7 @@ function PublicHolidaysTab({ isAdmin, showToast }) {
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       type: eventType,
       message,
-      actor: localStorage.getItem("zt_user_name") || localStorage.getItem("email") || "Admin",
+      actor: localStorage.getItem("tv_user_name") || localStorage.getItem("email") || "Admin",
       ts: new Date().toISOString(),
       meta,
     };
@@ -2695,7 +2695,7 @@ export default function SettingsPage() {
   // ── STYLES ─────────────────────────────────────────────────────────────────
   // Settings sub-nav row. Uses the same active-treatment as the AdminSidebar
   // (brand background + accent stripe) and inherits the green hover via the
-  // .zt-sp-subnav class injected below.
+  // .tv-sp-subnav class injected below.
   const lnk = (active) => ({
     display:"flex", alignItems:"center", gap:10, padding:"10px 14px", borderRadius:8, cursor:"pointer",
     background: active ? C.brandBg : "transparent",
@@ -2724,11 +2724,11 @@ export default function SettingsPage() {
   return (
     <div style={{ display:"flex", height:"100vh", overflow:"hidden", background: C.bg, fontFamily:"'DM Sans', system-ui, sans-serif" }}>
       <style>{`
-        @keyframes ztSpFadeIn { from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none} }
-        .zt-sp-anim { animation: ztSpFadeIn .35s cubic-bezier(.22,1,.36,1) both; }
-        .zt-sp-subnav[data-active="false"]:hover { background: ${C.brandAccentBg} !important; color: ${C.brandAccent} !important; transform: translateX(2px); }
-        .zt-sp-btn-primary { transition: transform .18s ease, box-shadow .18s ease; }
-        .zt-sp-btn-primary:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 6px 14px ${C.brandAccent}55; }
+        @keyframes tvSpFadeIn { from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none} }
+        .tv-sp-anim { animation: tvSpFadeIn .35s cubic-bezier(.22,1,.36,1) both; }
+        .tv-sp-subnav[data-active="false"]:hover { background: ${C.brandAccentBg} !important; color: ${C.brandAccent} !important; transform: translateX(2px); }
+        .tv-sp-btn-primary { transition: transform .18s ease, box-shadow .18s ease; }
+        .tv-sp-btn-primary:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 6px 14px ${C.brandAccent}55; }
       `}</style>
       <AdminSidebar activeKey="settings" />
 
@@ -2739,7 +2739,7 @@ export default function SettingsPage() {
           subtitle={T.workspaceSettings || "Workspace Settings"}
           onBack={() => window.history.back()}
           right={subTab === "track-settings" && isAdmin ? (
-            <button onClick={handleSave} disabled={saving} className="zt-sp-btn-primary"
+            <button onClick={handleSave} disabled={saving} className="tv-sp-btn-primary"
               style={{ padding:"9px 18px", borderRadius:C.rSm, border:"none", background:C.brand,
                 color:"#fff", fontWeight:700, fontSize:13, cursor: saving ? "wait" : "pointer",
                 fontFamily:"inherit", boxShadow: `0 2px 6px ${C.brand}33`,
@@ -2752,7 +2752,7 @@ export default function SettingsPage() {
 
         {/* Toast */}
         {toast && (
-          <div className="zt-sp-anim" style={{ position:"fixed", top:74, right:20, zIndex:9999,
+          <div className="tv-sp-anim" style={{ position:"fixed", top:74, right:20, zIndex:9999,
             background: toast.type === "error" ? C.errorBg  : C.successBg,
             border:    `1px solid ${toast.type === "error" ? C.errorBorder : C.successBorder}`,
             color:      toast.type === "error" ? C.error    : C.success,
@@ -2779,7 +2779,7 @@ export default function SettingsPage() {
               const isActive = subTab === n.k;
               return (
                 <button key={n.k} onClick={() => setSubTab(n.k)}
-                  className="zt-sp-subnav" data-active={isActive ? "true" : "false"}
+                  className="tv-sp-subnav" data-active={isActive ? "true" : "false"}
                   style={lnk(isActive)}>
                   <span style={{ fontSize:15 }}>{n.icon}</span>
                   {labelMap[n.k] || n.label}

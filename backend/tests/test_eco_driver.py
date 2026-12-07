@@ -2,7 +2,7 @@
 The ECO v2 calculation driver.
 ==============================
 
-ZT-SPEC-ECO-002 v2.0 §44.2; owner ruling D8 (rollout is the one authority);
+TV-SPEC-ECO-002 v2.0 §44.2; owner ruling D8 (rollout is the one authority);
 D-F's operational-command convention.
 
 The driver is the invocation that was missing: every stage of the chain was

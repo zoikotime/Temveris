@@ -1,6 +1,6 @@
 """ECO recipient authority — the persisted per-tenant audience designation
 
-ZT-SPEC-ECO-002 v2.0 §33.1, owner ruling D-3 (approved 2026-09-21).
+TV-SPEC-ECO-002 v2.0 §33.1, owner ruling D-3 (approved 2026-09-21).
 
 §33.1's notification matrix names four audiences — WORKER, PRIMARY ADMIN,
 DIRECT MANAGER, HR ADMIN — and ruling D-3 requires the authority behind them to

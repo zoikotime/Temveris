@@ -131,10 +131,10 @@ const submitBtn = () =>
   screen.getByRole("button", { name: /create my trial workspace|continue to payment|creating your workspace/i });
 
 function fillValidForm({ terms = true } = {}) {
-  type("zt-email", VALID.email);
-  type("zt-first-name", VALID.first);
-  type("zt-last-name", VALID.last);
-  type("zt-password", VALID.password);
+  type("tv-email", VALID.email);
+  type("tv-first-name", VALID.first);
+  type("tv-last-name", VALID.last);
+  type("tv-password", VALID.password);
   if (terms) fireEvent.click(termsBox());
 }
 
@@ -178,11 +178,11 @@ describe("Step 1 — page structure", () => {
     expect(screen.getByRole("heading", { name: /create your temveris account/i })).toBeInTheDocument();
     await screen.findByText(/start your 14-day free trial\. no credit card required\./i);
 
-    expect(field("zt-email")).toHaveAttribute("placeholder", "name@company.com");
-    expect(field("zt-first-name")).toHaveAttribute("placeholder", "Jane");
-    expect(field("zt-last-name")).toHaveAttribute("placeholder", "Doe");
-    expect(field("zt-password")).toHaveAttribute("placeholder", "At least 8 characters");
-    expect(field("zt-password")).toHaveAttribute("type", "password");
+    expect(field("tv-email")).toHaveAttribute("placeholder", "name@company.com");
+    expect(field("tv-first-name")).toHaveAttribute("placeholder", "Jane");
+    expect(field("tv-last-name")).toHaveAttribute("placeholder", "Doe");
+    expect(field("tv-password")).toHaveAttribute("placeholder", "At least 8 characters");
+    expect(field("tv-password")).toHaveAttribute("type", "password");
   });
 
   it("labels every input so it is reachable by its name", () => {
@@ -190,10 +190,10 @@ describe("Step 1 — page structure", () => {
     renderPage();
     // Exact strings: /password/i would also match the "Show password" toggle.
     for (const [label, id] of [
-      ["Work email", "zt-email"],
-      ["First name", "zt-first-name"],
-      ["Last name", "zt-last-name"],
-      ["Password", "zt-password"],
+      ["Work email", "tv-email"],
+      ["First name", "tv-first-name"],
+      ["Last name", "tv-last-name"],
+      ["Password", "tv-password"],
     ]) {
       expect(screen.getByLabelText(label, { exact: true })).toBe(field(id));
     }
@@ -314,7 +314,7 @@ describe("Step 1 — validation", () => {
     expect(termsBox()).not.toBeChecked();
     expect(submitBtn()).toBeDisabled();
 
-    fireEvent.submit(field("zt-email").closest("form"));
+    fireEvent.submit(field("tv-email").closest("form"));
     await waitFor(() =>
       expect(screen.getByText(/please accept the terms of service and privacy policy/i))
         .toBeInTheDocument());
@@ -339,13 +339,13 @@ describe("Step 1 — validation", () => {
   it("rejects a malformed email on blur and marks the field invalid", async () => {
     mockApi();
     renderPage();
-    type("zt-email", "not-an-email");
-    blurField("zt-email");
+    type("tv-email", "not-an-email");
+    blurField("tv-email");
 
     await screen.findByText(/enter a valid email address/i);
-    expect(field("zt-email")).toHaveAttribute("aria-invalid", "true");
+    expect(field("tv-email")).toHaveAttribute("aria-invalid", "true");
     // The message is wired to the input, so a screen reader hears it on focus.
-    const describedBy = field("zt-email").getAttribute("aria-describedby");
+    const describedBy = field("tv-email").getAttribute("aria-describedby");
     expect(describedBy).toBeTruthy();
     expect(document.getElementById(describedBy)).toHaveTextContent(/enter a valid email address/i);
   });
@@ -356,8 +356,8 @@ describe("Step 1 — validation", () => {
 
     // Eight characters, which is all the old form asked for — but the platform
     // policy also wants an uppercase letter, a digit and a symbol from @$!%*?&.
-    type("zt-password", "password");
-    blurField("zt-password");
+    type("tv-password", "password");
+    blurField("tv-password");
     const msg = await screen.findByText(/your password still needs/i);
     expect(msg).toHaveTextContent(/uppercase letter/i);
     expect(msg).toHaveTextContent(/a number/i);
@@ -365,10 +365,10 @@ describe("Step 1 — validation", () => {
 
     // A symbol the backend does NOT count must not satisfy the frontend either,
     // or the form passes it and the server 422s.
-    type("zt-password", "Password1-");
+    type("tv-password", "Password1-");
     await screen.findByText(/special character/i);
 
-    type("zt-password", VALID.password);
+    type("tv-password", VALID.password);
     await waitFor(() =>
       expect(screen.queryByText(/your password still needs/i)).not.toBeInTheDocument());
   });
@@ -376,15 +376,15 @@ describe("Step 1 — validation", () => {
   it("rejects a password under eight characters", async () => {
     mockApi();
     renderPage();
-    type("zt-password", "Pw1!a");
-    blurField("zt-password");
+    type("tv-password", "Pw1!a");
+    blurField("tv-password");
     expect(await screen.findByText(/at least 8 characters/i)).toBeInTheDocument();
   });
 
   it("holds errors back until a field is blurred", () => {
     mockApi();
     renderPage();
-    type("zt-email", "j");
+    type("tv-email", "j");
     // Still mid-word — nagging here is what the touched-state exists to avoid.
     expect(screen.queryByText(/enter a valid email address/i)).not.toBeInTheDocument();
   });
@@ -393,9 +393,9 @@ describe("Step 1 — validation", () => {
     mockApi();
     renderPage();
     fireEvent.click(screen.getByRole("button", { name: /show password/i }));
-    expect(field("zt-password")).toHaveAttribute("type", "text");
+    expect(field("tv-password")).toHaveAttribute("type", "text");
     fireEvent.click(screen.getByRole("button", { name: /hide password/i }));
-    expect(field("zt-password")).toHaveAttribute("type", "password");
+    expect(field("tv-password")).toHaveAttribute("type", "password");
   });
 });
 
@@ -451,7 +451,7 @@ describe("Step 1 — submission", () => {
     // Hammer it — the in-flight guard and the disabled button both hold.
     fireEvent.click(submitBtn());
     fireEvent.click(submitBtn());
-    fireEvent.submit(field("zt-email").closest("form"));
+    fireEvent.submit(field("tv-email").closest("form"));
 
     await act(async () => { release(); await gate; });
     await waitFor(() => expect(mockNavigate).toHaveBeenCalled());
@@ -513,7 +513,7 @@ describe("Step 1 — error handling", () => {
     expect(banner).toHaveTextContent(/an account already exists/i);
     expect(within(banner).getByRole("link", { name: /reset your password/i })).toBeInTheDocument();
 
-    expect(field("zt-email")).toHaveAttribute("aria-invalid", "true");
+    expect(field("tv-email")).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByText(/this email is already registered/i)).toBeInTheDocument();
     expect(mockNavigate).not.toHaveBeenCalled();
   });
@@ -529,7 +529,7 @@ describe("Step 1 — error handling", () => {
     fireEvent.click(submitBtn());
 
     expect(await screen.findByText("Password must contain a number.")).toBeInTheDocument();
-    expect(field("zt-password")).toHaveAttribute("aria-invalid", "true");
+    expect(field("tv-password")).toHaveAttribute("aria-invalid", "true");
   });
 
   it("explains a rate limit instead of showing a raw 429", async () => {
@@ -573,7 +573,7 @@ describe("Step 1 — error handling", () => {
     await screen.findByRole("alert");
 
     // A corrected resubmission is a different request, not a replay of the old.
-    type("zt-email", "jane.doe@company.com");
+    type("tv-email", "jane.doe@company.com");
     fireEvent.click(submitBtn());
     await waitFor(() => expect(calls.signup).toHaveLength(2));
     expect(calls.signup[0].headers["Idempotency-Key"])

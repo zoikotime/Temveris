@@ -441,13 +441,13 @@ function PlanLimitModal({ detail, onClose, onReduceSeats, onSwitchPlan, onEnterp
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 px-4 py-6">
       <div
         ref={ref} tabIndex={-1}
-        role="dialog" aria-modal="true" aria-labelledby="zt-limit-title"
+        role="dialog" aria-modal="true" aria-labelledby="tv-limit-title"
         className="max-h-full w-full max-w-[560px] overflow-y-auto rounded-2xl bg-white p-5 shadow-xl focus:outline-none sm:p-6"
       >
         <p className="flex items-center gap-1.5 text-[11.5px] font-bold uppercase tracking-wide text-amber-700">
           <AlertTriangle size={13} aria-hidden /> Plan limit reached
         </p>
-        <h2 id="zt-limit-title" className="mt-2 text-[19px] font-bold text-slate-900">
+        <h2 id="tv-limit-title" className="mt-2 text-[19px] font-bold text-slate-900">
           You've exceeded the {current?.name} plan limit
         </h2>
         <p className="mt-1.5 text-[13px] leading-relaxed text-slate-600">

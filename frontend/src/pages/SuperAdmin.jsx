@@ -21,7 +21,7 @@ import { useAuth } from "../context/AuthContext";
 const TemverisLogo = BRAND.wordmarkSvg;
 const TemverisLogoWhite = BRAND.wordmarkWhite;
 
-const TOKEN = () => localStorage.getItem("zt_token") || localStorage.getItem("token") || "";
+const TOKEN = () => localStorage.getItem("tv_token") || localStorage.getItem("token") || "";
 
 const sa = async (path, opts = {}) => {
   const res = await fetch(`${API_BASE}/api/super-admin${path}`, {
@@ -1019,8 +1019,8 @@ export default function SuperAdmin() {
         body: JSON.stringify({ user_id: impModal.user.id, reason: impReason || "Super-admin support investigation", duration_minutes: 30 }),
       });
       try {
-        localStorage.setItem("zt_sa_return_token", TOKEN());
-        localStorage.setItem("zt_sa_return_role", "super_admin");
+        localStorage.setItem("tv_sa_return_token", TOKEN());
+        localStorage.setItem("tv_sa_return_role", "super_admin");
       } catch {}
       writeToken(result.access_token, { remember: true });
       const u = result.target_user;

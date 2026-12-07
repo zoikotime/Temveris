@@ -24,7 +24,7 @@ import { SecurityCenter as _SecurityCenter } from "./SecurityCenter";
 // sub-tab IS the module, not a preview that links out.
 import BillingModule from "../BillingModule";
 
-const token = () => localStorage.getItem("zt_token") || localStorage.getItem("token");
+const token = () => localStorage.getItem("tv_token") || localStorage.getItem("token");
 
 const fmtDateTime = (value) => {
   if (!value) return "-";

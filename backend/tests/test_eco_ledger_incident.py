@@ -2,7 +2,7 @@
 The ECO platform-incident primitive.
 ====================================
 
-ZT-SPEC-ECO-002 v2.0 §24.15; owner ruling D-9.1; R5.
+TV-SPEC-ECO-002 v2.0 §24.15; owner ruling D-9.1; R5.
 
 §24.15 is one sentence with three obligations:
 

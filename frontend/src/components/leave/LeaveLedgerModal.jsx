@@ -32,13 +32,13 @@ const stamp = (v) => fmtDateTime(v, {
 const fmt2 = (n) => (Number.isFinite(Number(n)) ? Number(n).toFixed(2) : "—");
 
 const LEDGER_CSS = `
-  .zt-ll-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-  .zt-ll-col  { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-  .zt-ll-btn  { transition: filter .15s ease, transform .15s ease; }
-  .zt-ll-btn:not(:disabled):hover { filter: brightness(1.06); transform: translateY(-1px); }
-  .zt-ll-btn:disabled { opacity: .6; cursor: default; }
-  .zt-ll-btn:focus-visible, .zt-ll-close:focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; }
-  @media (max-width: 860px) { .zt-ll-grid { grid-template-columns: minmax(0, 1fr); } }
+  .tv-ll-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .tv-ll-col  { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .tv-ll-btn  { transition: filter .15s ease, transform .15s ease; }
+  .tv-ll-btn:not(:disabled):hover { filter: brightness(1.06); transform: translateY(-1px); }
+  .tv-ll-btn:disabled { opacity: .6; cursor: default; }
+  .tv-ll-btn:focus-visible, .tv-ll-close:focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; }
+  @media (max-width: 860px) { .tv-ll-grid { grid-template-columns: minmax(0, 1fr); } }
 `;
 
 function LedgerCard(props) {
@@ -174,7 +174,7 @@ export default function LeaveLedgerModal({
             {T.ledgerEntry || "Ledger Entry"} #{request.id}
           </span>
           <span style={{ flex: 1 }} />
-          <button type="button" className="zt-ll-close" onClick={onClose} aria-label={T.close || "Close"}
+          <button type="button" className="tv-ll-close" onClick={onClose} aria-label={T.close || "Close"}
             style={{ width: 38, height: 38, borderRadius: 10, border: "none", background: "transparent", color: C.text, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
             <X size={24} aria-hidden />
           </button>
@@ -185,8 +185,8 @@ export default function LeaveLedgerModal({
             leaveType={request.leave_type} request={request}
             loading={balance.loading} error={balance.error} showPoolBreakdown={false} />
 
-          <div className="zt-ll-grid">
-            <div className="zt-ll-col">
+          <div className="tv-ll-grid">
+            <div className="tv-ll-col">
               <LedgerCard C={C} icon={Info} title={T.leaveDetails || "Leave Details"} testId="ledger-details">
                 <DetailRow C={C} label={T.employee || "Employee"}>{request.name}{request.email ? ` (${request.email})` : ""}</DetailRow>
                 <DetailRow C={C} label={T.department || "Department"}>{request.department || "—"}</DetailRow>
@@ -208,7 +208,7 @@ export default function LeaveLedgerModal({
               </LedgerCard>
             </div>
 
-            <div className="zt-ll-col">
+            <div className="tv-ll-col">
               <LedgerCard C={C} icon={Layers} title={T.auditWorkflow || "Audit & Workflow"} testId="ledger-workflow">
                 {history.loading ? (
                   <p style={{ margin: "10px 0 0", fontSize: 13, color: C.sub }}>{T.loadingHistory || "Loading history…"}</p>
@@ -239,7 +239,7 @@ export default function LeaveLedgerModal({
                       {/* Opened through the authenticated GET /leave/{id}/attachment
                           (see utils/leaveAttachment); never a direct file link. */}
                       {request.has_attachment && (
-                        <button type="button" onClick={onOpenAttachment} className="zt-ll-btn"
+                        <button type="button" onClick={onOpenAttachment} className="tv-ll-btn"
                           style={{ ...pill(isDark ? "rgba(37,99,235,.16)" : "#EFF6FF", isDark ? "#93C5FD" : "#1D4ED8", isDark ? "rgba(37,99,235,.4)" : "#93C5FD"), cursor: "pointer", fontFamily: "inherit" }}>
                           <Paperclip size={14} aria-hidden /> {request.attachment_name || (T.viewDocument || "View Document")}
                         </button>
@@ -272,15 +272,15 @@ export default function LeaveLedgerModal({
                         }} />
                       {commentError && <p style={{ margin: 0, fontSize: 12, color: C.red || "#B91C1C", fontWeight: 600 }}>{commentError}</p>}
                       <div style={{ display: "flex", gap: 10 }}>
-                        <button type="button" className="zt-ll-btn" disabled={actioning} onClick={() => onAction?.("approved", comment)} style={actionBtn("#059669")}>
+                        <button type="button" className="tv-ll-btn" disabled={actioning} onClick={() => onAction?.("approved", comment)} style={actionBtn("#059669")}>
                           <Check size={16} aria-hidden /> {T.approveBtn || "Approve"}
                         </button>
-                        <button type="button" className="zt-ll-btn" disabled={actioning} onClick={() => onAction?.("rejected", comment)} style={actionBtn("#DC2626")}>
+                        <button type="button" className="tv-ll-btn" disabled={actioning} onClick={() => onAction?.("rejected", comment)} style={actionBtn("#DC2626")}>
                           <X size={16} aria-hidden /> {T.rejectBtn || "Decline"}
                         </button>
                       </div>
                       {request.status === "submitted" && (
-                        <button type="button" className="zt-ll-btn" disabled={actioning}
+                        <button type="button" className="tv-ll-btn" disabled={actioning}
                           onClick={() => onAction?.("under_review", comment || (T.markedForReview || "Marked for review"))}
                           style={actionBtn(isDark ? "rgba(249,115,22,.12)" : "#FFF7ED", isDark ? "#FDBA74" : "#C2410C", `1px solid ${isDark ? "rgba(249,115,22,.35)" : "#FED7AA"}`)}>
                           <Search size={15} aria-hidden /> {T.sendToHrReview || "Send to HR Review"}
@@ -290,7 +290,7 @@ export default function LeaveLedgerModal({
                   )}
 
                   {request.status === "approved" && (
-                    <button type="button" className="zt-ll-btn" disabled={actioning}
+                    <button type="button" className="tv-ll-btn" disabled={actioning}
                       onClick={() => onAction?.("locked_for_payroll", T.lockedForPayrollProcessing || "Locked for payroll processing")}
                       style={actionBtn(isDark ? "#1F5F86" : "#4F46B8")}>
                       <Lock size={16} aria-hidden /> {T.lockForPayroll || "Lock for Payroll"}

@@ -1,9 +1,9 @@
 """
-ZT-SPEC-ECO-002 §36.2 — Neutral reason taxonomy (a definition, nothing more).
+TV-SPEC-ECO-002 §36.2 — Neutral reason taxonomy (a definition, nothing more).
 =============================================================================
 
 This section resolves defect D-06, the most serious defect in the withdrawn
-ZT-WFM-ECO-001 v1.0 draft, which offered "Illness", "Medical appointment" and
+TV-WFM-ECO-001 v1.0 draft, which offered "Illness", "Medical appointment" and
 "Family responsibility" as clock-out reason options — collecting GDPR Art. 9
 special-category data at scale, frequently on a shared device, into an
 append-only store from which it cannot be erased.

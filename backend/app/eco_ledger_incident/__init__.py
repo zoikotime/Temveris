@@ -1,5 +1,5 @@
 """
-The ECO platform-incident primitive (ZT-SPEC-ECO-002 v2.0 §24.15, D-9.1).
+The ECO platform-incident primitive (TV-SPEC-ECO-002 v2.0 §24.15, D-9.1).
 =========================================================================
 
 §24.15 obliges this control to "raise a platform incident" when a sealed

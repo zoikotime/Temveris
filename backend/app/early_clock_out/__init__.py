@@ -1,10 +1,10 @@
 """
-Temveris — Early Clock-Out (ZT-SPEC-ECO-002 v2.0) — SPECIFICATION ARTIFACTS ONLY
+Temveris — Early Clock-Out (TV-SPEC-ECO-002 v2.0) — SPECIFICATION ARTIFACTS ONLY
 =================================================================================
 
 WHAT THIS PACKAGE IS
 --------------------
-Declarative, non-executing artifacts transcribed from ZT-SPEC-ECO-002 v2.0:
+Declarative, non-executing artifacts transcribed from TV-SPEC-ECO-002 v2.0:
 
   * ``terminology``    — §31.1 prohibited terminology + a pure string scanner
   * ``copy_register``  — §31 locked copy register, §36.3 and §36.4 locked notices
@@ -22,7 +22,7 @@ but the REASON it exists has changed, so read the current one rather than the
 original.
 
 ORIGINALLY, a three-phase read-only audit blocked the calculation engine
-because the platform lacked the primitives ZT-SPEC-ECO-002 requires. Six of
+because the platform lacked the primitives TV-SPEC-ECO-002 requires. Six of
 those seven have since been built, each in its own package:
 
   P-1  sealed state interval ledger          ``app.work_ledger``
@@ -55,7 +55,7 @@ DO NOT ADD TO THIS PACKAGE:
 
 Computing worked time here would create a second source of truth — precisely the
 drift INV-2 and §7 exist to prevent, and the defect (D-03) for which the
-superseded ZT-WFM-ECO-001 v1.0 draft was withdrawn.
+superseded TV-WFM-ECO-001 v1.0 draft was withdrawn.
 
 The withdrawn v1.0 implementation still exists elsewhere in the repository and is
 disabled (``EARLY_CLOCK_OUT_FEATURE_ENABLED = False``). It is historical evidence

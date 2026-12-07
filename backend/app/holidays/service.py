@@ -19,7 +19,7 @@ swappable and the API contract stays stable. This layer owns:
 Why the cache lives here and not in the browser
 -----------------------------------------------
 The old client cached provider responses in ``localStorage`` under
-``zt_holidays_{code}_{year}`` with no expiry and no scoping: a correction
+``tv_holidays_{code}_{year}`` with no expiry and no scoping: a correction
 upstream never reached a browser that had cached the old list, and two admins
 from different organizations on one machine shared the entry. Caching here is
 TTL'd, shared by every user, invalidatable, and — because a national holiday

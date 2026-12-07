@@ -39,7 +39,7 @@ def test_resolve_by_correlation_id_returns_ordered_timeline(db):
 
 def test_resolve_by_support_reference(db):
     corr, _, _, _ = _fixture(db)
-    support_ref = "ZT-" + corr.split("_", 1)[-1][:8].upper()
+    support_ref = "TV-" + corr.split("_", 1)[-1][:8].upper()
     r = search.resolve(db, support_ref)
     assert r["kind"] == "support_reference"
     assert r["correlation_id"] == corr

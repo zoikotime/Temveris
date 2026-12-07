@@ -39,10 +39,10 @@ const REASONS = [
 export default function WhyWeAsk() {
   return (
     <aside
-      aria-labelledby="zt-why-we-ask"
+      aria-labelledby="tv-why-we-ask"
       className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-6"
     >
-      <h2 id="zt-why-we-ask" className="text-[14px] font-bold text-slate-900">
+      <h2 id="tv-why-we-ask" className="text-[14px] font-bold text-slate-900">
         Why we ask
       </h2>
       <p className="mt-1.5 text-[12.5px] leading-relaxed text-slate-500">

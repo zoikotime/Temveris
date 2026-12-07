@@ -100,7 +100,7 @@ jobs:
       # regex when it is unset ("fails safe rather than open"), which in production
       # would mean the SPA could not call the API at all. "*" preserves the current
       # reflect-any-origin behaviour; tightening it is a separate, deliberate change.
-      # It and EMAIL_LOGO_URL are required once backend/.env stops shipping in the
+      # It and EMAIL_LOGO_URL are required once .env stops shipping in the
       # image; every other variable in that file matches its code default exactly.
           env_vars: |
             DATABASE_URL=${{ secrets.DATABASE_URL }}

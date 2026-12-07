@@ -99,7 +99,7 @@ describe("Former Worker Portal auth isolation", () => {
 
   it("does NOT reuse the active-worker token storage (separate universe)", async () => {
     // Simulate an active-worker token sitting in localStorage.
-    try { localStorage.setItem("zt_access_token", "admin.jwt.token"); } catch { /* ignore */ }
+    try { localStorage.setItem("tv_access_token", "admin.jwt.token"); } catch { /* ignore */ }
     const portal = await import("../api/formerWorkerPortal");
     // The portal reader must ignore the admin token entirely.
     expect(portal.readPortalToken()).toBe("");

@@ -4,7 +4,7 @@
  * Used ONLY for OAuth sign-in (Google, etc.). The rest of the app continues
  * to authenticate against the Temveris backend with a custom JWT.
  *
- * Required env vars (in frontend/.env or frontend/.env.local):
+ * Required env vars (in the repo-root .env):
  *
  *   VITE_SUPABASE_URL=https://<project-ref>.supabase.co
  *   VITE_SUPABASE_ANON_KEY=<anon public key from Supabase dashboard>
@@ -25,7 +25,7 @@ export const supabase = (SUPABASE_URL && SUPABASE_ANON)
         autoRefreshToken:  true,
         detectSessionInUrl: true,
         flowType:          "pkce",
-        storageKey:        "zt_supabase_auth",
+        storageKey:        "tv_supabase_auth",
       },
     })
   : null;

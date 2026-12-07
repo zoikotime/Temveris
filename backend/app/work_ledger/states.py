@@ -7,7 +7,7 @@ ORM, no domain logic, no worked-time calculation.
 
 WORK STATES
 -----------
-The eight canonical states from ZT-SPEC-ECO-002 §19 step 8. The ledger records
+The eight canonical states from TV-SPEC-ECO-002 §19 step 8. The ledger records
 the *state* of an interval as observed evidence. It deliberately does NOT record
 whether that state qualifies toward a requirement, or whether it is paid or
 unpaid: those are policy interpretations resolved at evaluation against the

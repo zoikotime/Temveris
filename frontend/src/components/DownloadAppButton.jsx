@@ -13,7 +13,7 @@
  * right destination is an install guide, not a download.
  *
  * The look (gradient fill, drifting sheen, pinging halo, dipping arrow) lives
- * in index.css under `.zt-dl-btn` — keyframes and a pseudo-element cannot be
+ * in index.css under `.tv-dl-btn` — keyframes and a pseudo-element cannot be
  * expressed inline, and both dashboards render this, so duplicating them in two
  * inline <style> blocks would guarantee they drift apart.
  */
@@ -54,7 +54,7 @@ export default function DownloadAppButton({
 
   if (inDesktopShell()) return null;
 
-  const className = ["zt-dl-btn", size === "sm" && "zt-dl-btn--sm", variant === "solid" && "zt-dl-btn--solid"]
+  const className = ["tv-dl-btn", size === "sm" && "tv-dl-btn--sm", variant === "solid" && "tv-dl-btn--solid"]
     .filter(Boolean).join(" ");
 
   return (
@@ -63,10 +63,10 @@ export default function DownloadAppButton({
       className={className}
       onClick={() => navigate("/download")}
       title={title || label}
-      style={gapColor ? { "--zt-dl-gap": gapColor, ...style } : style}
+      style={gapColor ? { "--tv-dl-gap": gapColor, ...style } : style}
     >
       {/* lucide strokes with currentColor, so the arrow follows the label. */}
-      <span className="zt-dl-ic"><Download size={14} aria-hidden /></span>
+      <span className="tv-dl-ic"><Download size={14} aria-hidden /></span>
       {label}
     </button>
   );

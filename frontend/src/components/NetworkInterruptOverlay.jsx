@@ -7,7 +7,7 @@ import { API_BASE } from "../config";
 import { blinkLog } from "../lib/blinkLog";
 
 const getToken = () =>
-  localStorage.getItem("zt_token") || localStorage.getItem("token") || null;
+  localStorage.getItem("tv_token") || localStorage.getItem("token") || null;
 
 /**
  * NetworkInterruptOverlay
@@ -73,7 +73,7 @@ export default function NetworkInterruptOverlay() {
     <div
       role="dialog"
       aria-modal="true"
-      aria-labelledby="zt-netint-title"
+      aria-labelledby="tv-netint-title"
       style={{
         position: "fixed",
         inset: 0,
@@ -126,7 +126,7 @@ export default function NetworkInterruptOverlay() {
       </div>
 
       <h2
-        id="zt-netint-title"
+        id="tv-netint-title"
         style={{ fontSize: 22, fontWeight: 800, color: "#0F172A", margin: "0 0 10px", textAlign: "center" }}
       >
         {T.connectionInterrupted || "Connection Interrupted"}
@@ -169,7 +169,7 @@ export default function NetworkInterruptOverlay() {
           strokeLinecap="round"
           strokeLinejoin="round"
           style={{
-            animation: refreshing ? "zt-spin 0.9s linear infinite" : "none",
+            animation: refreshing ? "tv-spin 0.9s linear infinite" : "none",
           }}
         >
           <path d="M23 4v6h-6" />
@@ -180,7 +180,7 @@ export default function NetworkInterruptOverlay() {
         {refreshing ? (T.refreshing || "Refreshing...") : (T.refresh || "Refresh")}
       </button>
 
-      <style>{`@keyframes zt-spin{to{transform:rotate(360deg)}}`}</style>
+      <style>{`@keyframes tv-spin{to{transform:rotate(360deg)}}`}</style>
     </div>
   );
 }

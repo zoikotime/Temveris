@@ -24,7 +24,7 @@ Safe to run:
 
 How to run
 ==========
-1. Ensure `backend/.env` `DATABASE_URL` points at the unified Temveris
+1. Ensure the repo-root `.env` `DATABASE_URL` points at the unified Temveris
    Supabase project via a Supavisor pooler URL.
 2. Run:
      cd backend

@@ -387,10 +387,10 @@ Sign in again and reopen Kairos to continue the chat.`;
         />
 
         <div
-          className={`zt-kairos-scroll flex-1 overflow-y-auto p-3 sm:p-4 transition-colors duration-300 ${
+          className={`tv-kairos-scroll flex-1 overflow-y-auto p-3 sm:p-4 transition-colors duration-300 ${
             isDark
-              ? "bg-[#1A1F2E] zt-kairos-bg-dots-dark"
-              : "bg-white zt-kairos-bg-dots"
+              ? "bg-[#1A1F2E] tv-kairos-bg-dots-dark"
+              : "bg-white tv-kairos-bg-dots"
           }`}
         >
           {messages.map((message) => (

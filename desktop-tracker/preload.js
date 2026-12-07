@@ -8,7 +8,7 @@ const { contextBridge, ipcRenderer } = require("electron");
 const session = ipcRenderer.sendSync("preload:get-session");
 if (session && session.token) {
   try {
-    localStorage.setItem("zt_token", session.token);
+    localStorage.setItem("tv_token", session.token);
     localStorage.setItem("token",    session.token);
     if (session.name)    localStorage.setItem("name",    session.name);
     if (session.email)   localStorage.setItem("email",   session.email);

@@ -52,7 +52,7 @@ afterEach(() => {
 
 describe("redirectToLogin — web", () => {
   it("clears auth storage and navigates to / exactly once", () => {
-    localStorage.setItem("zt_token", "abc");
+    localStorage.setItem("tv_token", "abc");
     redirectToLogin();
     expect(readToken()).toBeNull();                 // storage cleared
     expect(assignSpy).toHaveBeenCalledTimes(1);
@@ -74,7 +74,7 @@ describe("redirectToLogin — desktop", () => {
   });
 
   it("hands off to main exactly once and does NOT hard-navigate or clear storage", () => {
-    localStorage.setItem("zt_token", "abc");
+    localStorage.setItem("tv_token", "abc");
     redirectToLogin();
     expect(window.electronAuth.logout).toHaveBeenCalledTimes(1);
     expect(assignSpy).not.toHaveBeenCalled();        // no renderer reload

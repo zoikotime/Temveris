@@ -2,7 +2,7 @@
 Temveris — the ECO weekly threshold reader (read path only)
 ============================================================
 
-ZT-SPEC-ECO-002 v2.0, W5. Answers one question and nothing else:
+TV-SPEC-ECO-002 v2.0, W5. Answers one question and nothing else:
 
     what ECO threshold governed this organization's workweek?
 

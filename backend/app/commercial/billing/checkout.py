@@ -177,9 +177,9 @@ def mark_payment_succeeded(
             organization_id=org_id, correlation_id=correlation_id,
         )
 
-        # ZT-BIL-01 (Essential - billing). Send only for a genuine activation or
+        # TV-BIL-01 (Essential - billing). Send only for a genuine activation or
         # plan/cadence/seat change — NOT for payment recovery (past_due/grace →
-        # active), which is reserved for ZT-BIL-05. Best-effort: an email failure
+        # active), which is reserved for TV-BIL-05. Best-effort: an email failure
         # must never affect the recorded activation.
         _bil01_event = None
         if _prior_state in {"trial_active", "trial_ending"}:
@@ -194,7 +194,7 @@ def mark_payment_succeeded(
                     plan_event=_bil01_event, correlation_id=correlation_id,
                 )
             except Exception:
-                _log.warning("ZT-BIL-01 subscription email failed (activation preserved)", exc_info=True)
+                _log.warning("TV-BIL-01 subscription email failed (activation preserved)", exc_info=True)
 
     # Invoice + ledger. If the checkout was created from a server quote,
     # the invoice amounts come from that quote (§D-05) so the customer is
@@ -267,7 +267,7 @@ def mark_payment_succeeded(
         organization_id=org_id, correlation_id=correlation_id,
     )
 
-    # ZT-BIL-02 receipt (Essential - billing record). Best-effort: a mail
+    # TV-BIL-02 receipt (Essential - billing record). Best-effort: a mail
     # failure must never roll back or block the recorded payment (§6.2). Only
     # reached on the first success (the method short-circuits on replay above),
     # so a duplicate webhook cannot send a second receipt.
@@ -275,9 +275,9 @@ def mark_payment_succeeded(
         send_billing_document(db, organization_id=org_id, invoice=invoice,
                               document_type="Receipt", correlation_id=correlation_id)
     except Exception:
-        _log.warning("ZT-BIL-02 receipt email failed (payment preserved)", exc_info=True)
+        _log.warning("TV-BIL-02 receipt email failed (payment preserved)", exc_info=True)
 
-    # ZT-BIL-05 recovery (Critical - billing). Sent when THIS payment brought a
+    # TV-BIL-05 recovery (Critical - billing). Sent when THIS payment brought a
     # past_due/grace_period subscription back to active. Best-effort: a mail
     # failure must never affect the recorded recovery. (Only the grace_period
     # path reaches here; past_due->active raises upstream — pre-existing.)
@@ -286,7 +286,7 @@ def mark_payment_succeeded(
             send_payment_recovery(db, organization_id=org_id, subscription=sub,
                                   invoice=invoice, correlation_id=correlation_id)
         except Exception:
-            _log.warning("ZT-BIL-05 recovery email failed (recovery preserved)", exc_info=True)
+            _log.warning("TV-BIL-05 recovery email failed (recovery preserved)", exc_info=True)
 
     # ── §6.2 Critical Failure Rule ──────────────────────────────────────
     # Payment is recorded above. Entitlement recompute is the last step
@@ -440,13 +440,13 @@ def queue_refund_for_failed_provisioning(
         organization_id=sess.organization_id, correlation_id=correlation_id,
     )
 
-    # ZT-BIL-02 refund confirmation (Essential - billing record). Best-effort:
+    # TV-BIL-02 refund confirmation (Essential - billing record). Best-effort:
     # a mail failure must never affect the recorded refund.
     try:
         send_billing_document(db, organization_id=sess.organization_id, invoice=inv,
                               document_type="Refund", correlation_id=correlation_id)
     except Exception:
-        _log.warning("ZT-BIL-02 refund email failed (refund preserved)", exc_info=True)
+        _log.warning("TV-BIL-02 refund email failed (refund preserved)", exc_info=True)
 
     return {"checkout_session_id": sess.id, "invoice_id": inv.id, "refunded": True}
 
@@ -507,7 +507,7 @@ def mark_payment_failed(
 
     # ── Drive the SUBSCRIPTION into past_due so the existing dunning scheduler
     #    (dunning._tick_one walks past_due/grace_period/dunning_active and keys
-    #    off past_due_since) fires the ZT-BIL-03 / ZT-BIL-05 recovery sequence.
+    #    off past_due_since) fires the TV-BIL-03 / TV-BIL-05 recovery sequence.
     #    Previously only the CheckoutSession state moved, so the subscription
     #    stayed "active" and dunning never ran. Guarded + defensive: this can
     #    never break the payment-failure handling above. Sends no email itself

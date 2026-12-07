@@ -247,9 +247,9 @@ const Spinner = () => {
       <div style={{
         width: 28, height: 28, borderRadius: "50%",
         border: `3px solid ${C.brandBg}`, borderTopColor: C.brand,
-        animation: "zt-spin 0.8s linear infinite",
+        animation: "tv-spin 0.8s linear infinite",
       }} />
-      <style>{`@keyframes zt-spin{to{transform:rotate(360deg)}}`}</style>
+      <style>{`@keyframes tv-spin{to{transform:rotate(360deg)}}`}</style>
     </div>
   );
 };
@@ -628,7 +628,7 @@ export default function HelpModule({ onJumpToTab }) {
         onContact={() => { setContactSeed(null); setContactOpen(true); }}
         onMyTickets={() => {
           // Smooth scroll to the tickets card (rendered below).
-          document.getElementById("zt-help-tickets")?.scrollIntoView({ behavior: "smooth" });
+          document.getElementById("tv-help-tickets")?.scrollIntoView({ behavior: "smooth" });
         }}
       />
 
@@ -1132,7 +1132,7 @@ function QuickActions({ onAction }) {
 function TicketsCard({ tickets, loading, onRefresh, onOpen, onContact }) {
   const C = useC();
   return (
-    <div id="zt-help-tickets">
+    <div id="tv-help-tickets">
       <Card
         title={`My tickets (${tickets.length})`}
         icon="inbox"
@@ -1288,7 +1288,7 @@ function ContactDrawer({ seed, onClose, onSubmitted }) {
         confidentiality_flag: confidential,
         diagnostic_consent:   diagConsent,
       });
-      setConfirmation(data || { id: "ZT-pending", routed_to_name: topicMeta?.routesTo, sla: topicMeta?.sla });
+      setConfirmation(data || { id: "TV-pending", routed_to_name: topicMeta?.routesTo, sla: topicMeta?.sla });
       setStep(3);
     } catch (err) {
       toast.error(err?.response?.data?.detail || "Couldn't submit — please try again");

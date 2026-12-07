@@ -11,13 +11,13 @@ import { openLeaveAttachment } from "../utils/leaveAttachment";
 import LeaveLedgerModal from "../components/leave/LeaveLedgerModal";
 import MonthlyLimitControl from "../components/leave/MonthlyLimitControl";
 
-const TOKEN = () => localStorage.getItem("zt_token") || localStorage.getItem("token");
+const TOKEN = () => localStorage.getItem("tv_token") || localStorage.getItem("token");
 
 // H1: delegate to the shared axios instance for in-flight GET dedup +
 // centralized 401 silent-refresh (+ Electron-safe logout). Preserves the
 // original contract: returns the parsed body, and on a non-2xx returns the
 // error body instead of throwing. Auth header + base URL come from the axios
-// interceptor (readToken() reads the same zt_token/token keys as TOKEN()).
+// interceptor (readToken() reads the same tv_token/token keys as TOKEN()).
 const apiFetch = async (path, opts = {}) => {
   const isForm = opts.body instanceof FormData;
   const headers = { ...(opts.headers || {}) };
@@ -505,20 +505,20 @@ export default function AdminLeave() {
   return (
     <div style={{ display: "flex", height: "100vh", overflow: "hidden", background: C.bg, fontFamily: "'DM Sans', system-ui, sans-serif" }}>
       <style>{`
-        @keyframes ztAlFadeIn { from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none} }
+        @keyframes tvAlFadeIn { from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none} }
         /* Green hover system — matches the AdminSidebar accent so every
            interactive element on the page reads as part of the same family.
            Inactive cards/tabs/rows tint green on hover; active items keep
            their own treatment so the selection state stays unambiguous. */
-        .zt-al-card { transition: transform .22s cubic-bezier(.34,1.56,.64,1), box-shadow .22s ease, border-color .22s ease, background .22s ease; }
-        .zt-al-card:hover { transform: translateY(-2px); box-shadow: 0 8px 22px ${C.brandAccent}1F; border-color: ${C.brandAccent}; }
-        .zt-al-tab { position: relative; transition: color .15s ease, background .15s ease; }
-        .zt-al-tab[data-active="false"]:hover { background: ${C.brandAccentBg} !important; color: ${C.brandAccent} !important; }
-        .zt-al-tab[data-active="false"]:hover svg { stroke: ${C.brandAccent} !important; }
-        .zt-al-row:hover { background: ${C.brandAccentBg} !important; }
-        .zt-al-anim { animation: ztAlFadeIn .35s cubic-bezier(.22,1,.36,1) both; }
-        .zt-al-btn-primary { transition: transform .18s ease, box-shadow .18s ease; }
-        .zt-al-btn-primary:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 6px 14px ${C.brandAccent}55; }
+        .tv-al-card { transition: transform .22s cubic-bezier(.34,1.56,.64,1), box-shadow .22s ease, border-color .22s ease, background .22s ease; }
+        .tv-al-card:hover { transform: translateY(-2px); box-shadow: 0 8px 22px ${C.brandAccent}1F; border-color: ${C.brandAccent}; }
+        .tv-al-tab { position: relative; transition: color .15s ease, background .15s ease; }
+        .tv-al-tab[data-active="false"]:hover { background: ${C.brandAccentBg} !important; color: ${C.brandAccent} !important; }
+        .tv-al-tab[data-active="false"]:hover svg { stroke: ${C.brandAccent} !important; }
+        .tv-al-row:hover { background: ${C.brandAccentBg} !important; }
+        .tv-al-anim { animation: tvAlFadeIn .35s cubic-bezier(.22,1,.36,1) both; }
+        .tv-al-btn-primary { transition: transform .18s ease, box-shadow .18s ease; }
+        .tv-al-btn-primary:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 6px 14px ${C.brandAccent}55; }
       `}</style>
       <AdminSidebar activeKey="manageleave" />
       <main style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", minWidth: 0 }}>
@@ -526,7 +526,7 @@ export default function AdminLeave() {
           title={T.leaveManagement || "Leave Management"}
           subtitle={T.reviewLeave || "Review and manage employee leave requests"}
           right={
-            <button onClick={fetchLeaves} className="zt-al-btn-primary" style={{
+            <button onClick={fetchLeaves} className="tv-al-btn-primary" style={{
               padding: "9px 18px", background: C.brand, color: "#fff",
               border: "none", borderRadius: C.rSm, fontWeight: 700, cursor: "pointer", fontSize: 13,
               boxShadow: `0 2px 6px ${C.brand}33`, fontFamily: "inherit",
@@ -538,7 +538,7 @@ export default function AdminLeave() {
         <div style={{ maxWidth: 1200, margin: "0 auto" }}>
 
           {pendingCount > 0 && (
-            <div className="zt-al-anim" style={{ marginBottom: 16, display:"inline-flex", alignItems:"center", gap:8,
+            <div className="tv-al-anim" style={{ marginBottom: 16, display:"inline-flex", alignItems:"center", gap:8,
               background: C.amberBg, color: C.amber, border: `1px solid ${C.amberBdr}`,
               borderRadius: 999, padding: "6px 14px", fontSize: 12, fontWeight: 700 }}>
               ⚑ {pendingCount} {T.pending || "pending"}
@@ -587,7 +587,7 @@ export default function AdminLeave() {
             const isActive = tab === k;
             return (
               <button key={k} onClick={() => setTab(k)}
-                className="zt-al-tab" data-active={isActive ? "true" : "false"}
+                className="tv-al-tab" data-active={isActive ? "true" : "false"}
                 style={{
                   padding: "10px 18px", border: "none", background: "none",
                   fontFamily: "inherit", fontSize: 13, fontWeight: isActive ? 700 : 600,
@@ -616,7 +616,7 @@ export default function AdminLeave() {
               {FILTERS.map(f => {
                 const isActive = filter === f;
                 return (
-                  <div key={f} onClick={() => setFilter(f)} className="zt-al-card" style={{
+                  <div key={f} onClick={() => setFilter(f)} className="tv-al-card" style={{
                     background: isActive ? C.brand : C.surface,
                     border: `1px solid ${isActive ? C.brand : C.border}`,
                     borderRadius: 12, padding: "18px 20px", cursor: "pointer",
@@ -696,7 +696,7 @@ export default function AdminLeave() {
                     {filtered.map(r => {
                       const icon = LEAVE_TYPE_ICONS[r.leave_type] || "📋";
                       return (
-                        <tr key={r.id} className="zt-al-row" style={{
+                        <tr key={r.id} className="tv-al-row" style={{
                           borderBottom: `1px solid ${C.borderLight}`,
                           transition: "background .15s ease",
                         }}>

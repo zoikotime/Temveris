@@ -36,7 +36,7 @@ def test_ready_is_100_percent(db):
     assert s["workspace_ready"] is True
     assert s["provisioning"]["percent_complete"] == 100
     assert s["provisioning"]["estimated_seconds_remaining"] is None
-    assert s["support_reference"].startswith("ZT-")
+    assert s["support_reference"].startswith("TV-")
 
 
 def test_mid_progress_reports_step_and_partial_percent(db):

@@ -138,7 +138,7 @@ def send_welcome_and_verification(
       </table>
     """
     html = _base_layout(content, preheader=f"Welcome to {BRAND_NAME} — verify your email")
-    # ZT-IAM-01 sender governance: route through the seam so the canonical
+    # TV-IAM-01 sender governance: route through the seam so the canonical
     # security@ sender + support@ reply-to are used when sender identities are
     # enabled; None reply-to preserves today's default when they are disabled.
     reply_to = _notif_classification.sender_for(sender_key="support")
@@ -182,7 +182,7 @@ def send_verification_resend(
       <div style="margin:12px 0 0 0;">{_btn("Verify Email", verify_link)}</div>
     """
     html = _base_layout(content, preheader=f"Verify your {BRAND_NAME} email")
-    # ZT-IAM-01 sender governance (see send_welcome_and_verification): security@
+    # TV-IAM-01 sender governance (see send_welcome_and_verification): security@
     # sender + support@ reply-to when identities are enabled; unchanged otherwise.
     reply_to = _notif_classification.sender_for(sender_key="support")
     ok = _send(to_email, f"Verify your {BRAND_NAME} email", html,
@@ -457,7 +457,7 @@ def _resolve_owner(db: Session, organization_id: str):
 
 
 # ──────────────────────────────────────────────────────────────────────────
-# ZT-BIL-02 — Invoice / Receipt / Refund  (§12; Essential - billing record)
+# TV-BIL-02 — Invoice / Receipt / Refund  (§12; Essential - billing record)
 # Scope: Receipt (paid invoice) and Refund. Standalone-Invoice and Credit Note
 # are deferred until those workflows exist. Recipient is the workspace owner.
 # ──────────────────────────────────────────────────────────────────────────
@@ -471,13 +471,13 @@ def send_billing_document(
 ) -> bool:
     """Send a billing Receipt or Refund confirmation to the workspace owner.
 
-    Content follows the ZT-BIL-02 template (secure link only, never an
+    Content follows the TV-BIL-02 template (secure link only, never an
     attachment). Essential/non-suppressible; sends from billing@ when sender
     identities are enabled (family="billing.invoice").
     """
     org, owner = _resolve_owner(db, organization_id)
     if org is None or owner is None or not owner.email:
-        _log.warning("ZT-BIL-02 skipped — no owner/email for org %s", organization_id)
+        _log.warning("TV-BIL-02 skipped — no owner/email for org %s", organization_id)
         return False
 
     first_name = (owner.name or owner.email).split()[0]
@@ -541,7 +541,7 @@ def send_billing_document(
 
 
 # ──────────────────────────────────────────────────────────────────────────
-# ZT-BIL-07 — Cancellation Scheduled / Canceled / Reversed
+# TV-BIL-07 — Cancellation Scheduled / Canceled / Reversed
 # (§12; Essential - subscription). Recipient is the workspace owner. Only
 # fields present in the data model are rendered; the doc's retention / export /
 # access-end tokens are intentionally omitted (not stored) and surfaced via the
@@ -574,19 +574,19 @@ def send_cancellation(
     cancellation_status: str,
     correlation_id: Optional[str] = None,
 ) -> bool:
-    """Send a ZT-BIL-07 cancellation email (scheduled / canceled / reversed).
+    """Send a TV-BIL-07 cancellation email (scheduled / canceled / reversed).
 
     Essential/non-suppressible; sends from billing@ when sender identities are
     enabled (family="billing.cancellation"). Only verified fields are rendered.
     """
     tpl = _CANCELLATION_COPY.get(cancellation_status)
     if tpl is None:
-        _log.warning("ZT-BIL-07 unknown cancellation_status=%s", cancellation_status)
+        _log.warning("TV-BIL-07 unknown cancellation_status=%s", cancellation_status)
         return False
 
     org, owner = _resolve_owner(db, organization_id)
     if org is None or owner is None or not owner.email:
-        _log.warning("ZT-BIL-07 skipped — no owner/email for org %s", organization_id)
+        _log.warning("TV-BIL-07 skipped — no owner/email for org %s", organization_id)
         return False
 
     subject_tmpl, heading, guidance = tpl
@@ -642,9 +642,9 @@ def send_cancellation(
 
 
 # ──────────────────────────────────────────────────────────────────────────
-# ZT-BIL-01 — Subscription Activated or Plan Changed
+# TV-BIL-01 — Subscription Activated or Plan Changed
 # (§12; Essential - billing). Sent on trial conversion and genuine plan /
-# cadence / seat changes (NOT payment recovery — that is ZT-BIL-05). The doc's
+# cadence / seat changes (NOT payment recovery — that is TV-BIL-05). The doc's
 # next_invoice_date token is not in the data model and is intentionally omitted;
 # details live behind the "View subscription" link.
 # ──────────────────────────────────────────────────────────────────────────
@@ -656,14 +656,14 @@ def send_subscription_confirmation(
     plan_event: str,
     correlation_id: Optional[str] = None,
 ) -> bool:
-    """Send a ZT-BIL-01 subscription-activated / plan-changed confirmation.
+    """Send a TV-BIL-01 subscription-activated / plan-changed confirmation.
 
     Essential/non-suppressible; sends from billing@ when sender identities are
     enabled (family="billing.plan_changed"). Only verified fields are rendered.
     """
     org, owner = _resolve_owner(db, organization_id)
     if org is None or owner is None or not owner.email:
-        _log.warning("ZT-BIL-01 skipped — no owner/email for org %s", organization_id)
+        _log.warning("TV-BIL-01 skipped — no owner/email for org %s", organization_id)
         return False
 
     workspace_name = org.name
@@ -710,7 +710,7 @@ def send_subscription_confirmation(
 
 
 # ──────────────────────────────────────────────────────────────────────────
-# ZT-BIL-05 (recovery only) — "Payment received: Temveris service restored"
+# TV-BIL-05 (recovery only) — "Payment received: Temveris service restored"
 # (§12; Critical - billing, non-suppressible). Sent when a payment brings a
 # past_due/grace_period subscription back to active. Past-due and restricted
 # states remain served by the existing dunning sequence. Only verified values
@@ -725,14 +725,14 @@ def send_payment_recovery(
     invoice,
     correlation_id: Optional[str] = None,
 ) -> bool:
-    """Send the ZT-BIL-05 service-restored confirmation to the workspace owner.
+    """Send the TV-BIL-05 service-restored confirmation to the workspace owner.
 
     Critical/non-suppressible; sends from billing@ when sender identities are
     enabled (family="billing.recovery").
     """
     org, owner = _resolve_owner(db, organization_id)
     if org is None or owner is None or not owner.email:
-        _log.warning("ZT-BIL-05 skipped — no owner/email for org %s", organization_id)
+        _log.warning("TV-BIL-05 skipped — no owner/email for org %s", organization_id)
         return False
 
     workspace_name = org.name

@@ -11,7 +11,7 @@ before any public deployment, then delete its row.
 
 | Placeholder | Where it is used | Replace with |
 |---|---|---|
-| `https://app.temveris.example` (web app origin) | `VITE_PUBLIC_ORIGIN` default (`frontend/src/config.js`, `frontend/src/lib/supabase.js`, `frontend/.env.example`); desktop `WEBSITE_URL` default (`desktop-tracker/main.js`, override with env `TEMVERIS_URL`); `UNSUBSCRIBE_URL_BASE` and `EMAIL_LOGO_URL` defaults (`backend/app/notifications/suppression.py`, `backend/app/email_service.py`); desktop `homepage`; canonical/og/twitter URLs in `frontend/index.html`; Kairos `customer_application` / `campaign_redirect_domain` | Real app URL |
+| `https://app.temveris.example` (web app origin) | `VITE_PUBLIC_ORIGIN` default (`frontend/src/config.js`, `frontend/src/lib/supabase.js`, `.env.example`); desktop `WEBSITE_URL` default (`desktop-tracker/main.js`, override with env `TEMVERIS_URL`); `UNSUBSCRIBE_URL_BASE` and `EMAIL_LOGO_URL` defaults (`backend/app/notifications/suppression.py`, `backend/app/email_service.py`); desktop `homepage`; canonical/og/twitter URLs in `frontend/index.html`; Kairos `customer_application` / `campaign_redirect_domain` | Real app URL |
 | `https://temveris.example` (+ `/start`, `/contact`, `/pricing`) | Kairos knowledge base (`marketing_site`, signup and contact links), comments | Real marketing site |
 | `https://api.temveris.example` | Kairos `api_surface`; browser-extension popup placeholder; comment in `backend/main.py` | Real API URL |
 | `https://admin.temveris.example`, `https://status.temveris.example` | Kairos knowledge base | Real URLs, or remove |
@@ -30,7 +30,7 @@ before any public deployment, then delete its row.
 
 - **Brand colours** are still the old palette (`frontend/tailwind.config.js`, `BRAND` in `backend/app/email_service.py`). Supply `./brand/colors.txt` to change them.
 - **`frontend/src/assets/login-hero.jpg`** still shows the previous product's wordmark inside the picture. It needs new artwork.
-- **Internal keys kept for a later phase:** `zt_*` localStorage keys, `zt_refresh` cookie and `ZT_*` env names. Every other inherited identifier (logger names, CSS classes, the desktop bridge, the billing DOM event, an enum value, the Kairos intent id and two env names) was renamed to Temveris in Phase 7A: the desktop dev script now reads `TEMVERIS_URL`, the AI summary `TEMVERIS_AI_MODEL`.
+- **Internal keys kept for a later phase:** `tv_*` localStorage keys, `tv_refresh` cookie and `TEMVERIS_*` env names. Every other inherited identifier (logger names, CSS classes, the desktop bridge, the billing DOM event, an enum value, the Kairos intent id and two env names) was renamed to Temveris in Phase 7A: the desktop dev script now reads `TEMVERIS_URL`, the AI summary `TEMVERIS_AI_MODEL`.
 - **Deploy workflows** (`.github/workflows/*.yml`) are templates: each starts with a `# TEMPLATE` comment, and the old GCP project ids, Cloud Run services, image paths, run.app URLs, Supabase project ref and domain are `YOUR_*` placeholders. Fill them in and set the repo secrets before enabling Actions. `desktop-tracker/RELEASE.md` uses the same placeholders.
 - **Kairos facts not rewritten** (pricing, 30-day trial, office addresses, response-time targets): review `backend/app/kairos/data/knowledge.json`. The billing code uses a 14-day trial.
 - **Docs:** `docs/` and `runbooks/` now use the Temveris name in prose, but their content (audits, plans, playbooks) still describes the inherited codebase; review before sharing. The phase reports and `memory/` notes were deleted.

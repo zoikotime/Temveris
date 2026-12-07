@@ -1,6 +1,6 @@
-const SESSION_KEY = "zt-chatbot-session";
-const PREFS_KEY = "zt-chatbot-prefs";
-const DRAFT_KEY = "zt-chatbot-draft";
+const SESSION_KEY = "tv-chatbot-session";
+const PREFS_KEY = "tv-chatbot-prefs";
+const DRAFT_KEY = "tv-chatbot-draft";
 
 export function getSessionStorageKey() {
   return SESSION_KEY;

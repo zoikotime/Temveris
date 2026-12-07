@@ -229,8 +229,8 @@ const Button = ({ children, variant = "primary", onClick, disabled, type = "butt
   const fs  = size === "sm" ? 12 : 13;
   const mh  = size === "sm" ? 32 : 40;
   const cls = variant === "primary"
-    ? "zt-pc-btn-primary"
-    : variant === "secondary" ? "zt-pc-btn-secondary" : "";
+    ? "tv-pc-btn-primary"
+    : variant === "secondary" ? "tv-pc-btn-secondary" : "";
   return (
     <button type={type} onClick={onClick} disabled={disabled} className={cls}
       style={{
@@ -404,9 +404,9 @@ const Spinner = () => {
       <div style={{
         width: 28, height: 28, borderRadius: "50%",
         border: `3px solid ${C.brandBg}`, borderTopColor: C.brand,
-        animation: "zt-spin 0.8s linear infinite",
+        animation: "tv-spin 0.8s linear infinite",
       }} />
-      <style>{`@keyframes zt-spin{to{transform:rotate(360deg)}}`}</style>
+      <style>{`@keyframes tv-spin{to{transform:rotate(360deg)}}`}</style>
     </div>
   );
 };
@@ -605,7 +605,7 @@ const KPICard = ({ icon, label, value, sub, tone, action, onAction }) => {
   };
   const t = tones[tone] || tones.brand;
   return (
-    <div className="zt-pc-kpi" style={{
+    <div className="tv-pc-kpi" style={{
       background: C.surface, border: `1px solid ${C.border}`, borderRadius: C.r,
       padding: 18, boxShadow: "0 1px 2px rgba(16,24,40,0.04)",
       display: "flex", flexDirection: "column", gap: 8, minHeight: 120,
@@ -697,7 +697,7 @@ const TabBar = ({ tabs, active, onChange }) => {
         const isActive = active === t.key;
         return (
           <button key={t.key} type="button" onClick={() => onChange(t.key)}
-            className="zt-pc-tab" data-active={isActive ? "true" : "false"}
+            className="tv-pc-tab" data-active={isActive ? "true" : "false"}
             style={{
               padding: "10px 16px", border: "none", background: "none",
               fontFamily: "inherit", fontSize: 13, fontWeight: isActive ? 700 : 600,
@@ -2322,20 +2322,20 @@ export default function PayrollCalculatorModule({ token, employees = [], current
         fontFamily: "'DM Sans', system-ui, sans-serif",
       }}>
         <style>{`
-          @keyframes ztPcFadeIn  { from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none} }
-          @keyframes ztPcShimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+          @keyframes tvPcFadeIn  { from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none} }
+          @keyframes tvPcShimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
           /* Green hover system — same accent as AdminSidebar / AdminLeave so
              every clickable surface in the admin shell uses one tint. */
-          .zt-pc-kpi { transition: transform .22s cubic-bezier(.34,1.56,.64,1), box-shadow .22s ease, border-color .22s ease, background .22s ease; }
-          .zt-pc-kpi:hover { transform: translateY(-2px); box-shadow: 0 8px 22px ${C.brandAccent}1F; border-color: ${C.brandAccent}; }
-          .zt-pc-tab { position: relative; transition: color .15s ease, background .15s ease; border-radius: 8px 8px 0 0; }
-          .zt-pc-tab[data-active="false"]:hover { background: ${C.brandAccentBg} !important; color: ${C.brandAccent} !important; }
-          .zt-pc-tab[data-active="false"]:hover svg { stroke: ${C.brandAccent} !important; }
-          .zt-pc-btn-primary:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 6px 14px ${C.brandAccent}55 !important; }
-          .zt-pc-btn-secondary:not(:disabled):hover { background: ${C.brandAccentBg} !important; border-color: ${C.brandAccent} !important; color: ${C.brandAccent} !important; }
-          .zt-pc-btn-secondary:not(:disabled):hover svg { stroke: ${C.brandAccent} !important; }
-          .zt-pc-row:hover { background: ${C.brandAccentBg}; }
-          .zt-pc-anim { animation: ztPcFadeIn .35s cubic-bezier(.22,1,.36,1) both; }
+          .tv-pc-kpi { transition: transform .22s cubic-bezier(.34,1.56,.64,1), box-shadow .22s ease, border-color .22s ease, background .22s ease; }
+          .tv-pc-kpi:hover { transform: translateY(-2px); box-shadow: 0 8px 22px ${C.brandAccent}1F; border-color: ${C.brandAccent}; }
+          .tv-pc-tab { position: relative; transition: color .15s ease, background .15s ease; border-radius: 8px 8px 0 0; }
+          .tv-pc-tab[data-active="false"]:hover { background: ${C.brandAccentBg} !important; color: ${C.brandAccent} !important; }
+          .tv-pc-tab[data-active="false"]:hover svg { stroke: ${C.brandAccent} !important; }
+          .tv-pc-btn-primary:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 6px 14px ${C.brandAccent}55 !important; }
+          .tv-pc-btn-secondary:not(:disabled):hover { background: ${C.brandAccentBg} !important; border-color: ${C.brandAccent} !important; color: ${C.brandAccent} !important; }
+          .tv-pc-btn-secondary:not(:disabled):hover svg { stroke: ${C.brandAccent} !important; }
+          .tv-pc-row:hover { background: ${C.brandAccentBg}; }
+          .tv-pc-anim { animation: tvPcFadeIn .35s cubic-bezier(.22,1,.36,1) both; }
         `}</style>
         <ModuleHeader
           activePane={activePane}

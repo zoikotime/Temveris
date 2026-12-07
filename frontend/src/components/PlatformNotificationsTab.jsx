@@ -28,7 +28,7 @@ import React, { useEffect, useMemo, useState, useCallback } from "react";
 import { useTheme } from "../context/ThemeContext";
 import { API_BASE } from "../config";
 
-const TOKEN = () => localStorage.getItem("zt_token") || localStorage.getItem("token");
+const TOKEN = () => localStorage.getItem("tv_token") || localStorage.getItem("token");
 
 // ─── inline icon set (matches Payroll / MyData / Help modules) ──────────────
 const ICON = {
@@ -161,7 +161,7 @@ const DEFAULT_SETTINGS = {
 // ─── widgets ────────────────────────────────────────────────────────────────
 function Section({ C, n, title, subtitle, icon, children }) {
   return (
-    <section className="zt-pn-section" style={{
+    <section className="tv-pn-section" style={{
       background: C.surface, border: `1px solid ${C.border}`, borderRadius: C.r,
       boxShadow: "0 1px 2px rgba(16,24,40,0.04)", marginBottom: 16, overflow: "hidden",
     }}>
@@ -198,7 +198,7 @@ function Toggle({ C, on, onChange, disabled, locked }) {
       onClick={() => !disabled && !locked && onChange?.(!on)}
       disabled={disabled || locked}
       title={locked ? "Critical alert — cannot be fully disabled" : ""}
-      className="zt-pn-toggle"
+      className="tv-pn-toggle"
       data-on={on ? "true" : "false"}
       style={{
         width: 42, height: 24, borderRadius: 999, border: "none",
@@ -240,7 +240,7 @@ function PostureCard({ C, value, current, onSelect, label, badge, purpose, caden
   const active = current === value;
   return (
     <button type="button" onClick={() => onSelect(value)}
-      className="zt-pn-posture"
+      className="tv-pn-posture"
       data-active={active ? "true" : "false"}
       style={{
         position: "relative",
@@ -291,7 +291,7 @@ function PostureCard({ C, value, current, onSelect, label, badge, purpose, caden
 
 function Row({ C, title, subtitle, right, badges, last }) {
   return (
-    <div className="zt-pn-row" style={{
+    <div className="tv-pn-row" style={{
       padding: "14px 12px",
       margin: "0 -12px",
       borderRadius: 8,
@@ -319,7 +319,7 @@ function SkeletonRow({ C, w = "60%" }) {
       height: 12, width: w, borderRadius: 6,
       background: `linear-gradient(90deg, ${C.borderLight} 0%, ${C.border} 50%, ${C.borderLight} 100%)`,
       backgroundSize: "200% 100%",
-      animation: "ztPnShimmer 1.4s linear infinite",
+      animation: "tvPnShimmer 1.4s linear infinite",
     }} />
   );
 }
@@ -373,7 +373,7 @@ export default function PlatformNotificationsTab({ isAdmin, showToast }) {
         } else {
           // Try localStorage fallback for pre-backend persistence
           try {
-            const raw = localStorage.getItem("zt_admin_notif_settings");
+            const raw = localStorage.getItem("tv_admin_notif_settings");
             if (raw) {
               const parsed = JSON.parse(raw);
               const merged = { ...DEFAULT_SETTINGS, ...parsed };
@@ -406,7 +406,7 @@ export default function PlatformNotificationsTab({ isAdmin, showToast }) {
       if (res?.__notFound) {
         // Fall back to localStorage so the user's choices aren't lost while
         // the backend endpoint is being implemented.
-        localStorage.setItem("zt_admin_notif_settings", JSON.stringify(settings));
+        localStorage.setItem("tv_admin_notif_settings", JSON.stringify(settings));
         showToast?.("Saved locally — backend endpoint will pick this up when available.");
       } else {
         showToast?.("Notification settings saved");
@@ -485,7 +485,7 @@ export default function PlatformNotificationsTab({ isAdmin, showToast }) {
     return (
       <div style={{ padding: "24px 40px", maxWidth: 920,
                     fontFamily: "'DM Sans', system-ui, sans-serif" }}>
-        <style>{`@keyframes ztPnShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}`}</style>
+        <style>{`@keyframes tvPnShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}`}</style>
         <div style={{
           background: C.surface, border: `1px solid ${C.border}`, borderRadius: C.r,
           padding: 22, marginBottom: 16, display: "flex", gap: 16, alignItems: "center",
@@ -493,7 +493,7 @@ export default function PlatformNotificationsTab({ isAdmin, showToast }) {
           <div style={{
             width: 48, height: 48, borderRadius: 12,
             background: `linear-gradient(90deg, ${C.borderLight} 0%, ${C.border} 50%, ${C.borderLight} 100%)`,
-            backgroundSize: "200% 100%", animation: "ztPnShimmer 1.4s linear infinite",
+            backgroundSize: "200% 100%", animation: "tvPnShimmer 1.4s linear infinite",
           }} />
           <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 8 }}>
             <SkeletonRow C={C} w="40%" />
@@ -520,27 +520,27 @@ export default function PlatformNotificationsTab({ isAdmin, showToast }) {
       fontFamily: "'DM Sans', system-ui, sans-serif",
     }}>
       <style>{`
-        @keyframes ztPnShimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
-        @keyframes ztPnFadeIn  { from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none} }
-        @keyframes ztPnSlideUp { from{opacity:0; transform:translateY(20px)} to{opacity:1; transform:none} }
-        .zt-pn-section { animation: ztPnFadeIn .35s cubic-bezier(.22,1,.36,1) both; }
-        .zt-pn-section:nth-child(2) { animation-delay: .04s; }
-        .zt-pn-section:nth-child(3) { animation-delay: .08s; }
-        .zt-pn-section:nth-child(4) { animation-delay: .12s; }
-        .zt-pn-section:nth-child(5) { animation-delay: .16s; }
-        .zt-pn-section:nth-child(6) { animation-delay: .20s; }
-        .zt-pn-section:nth-child(7) { animation-delay: .24s; }
-        .zt-pn-section:nth-child(8) { animation-delay: .28s; }
-        .zt-pn-section:nth-child(9) { animation-delay: .32s; }
+        @keyframes tvPnShimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+        @keyframes tvPnFadeIn  { from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none} }
+        @keyframes tvPnSlideUp { from{opacity:0; transform:translateY(20px)} to{opacity:1; transform:none} }
+        .tv-pn-section { animation: tvPnFadeIn .35s cubic-bezier(.22,1,.36,1) both; }
+        .tv-pn-section:nth-child(2) { animation-delay: .04s; }
+        .tv-pn-section:nth-child(3) { animation-delay: .08s; }
+        .tv-pn-section:nth-child(4) { animation-delay: .12s; }
+        .tv-pn-section:nth-child(5) { animation-delay: .16s; }
+        .tv-pn-section:nth-child(6) { animation-delay: .20s; }
+        .tv-pn-section:nth-child(7) { animation-delay: .24s; }
+        .tv-pn-section:nth-child(8) { animation-delay: .28s; }
+        .tv-pn-section:nth-child(9) { animation-delay: .32s; }
         /* Green hover — same accent as AdminSidebar / AdminLeave / Payroll. */
-        .zt-pn-posture:hover { transform: translateY(-2px); box-shadow: 0 6px 18px ${C.brandAccent}1F; }
-        .zt-pn-posture[data-active="false"]:hover { border-color: ${C.brandAccent} !important; }
-        .zt-pn-row:hover { background: ${C.brandAccentBg}; }
-        .zt-pn-toggle:not(:disabled):hover { filter: brightness(1.05); }
-        .zt-pn-action:hover { background: ${C.brandAccentBg} !important; border-color: ${C.brandAccent} !important; color: ${C.brandAccent} !important; }
-        .zt-pn-action:hover svg { stroke: ${C.brandAccent} !important; }
-        .zt-pn-save-bar { animation: ztPnSlideUp .28s cubic-bezier(.22,1,.36,1) both; }
-        .zt-pn-primary:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 6px 14px ${C.brandAccent}55 !important; }
+        .tv-pn-posture:hover { transform: translateY(-2px); box-shadow: 0 6px 18px ${C.brandAccent}1F; }
+        .tv-pn-posture[data-active="false"]:hover { border-color: ${C.brandAccent} !important; }
+        .tv-pn-row:hover { background: ${C.brandAccentBg}; }
+        .tv-pn-toggle:not(:disabled):hover { filter: brightness(1.05); }
+        .tv-pn-action:hover { background: ${C.brandAccentBg} !important; border-color: ${C.brandAccent} !important; color: ${C.brandAccent} !important; }
+        .tv-pn-action:hover svg { stroke: ${C.brandAccent} !important; }
+        .tv-pn-save-bar { animation: tvPnSlideUp .28s cubic-bezier(.22,1,.36,1) both; }
+        .tv-pn-primary:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 6px 14px ${C.brandAccent}55 !important; }
       `}</style>
       {/* Header — matches Payroll Calculator hero treatment */}
       <div style={{
@@ -569,7 +569,7 @@ export default function PlatformNotificationsTab({ isAdmin, showToast }) {
             </p>
           </div>
           <div style={{ display: "flex", gap: 8, flexShrink: 0, flexWrap: "wrap" }}>
-            <button onClick={handleSendTest} className="zt-pn-action"
+            <button onClick={handleSendTest} className="tv-pn-action"
               style={{ padding: "9px 16px", borderRadius: C.rSm, border: `1px solid ${C.border}`,
                        background: C.surface, color: C.text, fontWeight: 600, fontSize: 13,
                        cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap",
@@ -577,7 +577,7 @@ export default function PlatformNotificationsTab({ isAdmin, showToast }) {
                        display: "inline-flex", alignItems: "center", gap: 6, minHeight: 40 }}>
               <Icon n="send" s={14} c={C.text} /> Send Test
             </button>
-            <button onClick={handleReset} disabled={!isAdmin} className="zt-pn-action"
+            <button onClick={handleReset} disabled={!isAdmin} className="tv-pn-action"
               style={{ padding: "9px 16px", borderRadius: C.rSm, border: `1px solid ${C.border}`,
                        background: C.surface, color: C.text, fontWeight: 600, fontSize: 13,
                        cursor: isAdmin ? "pointer" : "not-allowed", fontFamily: "inherit", whiteSpace: "nowrap",
@@ -862,7 +862,7 @@ export default function PlatformNotificationsTab({ isAdmin, showToast }) {
 
       {/* Sticky bottom save bar (visible when dirty) */}
       {dirty && (
-        <div className="zt-pn-save-bar" style={{
+        <div className="tv-pn-save-bar" style={{
           position: "sticky", bottom: 0, marginTop: 24,
           padding: "14px 20px", borderRadius: 14,
           background: C.surface, border: `1px solid ${C.brand}`,
@@ -877,14 +877,14 @@ export default function PlatformNotificationsTab({ isAdmin, showToast }) {
           <span style={{ fontSize: 13, color: C.text, fontWeight: 600, flex: 1 }}>
             You have unsaved notification changes
           </span>
-          <button onClick={handleDiscard} disabled={saving} className="zt-pn-action"
+          <button onClick={handleDiscard} disabled={saving} className="tv-pn-action"
             style={{ padding: "8px 14px", borderRadius: 8, border: `1px solid ${C.border}`,
                      background: C.surface, color: C.text, fontWeight: 600, fontSize: 13,
                      cursor: "pointer", fontFamily: "inherit",
                      transition: "background .18s ease, border-color .18s ease, color .18s ease" }}>
             Discard
           </button>
-          <button onClick={handleSave} disabled={saving || !isAdmin} className="zt-pn-primary"
+          <button onClick={handleSave} disabled={saving || !isAdmin} className="tv-pn-primary"
             style={{ padding: "9px 20px", borderRadius: C.rSm, border: "none",
                      background: saving ? C.textLight : C.brand, color: "#fff",
                      fontWeight: 700, fontSize: 13, cursor: saving ? "wait" : "pointer",

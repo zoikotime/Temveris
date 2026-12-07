@@ -40,7 +40,7 @@ const api = axios.create({
 
 function readMainAppToken() {
   return (
-    localStorage.getItem("zt_token") ||
+    localStorage.getItem("tv_token") ||
     localStorage.getItem("token") ||
     ""
   );

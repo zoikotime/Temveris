@@ -1,6 +1,6 @@
 """ECO platform incident - 24.15's third obligation (owner ruling D-9.1)
 
-ZT-SPEC-ECO-002 v2.0 §24.15.
+TV-SPEC-ECO-002 v2.0 §24.15.
 
 §24.15 is one sentence with three obligations: refuse to evaluate the day,
 record the state ``LEDGER_INTEGRITY_FAULT``, and *"raise a platform incident"*.

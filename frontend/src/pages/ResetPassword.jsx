@@ -118,14 +118,14 @@ function ResetPassword() {
       <form onSubmit={handleSubmit} className="space-y-4 stagger">
         <div>
           <label
-            htmlFor="zt-new-pw"
+            htmlFor="tv-new-pw"
             className="block text-[13px] font-semibold text-slate-700 mb-1.5"
           >
             New password
           </label>
           <div className="relative">
             <input
-              id="zt-new-pw"
+              id="tv-new-pw"
               type={showPw ? "text" : "password"}
               placeholder="Create a strong password"
               value={pw}
@@ -149,13 +149,13 @@ function ResetPassword() {
 
         <div>
           <label
-            htmlFor="zt-confirm-pw"
+            htmlFor="tv-confirm-pw"
             className="block text-[13px] font-semibold text-slate-700 mb-1.5"
           >
             Confirm new password
           </label>
           <input
-            id="zt-confirm-pw"
+            id="tv-confirm-pw"
             type={showPw ? "text" : "password"}
             placeholder="Re-enter your password"
             value={confirm}

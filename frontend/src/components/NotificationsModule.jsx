@@ -204,9 +204,9 @@ const Spinner = () => {
       <div style={{
         width: 28, height: 28, borderRadius: "50%",
         border: `3px solid ${C.brandBg}`, borderTopColor: C.brand,
-        animation: "zt-spin 0.8s linear infinite",
+        animation: "tv-spin 0.8s linear infinite",
       }} />
-      <style>{`@keyframes zt-spin{to{transform:rotate(360deg)}}`}</style>
+      <style>{`@keyframes tv-spin{to{transform:rotate(360deg)}}`}</style>
     </div>
   );
 };

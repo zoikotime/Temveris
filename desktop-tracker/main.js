@@ -151,7 +151,7 @@ let isTracking = false;
 let currentStatus = "not_clocked_in";
 let authToken = null;
 // Long-lived rotating refresh token — kept ONLY in memory + OS-encrypted on
-// disk (zt_auth.json `refresh_blob`). Never written in plaintext, never sent
+// disk (tv_auth.json `refresh_blob`). Never written in plaintext, never sent
 // to the renderer. `refreshInFlight` makes refreshAccessToken() single-flight
 // so a renderer 401 and a pollStatus 401 can't both spend the (single-use)
 // token at once and trip server-side reuse detection.
@@ -167,7 +167,7 @@ let isQuiting = false;
 let extractDebounce = null;
 // Consecutive times extractSession() has seen localStorage with no token while
 // we still hold one in memory. A token can briefly vanish mid-refresh (the
-// renderer rewrites zt_token) or during the un-desktop-gated clearAuthStorage()
+// renderer rewrites tv_token) or during the un-desktop-gated clearAuthStorage()
 // in the web axios interceptor; logging out on the FIRST empty read caused a
 // spurious loadURL("/login") — a white-screen reload + forced re-clock-in. We
 // require the empty state to persist across N CONSECUTIVE checks before
@@ -400,7 +400,7 @@ function shouldCountAppInput(input = {}) {
 // ─── SESSION PERSISTENCE ──────────────────────────────────────────────────────
 // Stored on disk: { token, name, email, role, user_id, saved_at }
 // Preload reads this synchronously via "preload:get-session" BEFORE React boots.
-const SESSION_FILE = path.join(app.getPath("userData"), "zt_auth.json");
+const SESSION_FILE = path.join(app.getPath("userData"), "tv_auth.json");
 let savedSession = null;
 
 function saveSession(s) {
@@ -425,7 +425,7 @@ function saveSession(s) {
     console.log("[Session] Refresh token present: true (preserved from prior save)");
   } else {
     console.warn(
-      "[Session] Refresh token present: false — zt_auth.json will be saved " +
+      "[Session] Refresh token present: false — tv_auth.json will be saved " +
       "WITHOUT refresh_blob. The next 401 in the renderer will hit the " +
       "'no refresh token' branch in refreshAccessToken() and destroy the session.",
     );
@@ -436,7 +436,7 @@ function saveSession(s) {
 
   // The refresh token is the only true long-lived secret here — seal it with
   // OS-level safeStorage (DPAPI / Keychain / libsecret) so a copied
-  // zt_auth.json on another machine is useless. The access token is left as-is
+  // tv_auth.json on another machine is useless. The access token is left as-is
   // (short-lived; the preload hydrates it synchronously into localStorage).
   let refresh_blob = null;
   if (refresh && safeStorage.isEncryptionAvailable()) {
@@ -484,12 +484,12 @@ function saveSession(s) {
 function loadSavedSession() {
   try {
     if (!fs.existsSync(SESSION_FILE)) {
-      console.log("[Session] No saved session file (zt_auth.json absent)");
+      console.log("[Session] No saved session file (tv_auth.json absent)");
       return null;
     }
     const d = JSON.parse(fs.readFileSync(SESSION_FILE, "utf-8"));
     if (!d || !d.token) {
-      console.warn("[Session] zt_auth.json present but malformed — no token field");
+      console.warn("[Session] tv_auth.json present but malformed — no token field");
       return null;
     }
 
@@ -529,7 +529,7 @@ function loadSavedSession() {
       );
     } else {
       console.warn(
-        "[Session] Refresh token restored: false — zt_auth.json was saved " +
+        "[Session] Refresh token restored: false — tv_auth.json was saved " +
         "WITHOUT refresh_blob (v1.0.7-format file). Will attempt silent " +
         "credential-based migration before the first 401.",
       );
@@ -585,7 +585,7 @@ function clearSession() {
 // DO NOT clear this on logout (mirrors Chrome/Vivaldi: saved passwords survive a
 // site logout) — it's only wiped when the user explicitly unticks "Remember for
 // 30 days" before signing in again.
-const CREDS_FILE = path.join(app.getPath("userData"), "zt_creds.json");
+const CREDS_FILE = path.join(app.getPath("userData"), "tv_creds.json");
 
 function saveCredentials({ email, password } = {}) {
   if (!email || !password) return;
@@ -628,13 +628,13 @@ function clearCredentials() {
 }
 
 // ─── LEGACY SESSION MIGRATION (v1.0.7 → v1.0.12) ──────────────────────────────
-// v1.0.7 wrote zt_auth.json with NO refresh token (the feature didn't exist).
+// v1.0.7 wrote tv_auth.json with NO refresh token (the feature didn't exist).
 // After updating, loadSavedSession restores the still-valid (~30 min) access
 // token but has no refresh token, so the FIRST 401 would call performLogout()
 // and force a manual re-login + re-clock-in. If the user saved their
 // credentials ("Remember for 30 days"), we silently re-authenticate in the
 // BACKGROUND — before that 401 — to obtain a fresh refresh token and rewrite
-// zt_auth.json in the new format, with NO login screen and NO interruption to
+// tv_auth.json in the new format, with NO login screen and NO interruption to
 // tracking/attendance. Purely additive: uses the existing /auth/login-json
 // endpoint and saveSession(); no backend or schema change.
 // Silent credential-based re-auth (the user ticked "Remember for 30 days", so
@@ -689,7 +689,7 @@ async function attemptCredentialLogin(reason = "migration") {
       user_id:       u.id    || (savedSession && savedSession.user_id) || "",
     });
     injectTokenToRenderer(data.access_token);
-    console.log(`[migrate] ${reason}: silent re-auth OK — fresh refresh token obtained and zt_auth.json upgraded to new format`);
+    console.log(`[migrate] ${reason}: silent re-auth OK — fresh refresh token obtained and tv_auth.json upgraded to new format`);
     return { ok: true };
   } catch (e) {
     console.warn(`[migrate] ${reason}: silent re-auth error (kept current session):`, e?.message);
@@ -1579,7 +1579,7 @@ async function extractSession() {
   try {
     const s = await mainWindow.webContents.executeJavaScript(`
       (function() {
-        var t = localStorage.getItem("zt_token") || localStorage.getItem("token") || "";
+        var t = localStorage.getItem("tv_token") || localStorage.getItem("token") || "";
         if (!t) return null;
         return {
           token:   t,
@@ -1605,7 +1605,7 @@ async function extractSession() {
       // Token missing from localStorage while we still hold one. This is the
       // genuine "React logged out" signal — BUT it's also the transient state
       // during a silent token refresh (the renderer momentarily rewrites
-      // zt_token) or a stray clearAuthStorage(). Confirm the empty state
+      // tv_token) or a stray clearAuthStorage(). Confirm the empty state
       // persists across EMPTY_TOKEN_LOGOUT_THRESHOLD consecutive checks before
       // logging out, so a refresh race never reloads the window / clocks the
       // user out.
@@ -1682,10 +1682,10 @@ async function performLogout({ navigate = true } = {}) {
   mainWindow.show();
   mainWindow.focus();
   try {
-    // ✅ Clear session keys ONLY — preserve zt_remembered_email and user prefs
+    // ✅ Clear session keys ONLY — preserve tv_remembered_email and user prefs
     await mainWindow.webContents.executeJavaScript(`
       (function() {
-        var preserveKeys = ['zt_remembered_email', 'zt_theme_dark', 'zt_lang_chosen'];
+        var preserveKeys = ['tv_remembered_email', 'tv_theme_dark', 'tv_lang_chosen'];
         var preserved = {};
         preserveKeys.forEach(function(k) {
           var v = localStorage.getItem(k);
@@ -1840,7 +1840,7 @@ function showNotification(title, body) {
 function injectTokenToRenderer(tok) {
   if (!mainWindow || !tok) return;
   const js = `try {
-    localStorage.setItem("zt_token", ${JSON.stringify(tok)});
+    localStorage.setItem("tv_token", ${JSON.stringify(tok)});
     localStorage.setItem("token", ${JSON.stringify(tok)});
   } catch (e) {}`;
   mainWindow.webContents.executeJavaScript(js).catch(() => {});
@@ -2236,14 +2236,14 @@ const FG_PS_SCRIPT = `$sig = @'
 [DllImport("user32.dll")] public static extern int GetWindowText(IntPtr hWnd, System.Text.StringBuilder text, int count);
 [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
 '@
-Add-Type -MemberDefinition $sig -Name Win32 -Namespace ZtNative | Out-Null
+Add-Type -MemberDefinition $sig -Name Win32 -Namespace TvNative | Out-Null
 try {
-  $hwnd = [ZtNative.Win32]::GetForegroundWindow()
+  $hwnd = [TvNative.Win32]::GetForegroundWindow()
   $sb = New-Object System.Text.StringBuilder 512
-  [ZtNative.Win32]::GetWindowText($hwnd, $sb, 512) | Out-Null
+  [TvNative.Win32]::GetWindowText($hwnd, $sb, 512) | Out-Null
   $title = $sb.ToString()
   $procId = 0
-  [ZtNative.Win32]::GetWindowThreadProcessId($hwnd, [ref]$procId) | Out-Null
+  [TvNative.Win32]::GetWindowThreadProcessId($hwnd, [ref]$procId) | Out-Null
   $proc = Get-Process -Id $procId -ErrorAction SilentlyContinue
   $name = if ($proc) { $proc.ProcessName } else { 'Desktop' }
   "$name|$title"
@@ -3271,7 +3271,7 @@ if (!gotLock) {
             // here. The next 401 in the renderer would then hit the "no
             // refresh token but access token present" branch in main's
             // refreshAccessToken() and call performLogout(), deleting
-            // zt_auth.json — and the user was bounced to /login on the next
+            // tv_auth.json — and the user was bounced to /login on the next
             // restart even though their saved credentials were intact.
             const { token, refresh_token, name, email, role, user_id } = JSON.parse(body);
             if (token && token !== authToken) {

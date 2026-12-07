@@ -48,7 +48,7 @@ export default function ChatHeader({
   }, [onClosePanel]);
 
   // Aligned with Temveris sidebar buttons: navy-tinted surface, emerald
-  // accent on hover (matches `.ztsb-btn` palette in AdminSidebar).
+  // accent on hover (matches `.tvsb-btn` palette in AdminSidebar).
   const iconButton = `flex h-9 min-w-9 items-center justify-center rounded-[10px] border transition-all duration-200 ${
     isDark
       ? "border-[#343066] bg-[#1E1A3D] text-[#C3BFF0] hover:border-[#4FC193] hover:bg-[#0E2A22] hover:text-[#4FC193]"
@@ -70,19 +70,19 @@ export default function ChatHeader({
       }`}
     >
       <style>{`
-        @keyframes ztKairosShimmer {
+        @keyframes tvKairosShimmer {
           0%   { background-position: 0% 50%; }
           100% { background-position: 200% 50%; }
         }
-        @keyframes ztKairosDotPulse {
+        @keyframes tvKairosDotPulse {
           0%, 100% { box-shadow: 0 0 0 0 rgba(42,157,111,0.55); }
           50%      { box-shadow: 0 0 0 5px rgba(42,157,111,0); }
         }
-        @keyframes ztBadgeSheen {
+        @keyframes tvBadgeSheen {
           0%   { transform: translateX(-120%); }
           60%, 100% { transform: translateX(220%); }
         }
-        .zt-kairos-title {
+        .tv-kairos-title {
           font-family: 'Sora', 'DM Sans', 'Inter', system-ui, sans-serif;
           font-weight: 800;
           font-feature-settings: "ss01", "cv11";
@@ -92,20 +92,20 @@ export default function ChatHeader({
           -webkit-background-clip: text;
           background-clip: text;
           color: transparent;
-          animation: ztKairosShimmer 6s linear infinite;
+          animation: tvKairosShimmer 6s linear infinite;
           letter-spacing: -0.025em;
         }
-        .zt-kairos-badge-text {
+        .tv-kairos-badge-text {
           font-family: 'Space Grotesk', 'DM Sans', 'Inter', system-ui, sans-serif;
           font-weight: 700;
         }
-        .zt-kairos-title-light {
+        .tv-kairos-title-light {
           filter: drop-shadow(0 1px 0 rgba(79,70,184,0.10));
         }
-        .zt-kairos-title-dark {
+        .tv-kairos-title-dark {
           filter: drop-shadow(0 1px 6px rgba(42,157,111,0.28));
         }
-        .zt-kairos-logo-ring::before {
+        .tv-kairos-logo-ring::before {
           content: "";
           position: absolute;
           inset: -2px;
@@ -118,21 +118,21 @@ export default function ChatHeader({
           opacity: 0.9;
           pointer-events: none;
         }
-        .zt-kairos-dot {
-          animation: ztKairosDotPulse 2.2s ease-out infinite;
+        .tv-kairos-dot {
+          animation: tvKairosDotPulse 2.2s ease-out infinite;
         }
-        .zt-kairos-badge {
+        .tv-kairos-badge {
           position: relative;
           overflow: hidden;
           isolation: isolate;
         }
-        .zt-kairos-badge::after {
+        .tv-kairos-badge::after {
           content: "";
           position: absolute;
           inset: 0;
           background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.35) 50%, transparent 70%);
           transform: translateX(-120%);
-          animation: ztBadgeSheen 4.5s ease-in-out infinite;
+          animation: tvBadgeSheen 4.5s ease-in-out infinite;
           pointer-events: none;
         }
       `}</style>
@@ -140,7 +140,7 @@ export default function ChatHeader({
       {/* ── Logo + Title + Badge ── */}
       <div className="flex flex-1 items-center gap-3 min-w-0">
         {/* Logo with conic-gradient ring + pulsing online dot */}
-        <div className="zt-kairos-logo-ring relative w-11 h-11 rounded-[10px] flex-shrink-0 overflow-hidden">
+        <div className="tv-kairos-logo-ring relative w-11 h-11 rounded-[10px] flex-shrink-0 overflow-hidden">
           <img
             src="./favicon.svg"
             alt="Kairos logo"
@@ -153,7 +153,7 @@ export default function ChatHeader({
             }}
           />
           <span
-            className={`zt-kairos-dot absolute bottom-1 right-1 h-2 w-2 rounded-full bg-[#2A9D6F] ring-2 z-10 ${
+            className={`tv-kairos-dot absolute bottom-1 right-1 h-2 w-2 rounded-full bg-[#2A9D6F] ring-2 z-10 ${
               isDark ? "ring-[#0F1117]" : "ring-white"
             }`}
             aria-hidden="true"
@@ -163,14 +163,14 @@ export default function ChatHeader({
         {/* Name + badge */}
         <div className="flex min-w-0 flex-col gap-[6px]">
           <span
-            className={`zt-kairos-title truncate font-extrabold text-[1.5rem] leading-none ${
-              isDark ? "zt-kairos-title-dark" : "zt-kairos-title-light"
+            className={`tv-kairos-title truncate font-extrabold text-[1.5rem] leading-none ${
+              isDark ? "tv-kairos-title-dark" : "tv-kairos-title-light"
             }`}
           >
             Kairos
           </span>
           <span
-            className={`zt-kairos-badge zt-kairos-badge-text inline-flex w-fit items-center gap-1 rounded-full px-2.5 py-[3px] text-[0.6rem] uppercase tracking-[0.18em] leading-none shadow-sm ${
+            className={`tv-kairos-badge tv-kairos-badge-text inline-flex w-fit items-center gap-1 rounded-full px-2.5 py-[3px] text-[0.6rem] uppercase tracking-[0.18em] leading-none shadow-sm ${
               isDark
                 ? "bg-gradient-to-r from-[rgba(79,70,184,0.45)] via-[rgba(47,143,92,0.35)] to-[rgba(42,157,111,0.35)] text-[#C3BFF0] ring-1 ring-[#343066]"
                 : "bg-gradient-to-r from-[#EEEDFB] via-[#E5F4EE] to-[#EEEDFB] text-[#4F46B8] ring-1 ring-[#C3BFF0]"

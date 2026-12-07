@@ -1,7 +1,7 @@
 """Commercial operations search / correlation resolver (Ops Center).
 
 Resolves any operator-facing identifier — correlation id, support reference
-(ZT-…), org / workspace / signup id, event id, or email — to the underlying
+(TV-…), org / workspace / signup id, event id, or email — to the underlying
 entity and its ordered event timeline (the "correlation chain"). This closes
 the audit §9 gap: "Support must be able to search by email, organization,
 workspace ID, trace ID, correlation ID …".
@@ -60,7 +60,7 @@ def _classify(q: str) -> str:
     ql = q.lower()
     if ql.startswith("cor_"):
         return "correlation_id"
-    if q.upper().startswith("ZT-"):
+    if q.upper().startswith("TV-"):
         return "support_reference"
     if ql.startswith("trc_"):
         return "trace_id"
@@ -95,7 +95,7 @@ def resolve(db: Session, q: str) -> dict:
         correlation_id = q
 
     elif kind == "support_reference":
-        code = q[3:].strip().lower()  # strip "ZT-"
+        code = q[3:].strip().lower()  # strip "TV-"
         ev = (db.query(CommercialEvent)
               .filter(CommercialEvent.correlation_id.ilike(f"cor_{code}%"))
               .first())

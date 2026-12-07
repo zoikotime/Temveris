@@ -26,6 +26,9 @@ const { spawn } = require("child_process");
 const path = require("path");
 const electronBin = require("electron"); // string path to electron.exe
 
+// The one .env lives at the repo root (see .env.example).
+try { process.loadEnvFile(path.join(__dirname, "..", "..", ".env")); } catch {}
+
 const env = {
   ...process.env,
   NODE_ENV: "development",

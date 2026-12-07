@@ -2,7 +2,7 @@
 Temveris — the ECO day read contract and visibility surface (GV-17).
 =====================================================================
 
-ZT-SPEC-ECO-002 v2.0. The read side of §24.7's visibility requirement.
+TV-SPEC-ECO-002 v2.0. The read side of §24.7's visibility requirement.
 
 STATUS: IMPLEMENTED, NOT WIRED. No route, serializer or UI consults it.
 

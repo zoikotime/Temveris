@@ -179,7 +179,7 @@ def assign_shift(
     db.commit()
     db.refresh(new_assignment)
 
-    # ZT-ATT-01 schedule notification (Operational; fail-open). Best-effort:
+    # TV-ATT-01 schedule notification (Operational; fail-open). Best-effort:
     # a mail failure must never block the schedule operation.
     try:
         from app.email_service import send_schedule_notification
@@ -190,7 +190,7 @@ def assign_shift(
         )
     except Exception:
         import logging
-        logging.getLogger(__name__).warning("ZT-ATT-01 schedule email failed (operation preserved)", exc_info=True)
+        logging.getLogger(__name__).warning("TV-ATT-01 schedule email failed (operation preserved)", exc_info=True)
 
     return {"id": new_assignment.id, "message": "Shift assigned"}
 
@@ -216,7 +216,7 @@ def update_assignment(
     assignment.notes      = data.notes
     db.commit()
 
-    # ZT-ATT-01 schedule notification (Operational; fail-open).
+    # TV-ATT-01 schedule notification (Operational; fail-open).
     try:
         from app.email_service import send_schedule_notification
         _worker = db.query(models.User).filter(models.User.id == assignment.user_id).first()
@@ -229,7 +229,7 @@ def update_assignment(
             )
     except Exception:
         import logging
-        logging.getLogger(__name__).warning("ZT-ATT-01 schedule email failed (operation preserved)", exc_info=True)
+        logging.getLogger(__name__).warning("TV-ATT-01 schedule email failed (operation preserved)", exc_info=True)
 
     return {"message": "Assignment updated"}
 
@@ -249,7 +249,7 @@ def cancel_assignment(
         assignment.status = 'cancelled'
         db.commit()
 
-        # ZT-ATT-01 schedule notification (Operational; fail-open).
+        # TV-ATT-01 schedule notification (Operational; fail-open).
         try:
             from app.email_service import send_schedule_notification
             _worker = db.query(models.User).filter(models.User.id == assignment.user_id).first()
@@ -262,7 +262,7 @@ def cancel_assignment(
                 )
         except Exception:
             import logging
-            logging.getLogger(__name__).warning("ZT-ATT-01 schedule email failed (operation preserved)", exc_info=True)
+            logging.getLogger(__name__).warning("TV-ATT-01 schedule email failed (operation preserved)", exc_info=True)
 
     return {"message": "Assignment cancelled"}
 

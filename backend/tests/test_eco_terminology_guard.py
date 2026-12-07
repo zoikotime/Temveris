@@ -1,5 +1,5 @@
 """
-ZT-SPEC-ECO-002 §31.1 — prohibited-terminology guard.
+TV-SPEC-ECO-002 §31.1 — prohibited-terminology guard.
 ======================================================
 
 §32 states the constraint that makes this worth enforcing at all:
@@ -31,7 +31,7 @@ Two documented exclusions, both of which necessarily contain the vocabulary:
 
 THE WITHDRAWN v1.0 IMPLEMENTATION
 ---------------------------------
-ZT-WFM-ECO-001 v1.0 is superseded and disabled. Its copy does contain §31.1
+TV-WFM-ECO-001 v1.0 is superseded and disabled. Its copy does contain §31.1
 vocabulary. These tests deliberately DO NOT require it to be cleaned: editing it
 to make CI green would be resurrecting and rewriting a withdrawn implementation
 for cosmetic reasons. Instead the state is reported, and the one thing that does
@@ -317,7 +317,7 @@ def test_withdrawn_v1_implementation_remains_disabled():
     backend_flag = (BACKEND_ROOT / "app" / "employees" / "router.py").read_text(
         encoding="utf-8", errors="replace")
     assert "EARLY_CLOCK_OUT_FEATURE_ENABLED = False" in backend_flag, (
-        "The withdrawn ZT-WFM-ECO-001 v1.0 Early Clock-Out gate appears to have "
+        "The withdrawn TV-WFM-ECO-001 v1.0 Early Clock-Out gate appears to have "
         "been re-enabled. It blocks clock-out behind a mandatory 15-character "
         "free-text reason, which violates INV-1 (§8.1) and defect D-07. v2.0 "
         "supersedes it and its calculation core is BLOCKED."
@@ -350,7 +350,7 @@ def test_known_v1_terminology_is_recorded_not_repaired(capsys):
         if hits:
             report.append(T.format_hits(hits, source=str(path.relative_to(REPO_ROOT))))
     if report:
-        print("\n[ZT-SPEC-ECO-002 §31.1] Pre-existing terminology in the WITHDRAWN "
+        print("\n[TV-SPEC-ECO-002 §31.1] Pre-existing terminology in the WITHDRAWN "
               "v1.0 implementation (reported, intentionally not repaired):\n"
               + "\n".join(report))
     # No assertion on content: this is a report, not a gate.

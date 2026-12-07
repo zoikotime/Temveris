@@ -59,7 +59,7 @@ if _BACKEND_ROOT not in sys.path:
     sys.path.insert(0, _BACKEND_ROOT)
 
 from dotenv import load_dotenv  # noqa: E402
-load_dotenv(os.path.join(_BACKEND_ROOT, ".env"))
+load_dotenv(os.path.join(_BACKEND_ROOT, "..", ".env"))  # repo-root .env
 
 from sqlalchemy import text  # noqa: E402
 from database.database import SessionLocal  # noqa: E402

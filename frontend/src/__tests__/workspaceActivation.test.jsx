@@ -67,7 +67,7 @@ const BASE = {
   workspace_id: "wsp_1",
   correlation_id: "cor_7f9a3b2c1122",
   trace_id: "trc_x",
-  support_reference: "ZT-7F9A-3B2C",
+  support_reference: "TV-7F9A-3B2C",
   entitlements_ready: true,
   email_verified: true,
   organization_name: "Acme Corporation",
@@ -252,7 +252,7 @@ describe("Step 3 — preparing", () => {
     expect(await screen.findByText(/experiencing issues\?/i)).toBeInTheDocument();
     // The reference is derived from the signup's correlation_id server-side and
     // is stable across refreshes — never generated in the browser.
-    expect(screen.getByText("ZT-7F9A-3B2C")).toBeInTheDocument();
+    expect(screen.getByText("TV-7F9A-3B2C")).toBeInTheDocument();
     expect(screen.getByText(/need help\?/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /contact support/i }))
       .toHaveAttribute("href", "mailto:support@temveris.example");

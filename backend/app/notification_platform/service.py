@@ -2,7 +2,7 @@
 dispatch() — the platform boundary ECO hands off to.
 ====================================================
 
-ZT-SPEC-ECO-002 §34, owner rulings D-1…D-4, architecture decision D-A.
+TV-SPEC-ECO-002 §34, owner rulings D-1…D-4, architecture decision D-A.
 
 THE ORDER IS THE CONTRACT (D-2)
 -------------------------------

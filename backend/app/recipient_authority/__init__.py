@@ -2,7 +2,7 @@
 Temveris — RECIPIENT-AUTHORITY: who is TOLD about an ECO record.
 =================================================================
 
-ZT-SPEC-ECO-002 v2.0 §33.1, owner ruling D-3 (approved 2026-09-21).
+TV-SPEC-ECO-002 v2.0 §33.1, owner ruling D-3 (approved 2026-09-21).
 
 STATUS: IMPLEMENTED AND WIRED INTO EVENT CREATION ONLY. Nothing is delivered.
 The designation table has zero rows, so every tenant resolves today to the

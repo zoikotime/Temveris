@@ -229,17 +229,17 @@ export default function MessageBubble({
 
   return (
     <div
-      className={`zt-msg flex w-full gap-2 ${isUser ? "justify-end" : "justify-start"} mb-5`}
+      className={`tv-msg flex w-full gap-2 ${isUser ? "justify-end" : "justify-start"} mb-5`}
       style={{ animation: "msgIn 0.28s cubic-bezier(.22,1,.36,1) both" }}
     >
       <style>{`
-        .zt-msg .zt-msg-time { opacity: 0; transition: opacity .18s ease; }
-        .zt-msg:hover .zt-msg-time { opacity: 1; }
-        @keyframes ztSugIn {
+        .tv-msg .tv-msg-time { opacity: 0; transition: opacity .18s ease; }
+        .tv-msg:hover .tv-msg-time { opacity: 1; }
+        @keyframes tvSugIn {
           from { opacity: 0; transform: translateY(4px); }
           to   { opacity: 1; transform: none; }
         }
-        .zt-msg .zt-sug { animation: ztSugIn .22s ease both; }
+        .tv-msg .tv-sug { animation: tvSugIn .22s ease both; }
       `}</style>
 
       {!isUser && (
@@ -277,7 +277,7 @@ export default function MessageBubble({
             <span>Kairos</span>
             {timeLabel && (
               <span
-                className={`zt-msg-time font-medium normal-case tracking-normal ${
+                className={`tv-msg-time font-medium normal-case tracking-normal ${
                   isDark ? "text-[#6B7A8A]" : "text-[#98A2B3]"
                 }`}
               >
@@ -309,7 +309,7 @@ export default function MessageBubble({
 
         {isUser && timeLabel && (
           <span
-            className={`zt-msg-time px-1 text-[0.6rem] font-medium ${
+            className={`tv-msg-time px-1 text-[0.6rem] font-medium ${
               isDark ? "text-[#6B7A8A]" : "text-[#98A2B3]"
             }`}
           >
@@ -346,7 +346,7 @@ export default function MessageBubble({
                   key={i}
                   onClick={() => onSuggestion(s)}
                   style={{ animationDelay: `${i * 60}ms` }}
-                  className={`zt-sug rounded-xl border px-2.5 py-1.5 text-[0.68rem] font-semibold text-left leading-snug transition-all active:scale-95 hover:translate-y-[-1px] ${
+                  className={`tv-sug rounded-xl border px-2.5 py-1.5 text-[0.68rem] font-semibold text-left leading-snug transition-all active:scale-95 hover:translate-y-[-1px] ${
                     isDark
                       ? "border-[#343066] bg-[#1E1A3D] text-[#C3BFF0] hover:border-[#4FC193] hover:bg-[#0E2A22] hover:text-[#4FC193] hover:shadow-[0_4px_12px_rgba(95,204,147,0.18)]"
                       : "border-[#C3BFF0] bg-[#EEEDFB] text-[#4F46B8] hover:border-[#2A9D6F] hover:bg-[#E5F4EE] hover:text-[#1F7A55] hover:shadow-[0_4px_12px_rgba(42,157,111,0.18)]"

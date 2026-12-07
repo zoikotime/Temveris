@@ -284,9 +284,9 @@ def test_reference_id_is_grouped_and_derived_from_the_correlation_id(Session, te
     s.close()
     # The signup lookup is by id; computing by organization alone has no signup,
     # so assert the helper directly for the format.
-    assert activation_status._support_reference("cor_7f9a3b2c11223344") == "ZT-7F9A-3B2C"
+    assert activation_status._support_reference("cor_7f9a3b2c11223344") == "TV-7F9A-3B2C"
     assert activation_status._support_reference(None) is None
-    assert body["support_reference"] is None or body["support_reference"].startswith("ZT-")
+    assert body["support_reference"] is None or body["support_reference"].startswith("TV-")
 
 
 def test_reference_id_is_stable_across_calls(Session, tenant):
@@ -301,7 +301,7 @@ def test_reference_id_is_stable_across_calls(Session, tenant):
     first = activation_status.compute(s, signup_id=sig_id)["support_reference"]
     second = activation_status.compute(s, signup_id=sig_id)["support_reference"]
     s.close()
-    assert first == second == "ZT-ABCD-EF01"
+    assert first == second == "TV-ABCD-EF01"
 
 
 # ══════════════════════════════════════════════════════════════════════════

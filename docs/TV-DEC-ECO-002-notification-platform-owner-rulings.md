@@ -38,7 +38,7 @@ The rulings below were supplied labelled **D-1 … D-4**. Those labels are
 recorded verbatim, as supplied.
 
 Readers must not confuse them with the identically-numbered families in
-`ZT-DEC-ECO-002-owner-rulings.md`, which uses a `D-<n>.<m>` scheme covering
+`TV-DEC-ECO-002-owner-rulings.md`, which uses a `D-<n>.<m>` scheme covering
 entirely different decisions — `D-1.1` (historical scheduled-end authority),
 `D-2.1` (system scheduled-end source), `D-3.1` (administrator / reviewer
 authority model), `D-3.7` (deactivated reviewer after event snapshot), `D-5.1`
@@ -293,7 +293,7 @@ known by the time the *record* is written, which is the only point D-5.6
 governs.
 
 **Traceability note.** D-5.6 is cited as locked but is not itself recorded in
-`ZT-DEC-ECO-002-owner-rulings.md`; it reaches this programme through the Stage 6
+`TV-DEC-ECO-002-owner-rulings.md`; it reaches this programme through the Stage 6
 authorization. Recorded as an observation, not a challenge to its authority.
 
 ---
@@ -521,7 +521,7 @@ Two further rulings, supplied after the notification-platform foundation was
 built and verified. They are recorded verbatim below.
 
 These carry the labels **`D-C`** and **`D-E`** as supplied. Read the namespace
-table in `ZT-DEC-ECO-002-notification-platform-architecture.md` alongside them:
+table in `TV-DEC-ECO-002-notification-platform-architecture.md` alongside them:
 `D-<n>.<m>` is the main ECO ruling set, `D-1`…`D-4` are this document's
 notification-platform rulings, `D-A`/`D-B` are the architecture decisions, and
 `D-C`/`D-E` are these. Nothing here renumbers or amends any of the others.

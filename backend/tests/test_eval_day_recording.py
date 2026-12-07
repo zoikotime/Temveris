@@ -977,7 +977,7 @@ class TestScopeHeld:
         assert generation.nullable is False
 
     #: ``withdrawn`` is banned in EVAL-DAY because in this programme's
-    #: vocabulary it names the WITHDRAWN ZT-WFM-ECO-001 v1.0 draft, and EVAL-DAY
+    #: vocabulary it names the WITHDRAWN TV-WFM-ECO-001 v1.0 draft, and EVAL-DAY
     #: must not reach back into it. Owner Ruling C (A2-narrow) introduced an
     #: unrelated homonym — a withdrawn LEAVE INTERVAL SET, the leave module's
     #: own long-standing term (``withdraw_leave_intervals``) and not §31.1
@@ -1016,7 +1016,7 @@ class TestScopeHeld:
         # The v1 draft is still not referenced from EVAL-DAY by any route.
         for path in sorted(EVAL_DAY.glob("*.py")):
             body = path.read_text(encoding="utf-8")
-            assert "ZT-WFM-ECO-001" not in body, f"{path.name} names the draft"
+            assert "TV-WFM-ECO-001" not in body, f"{path.name} names the draft"
 
     def test_eco_v1_and_rollout_untouched(self):
         """No rollout COUPLING — read from the code, not the prose.

@@ -41,46 +41,46 @@ export const LIVE_GRACE_MS = 10000;
 // Layout lives in a class sheet so the columns can collapse at narrower
 // widths; inline styles cannot carry media queries.
 export const OVERVIEW_CSS = `
-  .zt-ov-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
-  .zt-ov-main   { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-  .zt-ov-side   { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-  .zt-ov-big    { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-  .zt-ov-small  { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr); gap: 14px; }
+  .tv-ov-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+  .tv-ov-main   { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .tv-ov-side   { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .tv-ov-big    { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .tv-ov-small  { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr); gap: 14px; }
   /* Hover lifts with a shadow only. Moving the card (translateY) made it
      flicker when the pointer rested on its bottom edge: the card slid out
      from under the pointer, lost hover, slid back, and repeated. */
-  .zt-ov-card   { transition: box-shadow .18s ease; }
-  .zt-ov-card:hover { box-shadow: 0 12px 24px -14px rgba(15,23,42,.45); }
-  .zt-ov-card:focus-visible, .zt-ov-qa:focus-visible, .zt-ov-chip:focus-visible, .zt-ov-seg:focus-visible {
+  .tv-ov-card   { transition: box-shadow .18s ease; }
+  .tv-ov-card:hover { box-shadow: 0 12px 24px -14px rgba(15,23,42,.45); }
+  .tv-ov-card:focus-visible, .tv-ov-qa:focus-visible, .tv-ov-chip:focus-visible, .tv-ov-seg:focus-visible {
     outline: 2px solid #2563EB; outline-offset: 2px;
   }
-  .zt-ov-qa { transition: box-shadow .18s ease, border-color .18s ease; }
-  .zt-ov-qa:hover { box-shadow: 0 10px 20px -12px rgba(15,23,42,.45); border-color: #94A3B8 !important; }
-  .zt-ov-row:hover td { background: var(--zt-ov-row-hover); }
-  .zt-ov-table-wrap { overflow-x: auto; }
+  .tv-ov-qa { transition: box-shadow .18s ease, border-color .18s ease; }
+  .tv-ov-qa:hover { box-shadow: 0 10px 20px -12px rgba(15,23,42,.45); border-color: #94A3B8 !important; }
+  .tv-ov-row:hover td { background: var(--tv-ov-row-hover); }
+  .tv-ov-table-wrap { overflow-x: auto; }
   /* Below ~1560px the three small cards no longer fit side by side: On Leave
      and Absent share a row and Requires Attention takes the full width. */
   @media (max-width: 1560px) {
-    .zt-ov-small { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-    .zt-ov-small > :last-child { grid-column: 1 / -1; }
+    .tv-ov-small { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .tv-ov-small > :last-child { grid-column: 1 / -1; }
   }
   @media (max-width: 1440px) {
-    .zt-ov-layout { grid-template-columns: minmax(0, 1fr) 300px; }
-    .zt-ov-big { gap: 12px; }
-    .zt-ov-big .zt-ov-card { padding: 14px 12px 0 !important; }
-    .zt-ov-big-ic { width: 42px !important; height: 42px !important; border-radius: 12px !important; }
-    .zt-ov-big-ic svg { width: 22px; height: 22px; }
-    .zt-ov-big-num { font-size: 28px !important; }
-    .zt-ov-big-foot { font-size: 11.5px !important; margin-top: 12px !important; }
+    .tv-ov-layout { grid-template-columns: minmax(0, 1fr) 300px; }
+    .tv-ov-big { gap: 12px; }
+    .tv-ov-big .tv-ov-card { padding: 14px 12px 0 !important; }
+    .tv-ov-big-ic { width: 42px !important; height: 42px !important; border-radius: 12px !important; }
+    .tv-ov-big-ic svg { width: 22px; height: 22px; }
+    .tv-ov-big-num { font-size: 28px !important; }
+    .tv-ov-big-foot { font-size: 11.5px !important; margin-top: 12px !important; }
   }
   @media (max-width: 1200px) {
-    .zt-ov-layout { grid-template-columns: minmax(0, 1fr); }
-    .zt-ov-side   { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; }
+    .tv-ov-layout { grid-template-columns: minmax(0, 1fr); }
+    .tv-ov-side   { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; }
   }
   @media (max-width: 1100px) {
-    .zt-ov-big   { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .zt-ov-small { grid-template-columns: minmax(0, 1fr); }
-    .zt-ov-small > :last-child { grid-column: auto; }
+    .tv-ov-big   { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tv-ov-small { grid-template-columns: minmax(0, 1fr); }
+    .tv-ov-small > :last-child { grid-column: auto; }
   }
 `;
 

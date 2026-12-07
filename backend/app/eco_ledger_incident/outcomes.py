@@ -2,7 +2,7 @@
 Closed vocabulary for the ECO platform-incident primitive.
 ==========================================================
 
-ZT-SPEC-ECO-002 v2.0 §24.15, owner ruling D-9.1.
+TV-SPEC-ECO-002 v2.0 §24.15, owner ruling D-9.1.
 
 §24.15 is one sentence with four verbs, three of them prohibitions:
 

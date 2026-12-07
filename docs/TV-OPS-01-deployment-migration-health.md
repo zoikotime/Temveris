@@ -1,4 +1,4 @@
-# ZT-OPS-01 — Deployment migration health: detection, reporting, monitoring
+# TV-OPS-01 — Deployment migration health: detection, reporting, monitoring
 
 **Type:** Infrastructure / operational hardening
 **Status:** Design approved for documentation. **No implementation.**
@@ -134,7 +134,7 @@ Worth stating because it will occur during a rollback and should not page anyone
 
 `/health/migrations` compares **version numbers**. It cannot detect Mode B in general, because Mode B is precisely the case where the number is right and the schema is wrong.
 
-Real Mode B detection requires asserting that each revision's *objects* exist — the approach the P2.5 audit used (querying `information_schema.columns`, `pg_constraint`, `pg_indexes` per revision). That is a meaningfully larger piece of work and belongs in a follow-up ticket, **ZT-OPS-02**, not here. Proposed shape: promote the P2.5 audit script into a maintained read-only checker with a per-revision object manifest, runnable from CI against a restored snapshot.
+Real Mode B detection requires asserting that each revision's *objects* exist — the approach the P2.5 audit used (querying `information_schema.columns`, `pg_constraint`, `pg_indexes` per revision). That is a meaningfully larger piece of work and belongs in a follow-up ticket, **TV-OPS-02**, not here. Proposed shape: promote the P2.5 audit script into a maintained read-only checker with a per-revision object manifest, runnable from CI against a restored snapshot.
 
 Scoping it out is a conscious trade: this ticket makes Mode A reliably visible and Mode B *partially* visible via consequence-alerting (Layer 1 refinement), which is a large improvement over nothing, without pretending to solve version-vs-schema divergence.
 
@@ -197,7 +197,7 @@ Criteria 3 and 4 are regression guards on the constraints, and should be verifie
 - Changing, wrapping or replacing the startup migration command.
 - Gating the container, the health check, or traffic migration on schema state.
 - Auto-rollback on a detected mismatch.
-- Object-level schema verification → **ZT-OPS-02**.
+- Object-level schema verification → **TV-OPS-02**.
 - Resolving the current 5-revision backlog → that is the playbook's job, executed separately.
 - Anything in the Work Schedule Policies roadmap.
 

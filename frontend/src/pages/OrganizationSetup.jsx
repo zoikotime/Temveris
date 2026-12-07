@@ -515,12 +515,12 @@ function OrganizationStep({ state, onDone }) {
                 value={timezone}
                 onChange={(e) => setTimezone(e.target.value)}
                 placeholder="Asia/Kolkata"
-                list="zt-setup-timezones"
+                list="tv-setup-timezones"
                 autoComplete="off"
                 spellCheck={false}
               />
             </WithIcon>
-            <datalist id="zt-setup-timezones">
+            <datalist id="tv-setup-timezones">
               {zones.map((z) => <option key={z} value={z} />)}
             </datalist>
             {tzPreview && (

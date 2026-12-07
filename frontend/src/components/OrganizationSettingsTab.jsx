@@ -16,7 +16,7 @@ import { API_BASE } from "../config";
 import { useTheme } from "../context/ThemeContext";
 import SearchableSelect from "./SearchableSelect";
 
-const token = () => localStorage.getItem("zt_token") || localStorage.getItem("token") || "";
+const token = () => localStorage.getItem("tv_token") || localStorage.getItem("token") || "";
 const authGet = (p) => fetch(`${API_BASE}${p}`, { headers: { Authorization: `Bearer ${token()}` } });
 const authSend = (method, p, body) =>
   fetch(`${API_BASE}${p}`, {

@@ -2,7 +2,7 @@
 Raising the ECO platform incident.
 ==================================
 
-ZT-SPEC-ECO-002 v2.0 §24.15, owner ruling D-9.1.
+TV-SPEC-ECO-002 v2.0 §24.15, owner ruling D-9.1.
 
 ONE PUBLIC FUNCTION. It persists the incident and returns; it does not notify,
 schedule, retry, escalate, dispatch or queue. §24.15 says "raise a platform

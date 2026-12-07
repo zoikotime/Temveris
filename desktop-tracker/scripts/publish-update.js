@@ -24,7 +24,7 @@
  *
  * USAGE:
  *   SUPABASE_URL=...                  (e.g. https://xxx.supabase.co)
- *   SUPABASE_SERVICE_ROLE_KEY=...     (from backend/.env or CI secret)
+ *   SUPABASE_SERVICE_ROLE_KEY=...     (from the root .env or a CI secret)
  *   node scripts/publish-update.js [win|mac|linux]
  *
  * Defaults: platform = host platform (win on Windows, etc.), bucket
@@ -40,6 +40,10 @@
 
 const fs   = require("fs");
 const path = require("path");
+
+// The one .env lives at the repo root (see .env.example); CI sets the same
+// names as secrets instead.
+try { process.loadEnvFile(path.join(__dirname, "..", "..", ".env")); } catch {}
 
 // ── ARG / ENV PARSING ───────────────────────────────────────────────────────
 const PLATFORM = (process.argv[2] || guessPlatform()).toLowerCase();

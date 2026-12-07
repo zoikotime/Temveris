@@ -2193,7 +2193,7 @@ async def apply_leave(
         balance_unlimited=_balance_is_uncapped(_bal_view),
     )
 
-    # ZT-LVE-01 worker confirmation (Operational; fail-open). Runs as a
+    # TV-LVE-01 worker confirmation (Operational; fail-open). Runs as a
     # background task so a mail failure can never block leave submission. No
     # reason/description is passed — the confirmation carries no sensitive detail.
     background_tasks.add_task(

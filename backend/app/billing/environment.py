@@ -5,7 +5,7 @@ WHY THIS EXISTS
 Three ways a developer's laptop could reach real customers, all of them live before
 this module:
 
-1. ``stripe.api_key`` is bound at import from whatever ``backend/.env`` holds. That file
+1. ``stripe.api_key`` is bound at import from whatever ``.env`` holds. That file
    is tracked in git, so a live key placed in it would travel to every clone — and the
    app would use it with no indication that anything unusual was happening.
 2. Nothing checked that the secret key, the six price ids and the webhook secret were

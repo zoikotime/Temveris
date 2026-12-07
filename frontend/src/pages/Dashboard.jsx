@@ -197,8 +197,8 @@ const fmtTimeIST = (utcIso) => {
 // Reads from both storage tiers so sessions work regardless of whether
 // "Remember for 30 days" was checked at login (localStorage) or not (sessionStorage).
 const getToken = () =>
-  localStorage.getItem("zt_token") ||
-  sessionStorage.getItem("zt_token") ||
+  localStorage.getItem("tv_token") ||
+  sessionStorage.getItem("tv_token") ||
   localStorage.getItem("token") ||
   sessionStorage.getItem("token") ||
   null;
@@ -284,7 +284,7 @@ const spawnRipple = (e) => {
     if (!btn) return;
     const rect = btn.getBoundingClientRect();
     const span = document.createElement("span");
-    span.className = "zte-ripple";
+    span.className = "tve-ripple";
     span.style.left = e.clientX - rect.left - 7 + "px";
     span.style.top = e.clientY - rect.top - 7 + "px";
     btn.appendChild(span);
@@ -335,7 +335,7 @@ const getColors = (isDark) => ({
   brandBg: isDark ? "#1E1A3D" : "#EEEDFB",
   brandBdr: "#C3BFF0",
   // Green accent — same palette as ThemeContext / AdminSidebar so the
-  // sidebar hover system (zte-nav rules below) actually paints. Without
+  // sidebar hover system (tve-nav rules below) actually paints. Without
   // these the CSS evaluates to `background: undefined !important` and
   // the green hover state silently disappears.
   brandAccent: isDark ? "#4FC193" : "#2A9D6F",
@@ -816,7 +816,7 @@ export default function EmployeeDashboard() {
 
   useEffect(() => {
     const tok =
-      localStorage.getItem("zt_token") || localStorage.getItem("token");
+      localStorage.getItem("tv_token") || localStorage.getItem("token");
     fetch(`${API_BASE}/settings`, {
       headers: tok ? { Authorization: `Bearer ${tok}` } : {},
     })
@@ -839,7 +839,7 @@ export default function EmployeeDashboard() {
   // matches whatever the admin has configured.
   useEffect(() => {
     const tok =
-      localStorage.getItem("zt_token") || localStorage.getItem("token");
+      localStorage.getItem("tv_token") || localStorage.getItem("token");
     if (!tok) return;
     getBreakThresholds()
       .then((d) => {
@@ -2371,74 +2371,74 @@ export default function EmployeeDashboard() {
               - Diagonal sheen swipe across the button
               - Soft pulsing glow ring on the active item
               - Click ripple at the cursor (handled by spawnRipple JS) */
-        @keyframes zteSheen {
+        @keyframes tveSheen {
           0%   { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
           40%  { opacity: 1; }
           100% { transform: translateX(220%)  skewX(-18deg); opacity: 0; }
         }
-        @keyframes zteGlow {
+        @keyframes tveGlow {
           0%,100% { box-shadow: inset 3px 0 0 ${C.brand}, 0 0 0 rgba(42,157,111,0); }
           50%     { box-shadow: inset 3px 0 0 ${C.brand}, 0 0 14px rgba(42,157,111,.28); }
         }
 
-        .zte-nav { isolation: isolate; transition: background .18s ease, color .18s ease, transform .18s cubic-bezier(.34,1.56,.64,1); }
-        .zte-nav::before {
+        .tve-nav { isolation: isolate; transition: background .18s ease, color .18s ease, transform .18s cubic-bezier(.34,1.56,.64,1); }
+        .tve-nav::before {
           content: ""; position: absolute; inset: 0;
           background: linear-gradient(120deg, transparent 0%, rgba(42,157,111,.22) 50%, transparent 100%);
           transform: translateX(-120%) skewX(-18deg);
           pointer-events: none; opacity: 0; z-index: 0;
         }
-        .zte-nav:hover::before { animation: zteSheen .65s ease forwards; }
-        .zte-nav > * { position: relative; z-index: 1; }
+        .tve-nav:hover::before { animation: tveSheen .65s ease forwards; }
+        .tve-nav > * { position: relative; z-index: 1; }
 
-        .zte-nav[data-active="false"]:hover {
+        .tve-nav[data-active="false"]:hover {
           background: ${C.brandAccentBg} !important;
           color: ${C.brandAccent} !important;
           transform: translateX(2px);
         }
-        .zte-nav[data-active="false"]:hover svg { stroke: ${C.brandAccent} !important; }
-        .zte-nav[data-active="false"]:hover .zte-nav-ic {
+        .tve-nav[data-active="false"]:hover svg { stroke: ${C.brandAccent} !important; }
+        .tve-nav[data-active="false"]:hover .tve-nav-ic {
           background: ${isDark ? "rgba(95,204,147,.16)" : "rgba(42,157,111,.14)"} !important;
         }
-        .zte-nav[data-active="false"]:hover .zte-nav-dot {
+        .tve-nav[data-active="false"]:hover .tve-nav-dot {
           background: ${C.brandAccent} !important;
           transform: scale(1.4);
         }
-        .zte-nav[data-active="true"]:hover { transform: translateX(2px); }
-        .zte-nav:active { transform: translateX(2px) scale(.985); }
-        .zte-nav:hover .zte-nav-ic { transform: rotate(-6deg) scale(1.12); }
-        .zte-nav[data-active="true"] { animation: zteGlow 2.6s ease-in-out infinite; }
-        .zte-nav[data-active="true"] .zte-nav-ic { transform: scale(1.08); }
+        .tve-nav[data-active="true"]:hover { transform: translateX(2px); }
+        .tve-nav:active { transform: translateX(2px) scale(.985); }
+        .tve-nav:hover .tve-nav-ic { transform: rotate(-6deg) scale(1.12); }
+        .tve-nav[data-active="true"] { animation: tveGlow 2.6s ease-in-out infinite; }
+        .tve-nav[data-active="true"] .tve-nav-ic { transform: scale(1.08); }
 
-        .zte-nav-ic { transition: color .18s ease, background .18s ease, transform .25s cubic-bezier(.34,1.56,.64,1); }
-        .zte-nav svg { transition: stroke .18s ease, transform .25s ease; }
+        .tve-nav-ic { transition: color .18s ease, background .18s ease, transform .25s cubic-bezier(.34,1.56,.64,1); }
+        .tve-nav svg { transition: stroke .18s ease, transform .25s ease; }
 
         /* Sub-items inherit the same green system, just lighter motion. */
-        .zte-nav-child { transition: background .18s ease, color .18s ease, transform .18s cubic-bezier(.34,1.56,.64,1); }
-        .zte-nav-child[data-active="false"]:hover {
+        .tve-nav-child { transition: background .18s ease, color .18s ease, transform .18s cubic-bezier(.34,1.56,.64,1); }
+        .tve-nav-child[data-active="false"]:hover {
           background: ${C.brandAccentBg} !important;
           color: ${C.brandAccent} !important;
           transform: translateX(3px);
         }
-        .zte-nav-child[data-active="false"]:hover svg { stroke: ${C.brandAccent} !important; }
-        .zte-nav-child[data-active="false"]:hover .zte-nav-dot {
+        .tve-nav-child[data-active="false"]:hover svg { stroke: ${C.brandAccent} !important; }
+        .tve-nav-child[data-active="false"]:hover .tve-nav-dot {
           background: ${C.brandAccent} !important;
           transform: scale(1.4);
         }
-        .zte-nav-child[data-active="true"]:hover { transform: translateX(3px); }
+        .tve-nav-child[data-active="true"]:hover { transform: translateX(3px); }
 
         /* Smooth grid-row collapse for sidebar groups (My Pay) */
-        .zte-collapse { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .22s ease; }
-        .zte-collapse[data-open="true"] { grid-template-rows: 1fr; }
-        .zte-collapse > .zte-collapse-inner { overflow: hidden; min-height: 0; }
+        .tve-collapse { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .22s ease; }
+        .tve-collapse[data-open="true"] { grid-template-rows: 1fr; }
+        .tve-collapse > .tve-collapse-inner { overflow: hidden; min-height: 0; }
 
         /* Click ripple — subtle */
-        @keyframes zteRipple { to { transform: scale(2.2); opacity: 0; } }
-        .zte-ripple {
+        @keyframes tveRipple { to { transform: scale(2.2); opacity: 0; } }
+        .tve-ripple {
           position: absolute; border-radius: 50%;
           background: rgba(42,157,111,.28); pointer-events: none;
           width: 14px; height: 14px; transform: scale(0); opacity: 1;
-          animation: zteRipple .45s ease-out forwards; z-index: 0;
+          animation: tveRipple .45s ease-out forwards; z-index: 0;
         }
       `}</style>
 
@@ -2938,7 +2938,7 @@ export default function EmployeeDashboard() {
                         return (
                           <div key={item.id}>
                             <button
-                              className="zte-nav nav-item"
+                              className="tve-nav nav-item"
                               data-active={childActive ? "true" : "false"}
                               onClick={(e) => {
                                 spawnRipple(e);
@@ -2974,7 +2974,7 @@ export default function EmployeeDashboard() {
                               }}
                             >
                               <div
-                                className="zte-nav-ic"
+                                className="tve-nav-ic"
                                 style={{
                                   width: 28,
                                   height: 28,
@@ -3015,7 +3015,7 @@ export default function EmployeeDashboard() {
                               )}
                             </button>
                             <div
-                              className="zte-collapse"
+                              className="tve-collapse"
                               data-open={
                                 isOpen && item.children?.length > 0
                                   ? "true"
@@ -3023,14 +3023,14 @@ export default function EmployeeDashboard() {
                               }
                               aria-hidden={!isOpen || !item.children?.length}
                             >
-                              <div className="zte-collapse-inner">
+                              <div className="tve-collapse-inner">
                                 <div style={{ paddingLeft: 18 }}>
                                   {item.children.map((c) => {
                                     const ca = tab === c.id;
                                     return (
                                       <button
                                         key={c.id}
-                                        className="zte-nav zte-nav-child nav-item"
+                                        className="tve-nav tve-nav-child nav-item"
                                         data-active={ca ? "true" : "false"}
                                         onClick={(e) => {
                                           spawnRipple(e);
@@ -3061,7 +3061,7 @@ export default function EmployeeDashboard() {
                                         }}
                                       >
                                         <span
-                                          className="zte-nav-dot"
+                                          className="tve-nav-dot"
                                           style={{
                                             width: 4,
                                             height: 4,
@@ -3078,7 +3078,7 @@ export default function EmployeeDashboard() {
                                           }}
                                         />
                                         <span
-                                          className="zte-nav-ic"
+                                          className="tve-nav-ic"
                                           style={{
                                             display: "inline-flex",
                                             transition:
@@ -3112,7 +3112,7 @@ export default function EmployeeDashboard() {
                             spawnRipple(e);
                             setTab(item.id);
                           }}
-                          className="zte-nav nav-item"
+                          className="tve-nav nav-item"
                           data-active={active ? "true" : "false"}
                           style={{
                             position: "relative",
@@ -3137,7 +3137,7 @@ export default function EmployeeDashboard() {
                           }}
                         >
                           <div
-                            className="zte-nav-ic"
+                            className="tve-nav-ic"
                             style={{
                               width: 28,
                               height: 28,
@@ -8357,7 +8357,7 @@ export default function EmployeeDashboard() {
         <div
           role="alertdialog"
           aria-modal="true"
-          aria-labelledby="zt-overrun-title"
+          aria-labelledby="tv-overrun-title"
           style={{
             position: "fixed",
             inset: 0,
@@ -8407,7 +8407,7 @@ export default function EmployeeDashboard() {
               </div>
               <div>
                 <p
-                  id="zt-overrun-title"
+                  id="tv-overrun-title"
                   style={{
                     fontSize: 16,
                     fontWeight: 800,

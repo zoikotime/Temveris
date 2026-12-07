@@ -13,7 +13,7 @@ services:
     environment:
       PORT: "${PORT:-8080}"
     env_file:
-      - ./backend/.env                 # Python BE env
+      - ./.env                         # the one repo-root .env (see .env.example)
     restart: unless-stopped
     dns:
       - 8.8.8.8

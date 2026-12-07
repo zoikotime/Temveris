@@ -58,15 +58,15 @@ def _support_reference(correlation_id: Optional[str]) -> Optional[str]:
     Derived from the signup's ``correlation_id``, which is minted once per
     signup and persisted — so it is stable across refreshes, retries and
     sessions, and it joins straight back to every ``commercial_events`` row for
-    that activation. Grouped as ZT-XXXX-XXXX because that is how people read a
+    that activation. Grouped as TV-XXXX-XXXX because that is how people read a
     reference back over the phone.
     """
     if not correlation_id:
         return None
     suffix = correlation_id.split("_", 1)[-1][:8].upper()
     if len(suffix) == 8:
-        return f"ZT-{suffix[:4]}-{suffix[4:]}"
-    return f"ZT-{suffix}"
+        return f"TV-{suffix[:4]}-{suffix[4:]}"
+    return f"TV-{suffix}"
 
 
 # ──────────────────────────────────────────────────────────────────────────

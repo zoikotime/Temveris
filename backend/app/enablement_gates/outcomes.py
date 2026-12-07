@@ -2,7 +2,7 @@
 Closed vocabulary for the §44.3 enablement-gate assessment.
 ===========================================================
 
-ZT-SPEC-ECO-002 v2.0 §44.3, transcribed. The nine gates, their blocking
+TV-SPEC-ECO-002 v2.0 §44.3, transcribed. The nine gates, their blocking
 column, and nothing invented:
 
     GATE                                  REQUIREMENT                                       BLOCKING?

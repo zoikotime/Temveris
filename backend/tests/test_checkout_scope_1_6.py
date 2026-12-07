@@ -106,7 +106,7 @@ def test_checkout_without_an_organization_in_the_body_uses_the_session(client, t
 
 
 def _create_admin_module(monkeypatch):
-    """Import create_admin without loading backend/.env into the test process."""
+    """Import create_admin without loading .env into the test process."""
     import dotenv
     monkeypatch.setattr(dotenv, "load_dotenv", lambda *a, **k: False)
     sys.modules.pop("create_admin", None)

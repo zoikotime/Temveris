@@ -194,8 +194,8 @@ describe("Login", () => {
   it("renders the email and password fields and a submit button", async () => {
     renderAt("/");
     await screen.findByRole("button", { name: /log in/i });
-    expect(document.getElementById("zt-email")).toBeInTheDocument();
-    expect(document.getElementById("zt-password")).toBeInTheDocument();
+    expect(document.getElementById("tv-email")).toBeInTheDocument();
+    expect(document.getElementById("tv-password")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /log in/i })).toHaveAttribute("type", "submit");
   });
 

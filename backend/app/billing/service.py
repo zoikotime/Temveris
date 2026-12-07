@@ -42,7 +42,7 @@ MODIFIABLE_STRIPE_STATES = frozenset({"active", "trialing", "past_due"})
 class MissingOrganization(Exception):
     """A billing operation was attempted without an organization.
 
-    ZT-COM-BILL-001 §4 — billing is always tenant-scoped. The former
+    TV-COM-BILL-001 §4 — billing is always tenant-scoped. The former
     ``DEFAULT_ORG_ID = "default"`` sentinel made every tenant share one
     subscription row, so one organization was billed for every user on the
     platform while the others could not be billed at all. There is deliberately
@@ -243,7 +243,7 @@ def assert_room_for_new_worker(db: Session, org_id: Optional[int], *,
 
     ``include_reserved`` counts pending invitations as well as billable workers. An
     invitation reserves plan capacity even though it is never charged
-    (ZT-COM-BILL-001 §H3), so without this an organization could queue unlimited
+    (TV-COM-BILL-001 §H3), so without this an organization could queue unlimited
     invitations and sail past its ceiling as they were accepted.
     """
     if org_id is None:
@@ -284,7 +284,7 @@ SEED_PLANS: List[Dict[str, Any]] = [
         # Annual = monthly x 12 x 0.8, so the published "Save 20%" is literally true.
         # temveris.example/pricing advertises $6.40/user/month billed annually, and the
         # website is the price a customer sees before they buy — it is authoritative.
-        # This deliberately supersedes the $79.00 in ZT-COM-BILL-001 §13, which migration
+        # This deliberately supersedes the $79.00 in TV-COM-BILL-001 §13, which migration
         # c7e4b1a93f52 had aligned to: at $79 a 250-seat Governed customer paid $1,250/yr
         # more than the pricing page implied. Confirmed 2026-08-21.
         "annual_price_per_user": 76.80,
@@ -382,7 +382,7 @@ SEED_PLANS: List[Dict[str, Any]] = [
 ]
 
 
-# ZT-COM-BILL-001 §J1 makes the price catalog and plan caps canonical in one
+# TV-COM-BILL-001 §J1 makes the price catalog and plan caps canonical in one
 # place: code, DB, Stripe, invoices, Order Forms and the website must agree.
 # Only these fields are reconciled — copy, badges and ordering stay DB-editable.
 _CANONICAL_PLAN_FIELDS = ("monthly_price_per_user", "annual_price_per_user", "user_limit",
@@ -640,7 +640,7 @@ def seed_demo_invoices_if_empty(db: Session, sub: models.BillingSubscription) ->
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# Plan changes on an EXISTING Stripe subscription (ZT-COM-BILL-001 — Phase 2.1)
+# Plan changes on an EXISTING Stripe subscription (TV-COM-BILL-001 — Phase 2.1)
 # ══════════════════════════════════════════════════════════════════════════════
 def change_stripe_plan(
     db: Session,

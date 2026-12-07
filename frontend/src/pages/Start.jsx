@@ -197,7 +197,7 @@ export default function Start() {
       const first = ["email", "first_name", "last_name", "password", "terms"]
         .find((k) => validation[k]);
       if (first) {
-        const id = first === "terms" ? "zt-terms" : `zt-${first.replace("_", "-")}`;
+        const id = first === "terms" ? "tv-terms" : `tv-${first.replace("_", "-")}`;
         document.getElementById(id)?.focus();
       }
       return;
@@ -256,7 +256,7 @@ export default function Start() {
         client_context: {
           locale: navigator.language,
           timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-          device_fingerprint: localStorage.getItem("zt_device_fp") || null,
+          device_fingerprint: localStorage.getItem("tv_device_fp") || null,
         },
       };
 
@@ -422,7 +422,7 @@ export default function Start() {
 
             <form onSubmit={submit} className="mt-5 space-y-3.5" aria-busy={busy} noValidate>
               <Field
-                id="zt-email"
+                id="tv-email"
                 label="Work email"
                 error={errorFor("email")}
               >
@@ -441,7 +441,7 @@ export default function Start() {
               </Field>
 
               <div className="grid gap-3.5 sm:grid-cols-2">
-                <Field id="zt-first-name" label="First name" error={errorFor("first_name")}>
+                <Field id="tv-first-name" label="First name" error={errorFor("first_name")}>
                   {(props) => (
                     <input
                       {...props}
@@ -456,7 +456,7 @@ export default function Start() {
                   )}
                 </Field>
 
-                <Field id="zt-last-name" label="Last name" error={errorFor("last_name")}>
+                <Field id="tv-last-name" label="Last name" error={errorFor("last_name")}>
                   {(props) => (
                     <input
                       {...props}
@@ -472,7 +472,7 @@ export default function Start() {
                 </Field>
               </div>
 
-              <Field id="zt-password" label="Password" error={errorFor("password")}>
+              <Field id="tv-password" label="Password" error={errorFor("password")}>
                 {(props) => (
                   <div className="relative">
                     <input
@@ -504,15 +504,15 @@ export default function Start() {
               <div>
                 <div className="flex items-start gap-3">
                   <input
-                    id="zt-terms"
+                    id="tv-terms"
                     type="checkbox"
                     checked={accepted}
                     onChange={(e) => { setAccepted(e.target.checked); blur("terms"); }}
                     aria-invalid={errorFor("terms") ? "true" : undefined}
-                    aria-describedby={errorFor("terms") ? "zt-terms-error" : undefined}
+                    aria-describedby={errorFor("terms") ? "tv-terms-error" : undefined}
                     className="mt-[3px] h-[18px] w-[18px] shrink-0 cursor-pointer rounded border-slate-300 text-brand-teal accent-brand-teal focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal/40 focus-visible:ring-offset-1"
                   />
-                  <label htmlFor="zt-terms" className="text-[12.5px] leading-relaxed text-slate-600">
+                  <label htmlFor="tv-terms" className="text-[12.5px] leading-relaxed text-slate-600">
                     I agree to the{" "}
                     <a
                       href="/terms"
@@ -534,7 +534,7 @@ export default function Start() {
                   </label>
                 </div>
                 {errorFor("terms") && (
-                  <FieldError id="zt-terms-error" className="ml-[30px]">
+                  <FieldError id="tv-terms-error" className="ml-[30px]">
                     {errorFor("terms")}
                   </FieldError>
                 )}

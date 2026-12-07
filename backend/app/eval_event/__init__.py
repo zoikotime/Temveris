@@ -2,7 +2,7 @@
 Temveris — EVAL-EVENT: the ECO threshold crossing lifecycle.
 =============================================================
 
-ZT-SPEC-ECO-002 v2.0, §21.1–§21.5. The fourth stage of the closed pipeline:
+TV-SPEC-ECO-002 v2.0, §21.1–§21.5. The fourth stage of the closed pipeline:
 
     EVAL-DAY  ->  EVAL-WEEK  ->  EVAL-EVENT  ->  NOTIF
 

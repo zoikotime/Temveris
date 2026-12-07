@@ -74,7 +74,7 @@ export default function SetPassword() {
       const inElectronNow = !!(window.electronAuth || /Electron/i.test(navigator.userAgent || ""));
 
       if (inElectronNow) {
-        localStorage.setItem("zt_token", data.access_token);
+        localStorage.setItem("tv_token", data.access_token);
         localStorage.setItem("token",    data.access_token);
         localStorage.setItem("user_id",  String(data.user_id || data.user?.id || ""));
         localStorage.setItem("name",     data.name  || data.user?.name  || fullName.trim());
@@ -217,7 +217,7 @@ export default function SetPassword() {
       <form onSubmit={handleSubmit} className="space-y-4 stagger" noValidate>
         <div>
           <label
-            htmlFor="zt-name"
+            htmlFor="tv-name"
             className="block text-[13px] font-semibold text-slate-700 mb-1.5"
           >
             Full name
@@ -228,7 +228,7 @@ export default function SetPassword() {
               size={18}
             />
             <input
-              id="zt-name"
+              id="tv-name"
               type="text"
               placeholder="Alex Johnson"
               value={fullName}
@@ -241,7 +241,7 @@ export default function SetPassword() {
 
         <div>
           <label
-            htmlFor="zt-email"
+            htmlFor="tv-email"
             className="block text-[13px] font-semibold text-slate-700 mb-1.5"
           >
             Work email
@@ -252,7 +252,7 @@ export default function SetPassword() {
               size={18}
             />
             <input
-              id="zt-email"
+              id="tv-email"
               type="email"
               value={userInfo?.email || ""}
               readOnly
@@ -263,14 +263,14 @@ export default function SetPassword() {
 
         <div>
           <label
-            htmlFor="zt-pw"
+            htmlFor="tv-pw"
             className="block text-[13px] font-semibold text-slate-700 mb-1.5"
           >
             Password
           </label>
           <div className="relative">
             <input
-              id="zt-pw"
+              id="tv-pw"
               type={showPw ? "text" : "password"}
               placeholder="Create a strong password"
               value={pw}
@@ -294,14 +294,14 @@ export default function SetPassword() {
 
         <div>
           <label
-            htmlFor="zt-confirm"
+            htmlFor="tv-confirm"
             className="block text-[13px] font-semibold text-slate-700 mb-1.5"
           >
             Confirm password
           </label>
           <div className="relative">
             <input
-              id="zt-confirm"
+              id="tv-confirm"
               type={showCfm ? "text" : "password"}
               placeholder="Re-enter your password"
               value={confirm}

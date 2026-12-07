@@ -43,15 +43,15 @@ function DailyHoursChartBase({ C, T, daily, dailyHoursHover, dailyHoursSeries, i
                             >
                               <defs>
                                 {/* Vibrant gradient fills — green→blue for worked, light-blue for break. */}
-                                <linearGradient id="ztBarWorkedGrad" x1="0" y1="0" x2="0" y2="1">
+                                <linearGradient id="tvBarWorkedGrad" x1="0" y1="0" x2="0" y2="1">
                                   <stop offset="0%"   stopColor="#22C55E" stopOpacity={1.0} />
                                   <stop offset="100%" stopColor="#4F46B8" stopOpacity={0.9} />
                                 </linearGradient>
-                                <linearGradient id="ztBarBreakGrad" x1="0" y1="0" x2="0" y2="1">
+                                <linearGradient id="tvBarBreakGrad" x1="0" y1="0" x2="0" y2="1">
                                   <stop offset="0%"   stopColor="#60A5FA" stopOpacity={0.95} />
                                   <stop offset="100%" stopColor="#1D4ED8" stopOpacity={0.75} />
                                 </linearGradient>
-                                <linearGradient id="ztBarWorkedPeak" x1="0" y1="0" x2="0" y2="1">
+                                <linearGradient id="tvBarWorkedPeak" x1="0" y1="0" x2="0" y2="1">
                                   <stop offset="0%"   stopColor="#FBBF24" stopOpacity={1.0} />
                                   <stop offset="100%" stopColor="#F97316" stopOpacity={0.95} />
                                 </linearGradient>
@@ -71,7 +71,7 @@ function DailyHoursChartBase({ C, T, daily, dailyHoursHover, dailyHoursSeries, i
                                 <Bar dataKey="worked" name={T.worked || "Worked"} radius={[6, 6, 0, 0]} isAnimationActive animationDuration={500}>
                                   {daily.map((_, i) => (
                                     <Cell key={i}
-                                      fill={i === peakIdx ? "url(#ztBarWorkedPeak)" : "url(#ztBarWorkedGrad)"}
+                                      fill={i === peakIdx ? "url(#tvBarWorkedPeak)" : "url(#tvBarWorkedGrad)"}
                                       stroke={i === dailyHoursHover ? C.text : "none"}
                                       strokeWidth={i === dailyHoursHover ? 1 : 0}
                                       cursor="pointer"
@@ -82,7 +82,7 @@ function DailyHoursChartBase({ C, T, daily, dailyHoursHover, dailyHoursSeries, i
                               {dailyHoursSeries.break && (
                                 <Bar dataKey="break" name={T.breakLabel || "Break"} radius={[6, 6, 0, 0]} isAnimationActive animationDuration={500}>
                                   {daily.map((_, i) => (
-                                    <Cell key={`b-${i}`} fill="url(#ztBarBreakGrad)" opacity={i === dailyHoursHover ? 1 : 0.85} />
+                                    <Cell key={`b-${i}`} fill="url(#tvBarBreakGrad)" opacity={i === dailyHoursHover ? 1 : 0.85} />
                                   ))}
                                 </Bar>
                               )}
@@ -107,7 +107,7 @@ function DeptDonutBase({ C, analytics, hoveredDeptIdx, setHoveredDeptIdx, setSta
                                   ["#5EEAD4","#0D9488"],  // teal
                                   ["#FDBA74","#EA580C"],  // orange
                                 ].map(([a, b], i) => (
-                                  <linearGradient key={i} id={`ztDeptGrad${i}`} x1="0" y1="0" x2="1" y2="1">
+                                  <linearGradient key={i} id={`tvDeptGrad${i}`} x1="0" y1="0" x2="1" y2="1">
                                     <stop offset="0%"   stopColor={a} />
                                     <stop offset="100%" stopColor={b} />
                                   </linearGradient>
@@ -163,7 +163,7 @@ function DeptDonutBase({ C, analytics, hoveredDeptIdx, setHoveredDeptIdx, setSta
                                 {analytics.dept_hours.map((d, i) => (
                                   <Cell
                                     key={i}
-                                    fill={`url(#ztDeptGrad${i % 8})`}
+                                    fill={`url(#tvDeptGrad${i % 8})`}
                                     stroke={teamFilter === d.name ? C.text : "none"}
                                     strokeWidth={teamFilter === d.name ? 2 : 0}
                                   />
@@ -189,13 +189,13 @@ function TopEmployeesChartBase({ C, analytics, employees, hoveredEmpIdx, isDark,
                               <defs>
                                 {/* Top 3 get medal gradients. The rest rotate through a
                                     vibrant rainbow palette so each bar is visually distinct. */}
-                                <linearGradient id="ztEmpGold"   x1="0" y1="0" x2="1" y2="0">
+                                <linearGradient id="tvEmpGold"   x1="0" y1="0" x2="1" y2="0">
                                   <stop offset="0%" stopColor="#FEF08A" /><stop offset="100%" stopColor="#F59E0B" />
                                 </linearGradient>
-                                <linearGradient id="ztEmpSilver" x1="0" y1="0" x2="1" y2="0">
+                                <linearGradient id="tvEmpSilver" x1="0" y1="0" x2="1" y2="0">
                                   <stop offset="0%" stopColor="#E2E8F0" /><stop offset="100%" stopColor="#64748B" />
                                 </linearGradient>
-                                <linearGradient id="ztEmpBronze" x1="0" y1="0" x2="1" y2="0">
+                                <linearGradient id="tvEmpBronze" x1="0" y1="0" x2="1" y2="0">
                                   <stop offset="0%" stopColor="#FDBA74" /><stop offset="100%" stopColor="#C2410C" />
                                 </linearGradient>
                                 {[
@@ -210,7 +210,7 @@ function TopEmployeesChartBase({ C, analytics, employees, hoveredEmpIdx, isDark,
                                   ["#86EFAC","#15803D"],  // green
                                   ["#FDBA74","#EA580C"],  // orange
                                 ].map(([a, b], i) => (
-                                  <linearGradient key={i} id={`ztEmpRainbow${i}`} x1="0" y1="0" x2="1" y2="0">
+                                  <linearGradient key={i} id={`tvEmpRainbow${i}`} x1="0" y1="0" x2="1" y2="0">
                                     <stop offset="0%"   stopColor={a} />
                                     <stop offset="100%" stopColor={b} />
                                   </linearGradient>
@@ -250,10 +250,10 @@ function TopEmployeesChartBase({ C, analytics, employees, hoveredEmpIdx, isDark,
                               >
                                 {analytics.emp_hours.map((_, i) => {
                                   const grad =
-                                    i === 0 ? "url(#ztEmpGold)" :
-                                    i === 1 ? "url(#ztEmpSilver)" :
-                                    i === 2 ? "url(#ztEmpBronze)" :
-                                              `url(#ztEmpRainbow${(i - 3) % 10})`;
+                                    i === 0 ? "url(#tvEmpGold)" :
+                                    i === 1 ? "url(#tvEmpSilver)" :
+                                    i === 2 ? "url(#tvEmpBronze)" :
+                                              `url(#tvEmpRainbow${(i - 3) % 10})`;
                                   return (
                                     <Cell
                                       key={i}
@@ -276,21 +276,21 @@ function AttendanceDonutBase({ C, analytics, hoveredAttIdx, setHoveredAttIdx, se
                       <ResponsiveContainer width="100%" height={140}>
                         <PieChart>
                           <defs>
-                            <linearGradient id="ztAttWorking" x1="0" y1="0" x2="1" y2="1">
+                            <linearGradient id="tvAttWorking" x1="0" y1="0" x2="1" y2="1">
                               <stop offset="0%" stopColor="#86EFAC" /><stop offset="100%" stopColor="#15803D" />
                             </linearGradient>
-                            <linearGradient id="ztAttBreak" x1="0" y1="0" x2="1" y2="1">
+                            <linearGradient id="tvAttBreak" x1="0" y1="0" x2="1" y2="1">
                               <stop offset="0%" stopColor="#FCD34D" /><stop offset="100%" stopColor="#B45309" />
                             </linearGradient>
-                            <linearGradient id="ztAttAbsent" x1="0" y1="0" x2="1" y2="1">
+                            <linearGradient id="tvAttAbsent" x1="0" y1="0" x2="1" y2="1">
                               <stop offset="0%" stopColor="#FCA5A5" /><stop offset="100%" stopColor="#B91C1C" />
                             </linearGradient>
                           </defs>
                           <Pie
                             data={[
-                              { name: "Working",  value: Math.max(analytics.attendance.working, 0),  filterKey: "working",  grad: "ztAttWorking", color: "#22C55E" },
-                              { name: "On Break", value: Math.max(analytics.attendance.on_break, 0), filterKey: "on_break", grad: "ztAttBreak",   color: "#F59E0B" },
-                              { name: "Absent",   value: Math.max(analytics.attendance.absent, 0),   filterKey: "absent",   grad: "ztAttAbsent",  color: "#EF4444" },
+                              { name: "Working",  value: Math.max(analytics.attendance.working, 0),  filterKey: "working",  grad: "tvAttWorking", color: "#22C55E" },
+                              { name: "On Break", value: Math.max(analytics.attendance.on_break, 0), filterKey: "on_break", grad: "tvAttBreak",   color: "#F59E0B" },
+                              { name: "Absent",   value: Math.max(analytics.attendance.absent, 0),   filterKey: "absent",   grad: "tvAttAbsent",  color: "#EF4444" },
                             ].filter(d => d.value > 0)}
                             dataKey="value" nameKey="name"
                             cx="50%" cy="50%" innerRadius={35} outerRadius={58}
@@ -326,9 +326,9 @@ function AttendanceDonutBase({ C, analytics, hoveredAttIdx, setHoveredAttIdx, se
                             }}
                             isAnimationActive animationDuration={600}
                           >
-                            <Cell fill="url(#ztAttWorking)" />
-                            <Cell fill="url(#ztAttBreak)" />
-                            <Cell fill="url(#ztAttAbsent)" />
+                            <Cell fill="url(#tvAttWorking)" />
+                            <Cell fill="url(#tvAttBreak)" />
+                            <Cell fill="url(#tvAttAbsent)" />
                           </Pie>
                           {/* No <Tooltip>: the activeShape above already renders the
                               segment's name + count + % inside the donut. A tooltip
@@ -354,7 +354,7 @@ function TopAppsDonutBase({ C, hoveredAppIdx, overviewApps, setHoveredAppIdx }) 
                               ["#FDBA74","#C2410C"], // orange
                               ["#5EEAD4","#0D9488"], // teal
                             ].map(([a, b], i) => (
-                              <linearGradient key={i} id={`ztAppGrad${i}`} x1="0" y1="0" x2="1" y2="1">
+                              <linearGradient key={i} id={`tvAppGrad${i}`} x1="0" y1="0" x2="1" y2="1">
                                 <stop offset="0%"   stopColor={a} />
                                 <stop offset="100%" stopColor={b} />
                               </linearGradient>
@@ -393,7 +393,7 @@ function TopAppsDonutBase({ C, hoveredAppIdx, overviewApps, setHoveredAppIdx }) 
                             isAnimationActive animationDuration={620}
                             style={{ cursor: "pointer" }}
                           >
-                            {overviewApps.map((_, i) => <Cell key={i} fill={`url(#ztAppGrad${i % 8})`} />)}
+                            {overviewApps.map((_, i) => <Cell key={i} fill={`url(#tvAppGrad${i % 8})`} />)}
                           </Pie>
                           <Tooltip contentStyle={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 10, fontSize: 12, boxShadow: "0 8px 24px rgba(0,0,0,0.12)" }} formatter={v => { const m = Math.floor(v / 60); return [`${Math.floor(m / 60)}h ${m % 60}m`]; }} />
                         </PieChart>

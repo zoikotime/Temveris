@@ -113,7 +113,7 @@ let EN_STRINGS = {};
 const isEnglishBase = (code) => code === "en" || code === "en-GB";
 
 // ── DYNAMIC TRANSLATION VIA GOOGLE TRANSLATE (free) ─────────────────────────
-const TRANSLATE_CACHE_KEY = "zt_translate_cache";
+const TRANSLATE_CACHE_KEY = "tv_translate_cache";
 
 function loadTranslateCache() {
   try {
@@ -203,8 +203,8 @@ const LanguageContext = createContext(null);
 function LangBootFallback() {
   return (
     <div style={{ position: "fixed", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "#fff" }}>
-      <div style={{ width: 36, height: 36, borderRadius: "50%", border: "3px solid #EEEDFB", borderTopColor: "#4F46B8", animation: "zt-spin 0.8s linear infinite" }} />
-      <style>{`@keyframes zt-spin{to{transform:rotate(360deg)}}`}</style>
+      <div style={{ width: 36, height: 36, borderRadius: "50%", border: "3px solid #EEEDFB", borderTopColor: "#4F46B8", animation: "tv-spin 0.8s linear infinite" }} />
+      <style>{`@keyframes tv-spin{to{transform:rotate(360deg)}}`}</style>
     </div>
   );
 }
@@ -230,7 +230,7 @@ export function LanguageProvider({ children }) {
 }
 
 function LanguageProviderInner({ children }) {
-  const [lang, setLangState] = useState(() => localStorage.getItem("zt_lang") || "en");
+  const [lang, setLangState] = useState(() => localStorage.getItem("tv_lang") || "en");
   const [T, setT] = useState(EN_STRINGS);
   const [translating, setTranslating] = useState(false);
   const [showLangPopup, setShowLangPopup] = useState(false);
@@ -253,8 +253,8 @@ function LanguageProviderInner({ children }) {
 
   // Set language: persist + load translations + update direction
   const setLang = useCallback(async (code) => {
-    localStorage.setItem("zt_lang", code);
-    localStorage.setItem("zt_lang_chosen", "true"); // Mark that user has chosen
+    localStorage.setItem("tv_lang", code);
+    localStorage.setItem("tv_lang_chosen", "true"); // Mark that user has chosen
     setLangState(code);
     const langDef = LANGUAGES.find(l => l.code === code);
     document.documentElement.dir = langDef?.dir || "ltr";
@@ -263,7 +263,7 @@ function LanguageProviderInner({ children }) {
 
   // On mount: apply saved language, then detect if needed
   useEffect(() => {
-    const saved = localStorage.getItem("zt_lang") || "en";
+    const saved = localStorage.getItem("tv_lang") || "en";
     const langDef = LANGUAGES.find(l => l.code === saved);
     document.documentElement.dir = langDef?.dir || "ltr";
     if (!isEnglishBase(saved)) {
@@ -276,7 +276,7 @@ function LanguageProviderInner({ children }) {
     if (detectionDone.current) return;
     detectionDone.current = true;
 
-    const hasChosen = localStorage.getItem("zt_lang_chosen");
+    const hasChosen = localStorage.getItem("tv_lang_chosen");
     if (hasChosen) return; // User already picked a language before
 
     // Try browser language first
@@ -301,7 +301,7 @@ function LanguageProviderInner({ children }) {
           setShowLangPopup(true);
         } else {
           // No suggestion needed, mark as chosen
-          localStorage.setItem("zt_lang_chosen", "true");
+          localStorage.setItem("tv_lang_chosen", "true");
         }
       } catch {
         // API failed - try browser language only
@@ -310,7 +310,7 @@ function LanguageProviderInner({ children }) {
           setDetectedLangName(browserMatch.name);
           setShowLangPopup(true);
         } else {
-          localStorage.setItem("zt_lang_chosen", "true");
+          localStorage.setItem("tv_lang_chosen", "true");
         }
       }
     };
@@ -327,7 +327,7 @@ function LanguageProviderInner({ children }) {
 
   // Reject detected language (stay in English)
   const rejectDetectedLang = useCallback(() => {
-    localStorage.setItem("zt_lang_chosen", "true");
+    localStorage.setItem("tv_lang_chosen", "true");
     setShowLangPopup(false);
   }, []);
 
@@ -375,9 +375,9 @@ function LanguageProviderInner({ children }) {
           display: "flex", flexDirection: "column", alignItems: "center",
           justifyContent: "center", gap: 14,
         }}>
-          <div style={{ width: 40, height: 40, borderRadius: "50%", border: "3px solid rgba(255,255,255,0.35)", borderTopColor: "#fff", animation: "zt-spin 0.8s linear infinite" }} />
+          <div style={{ width: 40, height: 40, borderRadius: "50%", border: "3px solid rgba(255,255,255,0.35)", borderTopColor: "#fff", animation: "tv-spin 0.8s linear infinite" }} />
           <p style={{ color: "#fff", fontWeight: 600, fontSize: 14 }}>{T.translatingLabel || "Translating…"}</p>
-          <style>{`@keyframes zt-spin{to{transform:rotate(360deg)}}`}</style>
+          <style>{`@keyframes tv-spin{to{transform:rotate(360deg)}}`}</style>
         </div>
       )}
       {/* ── Language Detection Popup ── */}
@@ -386,13 +386,13 @@ function LanguageProviderInner({ children }) {
           position: "fixed", inset: 0, zIndex: 99999,
           background: "rgba(16,24,40,0.5)", backdropFilter: "blur(4px)",
           display: "flex", alignItems: "center", justifyContent: "center",
-          animation: "zt_fadeIn .25s ease",
+          animation: "tv_fadeIn .25s ease",
         }}>
           <div style={{
             background: "#fff", borderRadius: 16, padding: "32px 36px",
             maxWidth: 420, width: "90%", textAlign: "center",
             boxShadow: "0 24px 80px rgba(0,0,0,0.25)",
-            animation: "zt_slideUp .3s ease",
+            animation: "tv_slideUp .3s ease",
           }}>
             <div style={{
               width: 56, height: 56, borderRadius: "50%",
@@ -436,14 +436,14 @@ function LanguageProviderInner({ children }) {
       {/* React 19 reconciles `<style>{templateString}</style>` children differently
           than React 18 — under some load orders the CSS text flashes out as visible
           body content before the element's default `display: none` applies (this
-          was the `@keyframes zt_fadeIn { … }` line visibly leaking at the bottom
+          was the `@keyframes tv_fadeIn { … }` line visibly leaking at the bottom
           of every screen inside the Electron shell). Using
           `dangerouslySetInnerHTML` writes the CSS straight into the element's
           innerHTML without going through React's children pipeline, which avoids
           the flash entirely. Functionally identical output. */}
       <style dangerouslySetInnerHTML={{ __html: `
-        @keyframes zt_fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes zt_slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes tv_fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes tv_slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
       ` }} />
     </LanguageContext.Provider>
   );

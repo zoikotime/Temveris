@@ -23,7 +23,7 @@ set -u
 
 MIGRATION_ATTEMPTS="${MIGRATION_ATTEMPTS:-5}"
 MIGRATION_RETRY_DELAY="${MIGRATION_RETRY_DELAY:-4}"
-STATE_FILE="/tmp/zt_migration_state"
+STATE_FILE="/tmp/tv_migration_state"
 
 before="$(alembic current 2>/dev/null | tr -d '\r' | head -1)"
 echo "[startup] alembic before: ${before:-unknown}"

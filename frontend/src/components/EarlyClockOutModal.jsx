@@ -50,7 +50,7 @@ export default function EarlyClockOutModal({
     <div
       role="alertdialog"
       aria-modal="true"
-      aria-labelledby="zt-early-title"
+      aria-labelledby="tv-early-title"
       style={{
         position: "fixed",
         inset: 0,
@@ -81,7 +81,7 @@ export default function EarlyClockOutModal({
         }}
       >
         <h2
-          id="zt-early-title"
+          id="tv-early-title"
           style={{ fontSize: 18, fontWeight: 800, margin: "0 0 8px", color: "#991B1B" }}
         >
           Early Clock Out
@@ -111,14 +111,14 @@ export default function EarlyClockOutModal({
         </div>
 
         <label
-          htmlFor="zt-early-reason"
+          htmlFor="tv-early-reason"
           style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 6 }}
         >
           Reason for Early Clock Out{" "}
           <span style={{ color: "#DC2626" }}>*</span>
         </label>
         <textarea
-          id="zt-early-reason"
+          id="tv-early-reason"
           value={reason}
           onChange={(e) => onReasonChange && onReasonChange(e.target.value)}
           maxLength={EARLY_REASON_MAX}

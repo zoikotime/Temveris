@@ -49,7 +49,7 @@ const renderProbe = () =>
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
-  localStorage.setItem("zt_token", "test-token");
+  localStorage.setItem("tv_token", "test-token");
 });
 
 afterEach(() => {

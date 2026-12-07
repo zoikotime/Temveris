@@ -2,7 +2,7 @@
 The §44.3 enablement-gate assessment.
 =====================================
 
-ZT-SPEC-ECO-002 v2.0 §44.3 (nine gates), §40.4 (consultation), §30.1 (at least
+TV-SPEC-ECO-002 v2.0 §44.3 (nine gates), §40.4 (consultation), §30.1 (at least
 one administrative recipient), §44.2 (two complete workweeks).
 
 Two claims are proved here, and the second is the one that matters:

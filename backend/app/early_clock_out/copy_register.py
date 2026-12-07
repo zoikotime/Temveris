@@ -1,5 +1,5 @@
 """
-ZT-SPEC-ECO-002 §31 — Locked Copy Register (declarative data only).
+TV-SPEC-ECO-002 §31 — Locked Copy Register (declarative data only).
 ===================================================================
 
 §31 verbatim:

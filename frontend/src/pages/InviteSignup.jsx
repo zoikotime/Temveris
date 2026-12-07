@@ -58,7 +58,7 @@ export default function InviteSignup() {
 
       // Auto-login after password set
       if (data.access_token) {
-        localStorage.setItem("zt_token",  data.access_token);
+        localStorage.setItem("tv_token",  data.access_token);
         localStorage.setItem("token",     data.access_token);
         localStorage.setItem("name",      data.name  || name.trim());
         localStorage.setItem("email",     data.email || email);

@@ -49,7 +49,7 @@ _JSX = (pathlib.Path(__file__).resolve().parents[2]
         / "frontend/src/components/BillingModule.jsx")
 
 
-def _inv(iid, *, customer=CUS_A, number="ZT-0001", status="paid", subtotal=4500,
+def _inv(iid, *, customer=CUS_A, number="TV-0001", status="paid", subtotal=4500,
          total=4500, tax=None, period=(1786000000, 1788000000), paid_at=1786500000,
          pdf="https://pay.stripe.com/invoice/test.pdf", subscription=SUB_A,
          nested=True, discounts=None):
@@ -172,13 +172,13 @@ def _rows(db, org):
 # Mirroring
 # ══════════════════════════════════════════════════════════════════════════════
 def test_stripe_invoice_is_mirrored_with_stripe_numbers(db, seeded):
-    stub = StubStripe({CUS_A: [_inv("in_1", number="ZT-9001", subtotal=4500, total=4500)]})
+    stub = StubStripe({CUS_A: [_inv("in_1", number="TV-9001", subtotal=4500, total=4500)]})
     res = billing_invoices.sync_org_invoices(db, ORG_A, stripe_client=stub)
     assert res["status"] == "synced" and res["created"] == 1
 
     row = _rows(db, ORG_A)[0]
     assert row.stripe_invoice_id == "in_1"
-    assert row.invoice_number == "ZT-9001"        # Stripe's number, not ours
+    assert row.invoice_number == "TV-9001"        # Stripe's number, not ours
     assert row.subtotal == 45.00
     assert row.total_amount == 45.00
     assert row.status == "paid"
@@ -222,7 +222,7 @@ def test_status_mapping(db, seeded, stripe_status, expected):
 def test_legacy_fabricated_rows_are_never_touched(db, seeded):
     """The 3 production rows with stripe_invoice_id IS NULL are historical records of
     what the customer was shown. Correcting them is a finance decision."""
-    legacy = BillingInvoice(organization_id=ORG_A, invoice_number="ZT-202601-1001",
+    legacy = BillingInvoice(organization_id=ORG_A, invoice_number="TV-202601-1001",
                             subtotal=9.0, tax_amount=0.72, total_amount=9.72,
                             status="paid", currency="USD", stripe_invoice_id=None)
     db.add(legacy); db.commit()
@@ -387,8 +387,8 @@ def test_invoice_list_reports_source_and_pdf_availability(db, seeded):
     by_num = {i["invoice_number"]: i for i in body["invoices"]}
     assert by_num["LEGACY-1"]["source"] == "legacy"
     assert by_num["LEGACY-1"]["has_pdf"] is False
-    assert by_num["ZT-0001"]["source"] == "stripe"
-    assert by_num["ZT-0001"]["has_pdf"] is True
+    assert by_num["TV-0001"]["source"] == "stripe"
+    assert by_num["TV-0001"]["has_pdf"] is True
 
 
 def test_pdf_returns_the_stripe_hosted_url(db, seeded):

@@ -328,7 +328,7 @@ class IdentityService:
             if user is not None:
                 user.is_active = False
                 # Access revoked → the seat is released and stops being charged
-                # (ZT-COM-BILL-001 §A3/§A4). Best-effort: a Stripe outage must
+                # (TV-COM-BILL-001 §A3/§A4). Best-effort: a Stripe outage must
                 # never block an offboarding revocation.
                 from app.billing import seats as billing_seats, worker_state as _ws  # noqa: PLC0415
                 billing_seats.set_worker_billing_state(

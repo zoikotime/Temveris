@@ -58,7 +58,7 @@ import { getBreakThresholds, invalidateMe } from "../api/session";
 import { blinkLog, isChunkMessage } from "../lib/blinkLog";
 
 const WEBSITE_ORIGIN = PUBLIC_ORIGIN;
-const DARK_STORAGE_KEY = "zt_electron_dark";
+const DARK_STORAGE_KEY = "tv_electron_dark";
 
 // Read the access token from BOTH storage tiers. "Remember this device" =
 // unchecked stores the token in sessionStorage (see api/authStorage.js), so a
@@ -69,9 +69,9 @@ const DARK_STORAGE_KEY = "zt_electron_dark";
 const getToken = () => {
   try {
     return (
-      localStorage.getItem("zt_token") ||
+      localStorage.getItem("tv_token") ||
       localStorage.getItem("token") ||
-      sessionStorage.getItem("zt_token") ||
+      sessionStorage.getItem("tv_token") ||
       sessionStorage.getItem("token") ||
       null
     );
@@ -98,7 +98,7 @@ const refreshAccessTokenDesktop = () => {
       const t = r?.access_token || null;
       if (t) {
         try {
-          localStorage.setItem("zt_token", t);
+          localStorage.setItem("tv_token", t);
           localStorage.setItem("token", t);
         } catch {
           /* storage unavailable — main already injected it */
@@ -272,7 +272,7 @@ const isOlder = (a, b) => {
 
 // Snooze pointer is { version, until } so a NEW release re-prompts even
 // when an older version is still inside its 3-day snooze window.
-const UPDATE_SNOOZE_KEY = "zt_desktop_update_snooze";
+const UPDATE_SNOOZE_KEY = "tv_desktop_update_snooze";
 const UPDATE_SNOOZE_DAYS = 3;
 
 // How long after a user clock/break action loadStatus is allowed to skip
@@ -291,15 +291,15 @@ const CLOCK_ANCHOR_DRIFT_TOLERANCE_MS = 2000;
 // so an over-limit break can never be silently ignored.
 const OVERRUN_NAG_MS = 2 * 60 * 1000;
 
-// Drops a short-lived ripple span at the click location. The `.zte-ripple`
-// CSS class scales + fades it out via zteRippleOut, then we GC the node.
+// Drops a short-lived ripple span at the click location. The `.tve-ripple`
+// CSS class scales + fades it out via tveRippleOut, then we GC the node.
 const spawnRipple = (e) => {
   try {
     const host = e.currentTarget;
     if (!host) return;
     const rect = host.getBoundingClientRect();
     const span = document.createElement("span");
-    span.className = "zte-ripple";
+    span.className = "tve-ripple";
     span.style.left = e.clientX - rect.left - 7 + "px";
     span.style.top = e.clientY - rect.top - 7 + "px";
     host.appendChild(span);
@@ -966,7 +966,7 @@ export default function ElectronDashboard() {
     // "double-click" case — acknowledge it instead of silently swallowing it.
     if (pendingClockRef.current) {
       toast("⏳ Hang tight — finishing your last action…", {
-        id: "zt-clock-busy",
+        id: "tv-clock-busy",
       });
       return;
     }
@@ -1078,7 +1078,7 @@ export default function ElectronDashboard() {
     if (!tok) return;
     if (pendingClockRef.current) {
       toast("⏳ Hang tight — finishing your last action…", {
-        id: "zt-clock-busy",
+        id: "tv-clock-busy",
       });
       return;
     }
@@ -1167,7 +1167,7 @@ export default function ElectronDashboard() {
     if (!tok) return;
     if (pendingBreakRef.current) {
       toast("⏳ Hang tight — finishing your last action…", {
-        id: "zt-break-busy",
+        id: "tv-break-busy",
       });
       return;
     }
@@ -1292,9 +1292,9 @@ export default function ElectronDashboard() {
     // fired first, or a double-click), don't start a second teardown + nav.
     if (!beginLogout()) return;
     const preserve = [
-      "zt_remembered_email",
-      "zt_theme_dark",
-      "zt_lang_chosen",
+      "tv_remembered_email",
+      "tv_theme_dark",
+      "tv_lang_chosen",
       DARK_STORAGE_KEY,
     ];
     const saved = {};
@@ -1318,7 +1318,7 @@ export default function ElectronDashboard() {
       storedEmail =
         localStorage.getItem("email") ||
         localStorage.getItem("user_email") ||
-        localStorage.getItem("zt_remembered_email") ||
+        localStorage.getItem("tv_remembered_email") ||
         "";
     } catch {}
     setHelpName(name || "");
@@ -1570,7 +1570,7 @@ export default function ElectronDashboard() {
   })();
 
   return (
-    <div className={`zte-shell ${isDark ? "dark" : ""}`}>
+    <div className={`tve-shell ${isDark ? "dark" : ""}`}>
       {/* React 19 children reconciliation of a long template literal inside
           <style> was flashing the raw CSS as visible body text inside the
           Electron shell (the entire dashboard stylesheet rendered as
@@ -1585,7 +1585,7 @@ export default function ElectronDashboard() {
            every layout rule; only the colour tokens swap. */
 
         /* ── Light theme tokens ─────────────────────────────────────── */
-        .zte-shell {
+        .tve-shell {
           --bg:           #F5F7FB;
           --surface:      #FFFFFF;
           --soft:         #F1F5F9;
@@ -1634,7 +1634,7 @@ export default function ElectronDashboard() {
         /* ── Dark theme tokens — neutral near-blacks (no blue cast) so the
               Electron mini-window matches the web dashboard's pure-black
               dark mode instead of slate-blue. ──────────────────────────── */
-        .zte-shell.dark {
+        .tve-shell.dark {
           --bg:           #0A0A0A;
           --surface:      #141414;
           --soft:         #1F1F1F;
@@ -1682,7 +1682,7 @@ export default function ElectronDashboard() {
 
         html, body, #root { height: 100%; margin: 0; }
 
-        .zte-shell {
+        .tve-shell {
           min-height: 100vh;
           display: flex;
           flex-direction: column;
@@ -1695,23 +1695,23 @@ export default function ElectronDashboard() {
         }
 
         /* Ambient gradient blobs — soft, low-opacity, slowly drifting */
-        @keyframes zteBlobDriftA {
+        @keyframes tveBlobDriftA {
           0%,100% { transform: translate(0, 0)        scale(1); }
           50%     { transform: translate(-26px, 18px) scale(1.08); }
         }
-        @keyframes zteBlobDriftB {
+        @keyframes tveBlobDriftB {
           0%,100% { transform: translate(0, 0)        scale(1); }
           50%     { transform: translate(22px, -16px) scale(1.06); }
         }
-        .zte-ambient {
+        .tve-ambient {
           position: absolute;
           inset: 0;
           pointer-events: none;
           z-index: 0;
           overflow: hidden;
         }
-        .zte-ambient::before,
-        .zte-ambient::after {
+        .tve-ambient::before,
+        .tve-ambient::after {
           content: "";
           position: absolute;
           width: 320px;
@@ -1720,20 +1720,20 @@ export default function ElectronDashboard() {
           filter: blur(80px);
           will-change: transform;
         }
-        .zte-ambient::before {
+        .tve-ambient::before {
           top: -130px;
           right: -100px;
           background: var(--blob-1);
-          animation: zteBlobDriftA 14s ease-in-out infinite;
+          animation: tveBlobDriftA 14s ease-in-out infinite;
         }
-        .zte-ambient::after {
+        .tve-ambient::after {
           bottom: -160px;
           left: -110px;
           background: var(--blob-2);
-          animation: zteBlobDriftB 16s ease-in-out infinite;
+          animation: tveBlobDriftB 16s ease-in-out infinite;
         }
         /* Tiny dot-grid texture overlay — barely visible, adds depth */
-        .zte-grid {
+        .tve-grid {
           position: absolute;
           inset: 0;
           pointer-events: none;
@@ -1744,30 +1744,30 @@ export default function ElectronDashboard() {
           mask-image: radial-gradient(ellipse at center, #000 35%, transparent 75%);
           -webkit-mask-image: radial-gradient(ellipse at center, #000 35%, transparent 75%);
         }
-        .zte-shell > *:not(.zte-ambient):not(.zte-grid) { position: relative; z-index: 1; }
-        .zte-shell.dark .zte-logo { filter: brightness(1.15) saturate(1.10); }
-        .zte-logo {
+        .tve-shell > *:not(.tve-ambient):not(.tve-grid) { position: relative; z-index: 1; }
+        .tve-shell.dark .tve-logo { filter: brightness(1.15) saturate(1.10); }
+        .tve-logo {
           transition: transform .35s cubic-bezier(.34,1.56,.64,1), filter .35s ease;
         }
-        .zte-logo:hover {
+        .tve-logo:hover {
           transform: scale(1.05);
           filter: brightness(1.08) saturate(1.1) drop-shadow(0 4px 10px rgba(79,70,184,0.25));
         }
         @media (prefers-reduced-motion: reduce) {
-          .zte-ambient::before, .zte-ambient::after { animation: none; }
+          .tve-ambient::before, .tve-ambient::after { animation: none; }
         }
 
         /* ── Top strip — logo left, theme + logout right ─────────────── */
-        .zte-topbar {
+        .tve-topbar {
           display: flex;
           align-items: center;
           justify-content: space-between;
           padding: 14px 22px 12px;
         }
-        .zte-top-actions {
+        .tve-top-actions {
           display: flex; align-items: center; gap: 10px;
         }
-        .zte-icon-btn {
+        .tve-icon-btn {
           width: 34px; height: 34px;
           border-radius: 10px;
           border: 1px solid var(--border);
@@ -1782,21 +1782,21 @@ export default function ElectronDashboard() {
             border-color .2s ease,
             box-shadow .2s ease;
         }
-        .zte-icon-btn svg {
+        .tve-icon-btn svg {
           transition: transform .35s cubic-bezier(.34,1.56,.64,1);
         }
-        .zte-icon-btn:hover {
+        .tve-icon-btn:hover {
           background: var(--brand-soft);
           color: var(--brand);
           border-color: var(--brand);
           transform: translateY(-2px) scale(1.08);
           box-shadow: var(--shadow-md);
         }
-        .zte-icon-btn:hover svg { transform: rotate(-12deg) scale(1.1); }
-        .zte-icon-btn:active { transform: translateY(0) scale(.95); }
+        .tve-icon-btn:hover svg { transform: rotate(-12deg) scale(1.1); }
+        .tve-icon-btn:active { transform: translateY(0) scale(.95); }
 
         /* ── Main tracker row — flat layout, no card wrapper ─────────── */
-        .zte-tracker {
+        .tve-tracker {
           display: flex;
           align-items: center;
           gap: 14px;
@@ -1804,10 +1804,10 @@ export default function ElectronDashboard() {
         }
 
         /* Avatar — soft mint circle, rotating conic ring while clocked in */
-        @keyframes zteRingSpin {
+        @keyframes tveRingSpin {
           to { transform: rotate(360deg); }
         }
-        .zte-avatar {
+        .tve-avatar {
           position: relative;
           flex-shrink: 0;
           width: 46px; height: 46px;
@@ -1822,7 +1822,7 @@ export default function ElectronDashboard() {
           transition: transform .35s cubic-bezier(.34,1.56,.64,1);
         }
         /* Rotating conic-gradient ring — visible only when clocked in */
-        .zte-avatar::before {
+        .tve-avatar::before {
           content: "";
           position: absolute;
           inset: -3px;
@@ -1841,16 +1841,16 @@ export default function ElectronDashboard() {
             linear-gradient(#000 0 0) content-box,
             linear-gradient(#000 0 0);
                   mask-composite: exclude;
-          animation: zteRingSpin 6s linear infinite;
+          animation: tveRingSpin 6s linear infinite;
         }
-        .zte-avatar.is-live::before { opacity: 1; }
-        .zte-avatar.is-break::before {
+        .tve-avatar.is-live::before { opacity: 1; }
+        .tve-avatar.is-break::before {
           opacity: 1;
           background: conic-gradient(from 0deg, #F59E0B, #D97706, #FBBF24, #F59E0B);
         }
-        .zte-avatar:hover { transform: scale(1.06); }
-        .zte-avatar > * { position: relative; z-index: 1; }
-        .zte-status-dot {
+        .tve-avatar:hover { transform: scale(1.06); }
+        .tve-avatar > * { position: relative; z-index: 1; }
+        .tve-status-dot {
           position: absolute;
           bottom: -1px; right: -1px;
           width: 12px; height: 12px;
@@ -1858,17 +1858,17 @@ export default function ElectronDashboard() {
           border: 2.5px solid var(--surface);
           z-index: 2;
         }
-        @keyframes ztePulse {
+        @keyframes tvePulse {
           0%,100% { box-shadow: 0 0 0 0 var(--status-halo); }
           50%     { box-shadow: 0 0 0 6px transparent; }
         }
-        .zte-status-dot.live { animation: ztePulse 2s ease-in-out infinite; }
+        .tve-status-dot.live { animation: tvePulse 2s ease-in-out infinite; }
         @media (prefers-reduced-motion: reduce) {
-          .zte-avatar::before { animation: none; }
+          .tve-avatar::before { animation: none; }
         }
 
-        .zte-id-text { flex: 1; min-width: 0; }
-        .zte-id-name {
+        .tve-id-text { flex: 1; min-width: 0; }
+        .tve-id-name {
           font-size: 13.5px;
           font-weight: 600;
           color: var(--text);
@@ -1878,14 +1878,14 @@ export default function ElectronDashboard() {
           align-items: center;
           gap: 4px;
         }
-        @keyframes zteTimerGlow {
+        @keyframes tveTimerGlow {
           0%,100% { text-shadow: 0 0 0 transparent; }
           50%     { text-shadow: 0 0 16px var(--status-halo); }
         }
-        .zte-id-timer.is-live {
-          animation: zteTimerGlow 3s ease-in-out infinite;
+        .tve-id-timer.is-live {
+          animation: tveTimerGlow 3s ease-in-out infinite;
         }
-        .zte-id-timer {
+        .tve-id-timer {
           margin-top: 4px;
           font-size: 24px;
           font-weight: 700;
@@ -1896,27 +1896,27 @@ export default function ElectronDashboard() {
         }
 
         /* Primary action buttons — full pills, no icons */
-        @keyframes zteSheen {
+        @keyframes tveSheen {
           0%   { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
           40%  { opacity: 1; }
           100% { transform: translateX(240%)  skewX(-22deg); opacity: 0; }
         }
-        @keyframes zteBreath {
+        @keyframes tveBreath {
           0%,100% { box-shadow: 0 8px 22px -6px rgba(79,70,184,0.45),
                                   0 0 0 0 rgba(42,157,111,0.0); }
           50%     { box-shadow: 0 12px 28px -6px rgba(79,70,184,0.55),
                                   0 0 0 10px rgba(42,157,111,0.0); }
         }
-        @keyframes ztePopIn {
+        @keyframes tvePopIn {
           0%   { transform: scale(.85); opacity: 0; }
           70%  { transform: scale(1.04); opacity: 1; }
           100% { transform: scale(1); }
         }
-        @keyframes zteRippleOut {
+        @keyframes tveRippleOut {
           to { transform: scale(2.6); opacity: 0; }
         }
 
-        .zte-btn {
+        .tve-btn {
           position: relative;
           isolation: isolate;
           overflow: hidden;
@@ -1941,7 +1941,7 @@ export default function ElectronDashboard() {
             filter .14s ease;
           box-shadow: var(--shadow-sm);
           line-height: 1;
-          /* NB: no ztePopIn entry animation here. Earlier versions played a
+          /* NB: no tvePopIn entry animation here. Earlier versions played a
              350ms pop on every mount, which fired every time the action
              buttons toggled between [Clock In] and [Take Break, Clock Out].
              That made every state change feel like the new buttons were
@@ -1951,7 +1951,7 @@ export default function ElectronDashboard() {
              animation layered on top. */
         }
         /* Diagonal sheen sweeps across on hover */
-        .zte-btn::before {
+        .tve-btn::before {
           content: "";
           position: absolute;
           inset: 0;
@@ -1964,30 +1964,30 @@ export default function ElectronDashboard() {
           pointer-events: none;
           z-index: 0;
         }
-        .zte-btn > * { position: relative; z-index: 1; }
-        .zte-btn:hover:not(:disabled) {
+        .tve-btn > * { position: relative; z-index: 1; }
+        .tve-btn:hover:not(:disabled) {
           transform: translateY(-2px) scale(1.03);
           box-shadow: var(--shadow-md);
           filter: brightness(1.07) saturate(1.05);
         }
-        .zte-btn:hover:not(:disabled)::before {
-          animation: zteSheen .75s ease forwards;
+        .tve-btn:hover:not(:disabled)::before {
+          animation: tveSheen .75s ease forwards;
         }
-        .zte-btn:active:not(:disabled) {
+        .tve-btn:active:not(:disabled) {
           /* Slight extra squash + faster press-down so the click visibly
              "registers" before any state change. .05s = effectively
              instant feedback at 60fps. */
           transform: translateY(0) scale(.95);
           transition-duration: .05s;
         }
-        .zte-btn:disabled { cursor: progress; opacity: 0.7; animation: none; }
+        .tve-btn:disabled { cursor: progress; opacity: 0.7; animation: none; }
         /* Phase-1 F3: in-flight spinner inside an attendance button */
-        .zte-busy-label { display: inline-flex; align-items: center; gap: 7px; }
-        .zte-inline-spin { animation: zteRingSpin .8s linear infinite; }
-        @media (prefers-reduced-motion: reduce) { .zte-inline-spin { animation: none; } }
+        .tve-busy-label { display: inline-flex; align-items: center; gap: 7px; }
+        .tve-inline-spin { animation: tveRingSpin .8s linear infinite; }
+        @media (prefers-reduced-motion: reduce) { .tve-inline-spin { animation: none; } }
 
         /* Click ripple — appended at the cursor position by JS */
-        .zte-ripple {
+        .tve-ripple {
           position: absolute;
           border-radius: 50%;
           width: 14px; height: 14px;
@@ -1995,32 +1995,32 @@ export default function ElectronDashboard() {
           pointer-events: none;
           transform: scale(0);
           opacity: 1;
-          animation: zteRippleOut .6s ease-out forwards;
+          animation: tveRippleOut .6s ease-out forwards;
           z-index: 0;
         }
 
-        .zte-btn-break {
+        .tve-btn-break {
           background: linear-gradient(135deg, var(--break), var(--break-2));
           color: #fff;
         }
-        .zte-btn-break:hover:not(:disabled) {
+        .tve-btn-break:hover:not(:disabled) {
           box-shadow: 0 14px 26px -8px rgba(245,158,11,0.55);
         }
-        .zte-btn-resume {
+        .tve-btn-resume {
           background: linear-gradient(135deg, var(--status), var(--accent-2));
           color: #fff;
         }
-        .zte-btn-resume:hover:not(:disabled) {
+        .tve-btn-resume:hover:not(:disabled) {
           box-shadow: 0 14px 26px -8px rgba(22,163,74,0.55);
         }
-        .zte-btn-clockout {
+        .tve-btn-clockout {
           background: linear-gradient(135deg, var(--danger), var(--danger-2));
           color: #fff;
         }
-        .zte-btn-clockout:hover:not(:disabled) {
+        .tve-btn-clockout:hover:not(:disabled) {
           box-shadow: 0 14px 26px -8px rgba(239,68,68,0.6);
         }
-        .zte-btn-clockin {
+        .tve-btn-clockin {
           background: linear-gradient(135deg, var(--brand), var(--accent));
           background-size: 180% 180%;
           background-position: 0% 50%;
@@ -2029,56 +2029,56 @@ export default function ElectronDashboard() {
           font-size: 14px;
           border-radius: 999px;
           box-shadow: var(--shadow-lg);
-          /* Dropped the ztePopIn 400ms entry that re-fired every time the
+          /* Dropped the tvePopIn 400ms entry that re-fired every time the
              button re-mounted on clock-out. Kept the subtle breath so the
              primary CTA still feels alive at rest. */
-          animation: zteBreath 2.8s ease-in-out 0.6s infinite;
+          animation: tveBreath 2.8s ease-in-out 0.6s infinite;
           /* Background-position transition tightened from .6s → .3s so the
-             hover sweep doesn't lag the click. Others match .zte-btn. */
+             hover sweep doesn't lag the click. Others match .tve-btn. */
           transition:
             transform .14s cubic-bezier(.34,1.56,.64,1),
             box-shadow .14s ease,
             background-position .3s ease,
             filter .14s ease;
         }
-        .zte-btn-clockin:hover:not(:disabled) {
+        .tve-btn-clockin:hover:not(:disabled) {
           background-position: 100% 50%;
           transform: translateY(-2px) scale(1.05);
           box-shadow: 0 18px 32px -8px rgba(79,70,184,0.6);
           animation-play-state: paused, paused;
         }
         @media (prefers-reduced-motion: reduce) {
-          .zte-btn, .zte-btn-clockin { animation: none !important; }
-          .zte-btn::before { display: none; }
+          .tve-btn, .tve-btn-clockin { animation: none !important; }
+          .tve-btn::before { display: none; }
         }
 
         /* ── Greeting block — solid name, inline status line ─────────── */
-        .zte-greet {
+        .tve-greet {
           padding: 26px 22px 8px;
           text-align: center;
         }
-        .zte-greet-line {
+        .tve-greet-line {
           font-size: 23px;
           font-weight: 500;
           color: var(--text);
           letter-spacing: -0.2px;
           line-height: 1.25;
         }
-        .zte-greet-line strong {
+        .tve-greet-line strong {
           font-weight: 700;
           color: var(--text);
         }
 
         /* Status — plain inline text, colored verb as animated chip */
-        @keyframes zteChipPulse {
+        @keyframes tveChipPulse {
           0%,100% { box-shadow: 0 0 0 0 var(--status-halo); }
           70%     { box-shadow: 0 0 0 8px transparent; }
         }
-        @keyframes zteChipPulseBreak {
+        @keyframes tveChipPulseBreak {
           0%,100% { box-shadow: 0 0 0 0 var(--break-halo); }
           70%     { box-shadow: 0 0 0 8px transparent; }
         }
-        .zte-status-line {
+        .tve-status-line {
           margin-top: 8px;
           font-size: 15.5px;
           color: var(--text-muted);
@@ -2088,7 +2088,7 @@ export default function ElectronDashboard() {
           flex-wrap: wrap;
           justify-content: center;
         }
-        .zte-status-line strong {
+        .tve-status-line strong {
           color: var(--status);
           font-weight: 700;
           display: inline-flex;
@@ -2099,31 +2099,31 @@ export default function ElectronDashboard() {
           background: linear-gradient(135deg, var(--chip-bg), var(--chip-bg-2));
           font-size: 13.5px;
           letter-spacing: 0.2px;
-          animation: zteChipPulse 2.2s ease-in-out infinite;
+          animation: tveChipPulse 2.2s ease-in-out infinite;
         }
-        .zte-status-line strong::before {
+        .tve-status-line strong::before {
           content: "";
           width: 7px; height: 7px;
           border-radius: 50%;
           background: var(--status);
           box-shadow: 0 0 8px var(--status-halo);
         }
-        .zte-status-line.idle strong {
+        .tve-status-line.idle strong {
           color: var(--break);
           background: linear-gradient(135deg, var(--break-chip-bg), var(--break-chip-bg-2));
-          animation: zteChipPulseBreak 2.2s ease-in-out infinite;
+          animation: tveChipPulseBreak 2.2s ease-in-out infinite;
         }
-        .zte-status-line.idle strong::before { background: var(--break); box-shadow: 0 0 8px var(--break-halo); }
-        .zte-status-line.offline strong {
+        .tve-status-line.idle strong::before { background: var(--break); box-shadow: 0 0 8px var(--break-halo); }
+        .tve-status-line.offline strong {
           color: var(--text-muted);
           background: rgba(148,163,184,0.14);
           animation: none;
         }
-        .zte-status-line.offline strong::before { background: var(--text-muted); box-shadow: none; }
+        .tve-status-line.offline strong::before { background: var(--text-muted); box-shadow: none; }
 
         /* Bug 6: live break timer chip — uses the amber "break" theme so it
            reads as paused/idle, distinct from the green live work timer. */
-        .zte-break-timer {
+        .tve-break-timer {
           margin-top: 12px;
           display: inline-flex;
           align-items: center;
@@ -2132,58 +2132,58 @@ export default function ElectronDashboard() {
           border-radius: 999px;
           color: var(--break);
           background: linear-gradient(135deg, var(--break-chip-bg), var(--break-chip-bg-2));
-          animation: zteChipPulseBreak 2.2s ease-in-out infinite;
+          animation: tveChipPulseBreak 2.2s ease-in-out infinite;
         }
-        .zte-break-timer-label {
+        .tve-break-timer-label {
           font-size: 13px;
           font-weight: 600;
           letter-spacing: 0.2px;
         }
-        .zte-break-timer-clock {
+        .tve-break-timer-clock {
           font-size: 18px;
           font-weight: 800;
           font-variant-numeric: tabular-nums;
           letter-spacing: 1px;
         }
         @media (prefers-reduced-motion: reduce) {
-          .zte-status-line strong { animation: none !important; }
-          .zte-id-timer.is-live { animation: none !important; }
-          .zte-break-timer { animation: none !important; }
+          .tve-status-line strong { animation: none !important; }
+          .tve-id-timer.is-live { animation: none !important; }
+          .tve-break-timer { animation: none !important; }
         }
 
         /* ── Section divider — gradient hairline ─────────────────────── */
-        .zte-divider {
+        .tve-divider {
           height: 1px;
           margin: 4px 22px 0;
           background: var(--divider-grad);
         }
 
         /* Animated wave/sparkle next to greeting */
-        @keyframes zteWave {
+        @keyframes tveWave {
           0%,60%,100% { transform: rotate(0); }
           10%,30%     { transform: rotate(18deg); }
           20%         { transform: rotate(-12deg); }
           40%         { transform: rotate(10deg); }
           50%         { transform: rotate(-6deg); }
         }
-        .zte-wave {
+        .tve-wave {
           display: inline-block;
           transform-origin: 70% 70%;
-          animation: zteWave 3.4s ease-in-out infinite;
+          animation: tveWave 3.4s ease-in-out infinite;
           margin-left: 6px;
         }
         @media (prefers-reduced-motion: reduce) {
-          .zte-wave { animation: none; }
+          .tve-wave { animation: none; }
         }
 
         /* ── Secondary widget cards ─────────────────────────────────── */
-        .zte-secondary {
+        .tve-secondary {
           display: grid;
           grid-template-columns: 1fr 1fr;
           gap: 14px;
           padding: 18px 22px 18px;
         }
-        .zte-sec-card {
+        .tve-sec-card {
           position: relative;
           isolation: isolate;
           display: flex;
@@ -2207,7 +2207,7 @@ export default function ElectronDashboard() {
             background .25s ease;
         }
         /* Subtle gradient wash that fades in on hover */
-        .zte-sec-card::before {
+        .tve-sec-card::before {
           content: "";
           position: absolute;
           inset: 0;
@@ -2218,7 +2218,7 @@ export default function ElectronDashboard() {
           z-index: 0;
         }
         /* Diagonal sheen sweep on hover */
-        .zte-sec-card::after {
+        .tve-sec-card::after {
           content: "";
           position: absolute;
           top: 0; bottom: 0;
@@ -2233,24 +2233,24 @@ export default function ElectronDashboard() {
           pointer-events: none;
           z-index: 0;
         }
-        .zte-sec-card > * { position: relative; z-index: 1; }
-        .zte-sec-card.primary {
+        .tve-sec-card > * { position: relative; z-index: 1; }
+        .tve-sec-card.primary {
           border-color: var(--brand);
         }
-        .zte-sec-card:hover {
+        .tve-sec-card:hover {
           transform: translateY(-3px) scale(1.015);
           border-color: var(--brand);
           box-shadow: var(--shadow-lg);
         }
-        .zte-sec-card:hover::before { opacity: 1; }
-        .zte-sec-card:hover::after {
-          animation: zteSheen .9s ease forwards;
+        .tve-sec-card:hover::before { opacity: 1; }
+        .tve-sec-card:hover::after {
+          animation: tveSheen .9s ease forwards;
         }
-        .zte-sec-card:active {
+        .tve-sec-card:active {
           transform: translateY(-1px) scale(.99);
           transition-duration: .08s;
         }
-        .zte-sec-card-icon {
+        .tve-sec-card-icon {
           color: var(--brand);
           display: inline-flex;
           align-items: center;
@@ -2258,10 +2258,10 @@ export default function ElectronDashboard() {
           flex-shrink: 0;
           transition: transform .35s cubic-bezier(.34,1.56,.64,1);
         }
-        .zte-sec-card:hover .zte-sec-card-icon {
+        .tve-sec-card:hover .tve-sec-card-icon {
           transform: rotate(-8deg) scale(1.18);
         }
-        .zte-sec-card-row {
+        .tve-sec-card-row {
           display: flex;
           align-items: center;
           justify-content: space-between;
@@ -2269,12 +2269,12 @@ export default function ElectronDashboard() {
           min-width: 0;
           gap: 8px;
         }
-        .zte-sec-card-arrow {
+        .tve-sec-card-arrow {
           color: var(--text-muted);
           transition: transform .3s cubic-bezier(.34,1.56,.64,1), color .25s ease;
           flex-shrink: 0;
         }
-        .zte-sec-card:hover .zte-sec-card-arrow {
+        .tve-sec-card:hover .tve-sec-card-arrow {
           color: var(--brand);
           transform: translate(4px, -4px) scale(1.1);
         }
@@ -2283,17 +2283,17 @@ export default function ElectronDashboard() {
            Width is locked down explicitly (width:auto + max-content + left:auto)
            so any global 'button { width: 100% }' in the host CSS can't
            stretch this into a full-width bar. */
-        @keyframes zteHelpFloat {
+        @keyframes tveHelpFloat {
           0%,100% { transform: translateY(0); }
           50%     { transform: translateY(-3px); }
         }
-        @keyframes zteHelpHalo {
+        @keyframes tveHelpHalo {
           0%,100% { box-shadow: 0 8px 22px -6px rgba(79,70,184,0.45),
                                   0 0 0 0 rgba(79,70,184,0.25); }
           70%     { box-shadow: 0 8px 22px -6px rgba(79,70,184,0.45),
                                   0 0 0 10px rgba(79,70,184,0); }
         }
-        .zte-help {
+        .tve-help {
           position: absolute !important;
           bottom: 44px;
           right: 18px;
@@ -2329,10 +2329,10 @@ export default function ElectronDashboard() {
           z-index: 5;
           white-space: nowrap;
           animation:
-            zteHelpFloat 3.2s ease-in-out infinite,
-            zteHelpHalo 2.6s ease-out infinite;
+            tveHelpFloat 3.2s ease-in-out infinite,
+            tveHelpHalo 2.6s ease-out infinite;
         }
-        .zte-help::before {
+        .tve-help::before {
           content: "";
           position: absolute;
           inset: 0;
@@ -2345,34 +2345,34 @@ export default function ElectronDashboard() {
           pointer-events: none;
           z-index: 0;
         }
-        .zte-help > * { position: relative; z-index: 1; }
-        .zte-help svg {
+        .tve-help > * { position: relative; z-index: 1; }
+        .tve-help svg {
           transition: transform .4s cubic-bezier(.34,1.56,.64,1);
         }
-        .zte-help:hover {
+        .tve-help:hover {
           transform: translateY(-3px) scale(1.07);
           background-position: 100% 50%;
           box-shadow: 0 18px 32px -8px rgba(79,70,184,0.6);
           animation-play-state: paused, paused;
           filter: brightness(1.08);
         }
-        .zte-help:hover svg { transform: rotate(18deg) scale(1.15); }
-        .zte-help:hover::before { animation: zteSheen .85s ease forwards; }
-        .zte-help:active {
+        .tve-help:hover svg { transform: rotate(18deg) scale(1.15); }
+        .tve-help:hover::before { animation: tveSheen .85s ease forwards; }
+        .tve-help:active {
           transform: translateY(-1px) scale(1.02);
           transition-duration: .08s;
         }
         @media (prefers-reduced-motion: reduce) {
-          .zte-help { animation: none; }
-          .zte-help::before { display: none; }
+          .tve-help { animation: none; }
+          .tve-help::before { display: none; }
         }
 
         /* ── Brand caption strip — fixed at the very bottom of the popup ─ */
-        @keyframes zteDotBlink {
+        @keyframes tveDotBlink {
           0%,100% { opacity: 0.35; transform: scale(1); }
           50%     { opacity: 1;    transform: scale(1.3); }
         }
-        .zte-brand-strip {
+        .tve-brand-strip {
           position: absolute;
           left: 0;
           right: 0;
@@ -2387,14 +2387,14 @@ export default function ElectronDashboard() {
           justify-content: center;
           gap: 8px;
         }
-        .zte-brand-strip::before,
-        .zte-brand-strip::after {
+        .tve-brand-strip::before,
+        .tve-brand-strip::after {
           content: "";
           flex: 0 0 36px;
           height: 1px;
           background: var(--divider-grad);
         }
-        .zte-brand-strip-name {
+        .tve-brand-strip-name {
           font-size: 11.5px;
           font-weight: 800;
           letter-spacing: 0.7px;
@@ -2404,30 +2404,30 @@ export default function ElectronDashboard() {
           -webkit-text-fill-color: transparent;
                   color: transparent;
         }
-        .zte-brand-strip-dot {
+        .tve-brand-strip-dot {
           display: inline-block;
           width: 4px; height: 4px;
           border-radius: 50%;
           background: var(--accent);
-          animation: zteDotBlink 2.6s ease-in-out infinite;
+          animation: tveDotBlink 2.6s ease-in-out infinite;
         }
-        .zte-brand-strip-tag {
+        .tve-brand-strip-tag {
           font-size: 10.5px;
           font-weight: 600;
           color: var(--text-muted);
           letter-spacing: 0.3px;
         }
         @media (prefers-reduced-motion: reduce) {
-          .zte-brand-strip-dot { animation: none; }
+          .tve-brand-strip-dot { animation: none; }
         }
 
         /* ── Help modal (Need Help? form) ────────────────────────────── */
-        @keyframes zteFadeIn { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes zteModalIn {
+        @keyframes tveFadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes tveModalIn {
           from { opacity: 0; transform: scale(.94) translateY(8px); }
           to   { opacity: 1; transform: scale(1)   translateY(0); }
         }
-        .zte-modal-backdrop {
+        .tve-modal-backdrop {
           position: fixed;
           inset: 0;
           z-index: 9999;
@@ -2438,9 +2438,9 @@ export default function ElectronDashboard() {
           align-items: center;
           justify-content: center;
           padding: 18px;
-          animation: zteFadeIn .18s ease-out;
+          animation: tveFadeIn .18s ease-out;
         }
-        .zte-modal {
+        .tve-modal {
           width: 100%;
           max-width: 460px;
           max-height: calc(100vh - 36px);
@@ -2453,13 +2453,13 @@ export default function ElectronDashboard() {
           padding: 22px 22px 18px;
           font-family: inherit;
           position: relative;
-          animation: zteModalIn .22s cubic-bezier(.34,1.56,.64,1) both;
+          animation: tveModalIn .22s cubic-bezier(.34,1.56,.64,1) both;
         }
-        .zte-modal-head {
+        .tve-modal-head {
           display: flex; align-items: flex-start; gap: 12px;
           margin-bottom: 14px;
         }
-        .zte-modal-icon {
+        .tve-modal-icon {
           flex-shrink: 0;
           width: 38px; height: 38px;
           border-radius: 12px;
@@ -2468,20 +2468,20 @@ export default function ElectronDashboard() {
           color: var(--brand);
           display: inline-flex; align-items: center; justify-content: center;
         }
-        .zte-modal-title {
+        .tve-modal-title {
           font-size: 16px;
           font-weight: 800;
           color: var(--text);
           margin: 0 0 2px;
           letter-spacing: -0.1px;
         }
-        .zte-modal-sub {
+        .tve-modal-sub {
           font-size: 12px;
           color: var(--text-muted);
           line-height: 1.5;
           margin: 0;
         }
-        .zte-modal-close {
+        .tve-modal-close {
           position: absolute;
           top: 14px; right: 14px;
           width: 28px; height: 28px;
@@ -2497,27 +2497,27 @@ export default function ElectronDashboard() {
             color .2s ease,
             border-color .2s ease;
         }
-        .zte-modal-close:hover {
+        .tve-modal-close:hover {
           background: var(--brand-soft);
           color: var(--brand);
           border-color: var(--brand);
           transform: rotate(90deg) scale(1.05);
         }
 
-        .zte-field { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
-        .zte-field-label {
+        .tve-field { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+        .tve-field-label {
           font-size: 11.5px;
           font-weight: 700;
           letter-spacing: 0.4px;
           text-transform: uppercase;
           color: var(--text-muted);
         }
-        .zte-field-wrap {
+        .tve-field-wrap {
           position: relative;
           display: flex;
           align-items: center;
         }
-        .zte-field-icon {
+        .tve-field-icon {
           position: absolute;
           left: 12px;
           color: var(--text-muted);
@@ -2525,7 +2525,7 @@ export default function ElectronDashboard() {
           pointer-events: none;
           transition: color .2s ease;
         }
-        .zte-input, .zte-textarea {
+        .tve-input, .tve-textarea {
           width: 100%;
           background: var(--bg);
           color: var(--text);
@@ -2538,23 +2538,23 @@ export default function ElectronDashboard() {
           outline: none;
           transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
         }
-        .zte-textarea {
+        .tve-textarea {
           padding: 10px 12px;          /* no leading icon — textarea has its own affordance */
           resize: vertical;
           min-height: 92px;
           max-height: 200px;
         }
-        .zte-input::placeholder,
-        .zte-textarea::placeholder { color: var(--text-muted); opacity: .85; }
-        .zte-input:focus, .zte-textarea:focus {
+        .tve-input::placeholder,
+        .tve-textarea::placeholder { color: var(--text-muted); opacity: .85; }
+        .tve-input:focus, .tve-textarea:focus {
           border-color: var(--brand);
           background: var(--surface);
           box-shadow: 0 0 0 4px var(--brand-soft);
         }
-        .zte-input:focus ~ .zte-field-icon,
-        .zte-field-wrap:focus-within .zte-field-icon { color: var(--brand); }
+        .tve-input:focus ~ .tve-field-icon,
+        .tve-field-wrap:focus-within .tve-field-icon { color: var(--brand); }
 
-        .zte-modal-err {
+        .tve-modal-err {
           margin-top: 12px;
           padding: 9px 12px;
           border-radius: 10px;
@@ -2564,16 +2564,16 @@ export default function ElectronDashboard() {
           font-size: 12px;
           font-weight: 600;
           display: flex; align-items: center; gap: 8px;
-          animation: zteFadeIn .18s ease-out;
+          animation: tveFadeIn .18s ease-out;
         }
 
-        .zte-modal-actions {
+        .tve-modal-actions {
           display: flex;
           gap: 10px;
           justify-content: flex-end;
           margin-top: 18px;
         }
-        .zte-modal-btn-cancel {
+        .tve-modal-btn-cancel {
           padding: 10px 18px;
           border-radius: 999px;
           border: 1px solid var(--border);
@@ -2585,12 +2585,12 @@ export default function ElectronDashboard() {
           cursor: pointer;
           transition: all .2s ease;
         }
-        .zte-modal-btn-cancel:hover:not(:disabled) {
+        .tve-modal-btn-cancel:hover:not(:disabled) {
           background: var(--soft);
           border-color: var(--text-muted);
           color: var(--text);
         }
-        .zte-modal-btn-submit {
+        .tve-modal-btn-submit {
           position: relative;
           isolation: isolate;
           overflow: hidden;
@@ -2613,50 +2613,50 @@ export default function ElectronDashboard() {
             box-shadow .25s ease,
             filter .25s ease;
         }
-        .zte-modal-btn-submit:hover:not(:disabled) {
+        .tve-modal-btn-submit:hover:not(:disabled) {
           transform: translateY(-1.5px) scale(1.03);
           background-position: 100% 50%;
           box-shadow: 0 14px 26px -8px rgba(79,70,184,0.55);
           filter: brightness(1.05);
         }
-        .zte-modal-btn-submit:active:not(:disabled) { transform: translateY(0) scale(.98); }
-        .zte-modal-btn-submit:disabled { opacity: .65; cursor: not-allowed; }
-        .zte-modal-btn-submit .zte-spin {
+        .tve-modal-btn-submit:active:not(:disabled) { transform: translateY(0) scale(.98); }
+        .tve-modal-btn-submit:disabled { opacity: .65; cursor: not-allowed; }
+        .tve-modal-btn-submit .tve-spin {
           width: 14px; height: 14px; border-radius: 50%;
           border: 2px solid rgba(255,255,255,0.4);
           border-top-color: #fff;
-          animation: zteRingSpin .8s linear infinite;
+          animation: tveRingSpin .8s linear infinite;
         }
 
         /* Success state — green check + message */
-        .zte-modal-success {
+        .tve-modal-success {
           display: flex; flex-direction: column; align-items: center;
           gap: 10px; padding: 18px 8px 8px;
           text-align: center;
-          animation: zteFadeIn .25s ease-out;
+          animation: tveFadeIn .25s ease-out;
         }
-        .zte-modal-success-icon {
+        .tve-modal-success-icon {
           width: 54px; height: 54px;
           border-radius: 50%;
           background: linear-gradient(135deg, var(--status), var(--accent-2));
           color: #fff;
           display: inline-flex; align-items: center; justify-content: center;
           box-shadow: 0 10px 22px -6px var(--status-halo);
-          animation: ztePopIn .35s cubic-bezier(.34,1.56,.64,1);
+          animation: tvePopIn .35s cubic-bezier(.34,1.56,.64,1);
         }
-        .zte-modal-success-title {
+        .tve-modal-success-title {
           font-size: 15px; font-weight: 800; color: var(--text); margin: 0;
         }
-        .zte-modal-success-sub {
+        .tve-modal-success-sub {
           font-size: 12.5px; color: var(--text-muted); margin: 0;
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .zte-modal-backdrop, .zte-modal, .zte-modal-err, .zte-modal-success { animation: none; }
+          .tve-modal-backdrop, .tve-modal, .tve-modal-err, .tve-modal-success { animation: none; }
         }
 
         /* ── Update notification card ────────────────────────────────── */
-        .zte-update-card {
+        .tve-update-card {
           margin: 10px 14px 0;
           padding: 13px 15px 12px;
           border-radius: 14px;
@@ -2664,22 +2664,22 @@ export default function ElectronDashboard() {
           border: 1px solid rgba(42,157,111,0.36);
           color: var(--text);
           box-shadow: 0 8px 20px -12px rgba(79,70,184,0.35);
-          animation: zteUpdateIn .35s cubic-bezier(.34,1.56,.64,1);
+          animation: tveUpdateIn .35s cubic-bezier(.34,1.56,.64,1);
         }
-        .zte-shell.dark .zte-update-card {
+        .tve-shell.dark .tve-update-card {
           background: linear-gradient(135deg, rgba(42,157,111,0.14), rgba(94,159,255,0.10));
           border-color: rgba(94,159,255,0.40);
         }
-        @keyframes zteUpdateIn {
+        @keyframes tveUpdateIn {
           0%   { opacity: 0; transform: translateY(-6px); }
           100% { opacity: 1; transform: translateY(0); }
         }
-        .zte-update-head {
+        .tve-update-head {
           display: flex; align-items: center; gap: 9px;
           margin-bottom: 7px;
         }
-        .zte-update-emoji { font-size: 17px; line-height: 1; }
-        .zte-update-iconwrap {
+        .tve-update-emoji { font-size: 17px; line-height: 1; }
+        .tve-update-iconwrap {
           height: 22px; width: 22px;
           border-radius: 7px;
           display: inline-flex; align-items: center; justify-content: center;
@@ -2687,37 +2687,37 @@ export default function ElectronDashboard() {
           color: #fff;
           box-shadow: 0 4px 10px -4px rgba(56,160,107,0.6);
         }
-        .zte-update-title {
+        .tve-update-title {
           font-weight: 700;
           font-size: 13.5px;
           letter-spacing: 0.1px;
         }
-        .zte-update-body { font-size: 12.5px; line-height: 1.45; }
-        .zte-update-version { color: var(--text-sub); margin-bottom: 3px; }
-        .zte-update-version strong { font-weight: 700; color: var(--text); }
-        .zte-update-notes {
+        .tve-update-body { font-size: 12.5px; line-height: 1.45; }
+        .tve-update-version { color: var(--text-sub); margin-bottom: 3px; }
+        .tve-update-version strong { font-weight: 700; color: var(--text); }
+        .tve-update-notes {
           margin: 3px 0 5px 18px;
           padding: 0;
           color: var(--text);
         }
-        .zte-update-notes li { margin: 1px 0; }
-        .zte-update-steps {
+        .tve-update-notes li { margin: 1px 0; }
+        .tve-update-steps {
           margin: 3px 0 5px 22px;
           padding: 0;
           color: var(--text);
         }
-        .zte-update-steps li { margin: 1px 0; }
-        .zte-update-foot {
+        .tve-update-steps li { margin: 1px 0; }
+        .tve-update-foot {
           color: var(--text-muted);
           font-size: 11.5px;
           margin-top: 4px;
         }
-        .zte-update-actions {
+        .tve-update-actions {
           margin-top: 10px;
           display: flex; gap: 8px; justify-content: flex-end;
         }
-        .zte-update-btn-ghost,
-        .zte-update-btn-primary {
+        .tve-update-btn-ghost,
+        .tve-update-btn-primary {
           padding: 7px 14px;
           border-radius: 8px;
           font-weight: 600;
@@ -2726,43 +2726,43 @@ export default function ElectronDashboard() {
           position: relative; overflow: hidden;
           transition: transform .2s ease, filter .2s ease, background .2s ease;
         }
-        .zte-update-btn-ghost {
+        .tve-update-btn-ghost {
           border: 1px solid var(--border);
           background: transparent;
           color: var(--text);
         }
-        .zte-update-btn-ghost:hover:not(:disabled) { background: var(--soft); }
-        .zte-update-btn-ghost:disabled { opacity: 0.45; cursor: not-allowed; }
-        .zte-update-btn-primary {
+        .tve-update-btn-ghost:hover:not(:disabled) { background: var(--soft); }
+        .tve-update-btn-ghost:disabled { opacity: 0.45; cursor: not-allowed; }
+        .tve-update-btn-primary {
           border: 0;
           background: linear-gradient(135deg, var(--accent), var(--accent-2));
           color: #fff;
           font-weight: 700;
           box-shadow: 0 5px 12px -4px rgba(56,160,107,0.5);
         }
-        .zte-update-btn-primary:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.05); }
-        .zte-update-btn-primary:disabled { opacity: 0.6; cursor: progress; }
+        .tve-update-btn-primary:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.05); }
+        .tve-update-btn-primary:disabled { opacity: 0.6; cursor: progress; }
 
         /* Progress bar — used by the "Downloading update…" state. Reuses the
            accent gradient so it visually anchors to the primary button. */
-        .zte-update-percent {
+        .tve-update-percent {
           display: inline-block;
           font-weight: 700;
           color: var(--text);
           font-variant-numeric: tabular-nums;
           font-size: 13px;
         }
-        .zte-update-progress {
+        .tve-update-progress {
           margin-top: 6px;
           height: 6px;
           background: rgba(15, 23, 42, 0.10);
           border-radius: 999px;
           overflow: hidden;
         }
-        .zte-shell.dark .zte-update-progress {
+        .tve-shell.dark .tve-update-progress {
           background: rgba(255, 255, 255, 0.10);
         }
-        .zte-update-progress-bar {
+        .tve-update-progress-bar {
           height: 100%;
           background: linear-gradient(90deg, var(--accent), var(--accent-2));
           border-radius: 999px;
@@ -2770,16 +2770,16 @@ export default function ElectronDashboard() {
           box-shadow: 0 0 8px var(--status-halo);
         }
         @media (prefers-reduced-motion: reduce) {
-          .zte-update-card { animation: none; }
-          .zte-update-progress-bar { transition: none; }
+          .tve-update-card { animation: none; }
+          .tve-update-progress-bar { transition: none; }
         }
       `,
         }}
       />
 
       {/* Ambient background blobs + subtle dot-grid texture */}
-      <div className="zte-ambient" aria-hidden="true" />
-      <div className="zte-grid" aria-hidden="true" />
+      <div className="tve-ambient" aria-hidden="true" />
+      <div className="tve-grid" aria-hidden="true" />
 
       {/* ── Desktop update notification card ─────────────────────────────
           Four-state native-updater card:
@@ -2799,39 +2799,39 @@ export default function ElectronDashboard() {
           which the legacy setWindowOpenHandler routes via shell.openExternal. */}
       {showUpdateNotice && latestDesktop && (
         <div
-          className="zte-update-card"
+          className="tve-update-card"
           role="region"
           aria-label="Update available"
         >
           {updatePhase === "idle" && (
             <>
-              <div className="zte-update-head">
-                <span className="zte-update-emoji" aria-hidden="true">
+              <div className="tve-update-head">
+                <span className="tve-update-emoji" aria-hidden="true">
                   🚀
                 </span>
-                <div className="zte-update-title">
+                <div className="tve-update-title">
                   {BRAND.name} Desktop Update Available
                 </div>
               </div>
-              <div className="zte-update-body">
-                <div className="zte-update-version">
+              <div className="tve-update-body">
+                <div className="tve-update-version">
                   Version <strong>{latestDesktop.latest_version}</strong>{" "}
                   includes:
                 </div>
                 {(latestDesktop.release_notes || []).length > 0 && (
-                  <ul className="zte-update-notes">
+                  <ul className="tve-update-notes">
                     {latestDesktop.release_notes.map((note, i) => (
                       <li key={i}>{note}</li>
                     ))}
                   </ul>
                 )}
-                <div className="zte-update-foot">
+                <div className="tve-update-foot">
                   Your attendance and work history will not be affected.
                 </div>
               </div>
-              <div className="zte-update-actions">
+              <div className="tve-update-actions">
                 <button
-                  className="zte-update-btn-ghost"
+                  className="tve-update-btn-ghost"
                   onClick={(e) => {
                     spawnRipple(e);
                     onLater();
@@ -2846,7 +2846,7 @@ export default function ElectronDashboard() {
                   Later
                 </button>
                 <button
-                  className="zte-update-btn-primary"
+                  className="tve-update-btn-primary"
                   onClick={(e) => {
                     spawnRipple(e);
                     onUpdateNow();
@@ -2860,15 +2860,15 @@ export default function ElectronDashboard() {
 
           {updatePhase === "downloading" && (
             <>
-              <div className="zte-update-head">
-                <span className="zte-update-iconwrap" aria-hidden="true">
+              <div className="tve-update-head">
+                <span className="tve-update-iconwrap" aria-hidden="true">
                   <Download size={16} strokeWidth={2.4} />
                 </span>
-                <div className="zte-update-title">Downloading update…</div>
+                <div className="tve-update-title">Downloading update…</div>
               </div>
-              <div className="zte-update-body">
-                <div className="zte-update-version">
-                  <span className="zte-update-percent">
+              <div className="tve-update-body">
+                <div className="tve-update-version">
+                  <span className="tve-update-percent">
                     {Math.round(updateProgress)}%
                   </span>
                   <span style={{ marginLeft: 6, color: "var(--text-muted)" }}>
@@ -2876,26 +2876,26 @@ export default function ElectronDashboard() {
                   </span>
                 </div>
                 <div
-                  className="zte-update-progress"
+                  className="tve-update-progress"
                   role="progressbar"
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={Math.round(updateProgress)}
                 >
                   <div
-                    className="zte-update-progress-bar"
+                    className="tve-update-progress-bar"
                     style={{
                       width: `${Math.max(2, Math.min(100, updateProgress))}%`,
                     }}
                   />
                 </div>
-                <div className="zte-update-foot">
+                <div className="tve-update-foot">
                   Keep {BRAND.name} open — the download is streaming inside the
                   app.
                 </div>
               </div>
-              <div className="zte-update-actions">
-                <button className="zte-update-btn-primary" disabled>
+              <div className="tve-update-actions">
+                <button className="tve-update-btn-primary" disabled>
                   Downloading…
                 </button>
               </div>
@@ -2904,28 +2904,28 @@ export default function ElectronDashboard() {
 
           {updatePhase === "downloaded" && (
             <>
-              <div className="zte-update-head">
-                <span className="zte-update-iconwrap" aria-hidden="true">
+              <div className="tve-update-head">
+                <span className="tve-update-iconwrap" aria-hidden="true">
                   <Download size={16} strokeWidth={2.4} />
                 </span>
-                <div className="zte-update-title">Update ready to install</div>
+                <div className="tve-update-title">Update ready to install</div>
               </div>
-              <div className="zte-update-body">
-                <div className="zte-update-version">
+              <div className="tve-update-body">
+                <div className="tve-update-version">
                   Version{" "}
                   <strong>
                     {downloadedVersion || latestDesktop.latest_version}
                   </strong>{" "}
                   is staged.
                 </div>
-                <div className="zte-update-foot">
+                <div className="tve-update-foot">
                   {BRAND.name} will close, install the update, and reopen
                   automatically.
                 </div>
               </div>
-              <div className="zte-update-actions">
+              <div className="tve-update-actions">
                 <button
-                  className="zte-update-btn-ghost"
+                  className="tve-update-btn-ghost"
                   onClick={(e) => {
                     spawnRipple(e);
                     onLater();
@@ -2935,7 +2935,7 @@ export default function ElectronDashboard() {
                   Later
                 </button>
                 <button
-                  className="zte-update-btn-primary"
+                  className="tve-update-btn-primary"
                   onClick={(e) => {
                     spawnRipple(e);
                     onRestartAndUpdate();
@@ -2949,14 +2949,14 @@ export default function ElectronDashboard() {
 
           {updatePhase === "installing" && (
             <>
-              <div className="zte-update-head">
-                <span className="zte-update-iconwrap" aria-hidden="true">
+              <div className="tve-update-head">
+                <span className="tve-update-iconwrap" aria-hidden="true">
                   <Download size={16} strokeWidth={2.4} />
                 </span>
-                <div className="zte-update-title">Installing update…</div>
+                <div className="tve-update-title">Installing update…</div>
               </div>
-              <div className="zte-update-body">
-                <div className="zte-update-foot">
+              <div className="tve-update-body">
+                <div className="tve-update-foot">
                   {BRAND.name} will restart automatically.
                 </div>
               </div>
@@ -2965,20 +2965,20 @@ export default function ElectronDashboard() {
 
           {updatePhase === "error" && (
             <>
-              <div className="zte-update-head">
-                <span className="zte-update-emoji" aria-hidden="true">
+              <div className="tve-update-head">
+                <span className="tve-update-emoji" aria-hidden="true">
                   ⚠️
                 </span>
-                <div className="zte-update-title">Update failed</div>
+                <div className="tve-update-title">Update failed</div>
               </div>
-              <div className="zte-update-body">
-                <div className="zte-update-foot">
+              <div className="tve-update-body">
+                <div className="tve-update-foot">
                   {updateError || "Something went wrong while updating."}
                 </div>
               </div>
-              <div className="zte-update-actions">
+              <div className="tve-update-actions">
                 <button
-                  className="zte-update-btn-ghost"
+                  className="tve-update-btn-ghost"
                   onClick={(e) => {
                     spawnRipple(e);
                     setUpdatePhase("idle");
@@ -2988,7 +2988,7 @@ export default function ElectronDashboard() {
                   Dismiss
                 </button>
                 <button
-                  className="zte-update-btn-primary"
+                  className="tve-update-btn-primary"
                   onClick={(e) => {
                     spawnRipple(e);
                     onUpdateNow();
@@ -3003,16 +3003,16 @@ export default function ElectronDashboard() {
       )}
 
       {/* ── Top strip — logo left · theme + logout right ─────────────── */}
-      <div className="zte-topbar">
+      <div className="tve-topbar">
         <img
           src={workspaceLogo || (isDark ? logoWhite : logo)}
           alt="Workspace"
-          className="zte-logo"
+          className="tve-logo"
           style={{ height: 26 }}
         />
-        <div className="zte-top-actions">
+        <div className="tve-top-actions">
           <button
-            className="zte-icon-btn"
+            className="tve-icon-btn"
             onClick={toggleDark}
             title={isDark ? "Switch to light" : "Switch to dark"}
             aria-label="Toggle theme"
@@ -3024,7 +3024,7 @@ export default function ElectronDashboard() {
             )}
           </button>
           <button
-            className="zte-icon-btn"
+            className="tve-icon-btn"
             onClick={handleLogout}
             title="Sign out"
             aria-label="Sign out"
@@ -3035,20 +3035,20 @@ export default function ElectronDashboard() {
       </div>
 
       {/* ── Tracker row — avatar · name + timer · action pills ───────── */}
-      <div className="zte-tracker">
+      <div className="tve-tracker">
         <div
-          className={`zte-avatar ${clockedIn && !onBreak ? "is-live" : ""} ${onBreak ? "is-break" : ""}`}
+          className={`tve-avatar ${clockedIn && !onBreak ? "is-live" : ""} ${onBreak ? "is-break" : ""}`}
         >
           {initial}
           <span
-            className={`zte-status-dot ${clockedIn && !onBreak ? "live" : ""}`}
+            className={`tve-status-dot ${clockedIn && !onBreak ? "live" : ""}`}
             style={{ background: statusColor }}
           />
         </div>
-        <div className="zte-id-text">
-          <div className="zte-id-name">{name || firstName}</div>
+        <div className="tve-id-text">
+          <div className="tve-id-name">{name || firstName}</div>
           <div
-            className={`zte-id-timer ${clockedIn && !onBreak ? "is-live" : ""}`}
+            className={`tve-id-timer ${clockedIn && !onBreak ? "is-live" : ""}`}
           >
             <LiveWorkedClock
               clockedIn={clockedIn}
@@ -3063,7 +3063,7 @@ export default function ElectronDashboard() {
         {clockedIn ? (
           <div style={{ display: "flex", gap: 10, flexShrink: 0 }}>
             <button
-              className={`zte-btn ${onBreak ? "zte-btn-resume" : "zte-btn-break"}`}
+              className={`tve-btn ${onBreak ? "tve-btn-resume" : "tve-btn-break"}`}
               // F3: lock + spinner while a break request is in flight.
               // F4: also lock while the break-type picker is open so the click
               // visibly "took" (the modal IS the feedback) and can't be re-fired.
@@ -3075,8 +3075,8 @@ export default function ElectronDashboard() {
               }}
             >
               {breakBusy ? (
-                <span className="zte-busy-label">
-                  <Loader2 size={15} className="zte-inline-spin" /> Updating…
+                <span className="tve-busy-label">
+                  <Loader2 size={15} className="tve-inline-spin" /> Updating…
                 </span>
               ) : onBreak ? (
                 "Resume Work"
@@ -3085,7 +3085,7 @@ export default function ElectronDashboard() {
               )}
             </button>
             <button
-              className="zte-btn zte-btn-clockout"
+              className="tve-btn tve-btn-clockout"
               disabled={clockBusy}
               onClick={(e) => {
                 spawnRipple(e);
@@ -3093,8 +3093,8 @@ export default function ElectronDashboard() {
               }}
             >
               {clockBusy ? (
-                <span className="zte-busy-label">
-                  <Loader2 size={15} className="zte-inline-spin" /> Clocking
+                <span className="tve-busy-label">
+                  <Loader2 size={15} className="tve-inline-spin" /> Clocking
                   out…
                 </span>
               ) : (
@@ -3106,28 +3106,28 @@ export default function ElectronDashboard() {
       </div>
 
       {/* Gradient hairline divider between tracker and greeting */}
-      <div className="zte-divider" aria-hidden="true" />
+      <div className="tve-divider" aria-hidden="true" />
 
       {/* ── Greeting + inline status line ─────────────────────────────── */}
-      <div className="zte-greet">
-        <div className="zte-greet-line">
+      <div className="tve-greet">
+        <div className="tve-greet-line">
           {greeting()}, <strong>{name || firstName}</strong>
-          <span className="zte-wave" role="img" aria-label="wave">
+          <span className="tve-wave" role="img" aria-label="wave">
             👋
           </span>
         </div>
         <div
-          className={`zte-status-line ${onBreak ? "idle" : clockedIn ? "" : "offline"}`}
+          className={`tve-status-line ${onBreak ? "idle" : clockedIn ? "" : "offline"}`}
         >
           You are currently <strong>{statusText}</strong>
         </div>
         {/* Bug 6: live break timer so the worker can see how long they've been
             on their break (the work timer above is paused during a break). */}
         {onBreak && (
-          <div className="zte-break-timer" role="status" aria-live="polite">
+          <div className="tve-break-timer" role="status" aria-live="polite">
             <Coffee size={15} strokeWidth={2.2} />
-            <span className="zte-break-timer-label">On break for</span>
-            <span className="zte-break-timer-clock">
+            <span className="tve-break-timer-label">On break for</span>
+            <span className="tve-break-timer-clock">
               <LiveWorkedClock
                 mode="break"
                 clockedIn={clockedIn}
@@ -3143,7 +3143,7 @@ export default function ElectronDashboard() {
         {!clockedIn && (
           <div style={{ marginTop: 18 }}>
             <button
-              className="zte-btn zte-btn-clockin"
+              className="tve-btn tve-btn-clockin"
               // Still NOT gated by the initial `loading` (the first /employees/me
               // can take 1-2s on cold start and a dead Clock In button during
               // that window was the top "feels slow" complaint). We gate ONLY on
@@ -3157,8 +3157,8 @@ export default function ElectronDashboard() {
               }}
             >
               {clockBusy ? (
-                <span className="zte-busy-label">
-                  <Loader2 size={15} className="zte-inline-spin" /> Clocking in…
+                <span className="tve-busy-label">
+                  <Loader2 size={15} className="tve-inline-spin" /> Clocking in…
                 </span>
               ) : (
                 "Clock In"
@@ -3169,43 +3169,43 @@ export default function ElectronDashboard() {
       </div>
 
       {/* ── Secondary widget cards — primary highlight on report ─────── */}
-      <div className="zte-secondary">
+      <div className="tve-secondary">
         <button
-          className="zte-sec-card primary"
+          className="tve-sec-card primary"
           onClick={(e) => {
             spawnRipple(e);
             openInBrowser("/dashboard?tab=my-work");
           }}
           title="Opens in browser"
         >
-          <div className="zte-sec-card-icon">
+          <div className="tve-sec-card-icon">
             <FileText size={18} strokeWidth={2} />
           </div>
-          <div className="zte-sec-card-row">
+          <div className="tve-sec-card-row">
             <span>View your work report</span>
             <ArrowUpRight
               size={16}
-              className="zte-sec-card-arrow"
+              className="tve-sec-card-arrow"
               strokeWidth={2.2}
             />
           </div>
         </button>
         <button
-          className="zte-sec-card"
+          className="tve-sec-card"
           onClick={(e) => {
             spawnRipple(e);
             openInBrowser("/dashboard?tab=leave");
           }}
           title="Opens in browser"
         >
-          <div className="zte-sec-card-icon">
+          <div className="tve-sec-card-icon">
             <CalendarDays size={18} strokeWidth={2} />
           </div>
-          <div className="zte-sec-card-row">
+          <div className="tve-sec-card-row">
             <span>Apply leave</span>
             <ArrowUpRight
               size={16}
-              className="zte-sec-card-arrow"
+              className="tve-sec-card-arrow"
               strokeWidth={2.2}
             />
           </div>
@@ -3214,7 +3214,7 @@ export default function ElectronDashboard() {
 
       {/* ── Floating help bubble — bottom-right ───────────────────────── */}
       <button
-        className="zte-help"
+        className="tve-help"
         onClick={(e) => {
           spawnRipple(e);
           openHelp();
@@ -3227,16 +3227,16 @@ export default function ElectronDashboard() {
       {/* ── "Need Help?" support form modal ──────────────────────────── */}
       {helpOpen && (
         <div
-          className="zte-modal-backdrop"
+          className="tve-modal-backdrop"
           onClick={closeHelp}
           role="dialog"
           aria-modal="true"
-          aria-labelledby="zte-help-title"
+          aria-labelledby="tve-help-title"
         >
-          <div className="zte-modal" onClick={(e) => e.stopPropagation()}>
+          <div className="tve-modal" onClick={(e) => e.stopPropagation()}>
             <button
               type="button"
-              className="zte-modal-close"
+              className="tve-modal-close"
               onClick={closeHelp}
               disabled={helpBusy}
               aria-label="Close"
@@ -3246,26 +3246,26 @@ export default function ElectronDashboard() {
             </button>
 
             {helpDone ? (
-              <div className="zte-modal-success">
-                <div className="zte-modal-success-icon">
+              <div className="tve-modal-success">
+                <div className="tve-modal-success-icon">
                   <CheckCircle2 size={26} strokeWidth={2.4} />
                 </div>
-                <p className="zte-modal-success-title">Sent to support</p>
-                <p className="zte-modal-success-sub">
+                <p className="tve-modal-success-title">Sent to support</p>
+                <p className="tve-modal-success-sub">
                   We'll reply at <strong>{helpEmail}</strong> shortly.
                 </p>
               </div>
             ) : (
               <>
-                <div className="zte-modal-head">
-                  <div className="zte-modal-icon">
+                <div className="tve-modal-head">
+                  <div className="tve-modal-icon">
                     <HelpCircle size={18} strokeWidth={2.2} />
                   </div>
                   <div>
-                    <p id="zte-help-title" className="zte-modal-title">
+                    <p id="tve-help-title" className="tve-modal-title">
                       Tell us what's wrong
                     </p>
-                    <p className="zte-modal-sub">
+                    <p className="tve-modal-sub">
                       Your message goes straight to{" "}
                       <strong>{BRAND.supportEmail}</strong>. They'll reply to
                       your work email.
@@ -3273,17 +3273,17 @@ export default function ElectronDashboard() {
                   </div>
                 </div>
 
-                <div className="zte-field">
-                  <label className="zte-field-label" htmlFor="zte-help-name">
+                <div className="tve-field">
+                  <label className="tve-field-label" htmlFor="tve-help-name">
                     Your name
                   </label>
-                  <div className="zte-field-wrap">
-                    <span className="zte-field-icon">
+                  <div className="tve-field-wrap">
+                    <span className="tve-field-icon">
                       <User size={14} strokeWidth={2.2} />
                     </span>
                     <input
-                      id="zte-help-name"
-                      className="zte-input"
+                      id="tve-help-name"
+                      className="tve-input"
                       type="text"
                       placeholder="e.g. Harish Reddy"
                       value={helpName}
@@ -3295,17 +3295,17 @@ export default function ElectronDashboard() {
                   </div>
                 </div>
 
-                <div className="zte-field">
-                  <label className="zte-field-label" htmlFor="zte-help-email">
+                <div className="tve-field">
+                  <label className="tve-field-label" htmlFor="tve-help-email">
                     Work email
                   </label>
-                  <div className="zte-field-wrap">
-                    <span className="zte-field-icon">
+                  <div className="tve-field-wrap">
+                    <span className="tve-field-icon">
                       <Mail size={14} strokeWidth={2.2} />
                     </span>
                     <input
-                      id="zte-help-email"
-                      className="zte-input"
+                      id="tve-help-email"
+                      className="tve-input"
                       type="email"
                       placeholder="you@yourcompany.com"
                       value={helpEmail}
@@ -3316,8 +3316,8 @@ export default function ElectronDashboard() {
                   </div>
                 </div>
 
-                <div className="zte-field">
-                  <label className="zte-field-label" htmlFor="zte-help-issue">
+                <div className="tve-field">
+                  <label className="tve-field-label" htmlFor="tve-help-issue">
                     What's the issue?{" "}
                     <span
                       style={{
@@ -3330,8 +3330,8 @@ export default function ElectronDashboard() {
                     </span>
                   </label>
                   <textarea
-                    id="zte-help-issue"
-                    className="zte-textarea"
+                    id="tve-help-issue"
+                    className="tve-textarea"
                     placeholder="Describe what happened, what you expected, and any error you saw…"
                     value={helpIssue}
                     onChange={(e) => setHelpIssue(e.target.value)}
@@ -3342,16 +3342,16 @@ export default function ElectronDashboard() {
                 </div>
 
                 {helpError && (
-                  <div className="zte-modal-err">
+                  <div className="tve-modal-err">
                     <AlertCircle size={14} strokeWidth={2.4} />
                     {helpError}
                   </div>
                 )}
 
-                <div className="zte-modal-actions">
+                <div className="tve-modal-actions">
                   <button
                     type="button"
-                    className="zte-modal-btn-cancel"
+                    className="tve-modal-btn-cancel"
                     onClick={closeHelp}
                     disabled={helpBusy}
                   >
@@ -3359,7 +3359,7 @@ export default function ElectronDashboard() {
                   </button>
                   <button
                     type="button"
-                    className="zte-modal-btn-submit"
+                    className="tve-modal-btn-submit"
                     onClick={(e) => {
                       spawnRipple(e);
                       submitHelp();
@@ -3368,7 +3368,7 @@ export default function ElectronDashboard() {
                   >
                     {helpBusy ? (
                       <>
-                        <span className="zte-spin" />
+                        <span className="tve-spin" />
                         Sending…
                       </>
                     ) : (
@@ -3442,19 +3442,19 @@ export default function ElectronDashboard() {
 
       {showOverrunModal && breakGov && (
         <div
-          className="zte-modal-backdrop"
+          className="tve-modal-backdrop"
           role="alertdialog"
           aria-modal="true"
-          aria-labelledby="zte-overrun-title"
+          aria-labelledby="tve-overrun-title"
         >
           <div
-            className="zte-modal"
+            className="tve-modal"
             onClick={(e) => e.stopPropagation()}
             style={{ maxWidth: 400 }}
           >
-            <div className="zte-modal-head">
+            <div className="tve-modal-head">
               <div
-                className="zte-modal-icon"
+                className="tve-modal-icon"
                 style={{
                   background: isDark ? "rgba(239,68,68,0.16)" : "#FEE2E2",
                   borderColor: isDark ? "rgba(239,68,68,0.5)" : "#FCA5A5",
@@ -3464,12 +3464,12 @@ export default function ElectronDashboard() {
                 <AlertCircle size={18} strokeWidth={2.2} />
               </div>
               <div>
-                <p id="zte-overrun-title" className="zte-modal-title">
+                <p id="tve-overrun-title" className="tve-modal-title">
                   {breakGov.break_type === "lunch"
                     ? "Lunch Break Exceeded"
                     : "Break Time Exceeded"}
                 </p>
-                <p className="zte-modal-sub">
+                <p className="tve-modal-sub">
                   You've been on{" "}
                   {breakGov.break_type === "lunch" ? "lunch" : "your break"} for{" "}
                   {Math.floor((breakGov.elapsed_seconds || 0) / 60)}m (limit{" "}
@@ -3478,10 +3478,10 @@ export default function ElectronDashboard() {
                 </p>
               </div>
             </div>
-            <div className="zte-modal-actions" style={{ marginTop: 16 }}>
+            <div className="tve-modal-actions" style={{ marginTop: 16 }}>
               <button
                 type="button"
-                className="zte-modal-btn-cancel"
+                className="tve-modal-btn-cancel"
                 onClick={snoozeOverrun}
                 disabled={breakBusy}
               >
@@ -3489,13 +3489,13 @@ export default function ElectronDashboard() {
               </button>
               <button
                 type="button"
-                className="zte-modal-btn-submit"
+                className="tve-modal-btn-submit"
                 onClick={resumeFromOverrun}
                 disabled={breakBusy}
               >
                 {breakBusy ? (
-                  <span className="zte-busy-label">
-                    <Loader2 size={15} className="zte-inline-spin" /> Resuming…
+                  <span className="tve-busy-label">
+                    <Loader2 size={15} className="tve-inline-spin" /> Resuming…
                   </span>
                 ) : (
                   "Resume Work"
@@ -3509,20 +3509,20 @@ export default function ElectronDashboard() {
       {/* ── Break-type picker — short vs long break before /start-break ─ */}
       {showBreakPicker && (
         <div
-          className="zte-modal-backdrop"
+          className="tve-modal-backdrop"
           onClick={() => setShowBreakPicker(false)}
           role="dialog"
           aria-modal="true"
-          aria-labelledby="zte-break-picker-title"
+          aria-labelledby="tve-break-picker-title"
         >
           <div
-            className="zte-modal"
+            className="tve-modal"
             onClick={(e) => e.stopPropagation()}
             style={{ maxWidth: 380 }}
           >
             <button
               type="button"
-              className="zte-modal-close"
+              className="tve-modal-close"
               onClick={() => setShowBreakPicker(false)}
               aria-label="Close"
               title="Close"
@@ -3530,15 +3530,15 @@ export default function ElectronDashboard() {
               <X size={14} strokeWidth={2.2} />
             </button>
 
-            <div className="zte-modal-head">
-              <div className="zte-modal-icon">
+            <div className="tve-modal-head">
+              <div className="tve-modal-icon">
                 <Coffee size={18} strokeWidth={2.2} />
               </div>
               <div>
-                <p id="zte-break-picker-title" className="zte-modal-title">
+                <p id="tve-break-picker-title" className="tve-modal-title">
                   Start a break
                 </p>
-                <p className="zte-modal-sub">
+                <p className="tve-modal-sub">
                   Pick the break type so we know when to remind you to resume.
                 </p>
               </div>
@@ -3622,10 +3622,10 @@ export default function ElectronDashboard() {
               )}
             </div>
 
-            <div className="zte-modal-actions" style={{ marginTop: 16 }}>
+            <div className="tve-modal-actions" style={{ marginTop: 16 }}>
               <button
                 type="button"
-                className="zte-modal-btn-cancel"
+                className="tve-modal-btn-cancel"
                 onClick={() => setShowBreakPicker(false)}
               >
                 Cancel
@@ -3636,10 +3636,10 @@ export default function ElectronDashboard() {
       )}
 
       {/* ── Brand caption strip — anchored to the very bottom ─────────── */}
-      <div className="zte-brand-strip" aria-hidden="true">
-        <span className="zte-brand-strip-name">{BRAND.name}</span>
-        <span className="zte-brand-strip-dot" />
-        <span className="zte-brand-strip-tag">
+      <div className="tve-brand-strip" aria-hidden="true">
+        <span className="tve-brand-strip-name">{BRAND.name}</span>
+        <span className="tve-brand-strip-dot" />
+        <span className="tve-brand-strip-tag">
           {BRAND.tagline}
         </span>
       </div>

@@ -277,7 +277,7 @@ def months_into_leave_year(db: Session, org_id) -> int:
     return ((today.month - m) % 12) + 1
 
 
-# ── Annual-leave joining-date proration (ZT-WFM-LEAVE-001 §4.2) ──────────────
+# ── Annual-leave joining-date proration (TV-WFM-LEAVE-001 §4.2) ──────────────
 def prorated_annual_entitlement(
     *, start, leave_year_start_dt, monthly_rate, annual_cap, end=None,
 ) -> float:

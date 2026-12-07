@@ -102,7 +102,7 @@ def cancel(db: Session, *, organization_id: str, mode: str = "at_renewal",
                payload={"mode": mode}, organization_id=organization_id,
                correlation_id=correlation_id, state_from=start, state_to=sub.state)
 
-    # ZT-BIL-07 (Essential - subscription). Best-effort: a mail failure must
+    # TV-BIL-07 (Essential - subscription). Best-effort: a mail failure must
     # never affect the cancellation. Only reached on a real state change, so the
     # no-op returns above cannot produce a duplicate email.
     try:
@@ -113,7 +113,7 @@ def cancel(db: Session, *, organization_id: str, mode: str = "at_renewal",
             correlation_id=correlation_id,
         )
     except Exception:
-        _log.warning("ZT-BIL-07 cancellation email failed (cancellation preserved)", exc_info=True)
+        _log.warning("TV-BIL-07 cancellation email failed (cancellation preserved)", exc_info=True)
 
     db.commit()
     return _result(sub)
@@ -141,14 +141,14 @@ def undo_cancel(db: Session, *, organization_id: str,
                organization_id=organization_id, correlation_id=correlation_id,
                state_from=start, state_to="active")
 
-    # ZT-BIL-07 reversed (Essential - subscription). Best-effort: a mail failure
+    # TV-BIL-07 reversed (Essential - subscription). Best-effort: a mail failure
     # must never affect the reactivation.
     try:
         from app.commercial.notifications import send_cancellation
         send_cancellation(db, organization_id=organization_id, subscription=sub,
                           cancellation_status="reversed", correlation_id=correlation_id)
     except Exception:
-        _log.warning("ZT-BIL-07 reactivation email failed (reactivation preserved)", exc_info=True)
+        _log.warning("TV-BIL-07 reactivation email failed (reactivation preserved)", exc_info=True)
 
     db.commit()
     return _result(sub)

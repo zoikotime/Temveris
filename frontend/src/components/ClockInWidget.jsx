@@ -10,7 +10,7 @@ import EarlyClockOutModal, {
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 const getToken = () =>
-  localStorage.getItem("zt_token") || localStorage.getItem("token") || null;
+  localStorage.getItem("tv_token") || localStorage.getItem("token") || null;
 const OVERRUN_FIRST_NOTIFICATION_DELAY_MINUTES = 5;
 
 const fmtClock = (s) => {
@@ -261,7 +261,7 @@ export default function ClockInWidget({ isDark = false }) {
                     breakType === "lunch"
                       ? `You've been on lunch for over ${limitMin} minutes. Time to clock back in.`
                       : `You've been on break for over ${limitMin} minutes. Time to resume work.`,
-                  tag: `zt-break-overtime-${breakType}`,
+                  tag: `tv-break-overtime-${breakType}`,
                 },
               );
             } else if (Notification.permission !== "denied") {

@@ -36,7 +36,7 @@ import React, { useEffect, useMemo, useState, useCallback, useRef } from "react"
 import { useTheme } from "../context/ThemeContext";
 import { API_BASE } from "../config";
 
-const TOKEN = () => localStorage.getItem("zt_token") || localStorage.getItem("token");
+const TOKEN = () => localStorage.getItem("tv_token") || localStorage.getItem("token");
 
 // Module-level context so sub-components get C without prop-drilling.
 const CCtx = React.createContext(null);
@@ -323,9 +323,9 @@ const Spinner = () => {
       <div style={{
         width: 28, height: 28, borderRadius: "50%",
         border: `3px solid ${C.brandBg}`, borderTopColor: C.brand,
-        animation: "zt-leave-spin 0.8s linear infinite",
+        animation: "tv-leave-spin 0.8s linear infinite",
       }} />
-      <style>{`@keyframes zt-leave-spin{to{transform:rotate(360deg)}}`}</style>
+      <style>{`@keyframes tv-leave-spin{to{transform:rotate(360deg)}}`}</style>
     </div>
   );
 };

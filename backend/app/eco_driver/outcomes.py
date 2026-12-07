@@ -2,7 +2,7 @@
 Closed vocabulary for the ECO v2 calculation driver.
 ====================================================
 
-ZT-SPEC-ECO-002 v2.0 §44.2; owner rulings D8 (rollout), D-F (operational
+TV-SPEC-ECO-002 v2.0 §44.2; owner rulings D8 (rollout), D-F (operational
 command convention).
 
 WHAT A DRIVER OUTCOME IS

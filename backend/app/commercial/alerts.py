@@ -45,10 +45,10 @@ _log = logging.getLogger("temveris.commercial.alerts")
 # ──────────────────────────────────────────────────────────────────────────
 # Slack-compatible webhook (any service that accepts `{"text": ...}` JSON
 # POST works: Slack, Discord, Mattermost, custom relay). Set via env.
-ALERT_WEBHOOK_URL = (os.environ.get("ZT_ALERT_WEBHOOK_URL") or "").strip()
+ALERT_WEBHOOK_URL = (os.environ.get("TEMVERIS_ALERT_WEBHOOK_URL") or "").strip()
 # Comma-separated list of ops emails to CC when an alert fires.
 ALERT_OPS_EMAILS = [
-    e.strip() for e in (os.environ.get("ZT_ALERT_OPS_EMAILS") or "").split(",")
+    e.strip() for e in (os.environ.get("TEMVERIS_ALERT_OPS_EMAILS") or "").split(",")
     if e.strip()
 ]
 

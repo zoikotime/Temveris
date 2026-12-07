@@ -153,7 +153,7 @@ function VerifyOtp() {
         <div className="flex justify-center">
           <div className="w-full max-w-[260px]">
             <OtpInput
-              id="zt-reset-otp"
+              id="tv-reset-otp"
               value={otp}
               onChange={setOtp}
               onComplete={submitOtp}

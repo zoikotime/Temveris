@@ -42,7 +42,7 @@ _log = logging.getLogger("temveris.billing.router")
 
 
 # ── Permission helpers ────────────────────────────────────────────────────────
-# ZT-COM-BILL-001 §K7 / §15 canonical billing RBAC:
+# TV-COM-BILL-001 §K7 / §15 canonical billing RBAC:
 #   Owner          — view + manage
 #   Billing Admin  — view + manage
 #   Admin          — view only, never modifies billing

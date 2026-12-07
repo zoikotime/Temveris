@@ -4,7 +4,7 @@
     venv/Scripts/python scripts/seed_local_demo.py        (Windows)
     venv/bin/python scripts/seed_local_demo.py            (macOS / Linux)
 
-Refuses to run unless DATABASE_URL (environment, else backend/.env) points at
+Refuses to run unless DATABASE_URL (environment, else the repo-root .env) points at
 localhost or 127.0.0.1, and refuses when APP_ENV is production. Creates one
 demo organization and nothing outside it:
 
@@ -34,7 +34,7 @@ sys.path.insert(0, str(BACKEND))
 
 from dotenv import load_dotenv  # noqa: E402
 
-load_dotenv(BACKEND / ".env")
+load_dotenv(BACKEND.parent / ".env")  # repo-root .env
 
 ORG_NAME = "Demo Organization"
 TZ_NAME = "Asia/Kolkata"

@@ -581,7 +581,7 @@ def change_password(
     ))
     db.commit()
 
-    # ZT-IAM-05 password-changed notification (Essential - security). Best-effort;
+    # TV-IAM-05 password-changed notification (Essential - security). Best-effort;
     # never blocks the completed change.
     try:
         from app.email_service import send_password_changed_email
@@ -589,7 +589,7 @@ def change_password(
     except Exception:
         import logging
         logging.getLogger(__name__).warning(
-            "ZT-IAM-05 password-changed email failed (change preserved)", exc_info=True)
+            "TV-IAM-05 password-changed email failed (change preserved)", exc_info=True)
 
     # Revoke every other session so the password change actually
     # boots out leaked devices. The current device is preserved.

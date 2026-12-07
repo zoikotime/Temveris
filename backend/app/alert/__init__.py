@@ -2,7 +2,7 @@
 Temveris — ALERT: the durable ECO notification record/render layer.
 ====================================================================
 
-ZT-SPEC-ECO-002 v2.0. The fifth stage of the closed pipeline:
+TV-SPEC-ECO-002 v2.0. The fifth stage of the closed pipeline:
 
     EVAL-DAY -> EVAL-WEEK -> EVAL-EVENT -> ALERT -> (delivery, not built)
 

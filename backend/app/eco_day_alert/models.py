@@ -2,7 +2,7 @@
 The persisted day-scoped administrator alert.
 =============================================
 
-ZT-SPEC-ECO-002 v2.0 §24.3 / §33.1, owner ruling D-C: B.
+TV-SPEC-ECO-002 v2.0 §24.3 / §33.1, owner ruling D-C: B.
 
 ONE ROW PER (TENANT, WORKER, WORK DATE, DAY GENERATION, TYPE, AUDIENCE, MODE).
 

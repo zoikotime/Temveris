@@ -1,4 +1,4 @@
-"""Joining-date proration of Annual Leave entitlement (ZT-WFM-LEAVE-001 §4).
+"""Joining-date proration of Annual Leave entitlement (TV-WFM-LEAVE-001 §4).
 
 Two layers, both deterministic:
 

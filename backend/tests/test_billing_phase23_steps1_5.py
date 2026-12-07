@@ -212,7 +212,7 @@ def test_confirm_requires_manage_role(db, seeded, monkeypatch, role):
     """Non-manage roles cannot confirm a checkout.
 
     Previously parameterised on "admin". Admin now holds billing-manage rights by
-    the documented ZT-COM-BILL-001 §15 deviation (approved 2026-08-12), so the
+    the documented TV-COM-BILL-001 §15 deviation (approved 2026-08-12), so the
     assertion moved to roles that genuinely have no billing access at all.
     """
     viewer = _actor(db, ORG_A, f"viewer-{role}@alpha.test", role=role)

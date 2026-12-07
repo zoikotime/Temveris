@@ -214,7 +214,7 @@ def test_account_to_ready(flow, Session):
     # Provisioning ran inline during signup, so it is already terminal here.
     assert st["status"] == "ready"
     assert all(m["status"] == "complete" for m in st["milestones"]), st["milestones"]
-    assert st["support_reference"].startswith("ZT-")
+    assert st["support_reference"].startswith("TV-")
 
     # ── Step 4 — Ready ──────────────────────────────────────────────────
     assert st["owner_first_name"] == "Sadik"

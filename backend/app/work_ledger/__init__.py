@@ -26,7 +26,7 @@ WHAT MUST NEVER BE ADDED HERE
 * Any worked-time calculation. The fold lives in Step 9 and is the single
   implementation; a second one here would be the exact drift INV-2 and §7 exist
   to prevent, and the defect (D-03 in the specification's own register) for
-  which ZT-WFM-ECO-001 v1.0 was withdrawn.
+  which TV-WFM-ECO-001 v1.0 was withdrawn.
 * Any import of `app.active_time`, `models.Activity`, `models.ActivityWindow`,
   `models.BrowserActivity` or `models.AppSession`. INV-6 forbids this control
   from reading screenshots, keystroke content or application names at any tier;

@@ -2,7 +2,7 @@
 Temveris — ECO weekly threshold capture (write path)
 =====================================================
 
-ZT-SPEC-ECO-002 v2.0, W5. The counterpart to ``app.eco_threshold``: that
+TV-SPEC-ECO-002 v2.0, W5. The counterpart to ``app.eco_threshold``: that
 package reads the threshold that governed a workweek, this one records the
 organization's decision about what it should be.
 

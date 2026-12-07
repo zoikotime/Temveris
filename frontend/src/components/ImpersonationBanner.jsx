@@ -2,7 +2,7 @@
  * ImpersonationBanner — fixed top bar shown whenever a super_admin is
  * impersonating a tenant user.
  *
- * Detection: presence of `zt_sa_return_token` in localStorage.
+ * Detection: presence of `tv_sa_return_token` in localStorage.
  * That key is written by SuperAdmin.jsx before it switches the active token.
  *
  * Return flow:
@@ -48,19 +48,19 @@ export default function ImpersonationBanner() {
   const [returning, setReturning] = useState(false);
 
   const [saToken, setSaToken] = useState(
-    () => localStorage.getItem("zt_sa_return_token") || null,
+    () => localStorage.getItem("tv_sa_return_token") || null,
   );
 
   // Re-check after every route change (impersonation starts with a full reload,
   // but the return happens in-place, so we also need the effect below).
   useEffect(() => {
-    setSaToken(localStorage.getItem("zt_sa_return_token") || null);
+    setSaToken(localStorage.getItem("tv_sa_return_token") || null);
   }, [pathname]);
 
   // Cross-tab: if the SA signs out in another tab the key disappears.
   useEffect(() => {
     const onStorage = () =>
-      setSaToken(localStorage.getItem("zt_sa_return_token") || null);
+      setSaToken(localStorage.getItem("tv_sa_return_token") || null);
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
   }, []);
@@ -71,8 +71,8 @@ export default function ImpersonationBanner() {
     try {
       // Wipe impersonation markers before switching tokens so the banner
       // disappears immediately and never flickers on the SA portal.
-      localStorage.removeItem("zt_sa_return_token");
-      localStorage.removeItem("zt_sa_return_role");
+      localStorage.removeItem("tv_sa_return_token");
+      localStorage.removeItem("tv_sa_return_role");
       setSaToken(null);
 
       // Restore SA session — login() writes the token, then fetches /auth/me.

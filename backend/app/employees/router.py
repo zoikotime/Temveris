@@ -12,7 +12,7 @@ import re
 from database.database import get_db
 from database import models
 # Billable-seat states live with billing; employee creation records the state so
-# seats derive correctly (ZT-COM-BILL-001 §17).
+# seats derive correctly (TV-COM-BILL-001 §17).
 from app.billing import worker_state
 from app.auth.service import get_current_user, get_current_organization, hash_password
 from app.commercial.enforcement import check_seat_limit
@@ -303,7 +303,7 @@ def invite_by_email(
             invite_token_expires_at = token_expires,
             official_start_date     = official_start_dt,
             # An invitation reserves plan capacity but is never charged
-            # (ZT-COM-BILL-001 §H3). billing_state is the sole authority for
+            # (TV-COM-BILL-001 §H3). billing_state is the sole authority for
             # billability — is_invited is not cleared on acceptance and cannot
             # be used for this.
             billing_state           = worker_state.INVITED_PENDING,

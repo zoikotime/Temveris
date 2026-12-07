@@ -43,7 +43,7 @@ def test_sovereign_includes_sso(db):
 
 
 def test_trial_grants_only_selected_plan_features(db):
-    """ZT-COM-BILL-001 §K3 — a trial grants exactly the selected plan's
+    """TV-COM-BILL-001 §K3 — a trial grants exactly the selected plan's
     entitlements. The previous Verified-trial upsell overlay (which switched on
     advanced_compliance + data_export) has been removed: a trial must represent
     what the customer will actually buy.

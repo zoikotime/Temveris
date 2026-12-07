@@ -40,7 +40,7 @@
     if (!clicks && !keys && !scrolls) return;
     try {
       chrome.runtime.sendMessage({
-        type: "zt-interaction",
+        type: "tv-interaction",
         clicks, keys, scrolls,
       });
     } catch (_) { /* background may be asleep — numbers carry to next flush */ }

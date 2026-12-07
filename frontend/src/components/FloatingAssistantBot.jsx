@@ -70,7 +70,7 @@ export default function FloatingAssistantBot({ right = 24, bottom = 24 } = {}) {
         /* One subtle pulse — a single green ring breathing once every 2.4s.
            Just enough motion to signal "live"; the rounded-square FAB casts
            a soft brand-colour drop shadow with a green halo on the breath crest. */
-        @keyframes ztFabPulse {
+        @keyframes tvFabPulse {
           0%   { box-shadow: 0 6px 18px rgba(79,70,184,0.30),
                               0 0 0 0 rgba(42,157,111,0.45); }
           70%  { box-shadow: 0 10px 24px rgba(79,70,184,0.34),
@@ -78,39 +78,39 @@ export default function FloatingAssistantBot({ right = 24, bottom = 24 } = {}) {
           100% { box-shadow: 0 6px 18px rgba(79,70,184,0.30),
                               0 0 0 0 rgba(42,157,111,0); }
         }
-        @keyframes ztFadeIn {
+        @keyframes tvFadeIn {
           from { opacity: 0; }
           to   { opacity: 1; }
         }
-        @keyframes ztPopUp {
+        @keyframes tvPopUp {
           from { opacity: 0; transform: scale(0.96) translateY(10px); }
           to   { opacity: 1; transform: scale(1)    translateY(0); }
         }
 
-        .zt-fab {
+        .tv-fab {
           position: fixed;
-          animation: ztFabPulse 2.4s ease-out infinite;
+          animation: tvFabPulse 2.4s ease-out infinite;
           transition: transform .18s ease, box-shadow .18s ease;
         }
-        .zt-fab:hover  { transform: translateY(-2px); }
-        .zt-fab:active { transform: translateY(0) scale(.97); }
-        .zt-fab-open {
+        .tv-fab:hover  { transform: translateY(-2px); }
+        .tv-fab:active { transform: translateY(0) scale(.97); }
+        .tv-fab-open {
           animation: none !important;
           box-shadow: 0 8px 22px rgba(79,70,184,0.35) !important;
         }
 
-        .zt-backdrop   { animation: ztFadeIn .18s ease-out; }
-        .zt-chat-panel { animation: ztPopUp  .22s cubic-bezier(.22,1,.36,1); }
+        .tv-backdrop   { animation: tvFadeIn .18s ease-out; }
+        .tv-chat-panel { animation: tvPopUp  .22s cubic-bezier(.22,1,.36,1); }
 
         @media (prefers-reduced-motion: reduce) {
-          .zt-fab { animation: none !important; }
+          .tv-fab { animation: none !important; }
         }
       `}</style>
 
       {/* Backdrop — click outside to close */}
       {isOpen && (
         <div
-          className="zt-backdrop"
+          className="tv-backdrop"
           onClick={() => setIsOpen(false)}
           style={{
             position: "fixed",
@@ -126,7 +126,7 @@ export default function FloatingAssistantBot({ right = 24, bottom = 24 } = {}) {
       {/* Floating chat panel — single soft shadow, no nested rings. */}
       {isOpen && (
         <div
-          className="zt-chat-panel"
+          className="tv-chat-panel"
           style={{
             position: "fixed",
             bottom: bottom + 72,
@@ -162,7 +162,7 @@ export default function FloatingAssistantBot({ right = 24, bottom = 24 } = {}) {
         onClick={() => setIsOpen((prev) => !prev)}
         aria-label={isOpen ? `Close ${BRAND.name} Assistant` : `Open ${BRAND.name} Assistant`}
         title={`${BRAND.name} Assistant`}
-        className={`zt-fab${isOpen ? " zt-fab-open" : ""}`}
+        className={`tv-fab${isOpen ? " tv-fab-open" : ""}`}
         style={{
           bottom,
           right,

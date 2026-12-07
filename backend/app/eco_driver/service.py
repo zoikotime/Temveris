@@ -2,7 +2,7 @@
 The ECO v2 calculation driver — orchestration, and nothing else.
 ================================================================
 
-ZT-SPEC-ECO-002 v2.0 §44.2 ("full evaluation, full event emission, no
+TV-SPEC-ECO-002 v2.0 §44.2 ("full evaluation, full event emission, no
 notifications and no Worker-facing surfaces"); owner ruling D8 (the durable
 rollout control is the one authority); D-F (the operational-command shape).
 

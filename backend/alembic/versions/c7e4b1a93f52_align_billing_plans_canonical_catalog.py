@@ -1,4 +1,4 @@
-"""align billing_plans with the canonical price catalog (ZT-COM-BILL-001 §13)
+"""align billing_plans with the canonical price catalog (TV-COM-BILL-001 §13)
 
 Corrects commercial drift in the plan catalog. Production held Verified
 $9.00 / $86.40 and Governed annual $144.00, while the confirmed commercial

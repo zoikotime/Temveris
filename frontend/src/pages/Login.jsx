@@ -16,7 +16,7 @@ function Login() {
   // uncheck survives reloads. Defaults to true on first visit because most
   // users — and every Electron install (the app lives on a personal machine,
   // not a shared kiosk) — want auto-login.
-  const REMEMBER_PREF_KEY = "zt_remember_pref";
+  const REMEMBER_PREF_KEY = "tv_remember_pref";
   const readRememberPref = () => {
     try { return localStorage.getItem(REMEMBER_PREF_KEY) !== "0"; }
     catch { return true; }
@@ -44,7 +44,7 @@ function Login() {
     }
 
     try {
-      const savedEmail = localStorage.getItem("zt_remembered_email");
+      const savedEmail = localStorage.getItem("tv_remembered_email");
       if (savedEmail) setEmail(savedEmail);
     } catch { /* private-mode browsers throw on storage access — ignore */ }
   }, []);
@@ -124,9 +124,9 @@ function Login() {
         );
 
         if (rememberMe) {
-          localStorage.setItem("zt_remembered_email", email);
+          localStorage.setItem("tv_remembered_email", email);
         } else {
-          localStorage.removeItem("zt_remembered_email");
+          localStorage.removeItem("tv_remembered_email");
         }
 
         if (window.electronAuth?.saveSession) {
@@ -204,13 +204,13 @@ function Login() {
       <form onSubmit={handleLogin} className="space-y-4" autoComplete="on" noValidate>
         <div>
           <label
-            htmlFor="zt-email"
+            htmlFor="tv-email"
             className="block text-[13px] font-semibold text-brand-blue-dark mb-1.5"
           >
             Username or Email Address
           </label>
           <input
-            id="zt-email"
+            id="tv-email"
             type="text"
             name="email"
             autoComplete="username"
@@ -223,14 +223,14 @@ function Login() {
 
         <div>
           <label
-            htmlFor="zt-password"
+            htmlFor="tv-password"
             className="block text-[13px] font-semibold text-brand-blue-dark mb-1.5"
           >
             Password
           </label>
           <div className="relative">
             <input
-              id="zt-password"
+              id="tv-password"
               type={showPassword ? "text" : "password"}
               name="password"
               autoComplete="current-password"

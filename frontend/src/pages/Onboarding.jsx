@@ -15,7 +15,7 @@ const STEPS = [
 ];
 
 function authHeaders() {
-  const t = localStorage.getItem("token") || localStorage.getItem("zt_token");
+  const t = localStorage.getItem("token") || localStorage.getItem("tv_token");
   return t ? { Authorization: `Bearer ${t}`, "Content-Type": "application/json" }
            : { "Content-Type": "application/json" };
 }

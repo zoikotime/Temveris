@@ -1,5 +1,5 @@
 """
-RECIPIENT-AUTHORITY — ZT-SPEC-ECO-002 v2.0 §33.1, owner ruling D-3.
+RECIPIENT-AUTHORITY — TV-SPEC-ECO-002 v2.0 §33.1, owner ruling D-3.
 ====================================================================
 
 Stage 5. Proves the authority resolves, the snapshot freezes, and the freeze is

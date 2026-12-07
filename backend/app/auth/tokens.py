@@ -38,7 +38,7 @@ from database.models import RefreshToken, UserSession
 # ──────────────────────────────────────────────────────────────────────────────
 # CONFIG
 # ──────────────────────────────────────────────────────────────────────────────
-REFRESH_COOKIE_NAME = os.getenv("REFRESH_COOKIE_NAME", "zt_refresh")
+REFRESH_COOKIE_NAME = os.getenv("REFRESH_COOKIE_NAME", "tv_refresh")
 
 # "Remember for 30 days" lifetime, and the shorter lifetime when the box is
 # left unchecked (treated as a transient session).

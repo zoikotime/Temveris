@@ -23,7 +23,7 @@ def _allow_unverified_webhooks() -> bool:
     """Opt-in escape hatch for local dev / e2e where there is no signing
     secret. Default OFF so an unauthenticated webhook is rejected in any
     environment that hasn't explicitly enabled it (Build Contracts §7.3)."""
-    return (os.getenv("ZT_ALLOW_UNVERIFIED_WEBHOOKS") or "").strip().lower() in {"1", "true", "yes"}
+    return (os.getenv("TEMVERIS_ALLOW_UNVERIFIED_WEBHOOKS") or "").strip().lower() in {"1", "true", "yes"}
 
 
 @dataclass
@@ -84,7 +84,7 @@ class StubProvider(BillingProvider):
         if _allow_unverified_webhooks():
             return True
         _log.warning(
-            "stub provider rejected webhook — set ZT_ALLOW_UNVERIFIED_WEBHOOKS=1 "
+            "stub provider rejected webhook — set TEMVERIS_ALLOW_UNVERIFIED_WEBHOOKS=1 "
             "for local testing, or configure a real provider"
         )
         return False

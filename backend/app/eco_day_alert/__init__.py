@@ -2,7 +2,7 @@
 Temveris — the §24.3 day-scoped administrator alert.
 =====================================================
 
-ZT-SPEC-ECO-002 v2.0 §24.3 and §33.1; owner rulings **D-C: B** (a separate
+TV-SPEC-ECO-002 v2.0 §24.3 and §33.1; owner rulings **D-C: B** (a separate
 day-scoped primitive alongside ALERT), **D-B** (the non-suppressible
 administrator class), **D-1** (unresolved PRIMARY ADMIN is recorded, never
 substituted) and **Ruling 3: B** (§31's locked-copy gate does not apply here).

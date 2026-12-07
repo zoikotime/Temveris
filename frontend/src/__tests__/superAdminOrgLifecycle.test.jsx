@@ -152,7 +152,7 @@ beforeEach(() => {
   toastCalls.success.length = 0;
   toastCalls.error.length = 0;
   mockNavigate.mockReset();
-  localStorage.setItem("zt_token", "super-admin-token");
+  localStorage.setItem("tv_token", "super-admin-token");
 });
 
 afterEach(() => {

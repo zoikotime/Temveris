@@ -55,7 +55,7 @@ describe("DownloadAppButton", () => {
     // default pill would sit in that cluster as an obvious outsider.
     renderButton({ size: "sm" });
     expect(screen.getByRole("button", { name: /download app/i }))
-      .toHaveClass("zt-dl-btn", "zt-dl-btn--sm");
+      .toHaveClass("tv-dl-btn", "tv-dl-btn--sm");
   });
 
   it("is a button, not a submit control", () => {

@@ -136,50 +136,50 @@ const Icon = ({ n, s = 16, c = "#475467", w = 2 }) => (
 // widget below can reference them by name.
 const ProfileFx = () => (
   <style>{`
-    @keyframes zt-spin { to { transform: rotate(360deg) } }
-    @keyframes zt-fade-up {
+    @keyframes tv-spin { to { transform: rotate(360deg) } }
+    @keyframes tv-fade-up {
       0%   { opacity: 0; transform: translateY(8px) }
       100% { opacity: 1; transform: translateY(0)   }
     }
-    @keyframes zt-pulse-ring {
+    @keyframes tv-pulse-ring {
       0%   { box-shadow: 0 0 0 0   rgba(42,157,111,.55) }
       70%  { box-shadow: 0 0 0 12px rgba(42,157,111,0)  }
       100% { box-shadow: 0 0 0 0   rgba(42,157,111,0)  }
     }
-    @keyframes zt-progress-shimmer {
+    @keyframes tv-progress-shimmer {
       0%   { background-position: -200% 0 }
       100% { background-position:  200% 0 }
     }
     /* Uiverse-style additions ───────────────────────────────────────── */
-    @keyframes zt-orb-float-a {
+    @keyframes tv-orb-float-a {
       0%,100% { transform: translate3d(0,0,0)        scale(1)   }
       50%     { transform: translate3d(18px,-12px,0) scale(1.08) }
     }
-    @keyframes zt-orb-float-b {
+    @keyframes tv-orb-float-b {
       0%,100% { transform: translate3d(0,0,0)         scale(1)   }
       50%     { transform: translate3d(-22px,14px,0)  scale(1.12) }
     }
     /* Rotating conic gradient — used as an animated ring around the avatar.
        Pure CSS, GPU-cheap, and respects the brand palette. */
-    @keyframes zt-ring-rotate { to { transform: rotate(360deg) } }
+    @keyframes tv-ring-rotate { to { transform: rotate(360deg) } }
     /* Click ripple — kicked off in JS by adding a span with this class. */
-    @keyframes zt-ripple {
+    @keyframes tv-ripple {
       0%   { transform: scale(0);   opacity: .55 }
       100% { transform: scale(2.5); opacity: 0   }
     }
-    .zt-fade-up { animation: zt-fade-up .35s cubic-bezier(.22,1,.36,1) both }
-    .zt-ripple-host { position: relative; overflow: hidden; isolation: isolate; }
-    .zt-ripple-span {
+    .tv-fade-up { animation: tv-fade-up .35s cubic-bezier(.22,1,.36,1) both }
+    .tv-ripple-host { position: relative; overflow: hidden; isolation: isolate; }
+    .tv-ripple-span {
       position: absolute; border-radius: 50%;
       width: 14px; height: 14px;
       background: rgba(255,255,255,.55);
       pointer-events: none;
-      animation: zt-ripple .6s ease-out forwards;
+      animation: tv-ripple .6s ease-out forwards;
     }
     /* Stat tile — purely structural class. All hover styling now lives on
        the element's inline transitions so we get a consistent, restrained
        motion language across the page (no rotating rings). */
-    .zt-stat-tile { position: relative }
+    .tv-stat-tile { position: relative }
   `}</style>
 );
 
@@ -189,7 +189,7 @@ const Card = ({ title, icon, action, children, padding = 24 }) => {
   const [hover, setHover] = useState(false);
   return (
     <section
-      className="zt-fade-up"
+      className="tv-fade-up"
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       style={{
@@ -365,7 +365,7 @@ const Button = ({ children, variant = "primary", onClick, disabled, type = "butt
   // forcing every caller to pass a loading prop.
   const isSaving = typeof children === "string" && /…|\.\.\.$/.test(children);
 
-  // Spawn a short-lived ripple span at the click point. The .zt-ripple-host
+  // Spawn a short-lived ripple span at the click point. The .tv-ripple-host
   // class clips overflow + isolates the stacking context. Auto-cleaned
   // after 600ms (matches the keyframe duration).
   const spawnRipple = (e) => {
@@ -374,7 +374,7 @@ const Button = ({ children, variant = "primary", onClick, disabled, type = "butt
       const btn = e.currentTarget;
       const rect = btn.getBoundingClientRect();
       const span = document.createElement("span");
-      span.className = "zt-ripple-span";
+      span.className = "tv-ripple-span";
       span.style.left = (e.clientX - rect.left - 7) + "px";
       span.style.top  = (e.clientY - rect.top  - 7) + "px";
       btn.appendChild(span);
@@ -391,7 +391,7 @@ const Button = ({ children, variant = "primary", onClick, disabled, type = "butt
       onMouseLeave={() => { setHover(false); setPressed(false); }}
       onMouseDown={() => setPressed(true)}
       onMouseUp={() => setPressed(false)}
-      className="zt-ripple-host"
+      className="tv-ripple-host"
       style={{
         padding: "10px 18px", borderRadius: C.rSm,
         background: v.bg, color: v.color, border: v.border,
@@ -419,7 +419,7 @@ const Button = ({ children, variant = "primary", onClick, disabled, type = "butt
           width: 12, height: 12, borderRadius: "50%",
           border: `2px solid ${variant === "primary" ? "rgba(255,255,255,.35)" : C.borderLight}`,
           borderTopColor: variant === "primary" ? "#fff" : C.brand,
-          animation: "zt-spin .8s linear infinite",
+          animation: "tv-spin .8s linear infinite",
           position: "relative", zIndex: 1,
         }} />
       )}
@@ -433,11 +433,11 @@ const Stat = ({ label, value, accent, sub, icon }) => {
   const [hover, setHover] = useState(false);
   const col = accent ?? C.brand;
   // Glassmorphic surface — frosted base + animated conic gradient border
-  // on hover (the .zt-stat-tile class provides the rotating ring). The
+  // on hover (the .tv-stat-tile class provides the rotating ring). The
   // colored hover tint multiplies on top so the accent reads through.
   return (
     <div
-      className="zt-stat-tile"
+      className="tv-stat-tile"
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       style={{
@@ -808,9 +808,9 @@ export function ProfileContent({ embedded = false, maxWidth = 980, userId = null
         <div style={{
           width: 36, height: 36, borderRadius: "50%",
           border: `3px solid ${C.brandBg}`, borderTopColor: C.brand,
-          animation: "zt-spin 0.8s linear infinite",
+          animation: "tv-spin 0.8s linear infinite",
         }} />
-        <style>{`@keyframes zt-spin{to{transform:rotate(360deg)}}`}</style>
+        <style>{`@keyframes tv-spin{to{transform:rotate(360deg)}}`}</style>
       </div>
     );
   }
@@ -819,7 +819,7 @@ export function ProfileContent({ embedded = false, maxWidth = 980, userId = null
   // Clean card layout — no decorative gradient banner. Everything sits on
   // the surface colour and lets the content (name, badges, stats) lead.
   const hero = (
-    <div className="zt-fade-up" style={{
+    <div className="tv-fade-up" style={{
       background: C.surface, border: `1px solid ${C.border}`, borderRadius: C.r,
       boxShadow: "0 1px 2px rgba(16,24,40,0.04)", marginBottom: 20, overflow: "hidden",
     }}>
@@ -858,7 +858,7 @@ export function ProfileContent({ embedded = false, maxWidth = 980, userId = null
             width: 16, height: 16, borderRadius: "50%",
             background: "#2A9D6F",
             border: `3px solid ${C.surface}`,
-            animation: "zt-pulse-ring 2s ease-out infinite",
+            animation: "tv-pulse-ring 2s ease-out infinite",
           }} />
         </div>
         <div style={{ flex: 1, minWidth: 240 }}>
@@ -920,7 +920,7 @@ export function ProfileContent({ embedded = false, maxWidth = 980, userId = null
               position: "absolute", inset: 0,
               background: "linear-gradient(90deg, transparent 0%, rgba(255,255,255,.35) 50%, transparent 100%)",
               backgroundSize: "200% 100%",
-              animation: "zt-progress-shimmer 2.4s linear infinite",
+              animation: "tv-progress-shimmer 2.4s linear infinite",
             }} />
           </div>
         </div>
@@ -1333,7 +1333,7 @@ export function ProfileContent({ embedded = false, maxWidth = 980, userId = null
           knows whether they're looking at their own profile, previewing
           their public view, or browsing a teammate. */}
       {viewMode !== "self" && (
-        <div className="zt-fade-up" style={{
+        <div className="tv-fade-up" style={{
           display: "flex", alignItems: "center", gap: 12,
           padding: "10px 16px", marginBottom: 14,
           background: viewMode === "preview" ? C.amberBg : C.brandBg,

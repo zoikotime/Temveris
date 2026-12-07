@@ -77,7 +77,7 @@ export default function HistoryPanel({ sessions, onClose, onSelect, onNewChat, t
 
       {/* Sessions */}
       <div
-        className="zt-kairos-scroll max-h-72 overflow-y-auto p-2"
+        className="tv-kairos-scroll max-h-72 overflow-y-auto p-2"
       >
         {sessions?.length ? (
           sessions.map((session, index) => (

@@ -6,7 +6,7 @@ STEP 5 of the owner-authorised Phase 2 foundation.
 
 THE RULE
 --------
-ZT-SPEC-ECO-002 §10.2:
+TV-SPEC-ECO-002 §10.2:
 
     "If no rank yields a value, the day is REQUIREMENT_UNRESOLVED. Shortfall
     MUST NOT be computed, MUST NOT be assumed zero and MUST NOT be assumed to

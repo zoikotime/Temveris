@@ -178,7 +178,7 @@ export default function BillingModule() {
 
   const tr = (key, fallback) => (T && T[key]) || fallback;
 
-  const tokenRef = (() => localStorage.getItem("zt_token") || localStorage.getItem("token") || "");
+  const tokenRef = (() => localStorage.getItem("tv_token") || localStorage.getItem("token") || "");
   const authHeaders = () => ({ Authorization: `Bearer ${tokenRef()}`, "Content-Type": "application/json" });
 
   // Top-level routing within the module
@@ -2025,14 +2025,14 @@ function BillingStyles({ C, isDark }) {
     <style>{`
       @keyframes billingFade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
       @keyframes billingPop  { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
-      .zt-bill-input:focus, .zt-bill-textarea:focus, .zt-bill-select:focus {
+      .tv-bill-input:focus, .tv-bill-textarea:focus, .tv-bill-select:focus {
         outline: none; border-color: ${C.brand}; box-shadow: 0 0 0 3px ${C.brandBg};
       }
-      .zt-bill-plan:hover { transform: translateY(-3px); box-shadow: 0 14px 32px rgba(16,24,40,.10); }
-      .zt-bill-modal-back { background: ${isDark ? "rgba(0,0,0,.55)" : "rgba(16,24,40,.45)"}; backdrop-filter: blur(3px); }
-      .zt-bill-btn { transition: transform .14s, box-shadow .18s, background .18s, border-color .18s; }
-      .zt-bill-btn:hover { transform: translateY(-1px); }
-      .zt-bill-btn:active { transform: translateY(0); }
+      .tv-bill-plan:hover { transform: translateY(-3px); box-shadow: 0 14px 32px rgba(16,24,40,.10); }
+      .tv-bill-modal-back { background: ${isDark ? "rgba(0,0,0,.55)" : "rgba(16,24,40,.45)"}; backdrop-filter: blur(3px); }
+      .tv-bill-btn { transition: transform .14s, box-shadow .18s, background .18s, border-color .18s; }
+      .tv-bill-btn:hover { transform: translateY(-1px); }
+      .tv-bill-btn:active { transform: translateY(0); }
     `}</style>
   );
 }
@@ -2067,7 +2067,7 @@ function PlanCard({ C, plan, cycle, currentPlan, onUpgrade, onDowngrade, onEnter
   const highlighted = plan.is_most_popular;
 
   return (
-    <article className="zt-bill-plan" style={{
+    <article className="tv-bill-plan" style={{
       position: "relative", display: "flex", flexDirection: "column", gap: 14,
       padding: 22, borderRadius: 14,
       background: C.surface,
@@ -2125,7 +2125,7 @@ function PlanCard({ C, plan, cycle, currentPlan, onUpgrade, onDowngrade, onEnter
       <button
         disabled={cta.disabled}
         onClick={cta.action}
-        className="zt-bill-btn"
+        className="tv-bill-btn"
         style={{
           marginTop: "auto", padding: "11px 14px", borderRadius: 10,
           fontWeight: 700, fontSize: 13, fontFamily: "inherit",
@@ -2213,7 +2213,7 @@ function Toast({ C, toast }) {
 // ── Modals ────────────────────────────────────────────────────────────────
 function Modal({ C, title, subtitle, children, onClose, footer, maxWidth = 540 }) {
   return (
-    <div className="zt-bill-modal-back" onClick={onClose} style={{
+    <div className="tv-bill-modal-back" onClick={onClose} style={{
       position: "fixed", inset: 0, zIndex: 9000, display: "flex",
       alignItems: "center", justifyContent: "center", padding: 16,
       animation: "billingFade .2s ease both",
@@ -2309,7 +2309,7 @@ function DowngradeReviewModal({ C, plan, onClose, onSubmit, tr }) {
         <KV C={C} label={tr("billingTargetPlan","Target plan")} value={plan.name} />
         <Field C={C} label={`${tr("billingReason","Reason")} ${tr("billingMin20Chars","(min 20 characters)")}`} required>
           <textarea
-            className="zt-bill-textarea"
+            className="tv-bill-textarea"
             value={form.reason}
             onChange={(e) => setForm(f => ({ ...f, reason: e.target.value }))}
             rows={4}
@@ -2321,7 +2321,7 @@ function DowngradeReviewModal({ C, plan, onClose, onSubmit, tr }) {
           </p>
         </Field>
         <Field C={C} label={tr("billingPreferredEffective","Preferred effective date")}>
-          <input type="date" className="zt-bill-input"
+          <input type="date" className="tv-bill-input"
             value={form.effective}
             onChange={(e) => setForm(f => ({ ...f, effective: e.target.value }))}
             style={inputStyle(C)} />
@@ -2372,17 +2372,17 @@ function EnterpriseQuoteModal({ C, onClose, onSubmit, defaults = {}, tr }) {
       }>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
         <Field C={C} label={tr("billingCompanyName","Company name")} required>
-          <input className="zt-bill-input" value={form.company_name}
+          <input className="tv-bill-input" value={form.company_name}
             onChange={(e) => setForm(f => ({ ...f, company_name: e.target.value }))}
             style={inputStyle(C)} />
         </Field>
         <Field C={C} label={tr("billingWorkEmail","Work email")} required>
-          <input type="email" className="zt-bill-input" value={form.work_email}
+          <input type="email" className="tv-bill-input" value={form.work_email}
             onChange={(e) => setForm(f => ({ ...f, work_email: e.target.value }))}
             style={inputStyle(C)} />
         </Field>
         <Field C={C} label={tr("billingNumberOfUsers","Number of users")} required>
-          <select className="zt-bill-select" value={form.user_count}
+          <select className="tv-bill-select" value={form.user_count}
             onChange={(e) => setForm(f => ({ ...f, user_count: e.target.value }))}
             style={inputStyle(C)}>
             <option value="">{tr("billingSelectRange","Select range…")}</option>
@@ -2394,26 +2394,26 @@ function EnterpriseQuoteModal({ C, onClose, onSubmit, defaults = {}, tr }) {
           </select>
         </Field>
         <Field C={C} label={tr("billingDeployment","Deployment preference")} required>
-          <select className="zt-bill-select" value={form.deployment_preference}
+          <select className="tv-bill-select" value={form.deployment_preference}
             onChange={(e) => setForm(f => ({ ...f, deployment_preference: e.target.value }))}
             style={inputStyle(C)}>
             {["SaaS","Private Cloud","On-Premise","Not Sure"].map(o => <option key={o}>{o}</option>)}
           </select>
         </Field>
         <Field C={C} label={tr("billingIntegrations","Required integrations")} span={2}>
-          <textarea className="zt-bill-textarea" rows={2} value={form.required_integrations}
+          <textarea className="tv-bill-textarea" rows={2} value={form.required_integrations}
             onChange={(e) => setForm(f => ({ ...f, required_integrations: e.target.value }))}
             style={{ ...inputStyle(C), resize: "vertical" }}
             placeholder="Workday, SAP, Oracle, ADP, Jira, Slack…" />
         </Field>
         <Field C={C} label={tr("billingComplianceReqs","Compliance requirements")} span={2}>
-          <textarea className="zt-bill-textarea" rows={2} value={form.compliance_requirements}
+          <textarea className="tv-bill-textarea" rows={2} value={form.compliance_requirements}
             onChange={(e) => setForm(f => ({ ...f, compliance_requirements: e.target.value }))}
             style={{ ...inputStyle(C), resize: "vertical" }}
             placeholder="SOC 2, GDPR, HIPAA, SOX, WTD, FLSA, legal hold…" />
         </Field>
         <Field C={C} label={tr("billingAnythingElse","Anything else")} span={2}>
-          <textarea className="zt-bill-textarea" rows={2} value={form.notes}
+          <textarea className="tv-bill-textarea" rows={2} value={form.notes}
             onChange={(e) => setForm(f => ({ ...f, notes: e.target.value }))}
             style={{ ...inputStyle(C), resize: "vertical" }} />
         </Field>
@@ -2449,15 +2449,15 @@ function ContactFormModal({ C, value, onClose, onSubmit, tr }) {
       }>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
         <Field C={C} label={tr("billingContactName","Name")} required>
-          <input className="zt-bill-input" value={form.name}
+          <input className="tv-bill-input" value={form.name}
             onChange={(e) => setForm(f => ({ ...f, name: e.target.value }))} style={inputStyle(C)} />
         </Field>
         <Field C={C} label={tr("billingContactEmail","Email")} required>
-          <input type="email" className="zt-bill-input" value={form.email}
+          <input type="email" className="tv-bill-input" value={form.email}
             onChange={(e) => setForm(f => ({ ...f, email: e.target.value }))} style={inputStyle(C)} />
         </Field>
         <Field C={C} label={tr("billingContactRole","Role")} span={2}>
-          <select className="zt-bill-select" value={form.role}
+          <select className="tv-bill-select" value={form.role}
             onChange={(e) => setForm(f => ({ ...f, role: e.target.value }))} style={inputStyle(C)}>
             {["Account Owner","Billing Admin","Finance","Procurement","External Accountant"].map(o => <option key={o}>{o}</option>)}
           </select>
@@ -2544,45 +2544,45 @@ function TaxProfileForm({ C, value, onSave, tr }) {
       }>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
         <Field C={C} label={tr("billingLegalEntity","Legal entity name")} required>
-          <input className="zt-bill-input" value={form.legal_entity_name}
+          <input className="tv-bill-input" value={form.legal_entity_name}
             onChange={(e) => setForm(f => ({ ...f, legal_entity_name: e.target.value }))} style={inputStyle(C)} />
         </Field>
         <Field C={C} label={tr("billingTradingName","Trading name")}>
-          <input className="zt-bill-input" value={form.trading_name}
+          <input className="tv-bill-input" value={form.trading_name}
             onChange={(e) => setForm(f => ({ ...f, trading_name: e.target.value }))} style={inputStyle(C)} />
         </Field>
         <Field C={C} label={tr("billingAddress","Billing address")} span={2} required>
-          <input className="zt-bill-input" value={form.billing_address}
+          <input className="tv-bill-input" value={form.billing_address}
             onChange={(e) => setForm(f => ({ ...f, billing_address: e.target.value }))} style={inputStyle(C)} />
         </Field>
         <Field C={C} label={tr("billingCity","City")}>
-          <input className="zt-bill-input" value={form.city}
+          <input className="tv-bill-input" value={form.city}
             onChange={(e) => setForm(f => ({ ...f, city: e.target.value }))} style={inputStyle(C)} />
         </Field>
         <Field C={C} label={tr("billingState","State / region")}>
-          <input className="zt-bill-input" value={form.state}
+          <input className="tv-bill-input" value={form.state}
             onChange={(e) => setForm(f => ({ ...f, state: e.target.value }))} style={inputStyle(C)} />
         </Field>
         <Field C={C} label={tr("billingPostal","Postal code")}>
-          <input className="zt-bill-input" value={form.postal_code}
+          <input className="tv-bill-input" value={form.postal_code}
             onChange={(e) => setForm(f => ({ ...f, postal_code: e.target.value }))} style={inputStyle(C)} />
         </Field>
         <Field C={C} label={tr("billingCountry","Country")} required>
-          <input className="zt-bill-input" value={form.country}
+          <input className="tv-bill-input" value={form.country}
             onChange={(e) => setForm(f => ({ ...f, country: e.target.value }))} style={inputStyle(C)} />
         </Field>
         <Field C={C} label={tr("billingTaxIdLabel","Tax ID type")}>
-          <select className="zt-bill-select" value={form.tax_id_label}
+          <select className="tv-bill-select" value={form.tax_id_label}
             onChange={(e) => setForm(f => ({ ...f, tax_id_label: e.target.value }))} style={inputStyle(C)}>
             {["VAT","EIN","GST","ABN","Other"].map(o => <option key={o}>{o}</option>)}
           </select>
         </Field>
         <Field C={C} label={tr("billingTaxIdValue","Tax ID")}>
-          <input className="zt-bill-input" value={form.tax_id_value}
+          <input className="tv-bill-input" value={form.tax_id_value}
             onChange={(e) => setForm(f => ({ ...f, tax_id_value: e.target.value }))} style={inputStyle(C)} />
         </Field>
         <Field C={C} label={tr("billingInvoiceCurrency","Invoice currency")}>
-          <select className="zt-bill-select" value={form.invoice_currency}
+          <select className="tv-bill-select" value={form.invoice_currency}
             onChange={(e) => setForm(f => ({ ...f, invoice_currency: e.target.value }))} style={inputStyle(C)}>
             {["USD","EUR","GBP","INR","AUD","CAD","SGD"].map(o => <option key={o}>{o}</option>)}
           </select>

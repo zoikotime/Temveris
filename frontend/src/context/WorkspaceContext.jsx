@@ -27,7 +27,7 @@ import { useAuth } from "./AuthContext";
 import { setOrgTimeZone } from "../lib/orgTime";
 
 // ── Session cache ────────────────────────────────────────────────────────────
-const WS_CACHE_KEY = "zt_workspace_settings";
+const WS_CACHE_KEY = "tv_workspace_settings";
 
 const readCached = () => {
   try {
@@ -176,7 +176,7 @@ export function WorkspaceProvider({ children }) {
   // localStorage events AuthContext uses for cross-tab sync.
   useEffect(() => {
     const onStorage = (e) => {
-      if (e.key === "zt_token" || e.key === "token") {
+      if (e.key === "tv_token" || e.key === "token") {
         if (!e.newValue) {
           // Token removed → logout
           setWorkspace(null);

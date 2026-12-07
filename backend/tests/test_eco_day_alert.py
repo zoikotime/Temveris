@@ -2,7 +2,7 @@
 The §24.3 day-scoped administrator alert.
 =========================================
 
-ZT-SPEC-ECO-002 v2.0 §24.3 / §33.1; owner rulings D-C: B (a separate primitive
+TV-SPEC-ECO-002 v2.0 §24.3 / §33.1; owner rulings D-C: B (a separate primitive
 alongside ALERT), Ruling 3: B (§31's locked-copy gate does not apply), Ruling 4
 (PRIMARY ADMIN only), D-1, D-2, D-3, D-4, D-B and R5.
 

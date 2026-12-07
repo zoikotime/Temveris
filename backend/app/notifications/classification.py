@@ -43,7 +43,7 @@ COMMERCIAL_ACCOUNT = "commercial_account"  # trial / plan lifecycle — mandator
 CUSTOMER_SUCCESS   = "customer_success"    # adoption summaries
 MARKETING          = "marketing"           # consent-required product news
 
-# ECO administrator/operational notifications (ZT-SPEC-ECO-002 §33.1, owner
+# ECO administrator/operational notifications (TV-SPEC-ECO-002 §33.1, owner
 # architecture decision D-B, option A). DISTINCT from OPERATIONAL, and the
 # distinction is load-bearing rather than cosmetic:
 #

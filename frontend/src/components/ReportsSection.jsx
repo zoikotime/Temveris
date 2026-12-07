@@ -502,23 +502,23 @@ export default function ReportsSection({ API_BASE, token, C, Icon, employees = [
         {attView === "daily" && (
           <div style={{ background: C.surface, borderRadius: C.r, border: `1px solid ${C.border}`, overflow: "hidden" }}>
             <style>{`
-              .zt-att-scroll { overflow-x: auto; }
+              .tv-att-scroll { overflow-x: auto; }
               /* Scrollbar inherits the global wide brand-blue / green-hover
                  style from index.css; no local override needed. */
-              .zt-att-table { width: 100%; min-width: 1080px; border-collapse: separate; border-spacing: 0; }
-              .zt-att-table th, .zt-att-table td { padding: 12px 16px; font-size: 13px; color: ${C.text}; border-bottom: 1px solid ${C.borderLight}; vertical-align: middle; }
-              .zt-att-table thead th { background: ${C.bg}; font-size: 11px; font-weight: 700; color: ${C.textSub}; text-transform: uppercase; letter-spacing: .5px; white-space: nowrap; border-bottom: 1px solid ${C.border}; }
-              .zt-att-sticky { position: sticky; left: 0; background: ${C.surface}; z-index: 2; box-shadow: 1px 0 0 ${C.borderLight}; }
-              .zt-att-table tbody tr:hover .zt-att-sticky,
-              .zt-att-table tbody tr:hover td { background: ${C.bg}; }
-              .zt-att-table thead th.zt-att-sticky { background: ${C.bg}; z-index: 3; }
-              .zt-att-num { font-variant-numeric: tabular-nums; }
+              .tv-att-table { width: 100%; min-width: 1080px; border-collapse: separate; border-spacing: 0; }
+              .tv-att-table th, .tv-att-table td { padding: 12px 16px; font-size: 13px; color: ${C.text}; border-bottom: 1px solid ${C.borderLight}; vertical-align: middle; }
+              .tv-att-table thead th { background: ${C.bg}; font-size: 11px; font-weight: 700; color: ${C.textSub}; text-transform: uppercase; letter-spacing: .5px; white-space: nowrap; border-bottom: 1px solid ${C.border}; }
+              .tv-att-sticky { position: sticky; left: 0; background: ${C.surface}; z-index: 2; box-shadow: 1px 0 0 ${C.borderLight}; }
+              .tv-att-table tbody tr:hover .tv-att-sticky,
+              .tv-att-table tbody tr:hover td { background: ${C.bg}; }
+              .tv-att-table thead th.tv-att-sticky { background: ${C.bg}; z-index: 3; }
+              .tv-att-num { font-variant-numeric: tabular-nums; }
             `}</style>
-            <div className="zt-att-scroll">
-              <table className="zt-att-table">
+            <div className="tv-att-scroll">
+              <table className="tv-att-table">
                 <thead>
                   <tr>
-                    <th className="zt-att-sticky" style={{ minWidth: 240 }}>{T.employee || "Employee"}</th>
+                    <th className="tv-att-sticky" style={{ minWidth: 240 }}>{T.employee || "Employee"}</th>
                     <th>{T.designation || "Designation"}</th>
                     <th>{T.department || "Department"}</th>
                     <th>{T.firstClockIn || "First Clock-In"}</th>
@@ -536,7 +536,7 @@ export default function ReportsSection({ API_BASE, token, C, Icon, employees = [
                     <tr><td colSpan={9} style={{ padding: 60, textAlign: "center", color: C.textLight, fontSize: 13 }}>{T.noRecordsForDate || "No records for this date"}</td></tr>
                   ) : records.map(r => (
                     <tr key={r.user_id} style={{ transition: "background .12s" }}>
-                      <td className="zt-att-sticky">
+                      <td className="tv-att-sticky">
                         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                           <div style={{ width: 34, height: 34, borderRadius: "50%", background: `linear-gradient(135deg,${C.brand},${C.brandDark})`, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 800, fontSize: 11, flexShrink: 0 }}>
                             {initials(r.name)}
@@ -549,20 +549,20 @@ export default function ReportsSection({ API_BASE, token, C, Icon, employees = [
                       </td>
                       <td style={{ color: C.textSub }}>{r.designation || "—"}</td>
                       <td style={{ color: C.textSub }}>{r.department || "—"}</td>
-                      <td className="zt-att-num" style={{ fontWeight: 600, color: r.first_clock_in ? C.green : C.textLight }}>
+                      <td className="tv-att-num" style={{ fontWeight: 600, color: r.first_clock_in ? C.green : C.textLight }}>
                         {r.first_clock_in ? fmtTime(r.first_clock_in) : "—"}
                       </td>
-                      <td className="zt-att-num" style={{ fontWeight: 600, color: r.last_clock_out ? C.text : r.status === "Working" ? C.brand : C.textLight }}>
+                      <td className="tv-att-num" style={{ fontWeight: 600, color: r.last_clock_out ? C.text : r.status === "Working" ? C.brand : C.textLight }}>
                         {r.last_clock_out
                           ? fmtTime(r.last_clock_out)
                           : r.status === "Working"  ? (T.currentlyWorking || "Currently Working")
                           : r.status === "On Break" ? (T.onBreak || "On Break")
                           : "—"}
                       </td>
-                      <td className="zt-att-num" style={{ fontWeight: 700, color: (r.total_work_seconds || 0) > 0 ? C.green : C.textLight }}>
+                      <td className="tv-att-num" style={{ fontWeight: 700, color: (r.total_work_seconds || 0) > 0 ? C.green : C.textLight }}>
                         {secToHm(r.total_work_seconds)}
                       </td>
-                      <td className="zt-att-num" style={{ color: C.textSub }}>{secToHm(r.total_break_seconds)}</td>
+                      <td className="tv-att-num" style={{ color: C.textSub }}>{secToHm(r.total_break_seconds)}</td>
                       <td style={{ color: C.textSub, fontWeight: 600 }}>{r.sessions_count ?? 0}</td>
                       <td><StatusBadge status={r.status} /></td>
                     </tr>

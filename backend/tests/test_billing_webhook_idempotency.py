@@ -296,7 +296,7 @@ def test_stored_payload_is_redacted_to_a_whitelist(db, seeded):
 # 2, 11 — database-enforced atomic claim (PostgreSQL)
 # ══════════════════════════════════════════════════════════════════════════════
 def _pg_url():
-    """The DEV PostgreSQL URL, read from backend/.env.
+    """The DEV PostgreSQL URL, read from the repo-root .env.
 
     conftest deliberately forces ``DATABASE_URL`` to in-memory SQLite for the
     whole suite, so the env var cannot be used here. SQLite cannot demonstrate two
@@ -307,7 +307,7 @@ def _pg_url():
         from dotenv import dotenv_values
     except ImportError:                              # pragma: no cover
         return None
-    env_path = pathlib.Path(__file__).resolve().parents[1] / ".env"
+    env_path = pathlib.Path(__file__).resolve().parents[2] / ".env"
     if not env_path.exists():
         return None
     url = (dotenv_values(env_path) or {}).get("DATABASE_URL") or ""

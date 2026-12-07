@@ -1,5 +1,5 @@
 """
-ZT-SPEC-ECO-002 §31 — Locked Copy Register validation.
+TV-SPEC-ECO-002 §31 — Locked Copy Register validation.
 =======================================================
 
 §31: "These strings are legally load-bearing. They MUST NOT be paraphrased,

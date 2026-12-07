@@ -1,7 +1,7 @@
 /**
  * WF-ECO-03 — the Worker's own ECO v2 day view.
  *
- * ZT-SPEC-ECO-002 v2.0 §28. One day at a time, for the signed-in Worker only.
+ * TV-SPEC-ECO-002 v2.0 §28. One day at a time, for the signed-in Worker only.
  *
  * THIS PAGE DECIDES NOTHING
  * -------------------------

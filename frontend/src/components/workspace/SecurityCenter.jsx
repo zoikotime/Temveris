@@ -39,7 +39,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { wsGet, wsSend } from "./_api";
 import { API_BASE } from "../../config";
 
-const token = () => localStorage.getItem("zt_token") || localStorage.getItem("token");
+const token = () => localStorage.getItem("tv_token") || localStorage.getItem("token");
 
 // ──────────────────────────────────────────────────────────────────────
 // Visual primitives

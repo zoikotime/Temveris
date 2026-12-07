@@ -10,7 +10,7 @@ const HEALTH_URL = `${API_BASE}/health`;
 const HEALTH_POLL_MS = 15000;
 const HEALTH_TIMEOUT_MS = 10000;       // single-request timeout (was 6s — too tight)
 const FAIL_THRESHOLD = 3;              // consecutive failures before overlay shows
-const OFFLINE_STORAGE_KEY = "zt_offline_since";
+const OFFLINE_STORAGE_KEY = "tv_offline_since";
 
 // Why a threshold instead of "fail once → block UI":
 // A single failed /health probe used to flip the whole app into the

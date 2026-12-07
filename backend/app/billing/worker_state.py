@@ -1,4 +1,4 @@
-"""Worker billing states — ZT-COM-BILL-001 §17 / §A4 / §H3.
+"""Worker billing states — TV-COM-BILL-001 §17 / §A4 / §H3.
 
 The legacy ``users.is_active`` / ``users.is_invited`` booleans cannot express
 the commercial policy:

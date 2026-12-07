@@ -26,15 +26,15 @@ style { display: none !important; }
    Temveris — Global theme tokens
    ===================================================================== */
 :root {
-  --zt-brand: #4f46b8;
-  --zt-brand-dark: #3b3494;
-  --zt-brand-soft: #eeedfb;
-  --zt-brand-mid: #c3bff0;
-  --zt-accent: #2a9d6f;
-  --zt-accent-dark: #1f7a55;
-  --zt-accent-soft: #e5f4ee;
-  --zt-brand-rgb: 79, 70, 184;
-  --zt-accent-rgb: 42, 157, 111;
+  --tv-brand: #4f46b8;
+  --tv-brand-dark: #3b3494;
+  --tv-brand-soft: #eeedfb;
+  --tv-brand-mid: #c3bff0;
+  --tv-accent: #2a9d6f;
+  --tv-accent-dark: #1f7a55;
+  --tv-accent-soft: #e5f4ee;
+  --tv-brand-rgb: 79, 70, 184;
+  --tv-accent-rgb: 42, 157, 111;
 }
 
 * {
@@ -75,8 +75,8 @@ style { display: none !important; }
 }
 
 ::selection {
-  background: rgba(var(--zt-brand-rgb), 0.18);
-  color: var(--zt-brand-dark);
+  background: rgba(var(--tv-brand-rgb), 0.18);
+  color: var(--tv-brand-dark);
 }
 
 /* ── Main project animations ── */
@@ -109,31 +109,31 @@ style { display: none !important; }
 }
 
 .logo-glow {
-  filter: drop-shadow(0 10px 25px rgba(var(--zt-accent-rgb), 0.28));
+  filter: drop-shadow(0 10px 25px rgba(var(--tv-accent-rgb), 0.28));
   transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .logo-glow:hover {
   transform: scale(1.06) translateY(-2px);
-  filter: drop-shadow(0 20px 40px rgba(var(--zt-accent-rgb), 0.35))
-    drop-shadow(0 8px 20px rgba(var(--zt-brand-rgb), 0.25));
+  filter: drop-shadow(0 20px 40px rgba(var(--tv-accent-rgb), 0.35))
+    drop-shadow(0 8px 20px rgba(var(--tv-brand-rgb), 0.25));
 }
 
 .input-glow { transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
-.input-glow:hover { transform: translateY(-1px); border-color: rgba(var(--zt-brand-rgb), 0.45); }
+.input-glow:hover { transform: translateY(-1px); border-color: rgba(var(--tv-brand-rgb), 0.45); }
 .input-glow:focus {
-  border-color: var(--zt-brand);
-  box-shadow: 0 0 0 2px rgba(var(--zt-brand-rgb), 0.25), 0 10px 20px rgba(var(--zt-brand-rgb), 0.15);
+  border-color: var(--tv-brand);
+  box-shadow: 0 0 0 2px rgba(var(--tv-brand-rgb), 0.25), 0 10px 20px rgba(var(--tv-brand-rgb), 0.15);
 }
 input::placeholder       { transition: all 0.3s ease; }
 input:focus::placeholder { opacity: 0.5; transform: translateX(6px); }
 
 .eye-btn { transition: all 0.25s ease; }
-.eye-btn:hover { transform: scale(1.2); color: var(--zt-brand); }
+.eye-btn:hover { transform: scale(1.2); color: var(--tv-brand); }
 
 .btn-hover { position: relative; overflow: hidden; transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
 .btn-hover:hover {
   transform: translateY(-3px) scale(1.02);
-  box-shadow: 0 18px 30px rgba(var(--zt-brand-rgb), 0.28), 0 6px 14px rgba(var(--zt-accent-rgb), 0.18);
+  box-shadow: 0 18px 30px rgba(var(--tv-brand-rgb), 0.28), 0 6px 14px rgba(var(--tv-accent-rgb), 0.18);
 }
 .btn-hover:active { transform: scale(0.96); }
 .btn-hover::after { content: ""; position: absolute; inset: 0; background: white; opacity: 0; transition: opacity 0.3s ease; }
@@ -142,12 +142,12 @@ input:focus::placeholder { opacity: 0.5; transform: translateX(6px); }
 .card-hover { transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
 .card-hover:hover {
   transform: translateY(-8px) scale(1.02);
-  box-shadow: 0 30px 60px rgba(var(--zt-brand-rgb), 0.14), 0 10px 20px rgba(var(--zt-accent-rgb), 0.08);
+  box-shadow: 0 30px 60px rgba(var(--tv-brand-rgb), 0.14), 0 10px 20px rgba(var(--tv-accent-rgb), 0.08);
 }
 
 .link-hover { position: relative; display: inline-block; transition: color 0.25s ease; }
-.link-hover::after { content: ""; position: absolute; left: 0; bottom: -3px; height: 2px; width: 0%; background: linear-gradient(to right, var(--zt-brand), var(--zt-accent)); transition: width 0.3s ease; }
-.link-hover:hover { color: var(--zt-brand); }
+.link-hover::after { content: ""; position: absolute; left: 0; bottom: -3px; height: 2px; width: 0%; background: linear-gradient(to right, var(--tv-brand), var(--tv-accent)); transition: width 0.3s ease; }
+.link-hover:hover { color: var(--tv-brand); }
 .link-hover:hover::after { width: 100%; }
 
 .stagger > * { animation: staggerFade 0.5s ease forwards; }
@@ -159,8 +159,8 @@ input:focus::placeholder { opacity: 0.5; transform: translateX(6px); }
 
 .loader { border: 2px solid rgba(255,255,255,0.3); border-top: 2px solid white; border-radius: 50%; width: 18px; height: 18px; animation: spin 0.6s linear infinite; }
 
-.zt-brand-gradient { background: linear-gradient(135deg, var(--zt-brand) 0%, var(--zt-accent) 100%); }
-.zt-brand-gradient-text { background: linear-gradient(135deg, var(--zt-brand) 0%, var(--zt-accent) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.tv-brand-gradient { background: linear-gradient(135deg, var(--tv-brand) 0%, var(--tv-accent) 100%); }
+.tv-brand-gradient-text { background: linear-gradient(135deg, var(--tv-brand) 0%, var(--tv-accent) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 /* =====================================================================
    DOWNLOAD APP BUTTON  (components/DownloadAppButton.jsx)
@@ -180,10 +180,10 @@ input:focus::placeholder { opacity: 0.5; transform: translateX(6px); }
    Lives here rather than in either dashboard's inline <style> block
    because both render it and the keyframes must not be duplicated. The
    only per-page value is the focus-ring gap colour, passed in as
-   --zt-dl-gap so the ring reads against a dark header too.
+   --tv-dl-gap so the ring reads against a dark header too.
    ===================================================================== */
-@keyframes ztDlDrift { to { background-position: 200% 0; } }
-@keyframes ztDlSheen {
+@keyframes tvDlDrift { to { background-position: 200% 0; } }
+@keyframes tvDlSheen {
   0%        { transform: translateX(-170%) skewX(-18deg); }
   26%, 100% { transform: translateX(320%)  skewX(-18deg); }
 }
@@ -191,20 +191,20 @@ input:focus::placeholder { opacity: 0.5; transform: translateX(6px); }
    permanently bouncing arrow is a distraction, one that moves now and
    then is an invitation. Hover shortens the cycle, which turns the same
    keyframes into a steady bounce. */
-@keyframes ztDlDip {
+@keyframes tvDlDip {
   0%, 78%, 100% { transform: translateY(0); }
   88%           { transform: translateY(3px); }
 }
 /* Expanding ring, not a growing shadow: the spread goes 0 → 7px while
    its alpha fades to nothing, so the pill pings outward without ever
    shifting layout. */
-@keyframes ztDlHalo {
-  0%   { box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 3px 10px -3px rgba(var(--zt-brand-rgb), .5), 0 0 0 0 rgba(var(--zt-accent-rgb), .5); }
-  70%  { box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 4px 14px -3px rgba(var(--zt-brand-rgb), .5), 0 0 0 7px rgba(var(--zt-accent-rgb), 0); }
-  100% { box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 3px 10px -3px rgba(var(--zt-brand-rgb), .5), 0 0 0 0 rgba(var(--zt-accent-rgb), 0); }
+@keyframes tvDlHalo {
+  0%   { box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 3px 10px -3px rgba(var(--tv-brand-rgb), .5), 0 0 0 0 rgba(var(--tv-accent-rgb), .5); }
+  70%  { box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 4px 14px -3px rgba(var(--tv-brand-rgb), .5), 0 0 0 7px rgba(var(--tv-accent-rgb), 0); }
+  100% { box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 3px 10px -3px rgba(var(--tv-brand-rgb), .5), 0 0 0 0 rgba(var(--tv-accent-rgb), 0); }
 }
-.zt-dl-btn {
-  --zt-dl-gap: #fff;
+.tv-dl-btn {
+  --tv-dl-gap: #fff;
   position: relative; overflow: hidden;
   display: inline-flex; align-items: center; gap: 8px;
   flex-shrink: 0; white-space: nowrap;
@@ -212,73 +212,73 @@ input:focus::placeholder { opacity: 0.5; transform: translateX(6px); }
   /* 200%-wide gradient scrolled by exactly one tile; it starts and ends
      on the brand blue so the loop has no visible seam. */
   background: linear-gradient(90deg,
-    var(--zt-brand) 0%, var(--zt-brand-dark) 28%, #6F66D9 50%,
-    var(--zt-brand-dark) 72%, var(--zt-brand) 100%);
+    var(--tv-brand) 0%, var(--tv-brand-dark) 28%, #6F66D9 50%,
+    var(--tv-brand-dark) 72%, var(--tv-brand) 100%);
   background-size: 200% 100%;
   color: #fff;
   font-family: inherit; font-size: 13px; font-weight: 700; letter-spacing: .1px;
   cursor: pointer;
-  animation: ztDlDrift 9s linear infinite, ztDlHalo 3.2s ease-out infinite;
+  animation: tvDlDrift 9s linear infinite, tvDlHalo 3.2s ease-out infinite;
   transition: transform .2s cubic-bezier(.34,1.56,.64,1), filter .2s ease;
 }
 /* Compact variant for the employee dashboard, whose header runs smaller
    controls (7px/14px, 12px text, 8px radius). It keeps the full gradient
    and motion but takes the shape of the buttons beside it, so it reads as
    part of that cluster rather than a pill dropped into it. */
-.zt-dl-btn--sm {
+.tv-dl-btn--sm {
   padding: 7px 14px; gap: 6px;
   font-size: 12px; border-radius: 8px;
 }
-.zt-dl-btn:hover {
+.tv-dl-btn:hover {
   transform: translateY(-2px);
   filter: brightness(1.07) saturate(1.06);
   /* The halo animation is dropped on hover — an animated box-shadow
      overrides a plain declaration, so this deeper lift shadow would never
      paint while it ran. Drift and sweep speed up instead, which carries
      the same "alive" signal. */
-  animation: ztDlDrift 3.5s linear infinite;
+  animation: tvDlDrift 3.5s linear infinite;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.3),
-              0 10px 22px -8px var(--zt-brand), 0 3px 8px rgba(var(--zt-brand-rgb), .25);
+              0 10px 22px -8px var(--tv-brand), 0 3px 8px rgba(var(--tv-brand-rgb), .25);
 }
-.zt-dl-btn::after {
+.tv-dl-btn::after {
   content: ""; position: absolute; top: -25%; bottom: -25%; left: 0; width: 34%;
   background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
   transform: translateX(-170%) skewX(-18deg);
   pointer-events: none;
-  animation: ztDlSheen 5s ease-out infinite;
+  animation: tvDlSheen 5s ease-out infinite;
 }
-.zt-dl-btn:hover::after { animation-duration: 1.6s; }
-.zt-dl-ic { display: inline-flex; animation: ztDlDip 5s ease-in-out infinite; }
-.zt-dl-btn:hover .zt-dl-ic { animation-duration: 1.3s; }
-.zt-dl-btn:active { transform: translateY(0) scale(.97); }
-.zt-dl-btn:focus-visible {
+.tv-dl-btn:hover::after { animation-duration: 1.6s; }
+.tv-dl-ic { display: inline-flex; animation: tvDlDip 5s ease-in-out infinite; }
+.tv-dl-btn:hover .tv-dl-ic { animation-duration: 1.3s; }
+.tv-dl-btn:active { transform: translateY(0) scale(.97); }
+.tv-dl-btn:focus-visible {
   outline: none;
   /* Halo dropped here for the same reason as on hover — left running, its
      animated box-shadow would paint over the focus ring and leave keyboard
      users with no visible focus at all. */
-  animation: ztDlDrift 3.5s linear infinite;
-  box-shadow: 0 0 0 3px var(--zt-dl-gap), 0 0 0 5px var(--zt-accent);
+  animation: tvDlDrift 3.5s linear infinite;
+  box-shadow: 0 0 0 3px var(--tv-dl-gap), 0 0 0 5px var(--tv-accent);
 }
 @media (prefers-reduced-motion: reduce) {
-  .zt-dl-btn, .zt-dl-btn:hover, .zt-dl-btn:focus-visible,
-  .zt-dl-btn::after, .zt-dl-ic, .zt-dl-btn:hover .zt-dl-ic { animation: none; }
-  .zt-dl-btn::after { opacity: 0; }
-  .zt-dl-btn { box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 3px 10px -3px rgba(var(--zt-brand-rgb), .5); }
-  .zt-dl-btn:hover { transform: none; }
+  .tv-dl-btn, .tv-dl-btn:hover, .tv-dl-btn:focus-visible,
+  .tv-dl-btn::after, .tv-dl-ic, .tv-dl-btn:hover .tv-dl-ic { animation: none; }
+  .tv-dl-btn::after { opacity: 0; }
+  .tv-dl-btn { box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 3px 10px -3px rgba(var(--tv-brand-rgb), .5); }
+  .tv-dl-btn:hover { transform: none; }
 }
 /* Flat green variant for the admin header (Live Workforce Overview design):
    same shape and focus ring, no drifting gradient, halo or sheen. Declared
    after the base rules so it wins at equal specificity. */
-.zt-dl-btn--solid,
-.zt-dl-btn--solid:hover,
-.zt-dl-btn--solid:focus-visible { animation: none; background: #4F46B8; background-size: auto; }
-.zt-dl-btn--solid { border-radius: 10px; padding: 9px 18px; box-shadow: 0 1px 2px rgba(16,24,40,.08); }
+.tv-dl-btn--solid,
+.tv-dl-btn--solid:hover,
+.tv-dl-btn--solid:focus-visible { animation: none; background: #4F46B8; background-size: auto; }
+.tv-dl-btn--solid { border-radius: 10px; padding: 9px 18px; box-shadow: 0 1px 2px rgba(16,24,40,.08); }
 /* No lift on hover: a moving button flickers when the pointer sits on its edge. */
-.zt-dl-btn--solid:hover { background: #3B3494; transform: none; box-shadow: 0 6px 16px -6px rgba(79,70,184,.6); }
-.zt-dl-btn--solid:active { transform: scale(.98); }
-.zt-dl-btn--solid:focus-visible { box-shadow: 0 0 0 3px var(--zt-dl-gap), 0 0 0 5px #4F46B8; }
-.zt-dl-btn--solid::after { display: none; }
-.zt-dl-btn--solid .zt-dl-ic { animation: none; }
+.tv-dl-btn--solid:hover { background: #3B3494; transform: none; box-shadow: 0 6px 16px -6px rgba(79,70,184,.6); }
+.tv-dl-btn--solid:active { transform: scale(.98); }
+.tv-dl-btn--solid:focus-visible { box-shadow: 0 0 0 3px var(--tv-dl-gap), 0 0 0 5px #4F46B8; }
+.tv-dl-btn--solid::after { display: none; }
+.tv-dl-btn--solid .tv-dl-ic { animation: none; }
 
 /* ---------------- SCROLLBARS (all screens) ----------------
    Logo-themed wide scrollbars. Brand-blue thumb at rest; on hover the
@@ -293,12 +293,12 @@ input:focus::placeholder { opacity: 0.5; transform: translateX(6px); }
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(var(--zt-brand-rgb), 0.06) !important;
+  background: rgba(var(--tv-brand-rgb), 0.06) !important;
   border-radius: 8px !important;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, var(--zt-brand) 0%, var(--zt-brand-dark) 100%) !important;
+  background: linear-gradient(180deg, var(--tv-brand) 0%, var(--tv-brand-dark) 100%) !important;
   border-radius: 8px !important;
   border: 3px solid transparent !important;
   background-clip: padding-box !important;
@@ -306,7 +306,7 @@ input:focus::placeholder { opacity: 0.5; transform: translateX(6px); }
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, var(--zt-accent) 0%, var(--zt-accent-dark) 100%) !important;
+  background: linear-gradient(180deg, var(--tv-accent) 0%, var(--tv-accent-dark) 100%) !important;
   background-clip: padding-box !important;
   border: 3px solid transparent !important;
 }
@@ -317,7 +317,7 @@ input:focus::placeholder { opacity: 0.5; transform: translateX(6px); }
 
 * {
   scrollbar-width: auto;
-  scrollbar-color: var(--zt-brand) rgba(var(--zt-brand-rgb), 0.06);
+  scrollbar-color: var(--tv-brand) rgba(var(--tv-brand-rgb), 0.06);
 }
 
 
@@ -332,10 +332,10 @@ input:focus::placeholder { opacity: 0.5; transform: translateX(6px); }
 /* High Contrast — WCAG 2.2 AA. Bumps borders, text weight, and focus
    rings so low-vision workers can find UI structure without colour. */
 html[data-contrast="high"] body {
-  --zt-contrast-border: rgba(0, 0, 0, 0.85);
+  --tv-contrast-border: rgba(0, 0, 0, 0.85);
 }
 html[data-contrast="high"] *:focus-visible {
-  outline: 3px solid var(--zt-brand) !important;
+  outline: 3px solid var(--tv-brand) !important;
   outline-offset: 2px !important;
 }
 html[data-contrast="high"] button,
@@ -348,13 +348,13 @@ html[data-contrast="high"] [role="button"] {
 }
 
 /* Presentation Mode — blur monetary / sensitive figures during screen
-   shares. Components opt in via class="zt-sensitive"; the blur lifts
+   shares. Components opt in via class="tv-sensitive"; the blur lifts
    on hover so the worker can still read their own data. */
-html[data-presentation-mode="on"] .zt-sensitive {
+html[data-presentation-mode="on"] .tv-sensitive {
   filter: blur(6px);
   transition: filter 0.15s ease;
 }
-html[data-presentation-mode="on"] .zt-sensitive:hover,
-html[data-presentation-mode="on"] .zt-sensitive:focus-within {
+html[data-presentation-mode="on"] .tv-sensitive:hover,
+html[data-presentation-mode="on"] .tv-sensitive:focus-within {
   filter: none;
 }

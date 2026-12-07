@@ -102,13 +102,13 @@ function ForgotPassword() {
       <form onSubmit={handleSubmit} className="space-y-4 stagger" noValidate>
         <div>
           <label
-            htmlFor="zt-fp-email"
+            htmlFor="tv-fp-email"
             className="block text-[13px] font-semibold text-brand-blue-dark mb-1.5"
           >
             Work Email <span className="text-red-500">*</span>
           </label>
           <input
-            id="zt-fp-email"
+            id="tv-fp-email"
             type="email"
             placeholder="you@company.com"
             value={email}

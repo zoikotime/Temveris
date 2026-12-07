@@ -8,7 +8,7 @@ intervals, decide whether the set is admissible as sealed evidence.
 
 THE RULE THIS MODULE EXISTS TO ENFORCE
 --------------------------------------
-ZT-SPEC-ECO-002 §24.15:
+TV-SPEC-ECO-002 §24.15:
 
     "An interval with end <= start, or overlapping intervals in the sealed
     set, indicates a ledger defect. This control MUST NOT repair it, skip it,

@@ -2,7 +2,7 @@
 Temveris — an organization's first configuration version.
 ==========================================================
 
-ZT-SPEC-ECO-002 v2.0. The missing precondition of every other configuration
+TV-SPEC-ECO-002 v2.0. The missing precondition of every other configuration
 path: until an organization holds one immutable configuration version, there is
 nothing for a later capture to supersede and nothing for a historical date to
 resolve against.

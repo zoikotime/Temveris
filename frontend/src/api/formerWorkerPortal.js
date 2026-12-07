@@ -14,7 +14,7 @@
 import axios from "axios";
 
 const BASE = "/api/offboarding/former-worker";
-const FW_PORTAL_TOKEN_KEY = "zt_fw_portal_token";
+const FW_PORTAL_TOKEN_KEY = "tv_fw_portal_token";
 
 const portalAPI = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "",

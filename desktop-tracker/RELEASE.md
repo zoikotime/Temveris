@@ -108,7 +108,7 @@ GET https://YOUR_APP_DOMAIN/desktop/latest?platform=win
 |---------|--------------|-----|
 | Banner doesn't appear in /electron | Running in a browser tab (no `temveris-desktop/x.y.z` in UA), or already on latest, or user dismissed this version | Expected; nothing to do |
 | Banner appears but Download does nothing | Electron `setWindowOpenHandler` not wired (very old build) | Send the URL via email instead |
-| `publish-update.js` reports HTTP 401 on upload | `SUPABASE_SERVICE_ROLE_KEY` missing or wrong | Re-export from `backend/.env` |
+| `publish-update.js` reports HTTP 401 on upload | `SUPABASE_SERVICE_ROLE_KEY` missing or wrong | Set it in the repo-root `.env` (or the CI secret) |
 | `publish-update.js` reports "Public verification failed" | `YOUR_UPDATES_BUCKET` bucket exists but is private | Toggle the bucket's "Public" switch in Supabase |
 | `/desktop/latest` returns 503 | Backend can't reach `latest.yml` (no release uploaded yet, or bucket not public) | Run a release; verify the bucket is public |
 | Auto-update on v1.0.11 client never fires | Check `[updater]` lines in the client log — if `Error: HTTP 404`, the manifest path is wrong in `package.json` | Verify `publish.url` in `desktop-tracker/package.json` matches the bucket layout |

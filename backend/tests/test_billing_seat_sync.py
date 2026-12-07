@@ -1,6 +1,6 @@
 """Phase 2.2 — billing_state lifecycle + Stripe seat quantity synchronisation.
 
-Seats are *derived* from workers (ZT-COM-BILL-001 §17), so Stripe's subscription
+Seats are *derived* from workers (TV-COM-BILL-001 §17), so Stripe's subscription
 quantity must track the organization's billable headcount. Before this phase
 ``billing_state`` was written only by the Phase 1 migration backfill — every
 worker created afterwards stayed ``NULL`` and was never billable, and nobody who

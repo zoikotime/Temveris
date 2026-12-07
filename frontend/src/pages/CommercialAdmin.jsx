@@ -13,7 +13,7 @@ import { Link } from "react-router-dom";
 import { API_BASE } from "../config";
 
 function authHeaders() {
-  const t = localStorage.getItem("token") || localStorage.getItem("zt_token");
+  const t = localStorage.getItem("token") || localStorage.getItem("tv_token");
   return t ? { Authorization: `Bearer ${t}`, "Content-Type": "application/json" }
            : { "Content-Type": "application/json" };
 }
@@ -49,7 +49,7 @@ function GlobalSearch() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           aria-label="Search commercial records"
-          placeholder="Org, workspace, signup, event, correlation ID, ZT- support ref, or email"
+          placeholder="Org, workspace, signup, event, correlation ID, TV- support ref, or email"
           style={{ flex: 1, padding: "10px 12px", border: "1px solid #cbd5e1", borderRadius: 8 }}
         />
         <button style={styles.tab} disabled={busy}>{busy ? "Searching…" : "Search"}</button>

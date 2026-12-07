@@ -22,10 +22,14 @@ for _stream_name in ("stdout", "stderr"):
         except Exception:
             pass
 
-# Load .env FIRST -- before any module-level os.getenv() calls in routers/services
+# Load .env FIRST -- before any module-level os.getenv() calls in routers/services.
+# The one .env lives at the repo root (see .env.example); in a container there
+# is none and the host's environment is used.
+import os
 from dotenv import load_dotenv
 
-load_dotenv(override=False)  # system env vars take precedence; .env fills the rest
+load_dotenv(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env"),
+            override=False)  # system env vars take precedence; .env fills the rest
 
 from fastapi import (
     FastAPI,
@@ -641,7 +645,7 @@ async def lifespan(_):
     # Billing seat reconciliation — compares each organization's billable seat
     # count against its Stripe subscription quantity and corrects any drift left
     # by a failed lifecycle sync or an unreachable Stripe. Read-only when
-    # everything already agrees. (ZT-COM-BILL-001 Phase 2.2)
+    # everything already agrees. (TV-COM-BILL-001 Phase 2.2)
     from app.billing import seats as billing_seats
     seat_reconcile_task_handle = asyncio.create_task(
         billing_seats.run_forever(interval_seconds=900, initial_delay_seconds=90)
@@ -654,7 +658,7 @@ async def lifespan(_):
     # delivery, or a plan change that reached Stripe but failed to commit locally.
     # Hourly rather than 15m because it is a whole-catalog comparison, and seat
     # quantity (the fast-moving dimension) is already covered above.
-    # (ZT-COM-BILL-001 Phase 3)
+    # (TV-COM-BILL-001 Phase 3)
     from app.billing import reconcile as billing_reconcile
     subscription_reconcile_task_handle = asyncio.create_task(
         billing_reconcile.run_forever(interval_seconds=3600, initial_delay_seconds=300)

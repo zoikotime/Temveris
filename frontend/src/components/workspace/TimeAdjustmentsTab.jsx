@@ -21,7 +21,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from "react"
 import { useTheme } from "../../context/ThemeContext";
 import { API_BASE } from "../../config";
 
-const token = () => localStorage.getItem("zt_token") || localStorage.getItem("token");
+const token = () => localStorage.getItem("tv_token") || localStorage.getItem("token");
 
 async function apiGet(path) {
   const res = await fetch(`${API_BASE}${path}`, {
@@ -396,9 +396,9 @@ function StatCard({ C, label, value, accent }) {
         background: `${accent}22`, display: "flex", alignItems: "center", justifyContent: "center",
       }}>
         <span style={{ width: 10, height: 10, borderRadius: "50%", background: accent,
-                       boxShadow: `0 0 0 0 ${accent}66`, animation: "ztpulse 1.8s infinite" }} />
+                       boxShadow: `0 0 0 0 ${accent}66`, animation: "tvpulse 1.8s infinite" }} />
       </div>
-      <style>{`@keyframes ztpulse{0%{box-shadow:0 0 0 0 ${accent}66}70%{box-shadow:0 0 0 8px ${accent}00}100%{box-shadow:0 0 0 0 ${accent}00}}`}</style>
+      <style>{`@keyframes tvpulse{0%{box-shadow:0 0 0 0 ${accent}66}70%{box-shadow:0 0 0 8px ${accent}00}100%{box-shadow:0 0 0 0 ${accent}00}}`}</style>
     </div>
   );
 }

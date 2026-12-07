@@ -15,7 +15,7 @@ const TOKEN = () => localStorage.getItem("token");
 // centralized 401 silent-refresh (+ Electron-safe logout). Preserves the
 // original contract: returns the parsed body, and on a non-2xx returns the
 // error body instead of throwing. Auth header + base URL come from the axios
-// interceptor (readToken() reads the same zt_token/token keys as TOKEN()).
+// interceptor (readToken() reads the same tv_token/token keys as TOKEN()).
 const apiFetch = async (path, opts = {}) => {
   const isForm = opts.body instanceof FormData;
   const headers = { ...(opts.headers || {}) };

@@ -117,8 +117,8 @@ def _audit(
 
 
 def _ticket_id_label(audit_row_id: int) -> str:
-    """Human-friendly ticket label, prefixed ZT-."""
-    return f"ZT-{audit_row_id}"
+    """Human-friendly ticket label, prefixed TV-."""
+    return f"TV-{audit_row_id}"
 
 
 def _project_ticket(row: models.AuditLog, *, include_messages: bool = False, db: Session = None) -> Dict[str, Any]:
@@ -396,7 +396,7 @@ def create_ticket(
         request=request,
     )
 
-    # ZT-SUP-01 requester acknowledgment (Essential; non-suppressible). Runs as a
+    # TV-SUP-01 requester acknowledgment (Essential; non-suppressible). Runs as a
     # background task so a mail failure can never block ticket creation. Carries
     # only reference / subject / priority(SLA) / status — never the ticket body.
     background_tasks.add_task(
@@ -421,11 +421,11 @@ def get_ticket_detail(
 
 
 def _parse_ticket_label(label: str) -> int:
-    """Accept either 'ZT-123' or '123'. Reject anything else."""
+    """Accept either 'TV-123' or '123'. Reject anything else."""
     if not label:
         raise HTTPException(400, detail="Invalid ticket id")
     s = label.strip()
-    if s.upper().startswith("ZT-"):
+    if s.upper().startswith("TV-"):
         s = s[3:]
     try:
         return int(s)

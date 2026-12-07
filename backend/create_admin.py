@@ -114,7 +114,7 @@ def create_super_admin(db):
     print(f"   org_id  : NULL (platform layer)")
     print()
     print("   NEXT STEPS:")
-    print(f"   1. Add to backend/.env:  SUPER_ADMIN_EMAILS={SUPER_EMAIL}")
+    print(f"   1. Add to .env (repo root):  SUPER_ADMIN_EMAILS={SUPER_EMAIL}")
     print(f"   2. Restart the backend server")
     print(f"   3. Log in — role is upgraded to super_admin automatically on first login")
     print(f"   4. You will be redirected to /super-admin")

@@ -77,14 +77,14 @@ export function PortalLogin() {
       // Hold the pending-MFA session token in sessionStorage so the verify
       // screen can pick it up without re-typing. It is NOT the authenticated
       // bearer yet — that arrives after /verify succeeds.
-      sessionStorage.setItem("zt_fw_pending_session", res.session_token);
-      sessionStorage.setItem("zt_fw_portal_token_for_enroll", token); // for enroll fallback
+      sessionStorage.setItem("tv_fw_pending_session", res.session_token);
+      sessionStorage.setItem("tv_fw_portal_token_for_enroll", token); // for enroll fallback
       toast.success(`Verification code sent to your alternate email`);
       nav("/former-worker/verify");
     } catch (e) {
       const d = e?.response?.data?.detail;
       if (d?.code === "mfa_enrollment_required") {
-        sessionStorage.setItem("zt_fw_portal_token_for_enroll", token);
+        sessionStorage.setItem("tv_fw_portal_token_for_enroll", token);
         toast("MFA setup required first", { icon: "ℹ️" });
         nav("/former-worker/enroll");
       } else {
@@ -130,7 +130,7 @@ export function PortalVerify() {
   const [otp, setOtp] = useState("");
   const [busy, setBusy] = useState(false);
   const nav = useNavigate();
-  const sessionToken = sessionStorage.getItem("zt_fw_pending_session") || "";
+  const sessionToken = sessionStorage.getItem("tv_fw_pending_session") || "";
 
   if (!sessionToken) return <Navigate to="/former-worker" replace />;
 
@@ -141,7 +141,7 @@ export function PortalVerify() {
       const res = await portalVerifyMfa(sessionToken, otp);
       if (res.status === "active") {
         writePortalToken(sessionToken);
-        sessionStorage.removeItem("zt_fw_pending_session");
+        sessionStorage.removeItem("tv_fw_pending_session");
         toast.success("Signed in");
         nav("/former-worker/home");
       } else {
@@ -192,7 +192,7 @@ export function PortalEnroll() {
   const [recovery, setRecovery] = useState(null);
   const [busy, setBusy] = useState(false);
   const nav = useNavigate();
-  const portalToken = sessionStorage.getItem("zt_fw_portal_token_for_enroll") || "";
+  const portalToken = sessionStorage.getItem("tv_fw_portal_token_for_enroll") || "";
 
   if (!portalToken) return <Navigate to="/former-worker" replace />;
 

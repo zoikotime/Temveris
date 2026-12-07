@@ -1,8 +1,8 @@
-# ZT-DEC-ECO-002 — Early Clock-Out v2.0: approved owner rulings
+# TV-DEC-ECO-002 — Early Clock-Out v2.0: approved owner rulings
 
 **Type:** Decision record. Authoritative for implementation; subordinate to the specification.
 **Status:** **APPROVED 2026-09-21.** Contract frozen. **No implementation performed under this record.**
-**Scope boundary:** Governs ZT-SPEC-ECO-002 v2.0 only. Supersedes decision fields D-1 through D-9 of the owner-ruling intake, which are hereby CLOSED. Does not amend the specification.
+**Scope boundary:** Governs TV-SPEC-ECO-002 v2.0 only. Supersedes decision fields D-1 through D-9 of the owner-ruling intake, which are hereby CLOSED. Does not amend the specification.
 **Origin:** Owner-ruling gate opened after the remaining-blocker readiness audit of the seven still-blocked golden vectors (GV-01, GV-07, GV-18, GV-19, GV-20, GV-23, GV-26).
 **Baseline at approval:** branch `ashrafv1`, HEAD `9fb5bd1`, golden artifact `1fe74f2c38dda165ea67e1004e9e6fbb1162c7bb`, migration head `e2b6d4f89c35`, 21 executable / 7 blocked, rollout `early_clock_out_v2` OFF, ECO v1 disabled.
 
@@ -12,7 +12,7 @@
 
 Two kinds of statement appear here and they are **not** interchangeable.
 
-* **SPEC-LOCKED** — determined by ZT-SPEC-ECO-002 v2.0. Not an owner decision, not reopenable by a later owner ruling, and any implementation contradicting one is a defect.
+* **SPEC-LOCKED** — determined by TV-SPEC-ECO-002 v2.0. Not an owner decision, not reopenable by a later owner ruling, and any implementation contradicting one is a defect.
 * **OWNER RULING** — a decision the specification leaves open, made by the project owner on 2026-09-21 and recorded here verbatim.
 
 Where a decision has both components they are separated explicitly. No ruling below may be read as weakening a SPEC-LOCKED rule.
@@ -215,6 +215,6 @@ Decision fields D-1.1 through D-9.8 of the owner-ruling intake are CLOSED. The t
 
 ## 4. What this record does not do
 
-* It does not amend ZT-SPEC-ECO-002 v2.0. The one normative amendment ever made to the golden vectors (GV-12's rounding locus) remains the only one.
+* It does not amend TV-SPEC-ECO-002 v2.0. The one normative amendment ever made to the golden vectors (GV-12's rounding locus) remains the only one.
 * It does not promote any golden vector. Promotion requires implementation, execution through the real production path, and a full-suite regression run.
 * It does not authorise rollout. `early_clock_out_v2` remains OFF and ECO v1 remains disabled; implementation completion is not rollout authorisation.

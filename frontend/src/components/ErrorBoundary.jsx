@@ -24,7 +24,7 @@ function isNetworkChunkError(error) {
 // after a fresh deploy: first failure → reload once (which re-fetches the
 // new index.html with current chunk hashes); second failure → render the
 // version-mismatch UI so the user can reset manually.
-const RELOAD_SENTINEL = "zt_chunk_reload_attempted";
+const RELOAD_SENTINEL = "tv_chunk_reload_attempted";
 
 export default class ErrorBoundary extends React.Component {
   constructor(props) {

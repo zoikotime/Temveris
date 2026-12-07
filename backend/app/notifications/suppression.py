@@ -2,7 +2,7 @@
 =========================================================================
 Reference: "Commercial Email Communications Estate" — global footer components
 ("one-click unsubscribe for marketing or subscribed messages only") and
-ZT-WEB-04 ("unsubscribe at any time without affecting essential account,
+TV-WEB-04 ("unsubscribe at any time without affecting essential account,
 security, attendance, approval, or billing communications").
 
 This is a DEPENDENCY-LIGHT LEAF: it imports only stdlib + the ORM model. It

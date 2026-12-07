@@ -23,7 +23,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 // One stylesheet for every instance. Inline styles cannot express
 // ::-webkit-scrollbar, and the point of the exercise is a scrollbar you can
 // actually see: Chrome's default overlay bar on a short panel is easy to miss.
-const SCROLLBAR_CLASS = "zt-searchable-select-list";
+const SCROLLBAR_CLASS = "tv-searchable-select-list";
 const SCROLLBAR_CSS = `
 .${SCROLLBAR_CLASS} { scrollbar-width: thin; }
 .${SCROLLBAR_CLASS}::-webkit-scrollbar { width: 10px; }

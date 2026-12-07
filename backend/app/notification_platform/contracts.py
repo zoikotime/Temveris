@@ -2,7 +2,7 @@
 The notification platform's dispatch contract.
 ==============================================
 
-ZT-SPEC-ECO-002 v2.0 §34, notification-platform owner rulings D-1…D-4,
+TV-SPEC-ECO-002 v2.0 §34, notification-platform owner rulings D-1…D-4,
 architecture decision D-A (internal platform module) and D-B (a distinct
 non-suppressible administrator class).
 

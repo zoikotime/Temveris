@@ -92,9 +92,9 @@ const TabFallback = () => (
     <span style={{
       width: 22, height: 22, borderRadius: "50%",
       border: `2.5px solid ${C.borderLight}`, borderTopColor: C.brand,
-      display: "inline-block", animation: "zt-tab-spin 0.7s linear infinite",
+      display: "inline-block", animation: "tv-tab-spin 0.7s linear infinite",
     }} />
-    <style>{`@keyframes zt-tab-spin{to{transform:rotate(360deg)}}`}</style>
+    <style>{`@keyframes tv-tab-spin{to{transform:rotate(360deg)}}`}</style>
   </div>
 );
 import { useLanguage } from "../context/LanguageContext";
@@ -103,7 +103,7 @@ import { useAuth } from "../context/AuthContext";
 import { useWorkspace } from "../context/WorkspaceContext";
 // Phase 4a: C-free presentational/utility layer relocated to a shared module.
 // (Icon / EmpCard / TimelineView stay here — they use the module-level theme C.)
-import { parseUTC, fmtTimeIST, istDateKey, effectiveStatus, computeShiftInfo, initials, spawnRipple, getAppMeta, getTabFavicon, getStatusCfg, normEmpType, AppIcon, STATUS_CONFIG, KpiSparkline, Badge, ZT_ACCENT, ProductivityRing, PulseBar, APP_CATEGORY } from "../components/admin/adminShared";
+import { parseUTC, fmtTimeIST, istDateKey, effectiveStatus, computeShiftInfo, initials, spawnRipple, getAppMeta, getTabFavicon, getStatusCfg, normEmpType, AppIcon, STATUS_CONFIG, KpiSparkline, Badge, TV_ACCENT, ProductivityRing, PulseBar, APP_CATEGORY } from "../components/admin/adminShared";
 import AuthImage from "../components/admin/AuthImage";
 import Gate, { useCapability } from "../entitlements/Gate";
 import { useEntitlements } from "../context/EntitlementsContext";
@@ -166,7 +166,7 @@ const _getTeamCacheKey = () => {
     if (!token) return null;
     const payload = JSON.parse(atob(token.split(".")[1]));
     const uid = payload.user_id || payload.sub || "";
-    return uid ? `zt_admin_team_v2_${uid}` : null;
+    return uid ? `tv_admin_team_v2_${uid}` : null;
   } catch {
     return null;
   }
@@ -429,7 +429,7 @@ const EmpCard = React.memo(({ emp, onView, onEdit, onDelete, onToggleType }) => 
       ["on leave", "leave"].includes(statusKey)                            ? "on_leave"  :
       statusKey === "absent"                                               ? "absent"    :
                                                                              "yet";
-    const acc = ZT_ACCENT[accentKey];
+    const acc = TV_ACCENT[accentKey];
 
     const appName    = emp.current_app || emp.active_app || "";
     const isToday    = emp.clock_in_time && istDateKey(emp.clock_in_time) === istDateKey(new Date());
@@ -547,7 +547,7 @@ const EmpCard = React.memo(({ emp, onView, onEdit, onDelete, onToggleType }) => 
             background: acc.color,
             border: `2px solid ${isDark ? "#121826" : "#FFFFFF"}`,
             boxShadow: `0 0 0 0 rgba(${acc.glow}, 0.5)`,
-            animation: accentKey === "working" ? "zt-status-pulse 2s infinite" : "none",
+            animation: accentKey === "working" ? "tv-status-pulse 2s infinite" : "none",
           }} />
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -591,7 +591,7 @@ const EmpCard = React.memo(({ emp, onView, onEdit, onDelete, onToggleType }) => 
             width: 6, height: 6, borderRadius: "50%",
             background: acc.color,
             boxShadow: `0 0 8px rgba(${acc.glow}, 0.8)`,
-            animation: accentKey === "working" ? "zt-status-pulse 2s infinite" : "none",
+            animation: accentKey === "working" ? "tv-status-pulse 2s infinite" : "none",
           }} />
           {accentKey === "on_break"
             ? (emp.current_break_type === "lunch" ? (T.adminDashboardLunchBreak || "Lunch Break") : (T.adminDashboardShortBreak || "Short Break"))
@@ -3858,7 +3858,7 @@ export default function AdminDashboard() {
 
   const handleSessionExpired = () => {
     showToast(T.adminDashboardSessionExpiredDot || "Session expired — please log in again.", "error");
-    setTimeout(() => { localStorage.removeItem("zt_token"); localStorage.removeItem("token"); navigate("/"); }, 1800);
+    setTimeout(() => { localStorage.removeItem("tv_token"); localStorage.removeItem("token"); navigate("/"); }, 1800);
   };
 
   const updateLeaveStatus = async (id, status, comment = "") => {
@@ -5065,68 +5065,68 @@ export default function AdminDashboard() {
         body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: ${C.bg}; color: ${C.text}; }
         @keyframes spin { to { transform: rotate(360deg); } }
         @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
-        @keyframes ztPulse { 0%,100%{opacity:.45} 50%{opacity:.85} }
+        @keyframes tvPulse { 0%,100%{opacity:.45} 50%{opacity:.85} }
         /* ── EmpCard premium animations ── status dot pulse + pulse-bar drift */
-        @keyframes zt-status-pulse {
+        @keyframes tv-status-pulse {
           0%   { box-shadow: 0 0 0 0   rgba(0, 229, 168, 0.55); }
           70%  { box-shadow: 0 0 0 8px rgba(0, 229, 168, 0);    }
           100% { box-shadow: 0 0 0 0   rgba(0, 229, 168, 0);    }
         }
-        @keyframes zt-pulse-slide {
+        @keyframes tv-pulse-slide {
           0%   { transform: translateX(-100%); }
           100% { transform: translateX(100%);  }
         }
         /* ── Sidebar nav — subtle, professional hover states ─────────── */
-        .zt-nav-btn { transition: background .15s ease, color .15s ease; }
-        .zt-nav-btn:hover { background: ${isDark ? "#1F2937" : "#F3F4F6"}; }
-        .zt-nav-icon { transition: color .15s ease; }
-        .zt-nav-child { transition: background .15s ease; }
-        .zt-nav-child:hover { background: ${isDark ? "#1F2937" : "#F3F4F6"}; }
+        .tv-nav-btn { transition: background .15s ease, color .15s ease; }
+        .tv-nav-btn:hover { background: ${isDark ? "#1F2937" : "#F3F4F6"}; }
+        .tv-nav-icon { transition: color .15s ease; }
+        .tv-nav-child { transition: background .15s ease; }
+        .tv-nav-child:hover { background: ${isDark ? "#1F2937" : "#F3F4F6"}; }
         /* Open My Dashboard CTA */
-        .zt-cta { transition: background .15s ease, box-shadow .15s ease; }
-        .zt-cta:hover { box-shadow: 0 4px 12px rgba(79,70,184,.25); }
-        .zt-cta-arrow { display: inline-block; }
+        .tv-cta { transition: background .15s ease, box-shadow .15s ease; }
+        .tv-cta:hover { box-shadow: 0 4px 12px rgba(79,70,184,.25); }
+        .tv-cta-arrow { display: inline-block; }
         /* Sign-out */
-        .zt-signout { transition: background .15s ease; }
-        .zt-signout:hover { background: rgba(239,68,68,.08) !important; }
-        .zt-signout-ic { display: inline-flex; }
+        .tv-signout { transition: background .15s ease; }
+        .tv-signout:hover { background: rgba(239,68,68,.08) !important; }
+        .tv-signout-ic { display: inline-flex; }
         /* Ripple — subtle click feedback */
-        @keyframes ztRipple { to { transform: scale(2.2); opacity: 0; } }
-        .zt-ripple {
+        @keyframes tvRipple { to { transform: scale(2.2); opacity: 0; } }
+        .tv-ripple {
           position: absolute; border-radius: 50%;
           background: rgba(79,70,184,.18); pointer-events: none;
           width: 14px; height: 14px; transform: scale(0); opacity: 1;
-          animation: ztRipple .45s ease-out forwards;
+          animation: tvRipple .45s ease-out forwards;
           z-index: 0;
         }
         /* Smooth height collapse for grouped nav children */
-        .zt-collapse {
+        .tv-collapse {
           display: grid;
           grid-template-rows: 0fr;
           transition: grid-template-rows .22s ease;
         }
-        .zt-collapse[data-open="true"] { grid-template-rows: 1fr; }
-        .zt-collapse > .zt-collapse-inner { overflow: hidden; min-height: 0; }
+        .tv-collapse[data-open="true"] { grid-template-rows: 1fr; }
+        .tv-collapse > .tv-collapse-inner { overflow: hidden; min-height: 0; }
         /* Avatar (footer) — static gradient */
-        .zt-avatar {
+        .tv-avatar {
           background: linear-gradient(135deg, ${C.brand} 0%, #8B5CF6 100%) !important;
         }
         /* ── Workforce Status — top cards ──────────────────────────── */
-        .zt-stat-card { transition: box-shadow .15s ease, border-color .15s ease; }
-        .zt-stat-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,.06); }
-        .zt-stat-card .zt-stat-icon, .zt-stat-card .zt-stat-link { transition: opacity .15s ease; }
-        .zt-stat-dot {
+        .tv-stat-card { transition: box-shadow .15s ease, border-color .15s ease; }
+        .tv-stat-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,.06); }
+        .tv-stat-card .tv-stat-icon, .tv-stat-card .tv-stat-link { transition: opacity .15s ease; }
+        .tv-stat-dot {
           position: absolute; top: -3px; right: -3px;
           width: 10px; height: 10px; border-radius: 50%;
           border: 2px solid #fff;
         }
-        .zt-stat-derived { background-image: linear-gradient(180deg, rgba(220,38,38,.04) 0%, transparent 60%); }
+        .tv-stat-derived { background-image: linear-gradient(180deg, rgba(220,38,38,.04) 0%, transparent 60%); }
         /* ── Status Chip (filter bar) ──────────────────────────────── */
-        .zt-chip {
+        .tv-chip {
           position: relative; overflow: hidden;
           transition: background .15s ease, color .15s ease, border-color .15s ease;
         }
-        .zt-chip-dot {
+        .tv-chip-dot {
           width: 7px; height: 7px; border-radius: 50%;
           flex-shrink: 0;
         }
@@ -5253,7 +5253,7 @@ export default function AdminDashboard() {
           <nav style={{ flex: 1, padding: "8px", overflowY: "auto" }}>
             {/* ── Open My Dashboard link — animated gradient CTA ── */}
             <button
-              className="zt-cta"
+              className="tv-cta"
               onClick={() => navigate("/dashboard")}
               style={{
                 width: "100%", margin: "0 0 10px", padding: "10px 12px",
@@ -5263,7 +5263,7 @@ export default function AdminDashboard() {
                 fontFamily: "inherit", textAlign: "center", letterSpacing: ".2px",
               }}
             >
-              Open My Dashboard <span className="zt-cta-arrow">→</span>
+              Open My Dashboard <span className="tv-cta-arrow">→</span>
             </button>
 
             {NAV_ITEMS.map(({ section, items }) => (
@@ -5276,7 +5276,7 @@ export default function AdminDashboard() {
                   return (
                     <div key={k}>
                       <button
-                        className="zt-nav-btn"
+                        className="tv-nav-btn"
                         data-active={isActive ? "true" : "false"}
                         onClick={(e) => {
                           spawnRipple(e);
@@ -5311,7 +5311,7 @@ export default function AdminDashboard() {
                           boxShadow: isActive ? `inset 3px 0 0 ${C.brand}, 0 1px 6px ${isDark ? "rgba(79,70,184,.18)" : "rgba(79,70,184,.10)"}` : "none",
                         }}
                       >
-                        <span className="zt-nav-icon" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 22, height: 22, borderRadius: 6, transition: "transform .25s cubic-bezier(.34,1.56,.64,1)" }}>
+                        <span className="tv-nav-icon" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 22, height: 22, borderRadius: 6, transition: "transform .25s cubic-bezier(.34,1.56,.64,1)" }}>
                           <Icon n={icon} s={15} c={isActive ? C.brand : C.textSub} />
                         </span>
                         <span style={{ flex: 1 }}>{label}</span>
@@ -5322,14 +5322,14 @@ export default function AdminDashboard() {
                         )}
                       </button>
                       {group && (
-                        <div className="zt-collapse" data-open={isOpen ? "true" : "false"} aria-hidden={!isOpen}>
-                          <div className="zt-collapse-inner">
-                            <div className="zt-nav-children" style={{ paddingLeft: 18, marginBottom: 4 }}>
+                        <div className="tv-collapse" data-open={isOpen ? "true" : "false"} aria-hidden={!isOpen}>
+                          <div className="tv-collapse-inner">
+                            <div className="tv-nav-children" style={{ paddingLeft: 18, marginBottom: 4 }}>
                               {children.map((c) => {
                                 const childActive = tab === c.k;
                                 return (
                                   <button key={c.k}
-                                    className="zt-nav-btn zt-nav-child"
+                                    className="tv-nav-btn tv-nav-child"
                                     data-active={childActive ? "true" : "false"}
                                     onClick={(e) => {
                                       spawnRipple(e);
@@ -5351,7 +5351,7 @@ export default function AdminDashboard() {
                                       boxShadow: childActive ? `inset 3px 0 0 ${C.brand}` : "none",
                                     }}>
                                     <span style={{ width: 4, height: 4, borderRadius: "50%", background: childActive ? C.brand : C.textLight, flexShrink: 0, transition: "transform .2s", transform: childActive ? "scale(1.6)" : "scale(1)" }} />
-                                    <span className="zt-nav-icon" style={{ display: "inline-flex", transition: "transform .25s cubic-bezier(.34,1.56,.64,1)" }}>
+                                    <span className="tv-nav-icon" style={{ display: "inline-flex", transition: "transform .25s cubic-bezier(.34,1.56,.64,1)" }}>
                                       <Icon n={c.icon} s={13} c={childActive ? C.brand : C.textSub} />
                                     </span>
                                     <span style={{ flex: 1 }}>{c.label}</span>
@@ -5370,17 +5370,17 @@ export default function AdminDashboard() {
           </nav>
           <div style={{ padding: "12px 14px", borderTop: `1px solid ${C.border}`, flexShrink: 0 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 9, marginBottom: 8 }}>
-              <div className="zt-avatar" style={{ width: 32, height: 32, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 800, fontSize: 12 }}>{initials(adminUser.name)}</div>
+              <div className="tv-avatar" style={{ width: 32, height: 32, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 800, fontSize: 12 }}>{initials(adminUser.name)}</div>
               <div style={{ overflow: "hidden" }}>
                 <p style={{ fontWeight: 700, fontSize: 12, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{adminUser.name}</p>
                 <p style={{ fontSize: 11, color: C.textSub, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{adminUser.email}</p>
               </div>
             </div>
             <button
-              className="zt-signout"
-              onClick={() => { localStorage.removeItem("token"); localStorage.removeItem("zt_token"); navigate("/login"); }}
+              className="tv-signout"
+              onClick={() => { localStorage.removeItem("token"); localStorage.removeItem("tv_token"); navigate("/login"); }}
               style={{ width: "100%", display: "flex", alignItems: "center", gap: 7, padding: "8px 10px", borderRadius: C.rSm, border: `1px solid ${C.border}`, background: "none", color: C.red, fontWeight: 600, fontSize: 12, cursor: "pointer", fontFamily: "inherit", transition: "background .18s" }}>
-              <span className="zt-signout-ic"><Icon n="log_out" s={13} c={C.red} /></span>{T.signOut}
+              <span className="tv-signout-ic"><Icon n="log_out" s={13} c={C.red} /></span>{T.signOut}
             </button>
           </div>
         </aside>
@@ -5783,8 +5783,8 @@ export default function AdminDashboard() {
                     Every number comes from the same `statusCounts` / filtered
                     list the rest of this page uses; OverviewLive only draws. */}
                 <style>{OVERVIEW_CSS}</style>
-                <div className="zt-ov-layout">
-                  <div className="zt-ov-main">
+                <div className="tv-ov-layout">
+                  <div className="tv-ov-main">
                     <OverviewTitle C={C} T={T} wsStatus={wsStatus} historical={!!historyData} dateLabel={activeDateLabel} />
 
                     <OverviewStatCards C={C} T={T}
@@ -5812,10 +5812,10 @@ export default function AdminDashboard() {
                       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 14 }}>
                         {[0, 1, 2].map((i) => (
                           <div key={i} style={{ ...card(), padding: "18px 18px", display: "flex", alignItems: "center", gap: 12, opacity: 0.6 }}>
-                            <div style={{ width: 44, height: 44, borderRadius: "50%", background: C.borderLight, animation: "ztPulse 1.4s ease-in-out infinite", animationDelay: `${i * 0.12}s` }} />
+                            <div style={{ width: 44, height: 44, borderRadius: "50%", background: C.borderLight, animation: "tvPulse 1.4s ease-in-out infinite", animationDelay: `${i * 0.12}s` }} />
                             <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 8 }}>
-                              <div style={{ height: 12, width: "60%", borderRadius: 4, background: C.borderLight, animation: "ztPulse 1.4s ease-in-out infinite", animationDelay: `${i * 0.12}s` }} />
-                              <div style={{ height: 10, width: "40%", borderRadius: 4, background: C.borderLight, animation: "ztPulse 1.4s ease-in-out infinite", animationDelay: `${i * 0.12 + 0.1}s` }} />
+                              <div style={{ height: 12, width: "60%", borderRadius: 4, background: C.borderLight, animation: "tvPulse 1.4s ease-in-out infinite", animationDelay: `${i * 0.12}s` }} />
+                              <div style={{ height: 10, width: "40%", borderRadius: 4, background: C.borderLight, animation: "tvPulse 1.4s ease-in-out infinite", animationDelay: `${i * 0.12 + 0.1}s` }} />
                             </div>
                           </div>
                         ))}
@@ -5900,7 +5900,7 @@ export default function AdminDashboard() {
                     })()}
                   </div>
 
-                  <aside className="zt-ov-side" aria-label={T.todaysSummary || "Today's Summary"}>
+                  <aside className="tv-ov-side" aria-label={T.todaysSummary || "Today's Summary"}>
                     <OverviewSidePanel C={C} T={T}
                       counts={statusCounts} total={activeTotal}
                       history={historyData ? (historyData.summary || {}) : null}
@@ -5953,7 +5953,7 @@ export default function AdminDashboard() {
                       icon: "clock", color: "#B54708", bg: "#FFFAEB",
                       sub: `Over the last ${analytics.summary.days} days`,
                       sparkline: sparkSeries,
-                      action: { kind: "scroll", target: "zt-daily-hours-chart", hint: T.adminDashboardViewDailyTrendHint || "View daily trend →" },
+                      action: { kind: "scroll", target: "tv-daily-hours-chart", hint: T.adminDashboardViewDailyTrendHint || "View daily trend →" },
                     },
                   ];
 
@@ -5983,7 +5983,7 @@ export default function AdminDashboard() {
                           type="button"
                           onClick={() => handleCardAction(s.action)}
                           onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleCardAction(s.action); } }}
-                          className="zt-kpi-card"
+                          className="tv-kpi-card"
                           style={{
                             background: C.surface, borderRadius: C.r, border: `1px solid ${C.border}`,
                             padding: "22px 22px", display: "flex", flexDirection: "column", gap: 14,
@@ -5996,14 +5996,14 @@ export default function AdminDashboard() {
                             e.currentTarget.style.boxShadow = C.shadowMd;
                             e.currentTarget.style.transform = "translateY(-3px)";
                             e.currentTarget.style.borderColor = s.color;
-                            const hint = e.currentTarget.querySelector(".zt-kpi-hint");
+                            const hint = e.currentTarget.querySelector(".tv-kpi-hint");
                             if (hint) { hint.style.opacity = "1"; hint.style.transform = "translateX(0)"; }
                           }}
                           onMouseLeave={e => {
                             e.currentTarget.style.boxShadow = C.shadow;
                             e.currentTarget.style.transform = "none";
                             e.currentTarget.style.borderColor = C.border;
-                            const hint = e.currentTarget.querySelector(".zt-kpi-hint");
+                            const hint = e.currentTarget.querySelector(".tv-kpi-hint");
                             if (hint) { hint.style.opacity = "0"; hint.style.transform = "translateX(6px)"; }
                           }}
                           onFocus={e => { e.currentTarget.style.boxShadow = `0 0 0 3px ${s.color}33, ${C.shadowMd}`; e.currentTarget.style.borderColor = s.color; }}
@@ -6040,7 +6040,7 @@ export default function AdminDashboard() {
                           )}
 
                           {/* Hover affordance — fades in to telegraph the drill-down */}
-                          <span className="zt-kpi-hint" style={{
+                          <span className="tv-kpi-hint" style={{
                             position: "absolute", right: 16, bottom: 14,
                             fontSize: 11, fontWeight: 700, color: s.color,
                             opacity: 0, transform: "translateX(6px)",
@@ -6060,7 +6060,7 @@ export default function AdminDashboard() {
                     {(() => {
                       const { daily, totalWorked, totalBreak, peakIdx } = dailyHoursAgg;
                       return (
-                        <div id="zt-daily-hours-chart" style={{ background: C.surface, borderRadius: 16, border: `1px solid ${C.border}`, padding: "20px 24px", position: "relative", overflow: "hidden", scrollMarginTop: 24 }}>
+                        <div id="tv-daily-hours-chart" style={{ background: C.surface, borderRadius: 16, border: `1px solid ${C.border}`, padding: "20px 24px", position: "relative", overflow: "hidden", scrollMarginTop: 24 }}>
                           {/* subtle gradient header sheen */}
                           <div aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none", background: "radial-gradient(circle at 100% 0%, rgba(34,197,94,0.06), transparent 50%)" }} />
                           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, position: "relative" }}>
@@ -6090,8 +6090,8 @@ export default function AdminDashboard() {
                           {/* Clickable legend chips — toggle each series. */}
                           <div style={{ display: "flex", gap: 8, marginBottom: 6, flexWrap: "wrap", position: "relative" }}>
                             {[
-                              { key: "worked", label: T.worked || "Worked", color: "#4F46B8", grad: "ztBarWorkedGrad" },
-                              { key: "break",  label: T.breakLabel || "Break", color: "#3B82F6", grad: "ztBarBreakGrad" },
+                              { key: "worked", label: T.worked || "Worked", color: "#4F46B8", grad: "tvBarWorkedGrad" },
+                              { key: "break",  label: T.breakLabel || "Break", color: "#3B82F6", grad: "tvBarBreakGrad" },
                             ].map(s => {
                               const on = dailyHoursSeries[s.key];
                               return (
@@ -6224,7 +6224,7 @@ export default function AdminDashboard() {
                         width: 180, height: 180, borderRadius: "50%",
                         background: "radial-gradient(circle, rgba(34,197,94,0.18), rgba(34,197,94,0) 70%)",
                         pointerEvents: "none",
-                        animation: "ztGlowPulse 3.5s ease-in-out infinite",
+                        animation: "tvGlowPulse 3.5s ease-in-out infinite",
                       }} />
                       <p style={{ fontWeight: 700, fontSize: 15, color: C.text, marginBottom: 4, position: "relative" }}>{T.attendanceToday || "Attendance Today"}</p>
                       <p style={{ fontSize: 12, color: C.textSub, marginBottom: 12, position: "relative" }}>{analytics.attendance.total} {T.adminDashboardEmployeesWord || "employees"}</p>
@@ -6249,7 +6249,7 @@ export default function AdminDashboard() {
                         </div>
                       )}
                       </div>
-                      <style>{`@keyframes ztGlowPulse{0%,100%{opacity:.7;transform:translate(-50%,-50%) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}}`}</style>
+                      <style>{`@keyframes tvGlowPulse{0%,100%{opacity:.7;transform:translate(-50%,-50%) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}}`}</style>
                       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                         {[
                           { label: T.working || "Working",   val: analytics.attendance.working,   color: "#22C55E", key: "working"  },
@@ -6371,7 +6371,7 @@ export default function AdminDashboard() {
                                       <span aria-hidden style={{
                                         position: "absolute", top: 0, left: `${Math.max(0, pct - 8)}%`, width: "16%", height: "100%",
                                         background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent)",
-                                        animation: "ztShimmer 2.4s ease-in-out infinite",
+                                        animation: "tvShimmer 2.4s ease-in-out infinite",
                                         pointerEvents: "none",
                                       }} />
                                     </div>
@@ -6386,7 +6386,7 @@ export default function AdminDashboard() {
                                 </button>
                               );
                             })}
-                            <style>{`@keyframes ztShimmer{0%{transform:translateX(-200%)}100%{transform:translateX(700%)}}`}</style>
+                            <style>{`@keyframes tvShimmer{0%{transform:translateX(-200%)}100%{transform:translateX(700%)}}`}</style>
                           </div>
                         );
                       })()}

@@ -18,7 +18,7 @@ copy that survived that review. It has not.
 
 WHY IT IS NOT LOCKED
 --------------------
-A final authoritative-source audit established that ZT-SPEC-ECO-002 v2.0
+A final authoritative-source audit established that TV-SPEC-ECO-002 v2.0
 defines §24.3's behaviour and §33.1's audience for this alert but registers no
 body for it. The specification contains exactly two notification identifiers —
 ``NOTIF-W-01`` (§33.2, Worker · threshold reached) and ``NOTIF-A-01`` (§33.3,

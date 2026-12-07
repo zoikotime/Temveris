@@ -772,7 +772,7 @@ def compute(
     # poison the profile for every other. See _resolve_email_verified.
     email_verified = _resolve_email_verified(db, org)
 
-    # ZT-COM-BILL-001 §K3: a trial grants exactly the selected plan's
+    # TV-COM-BILL-001 §K3: a trial grants exactly the selected plan's
     # entitlements — nothing more. Customers switch the trial plan to compare
     # tiers instead. `trial_overlay` below is retained purely as an
     # "is in trial" flag on the response contract; it no longer adds features.

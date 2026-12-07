@@ -320,7 +320,7 @@ def submit_correction(
         request=request,
         org_id=current_user.organization_id,
     )
-    # ZT-DAT-01 request-received acknowledgment (Critical; non-suppressible).
+    # TV-DAT-01 request-received acknowledgment (Critical; non-suppressible).
     # Background task — a mail failure can never block the request. Carries only
     # reference / type / status (no request details or personal data).
     background_tasks.add_task(
@@ -402,7 +402,7 @@ def request_export(
         request=request,
         org_id=current_user.organization_id,
     )
-    # ZT-DAT-01 request-received acknowledgment (Critical; non-suppressible).
+    # TV-DAT-01 request-received acknowledgment (Critical; non-suppressible).
     # Background task — a mail failure can never block the request. Carries only
     # reference / type / status (no request details or personal data).
     background_tasks.add_task(
@@ -454,7 +454,7 @@ def submit_dsar(
         request=request,
         org_id=current_user.organization_id,
     )
-    # ZT-DAT-01 request-received acknowledgment (Critical; non-suppressible).
+    # TV-DAT-01 request-received acknowledgment (Critical; non-suppressible).
     # Background task — a mail failure can never block the request. Carries only
     # reference / type / status / due date (no request details or personal data).
     background_tasks.add_task(
@@ -500,7 +500,7 @@ def submit_deletion(
         request=request,
         org_id=current_user.organization_id,
     )
-    # ZT-DAT-01 request-received acknowledgment (Critical; non-suppressible).
+    # TV-DAT-01 request-received acknowledgment (Critical; non-suppressible).
     # Background task — a mail failure can never block the request. Carries only
     # reference / type / status (no request details or personal data).
     background_tasks.add_task(

@@ -2,7 +2,7 @@
 
 Three ways a developer's laptop could reach real customers, all live before this:
 
-1. ``stripe.api_key`` is bound at import from ``backend/.env`` — a tracked file, so a
+1. ``stripe.api_key`` is bound at import from ``.env`` — a tracked file, so a
    live key placed in it would travel to every clone with no sign anything was unusual.
 2. Nothing checked that the secret key, the six price ids and the webhook secret were
    the same mode. A live key with a test webhook secret is the worst case: Stripe takes

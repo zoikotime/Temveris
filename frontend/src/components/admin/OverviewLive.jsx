@@ -104,7 +104,7 @@ function BigCard(props) {
   const { C, T, label, val, color, Icon, total, hint, onClick, testId } = props;
   const pct = workforcePct(val, total);
   return (
-    <button type="button" className="zt-ov-card" onClick={onClick} data-testid={testId}
+    <button type="button" className="tv-ov-card" onClick={onClick} data-testid={testId}
       aria-label={`${label}: ${val}, ${pct}% ${T.ofWorkforce || "of workforce"}`}
       style={{
         background: tint(C, color, "10"), border: `1.5px solid ${color}55`, borderRadius: 16,
@@ -112,7 +112,7 @@ function BigCard(props) {
         color: C.text, display: "flex", flexDirection: "column", minWidth: 0,
       }}>
       <span style={{ display: "flex", alignItems: "center", gap: 14, minHeight: 60 }}>
-        <span aria-hidden className="zt-ov-big-ic" style={{
+        <span aria-hidden className="tv-ov-big-ic" style={{
           width: 56, height: 56, borderRadius: 14, flexShrink: 0,
           background: `linear-gradient(135deg, ${color}D9, ${color})`,
           display: "inline-flex", alignItems: "center", justifyContent: "center",
@@ -121,11 +121,11 @@ function BigCard(props) {
           <Icon size={28} color="#fff" strokeWidth={2.2} />
         </span>
         <span style={{ minWidth: 0 }}>
-          <span data-testid={`${testId}-value`} className="zt-ov-big-num" style={{ display: "block", fontSize: 32, fontWeight: 800, lineHeight: 1, letterSpacing: "-1px" }}>{val}</span>
+          <span data-testid={`${testId}-value`} className="tv-ov-big-num" style={{ display: "block", fontSize: 32, fontWeight: 800, lineHeight: 1, letterSpacing: "-1px" }}>{val}</span>
           <span style={{ display: "block", fontSize: 14, fontWeight: 600, marginTop: 6, lineHeight: 1.25 }}>{label}</span>
         </span>
       </span>
-      <span className="zt-ov-big-foot" style={{
+      <span className="tv-ov-big-foot" style={{
         display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8,
         borderTop: `1px solid ${color}2E`, marginTop: 16, padding: "10px 0 12px",
         fontSize: 12.5, color: C.textSub,
@@ -144,7 +144,7 @@ function SmallCard(props) {
   const { C, T, label, val, color, Icon, total, onClick, testId } = props;
   const pct = workforcePct(val, total);
   return (
-    <button type="button" className="zt-ov-card" onClick={onClick} data-testid={testId}
+    <button type="button" className="tv-ov-card" onClick={onClick} data-testid={testId}
       aria-label={`${label}: ${val}, ${pct}% ${T.ofWorkforce || "of workforce"}`}
       style={{
         background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14,
@@ -174,7 +174,7 @@ export function OverviewStatCards({ C, T, counts, total, requiresAttention, hist
       { k: "on_leave",    label: T.onLeaveStatus || "On Leave",       val: history.on_leave ?? 0,    color: OV_COLORS.on_leave, Icon: CalendarDays },
     ];
     return (
-      <div className="zt-ov-big">
+      <div className="tv-ov-big">
         {cards.map((c) => (
           <BigCard key={c.k} C={C} T={T} {...c} total={tot} testId={`ov-card-${c.k}`} onClick={() => onOpen(c.k, true)} />
         ))}
@@ -194,17 +194,17 @@ export function OverviewStatCards({ C, T, counts, total, requiresAttention, hist
   ];
   return (
     <>
-      <div className="zt-ov-big">
+      <div className="tv-ov-big">
         {big.map((c) => (
           <BigCard key={c.k} C={C} T={T} {...c} total={total} testId={`ov-card-${c.k}`} onClick={() => onOpen(c.k)} />
         ))}
       </div>
-      <div className="zt-ov-small">
+      <div className="tv-ov-small">
         <SmallCard C={C} T={T} label={T.onLeave || "On Leave"} val={counts.on_leave} color={OV_COLORS.on_leave}
           Icon={CalendarDays} total={total} testId="ov-card-on_leave" onClick={() => onOpen("on_leave")} />
         <SmallCard C={C} T={T} label={T.absent || "Absent"} val={counts.absent} color={OV_COLORS.absent}
           Icon={UserX} total={total} testId="ov-card-absent" onClick={() => onOpen("absent")} />
-        <button type="button" className="zt-ov-card" data-testid="ov-card-attention"
+        <button type="button" className="tv-ov-card" data-testid="ov-card-attention"
           onClick={() => onOpen("requires_attention")}
           aria-label={`${T.requiresAttention || "Requires Attention"}: ${requiresAttention}`}
           style={{
@@ -267,7 +267,7 @@ export function OverviewFilterBar({
         {statusTabs.map((s) => {
           const on = statusFilter === s.k;
           return (
-            <button key={s.k} type="button" className="zt-ov-chip" aria-pressed={on}
+            <button key={s.k} type="button" className="tv-ov-chip" aria-pressed={on}
               onClick={() => setStatusFilter(s.k)}
               style={{
                 display: "inline-flex", alignItems: "center", gap: 8, padding: "8px 14px",
@@ -300,7 +300,7 @@ export function OverviewFilterBar({
             const { k, label, Icon } = v;
             const on = viewMode === k;
             return (
-              <button key={k} type="button" className="zt-ov-seg" aria-pressed={on} onClick={() => setViewMode(k)}
+              <button key={k} type="button" className="tv-ov-seg" aria-pressed={on} onClick={() => setViewMode(k)}
                 style={{
                   display: "inline-flex", alignItems: "center", gap: 7, padding: "8px 14px",
                   borderRadius: 10, border: `1.5px solid ${on ? navy : C.border}`,
@@ -347,10 +347,10 @@ export function OverviewWorkerTable({ C, T, isDark, emps, onView, onEdit, onDele
   ];
 
   return (
-    <div className="zt-ov-table-wrap" data-testid="ov-worker-table"
+    <div className="tv-ov-table-wrap" data-testid="ov-worker-table"
       style={{
         background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14, boxShadow: CARD_SHADOW,
-        "--zt-ov-row-hover": isDark ? C.surfaceAlt : "#F8FAFC",
+        "--tv-ov-row-hover": isDark ? C.surfaceAlt : "#F8FAFC",
       }}>
       <table style={{ width: "100%", minWidth: 720, borderCollapse: "collapse" }}>
         <thead>
@@ -364,7 +364,7 @@ export function OverviewWorkerTable({ C, T, isDark, emps, onView, onEdit, onDele
             const [abg, afg] = avatarTone(emp.name || "");
             const dot = v.cfg.dot;
             return (
-              <tr key={emp.id} className="zt-ov-row" style={{ cursor: "pointer" }} onClick={() => onView(emp)}>
+              <tr key={emp.id} className="tv-ov-row" style={{ cursor: "pointer" }} onClick={() => onView(emp)}>
                 <td style={td}>
                   <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
                     <span aria-hidden style={{ width: 36, height: 36, borderRadius: 10, background: abg, color: afg, display: "inline-flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: 13, flexShrink: 0 }}>
@@ -561,7 +561,7 @@ export function OverviewSidePanel({ C, T, counts, total, history, dateLabel, onA
         <PanelTitle C={C} Icon={Zap}>{T.quickActions || "Quick Actions"}</PanelTitle>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 8, paddingTop: 8 }}>
           {actions.map((a) => (
-            <button key={a.k} type="button" className="zt-ov-qa" onClick={a.onClick}
+            <button key={a.k} type="button" className="tv-ov-qa" onClick={a.onClick}
               style={{
                 display: "flex", flexDirection: "column", alignItems: "center", gap: 8,
                 padding: "14px 4px", borderRadius: 12, border: `1px solid ${C.border}`,

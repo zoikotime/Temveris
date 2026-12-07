@@ -19,7 +19,8 @@ import sys
 from dotenv import load_dotenv
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
-load_dotenv(os.path.join(os.path.dirname(os.path.dirname(__file__)), ".env"))
+# The one .env lives at the repo root (see .env.example).
+load_dotenv(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), ".env"))
 
 from database.models import Base
 target_metadata = Base.metadata

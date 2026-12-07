@@ -11,9 +11,9 @@
  * Mirror data (name / email / role) lives in the same tier as the token —
  * this is what PrivateRoute and the legacy components read from.
  */
-const TOKEN_KEYS  = ["zt_token", "token"];
+const TOKEN_KEYS  = ["tv_token", "token"];
 const MIRROR_KEYS = ["name", "email", "role", "user_name", "user_email", "profile_picture", "user_id", "organization_id"];
-const REMEMBER_FLAG_KEY = "zt_remember";
+const REMEMBER_FLAG_KEY = "tv_remember";
 
 const safeLocal = () => {
   try { return typeof localStorage !== "undefined" ? localStorage : null; } catch { return null; }
@@ -71,7 +71,7 @@ export const clearAuthStorage = () => {
   try { safeLocal()?.removeItem(REMEMBER_FLAG_KEY); } catch { /* private-mode browsers throw on storage access — ignore */ }
   // Clear workspace settings cache so a different org's user logging in on the
   // same tab never sees the previous org's logo or settings from stale cache.
-  try { safeSession()?.removeItem("zt_workspace_settings"); } catch {}
+  try { safeSession()?.removeItem("tv_workspace_settings"); } catch {}
 };
 
 export const mirrorUserToStorage = (u) => {
@@ -138,7 +138,7 @@ export const redirectToLogin = ({ notice } = {}) => {
 // A one-shot message explaining WHY the session ended, survives the hard nav to
 // "/" and is consumed once by the login page. sessionStorage (not local) so it
 // dies with the tab and can never resurface in a later session.
-const LOGOUT_NOTICE_KEY = "zt_logout_notice";
+const LOGOUT_NOTICE_KEY = "tv_logout_notice";
 
 export const setLogoutNotice = (message) => {
   try { safeSession()?.setItem(LOGOUT_NOTICE_KEY, String(message)); } catch { /* private mode */ }

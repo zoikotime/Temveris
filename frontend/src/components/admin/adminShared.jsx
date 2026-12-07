@@ -107,7 +107,7 @@ export const spawnRipple = (e) => {
     if (!btn) return;
     const rect = btn.getBoundingClientRect();
     const span = document.createElement("span");
-    span.className = "zt-ripple";
+    span.className = "tv-ripple";
     span.style.left = (e.clientX - rect.left - 7) + "px";
     span.style.top  = (e.clientY - rect.top  - 7) + "px";
     btn.appendChild(span);
@@ -340,7 +340,7 @@ export const Badge = ({ status }) => {
   );
 };
 
-export const ZT_ACCENT = {
+export const TV_ACCENT = {
   working:   { color: "#00E5A8", textLight: "#047857", glow: "0, 229, 168",   label: "Working"  },
   on_break:  { color: "#FFB547", textLight: "#B45309", glow: "255, 181, 71",  label: "On Break" },
   stopped:   { color: "#7E8AA3", textLight: "#475569", glow: "126, 138, 163", label: "Stopped"  },
@@ -393,7 +393,7 @@ export const PulseBar = ({ accent, active, isDark = true }) => (
       <div style={{
         position: "absolute", inset: 0,
         background: `linear-gradient(90deg, transparent, ${accent}, transparent)`,
-        animation: "zt-pulse-slide 2.2s linear infinite",
+        animation: "tv-pulse-slide 2.2s linear infinite",
       }} />
     )}
   </div>

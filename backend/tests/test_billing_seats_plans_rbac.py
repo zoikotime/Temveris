@@ -1,4 +1,4 @@
-"""Billing corrections confirmed in ZT-COM-BILL-001 (Commercial Billing Standard).
+"""Billing corrections confirmed in TV-COM-BILL-001 (Commercial Billing Standard).
 
 Covers three of the four confirmed corrections:
 

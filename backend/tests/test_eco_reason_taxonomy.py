@@ -1,5 +1,5 @@
 """
-ZT-SPEC-ECO-002 §36.2 — neutral reason taxonomy validation.
+TV-SPEC-ECO-002 §36.2 — neutral reason taxonomy validation.
 ============================================================
 
 This taxonomy resolves defect D-06, the most serious defect in the withdrawn

@@ -181,7 +181,7 @@ function LiveActivityCard({ live, isDark }) {
       <div style={glass.headerLabel}>
         <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%",
           background: cc.fg, boxShadow: `0 0 10px ${cc.glow}`, marginRight: 8,
-          animation: "ztPulse 1.6s ease-in-out infinite" }} />
+          animation: "tvPulse 1.6s ease-in-out infinite" }} />
         Live · on tab for {fmtSecs(live.on_tab_sec || 0)}
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 10 }}>
@@ -468,7 +468,7 @@ export default function IntelligencePanel({ emp, date }) {
 
   async function fetchAll(force = false) {
     if (!userId) return;
-    const tok = localStorage.getItem("token") || localStorage.getItem("zt_token");
+    const tok = localStorage.getItem("token") || localStorage.getItem("tv_token");
     if (!tok) return;
     const headers = { Authorization: `Bearer ${tok}` };
     const qs = `user_id=${userId}&date=${encodeURIComponent(dateStr)}`;
@@ -499,7 +499,7 @@ export default function IntelligencePanel({ emp, date }) {
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       {/* keyframes for the live pulse dot */}
       <style>{`
-        @keyframes ztPulse {
+        @keyframes tvPulse {
           0%, 100% { transform: scale(1);   box-shadow: 0 0 0 0 rgba(42,157,111,0.55); }
           50%      { transform: scale(1.4); box-shadow: 0 0 0 6px rgba(42,157,111,0); }
         }

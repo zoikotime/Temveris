@@ -3,7 +3,7 @@
 // Integrations, Audit) call /api/workspace/* — the only place that lives.
 import { API_BASE } from "../../config";
 
-const token = () => localStorage.getItem("zt_token") || localStorage.getItem("token");
+const token = () => localStorage.getItem("tv_token") || localStorage.getItem("token");
 
 export async function wsGet(path) {
   const res = await fetch(`${API_BASE}${path}`, {

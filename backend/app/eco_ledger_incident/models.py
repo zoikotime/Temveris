@@ -2,7 +2,7 @@
 The persisted ECO platform incident.
 ====================================
 
-ZT-SPEC-ECO-002 v2.0 §24.15, owner ruling D-9.1.
+TV-SPEC-ECO-002 v2.0 §24.15, owner ruling D-9.1.
 
 ONE ROW PER AUTHORITATIVE LEDGER FAULT VERSION.
 

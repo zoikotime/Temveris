@@ -39,10 +39,10 @@ There is no self-healing: the lifespan's `ADD COLUMN IF NOT EXISTS` blocks in `m
 **Therefore: the stamp is executed out of band, BEFORE the code deploy. This is not optional and not reorderable.**
 
 > Making this failure automatically detectable is tracked separately as
-> [ZT-OPS-01](../docs/ZT-OPS-01-deployment-migration-health.md) — deliberately outside
+> [TV-OPS-01](../docs/TV-OPS-01-deployment-migration-health.md) — deliberately outside
 > this roadmap, and **not a prerequisite for this deployment**: Block C's
 > "startup logs contain no `alembic migration failed`" is the manual equivalent.
-> ZT-OPS-01's Layer 1 is two Cloud Logging alert policies with zero code, and is
+> TV-OPS-01's Layer 1 is two Cloud Logging alert policies with zero code, and is
 > worth creating before this deploy runs.
 
 ---

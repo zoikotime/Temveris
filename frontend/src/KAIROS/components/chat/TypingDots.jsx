@@ -1,18 +1,18 @@
 export default function TypingDots() {
   return (
     <div
-      className="zt-typing-dots flex items-center gap-1.5 px-1 py-1"
+      className="tv-typing-dots flex items-center gap-1.5 px-1 py-1"
       role="status"
       aria-label="Kairos is typing"
     >
       <style>{`
-        @keyframes ztTypingWave {
+        @keyframes tvTypingWave {
           0%, 80%, 100% { transform: translateY(0);   opacity: 0.45; }
           40%           { transform: translateY(-4px); opacity: 1;    }
         }
-        .zt-typing-dots span {
+        .tv-typing-dots span {
           background: linear-gradient(135deg,#4F46B8 0%,#3B3494 100%);
-          animation: ztTypingWave 1.1s ease-in-out infinite;
+          animation: tvTypingWave 1.1s ease-in-out infinite;
         }
       `}</style>
       {[0, 1, 2].map((i) => (

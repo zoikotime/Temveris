@@ -1,4 +1,4 @@
-"""add users.billing_state and backfill from legacy flags (ZT-COM-BILL-001 §17)
+"""add users.billing_state and backfill from legacy flags (TV-COM-BILL-001 §17)
 
 Introduces the authoritative worker billing classification. The legacy booleans
 cannot express the policy:

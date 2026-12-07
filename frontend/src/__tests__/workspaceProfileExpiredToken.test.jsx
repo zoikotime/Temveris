@@ -81,7 +81,7 @@ const ok = (body) => ({ ok: true, status: 200, json: async () => body });
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
-  localStorage.setItem("zt_token", "expired-token");
+  localStorage.setItem("tv_token", "expired-token");
   refreshCalls.count = 0;
   authState.token = "expired-token";
 });
@@ -130,7 +130,7 @@ describe("expired access token on the workspace profile page", () => {
     // The old code read localStorage only, so a token parked in sessionStorage
     // went out as `Bearer null` and 401'd on EVERY visit.
     localStorage.clear();
-    sessionStorage.setItem("zt_token", "session-tier-token");
+    sessionStorage.setItem("tv_token", "session-tier-token");
     const seen = [];
     const fetchMock = vi.fn(async (_url, init) => {
       seen.push(new Headers(init.headers).get("Authorization"));
@@ -186,7 +186,7 @@ describe("expired access token on the workspace profile page", () => {
     // A blip must not blank a good last-known workspace — the page should show
     // real data, not the error screen, whenever a cached copy exists.
     sessionStorage.setItem(
-      "zt_workspace_settings",
+      "tv_workspace_settings",
       JSON.stringify({ company_name: "Cached Co" }),
     );
     const fetchMock = vi.fn().mockRejectedValue(new Error("offline"));

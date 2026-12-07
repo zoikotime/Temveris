@@ -1,15 +1,21 @@
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
+import { fileURLToPath } from "node:url";
+
+// The one .env lives at the repo root (see .env.example). Only VITE_* names
+// from it reach the browser bundle.
+const ENV_DIR = fileURLToPath(new URL("..", import.meta.url));
 
 // Backend the dev server proxies to. Override with VITE_DEV_API_TARGET (shell or
-// frontend/.env) when port 8000 is already taken on this machine.
+// the root .env) when port 8000 is already taken on this machine.
 const API =
-  loadEnv("development", process.cwd(), "").VITE_DEV_API_TARGET ||
+  loadEnv("development", ENV_DIR, "").VITE_DEV_API_TARGET ||
   "http://127.0.0.1:8000";
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  envDir: ENV_DIR,
   // Strip console.log/debug/info (and debugger) from PRODUCTION bundles only.
   // `pure` lets esbuild drop these unused-result calls during minification;
   // dev (unminified) keeps them. console.warn / console.error are preserved

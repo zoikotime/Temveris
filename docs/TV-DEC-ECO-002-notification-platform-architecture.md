@@ -19,7 +19,7 @@ because this repository contains no central notification service boundary
 satisfying §34 / D-5.1.
 
 The notification **contract** was closed on 2026-09-22 and is recorded in
-[`ZT-DEC-ECO-002-notification-platform-owner-rulings.md`](ZT-DEC-ECO-002-notification-platform-owner-rulings.md)
+[`TV-DEC-ECO-002-notification-platform-owner-rulings.md`](TV-DEC-ECO-002-notification-platform-owner-rulings.md)
 (20,075 bytes; four rulings, each APPROVED — A). Verified intact before this
 record was written.
 
@@ -36,8 +36,8 @@ Three namespaces are now in play and must not be conflated:
 
 | Prefix | Document | Subject |
 |---|---|---|
-| `D-<n>.<m>` | `ZT-DEC-ECO-002-owner-rulings.md` | The main ECO ruling set (D-1.1, D-3.1, D-5.1, D-5.5, …) |
-| `D-1` … `D-4` | `ZT-DEC-ECO-002-notification-platform-owner-rulings.md` | The four notification platform rulings |
+| `D-<n>.<m>` | `TV-DEC-ECO-002-owner-rulings.md` | The main ECO ruling set (D-1.1, D-3.1, D-5.1, D-5.5, …) |
+| `D-1` … `D-4` | `TV-DEC-ECO-002-notification-platform-owner-rulings.md` | The four notification platform rulings |
 | **`D-A`, `D-B`** | **this document** | **The two architecture decisions** |
 
 Nothing here renumbers, supersedes or amends any ruling in either other
@@ -385,7 +385,7 @@ notification class · adding exemption logic · modifying the ECO delivery
 schema · modifying alert rendering · registering NOTIF-A-01 · widening
 `AUTHORIZED_AUDIENCES` · promoting any golden vector.
 
-No part of ZT-SPEC-ECO-002 was reinterpreted or amended. No existing owner
+No part of TV-SPEC-ECO-002 was reinterpreted or amended. No existing owner
 ruling was changed. No additional owner decision was invented.
 
 Each of the above requires a **separate, explicit implementation

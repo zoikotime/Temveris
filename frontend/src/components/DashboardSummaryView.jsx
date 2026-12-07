@@ -61,10 +61,10 @@ function DailySummaryView({
           <div style={{
             width: 28, height: 28, margin: "0 auto 12px",
             border: `3px solid ${C.brandBg}`, borderTopColor: C.brand,
-            borderRadius: "50%", animation: "zt-spin 0.8s linear infinite",
+            borderRadius: "50%", animation: "tv-spin 0.8s linear infinite",
           }} />
           <p style={{ fontSize: 13, color: C.textSub }}>{T.loading || "Loading your summary…"}</p>
-          <style>{`@keyframes zt-spin{to{transform:rotate(360deg)}}`}</style>
+          <style>{`@keyframes tv-spin{to{transform:rotate(360deg)}}`}</style>
         </div>
       </div>
     );
@@ -137,9 +137,9 @@ function DailySummaryView({
   // legend even when its slice is 0h, so users can see "Break: 0m" at a
   // glance and the donut never looks half-empty.
   const donutData = [
-    { name: T.productive    || "Productive", value: Math.max(0, productiveHrs), color: COL_PROD,  gid: "ztDonutProd"  },
-    { name: T.idleHoursLabel|| "Idle",       value: Math.max(0, idleHrs),       color: COL_IDLE,  gid: "ztDonutIdle"  },
-    { name: T.breakMinutes  || "Break",      value: Math.max(0, breakHrs),      color: COL_BREAK, gid: "ztDonutBreak" },
+    { name: T.productive    || "Productive", value: Math.max(0, productiveHrs), color: COL_PROD,  gid: "tvDonutProd"  },
+    { name: T.idleHoursLabel|| "Idle",       value: Math.max(0, idleHrs),       color: COL_IDLE,  gid: "tvDonutIdle"  },
+    { name: T.breakMinutes  || "Break",      value: Math.max(0, breakHrs),      color: COL_BREAK, gid: "tvDonutBreak" },
   ];
   const donutTotal = donutData.reduce((a, b) => a + b.value, 0);
 
@@ -171,7 +171,7 @@ function DailySummaryView({
     name:  a.app_name || "Unknown",
     count: a.count || 0,
     color: APP_PALETTE[i % APP_PALETTE.length],
-    gid:   `ztBarApp${i}`,
+    gid:   `tvBarApp${i}`,
   }));
 
   // Stat-card deltas — always computed so the comparison panel never goes
@@ -529,20 +529,20 @@ function DailySummaryView({
                 <PieChart>
                   <defs>
                     {/* Gradient fills per segment so the donut feels rich, not flat. */}
-                    <linearGradient id="ztDonutProd" x1="0" y1="0" x2="1" y2="1">
+                    <linearGradient id="tvDonutProd" x1="0" y1="0" x2="1" y2="1">
                       <stop offset="0%"   stopColor="#34D399" />
                       <stop offset="100%" stopColor="#0F9F5C" />
                     </linearGradient>
-                    <linearGradient id="ztDonutIdle" x1="0" y1="0" x2="1" y2="1">
+                    <linearGradient id="tvDonutIdle" x1="0" y1="0" x2="1" y2="1">
                       <stop offset="0%"   stopColor="#FBBF24" />
                       <stop offset="100%" stopColor="#D97706" />
                     </linearGradient>
-                    <linearGradient id="ztDonutBreak" x1="0" y1="0" x2="1" y2="1">
+                    <linearGradient id="tvDonutBreak" x1="0" y1="0" x2="1" y2="1">
                       <stop offset="0%"   stopColor="#60A5FA" />
                       <stop offset="100%" stopColor="#1D4ED8" />
                     </linearGradient>
                     {/* Goal-ring gradient (sky→teal) for the outer progress arc. */}
-                    <linearGradient id="ztGoalRing" x1="0" y1="0" x2="1" y2="0">
+                    <linearGradient id="tvGoalRing" x1="0" y1="0" x2="1" y2="0">
                       <stop offset="0%"   stopColor="#06B6D4" />
                       <stop offset="100%" stopColor={COL_PROD} />
                     </linearGradient>
@@ -572,7 +572,7 @@ function DailySummaryView({
                     isAnimationActive={true}
                     animationDuration={700}
                   >
-                    <Cell fill="url(#ztGoalRing)" />
+                    <Cell fill="url(#tvGoalRing)" />
                     <Cell fill="transparent" />
                   </Pie>
 
@@ -768,11 +768,11 @@ function DailySummaryView({
                   <defs>
                     {/* Vibrant gradient fills — brand-blue for hours,
                         green for productivity %. */}
-                    <linearGradient id="ztHoursGrad" x1="0" y1="0" x2="0" y2="1">
+                    <linearGradient id="tvHoursGrad" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%"   stopColor="#3B82F6" stopOpacity={0.65} />
                       <stop offset="100%" stopColor="#3B82F6" stopOpacity={0.0}  />
                     </linearGradient>
-                    <linearGradient id="ztProdGrad" x1="0" y1="0" x2="0" y2="1">
+                    <linearGradient id="tvProdGrad" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%"   stopColor="#22C55E" stopOpacity={0.45} />
                       <stop offset="100%" stopColor="#22C55E" stopOpacity={0.0}  />
                     </linearGradient>
@@ -866,7 +866,7 @@ function DailySummaryView({
                       yAxisId="hours"
                       type="monotone" dataKey="hours"
                       stroke="#3B82F6" strokeWidth={2.5}
-                      fill="url(#ztHoursGrad)"
+                      fill="url(#tvHoursGrad)"
                       dot={{ r: 3, fill: "#3B82F6", stroke: C.surface, strokeWidth: 1 }}
                       activeDot={{ r: 6, stroke: C.surface, strokeWidth: 2, fill: "#3B82F6", cursor: "pointer" }}
                       isAnimationActive={true} animationDuration={520}
@@ -877,7 +877,7 @@ function DailySummaryView({
                       yAxisId="prod"
                       type="monotone" dataKey="productivity"
                       stroke="#22C55E" strokeWidth={2}
-                      fill="url(#ztProdGrad)"
+                      fill="url(#tvProdGrad)"
                       dot={{ r: 2, fill: "#22C55E", stroke: C.surface, strokeWidth: 1 }}
                       activeDot={{ r: 5, stroke: C.surface, strokeWidth: 2, fill: "#22C55E", cursor: "pointer" }}
                       isAnimationActive={true} animationDuration={520}
@@ -1133,7 +1133,7 @@ const StatCard = React.memo(function StatCard({
             <div style={{
               position: "absolute", top: 0, left: 0, height: "100%", width: "30%",
               background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent)",
-              animation: "ztSheen 1.2s ease-out",
+              animation: "tvSheen 1.2s ease-out",
               pointerEvents: "none",
             }} />
           )}
@@ -1162,7 +1162,7 @@ const StatCard = React.memo(function StatCard({
         </div>
       </div>
 
-      <style>{`@keyframes ztSheen{from{transform:translateX(-100%)}to{transform:translateX(400%)}}`}</style>
+      <style>{`@keyframes tvSheen{from{transform:translateX(-100%)}to{transform:translateX(400%)}}`}</style>
     </div>
   );
 });

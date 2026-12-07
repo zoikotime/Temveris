@@ -389,7 +389,7 @@ function VerificationSection({
 
       <div className="mt-4 max-w-[340px]">
         <OtpInput
-          id="zt-code"
+          id="tv-code"
           value={code}
           onChange={(v) => setCode(v)}
           onComplete={(v) => onSubmit(v)}
@@ -397,13 +397,13 @@ function VerificationSection({
           disabled={verifying || loading || locked}
           invalid={Boolean(error)}
           label={`${CODE_LENGTH}-digit verification code`}
-          describedBy={error ? "zt-code-error" : undefined}
+          describedBy={error ? "tv-code-error" : undefined}
         />
       </div>
 
       {error && (
         <p
-          id="zt-code-error"
+          id="tv-code-error"
           role="alert"
           className="mt-2 flex items-start gap-1.5 text-[12px] leading-snug text-red-700"
         >
@@ -624,7 +624,7 @@ function OrganizationSection({ onDone }) {
       </p>
 
       <form onSubmit={submit} className="mt-4 space-y-3.5" aria-busy={busy} noValidate>
-        <Field id="zt-org-name" label="Organisation name" error={errorFor("organization_name")}>
+        <Field id="tv-org-name" label="Organisation name" error={errorFor("organization_name")}>
           {(props) => (
             <input
               {...props}
@@ -640,7 +640,7 @@ function OrganizationSection({ onDone }) {
         </Field>
 
         <div className="grid gap-3.5 sm:grid-cols-2">
-          <Field id="zt-org-role" label="Your role" error={errorFor("role")}>
+          <Field id="tv-org-role" label="Your role" error={errorFor("role")}>
             {(props) => (
               <input
                 {...props}
@@ -656,7 +656,7 @@ function OrganizationSection({ onDone }) {
             )}
           </Field>
 
-          <Field id="zt-org-workers" label="Active workers (approx)" error={errorFor("worker_band")}>
+          <Field id="tv-org-workers" label="Active workers (approx)" error={errorFor("worker_band")}>
             {(props) => (
               <select
                 {...props}
@@ -676,7 +676,7 @@ function OrganizationSection({ onDone }) {
         <div className="grid gap-3.5 sm:grid-cols-2">
           <div className="min-w-0">
             <label
-              htmlFor="zt-org-country"
+              htmlFor="tv-org-country"
               className="mb-1 block text-[12.5px] font-semibold text-slate-800"
             >
               Primary operating country
@@ -689,7 +689,7 @@ function OrganizationSection({ onDone }) {
                 timezone picker beside it: a panel capped at a readable height
                 with a visible scrollbar, and type-to-filter. */}
             <SearchableSelect
-              id="zt-org-country"
+              id="tv-org-country"
               value={form.country}
               onChange={(code) => { update("country", code); blur("country"); }}
               options={countryOptions}
@@ -702,13 +702,13 @@ function OrganizationSection({ onDone }) {
               minWidth={0}
             />
             {errorFor("country") && (
-              <FieldError id="zt-org-country-error">{errorFor("country")}</FieldError>
+              <FieldError id="tv-org-country-error">{errorFor("country")}</FieldError>
             )}
           </div>
 
           <div className="min-w-0">
             <label
-              htmlFor="zt-org-timezone"
+              htmlFor="tv-org-timezone"
               className="mb-1 block text-[12.5px] font-semibold text-slate-800"
             >
               Time zone
@@ -716,19 +716,19 @@ function OrganizationSection({ onDone }) {
             {/* The shared IANA picker, so nothing outside the real zone list can
                 be chosen. PUT /org/settings validates it again server-side. */}
             <TimezoneCombobox
-              id="zt-org-timezone"
+              id="tv-org-timezone"
               value={form.timezone}
               onChange={(tz) => { update("timezone", tz); blur("timezone"); }}
               C={TZ_TOKENS}
               invalid={Boolean(errorFor("timezone"))}
             />
             {errorFor("timezone") && (
-              <FieldError id="zt-org-timezone-error">{errorFor("timezone")}</FieldError>
+              <FieldError id="tv-org-timezone-error">{errorFor("timezone")}</FieldError>
             )}
           </div>
         </div>
 
-        <Field id="zt-org-slug" label="Workspace name" error={errorFor("workspace_slug")}>
+        <Field id="tv-org-slug" label="Workspace name" error={errorFor("workspace_slug")}>
           {(props) => (
             <div className="relative">
               <input

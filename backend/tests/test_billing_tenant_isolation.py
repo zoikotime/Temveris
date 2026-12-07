@@ -1,4 +1,4 @@
-"""Billing tenancy — ZT-COM-BILL-001 §4 / §5.
+"""Billing tenancy — TV-COM-BILL-001 §4 / §5.
 
 Before this phase every billing table carried ``organization_id VARCHAR(80)
 DEFAULT 'default'``, so all tenants shared one logical subscription: one

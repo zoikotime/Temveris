@@ -2,7 +2,7 @@
 The RECIPIENT-AUTHORITY vocabulary.
 ===================================
 
-ZT-SPEC-ECO-002 v2.0 §33.1, owner ruling D-3.
+TV-SPEC-ECO-002 v2.0 §33.1, owner ruling D-3.
 
 Separate from ``app.alert.outcomes`` on purpose. ALERT's ``NotificationAudience``
 says who an already-authorized notification ARTIFACT is rendered for; this says

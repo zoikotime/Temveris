@@ -1,5 +1,5 @@
 """
-ZT-SPEC-ECO-002 §31.1 — Prohibited terminology, and a pure scanner for it.
+TV-SPEC-ECO-002 §31.1 — Prohibited terminology, and a pure scanner for it.
 ==========================================================================
 
 §31.1 verbatim:
@@ -191,7 +191,7 @@ def format_hits(hits: Sequence[Tuple[int, str, str]], *, source: str = "") -> st
     if not hits:
         return ""
     head = f"{source}: " if source else ""
-    lines = [f"{head}{len(hits)} ZT-SPEC-ECO-002 §31.1 terminology hit(s):"]
+    lines = [f"{head}{len(hits)} TV-SPEC-ECO-002 §31.1 terminology hit(s):"]
     for lineno, term, line in hits:
         lines.append(f"  line {lineno}: {term!r} -> {line}")
     return "\n".join(lines)

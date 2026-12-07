@@ -1024,7 +1024,7 @@ def send_invite_email(
 
 
 # ══════════════════════════════════════════════
-# 1b. ACCOUNT ACTIVATED  (ZT-ONB-02)
+# 1b. ACCOUNT ACTIVATED  (TV-ONB-02)
 # Operational - onboarding. Sent once when an invited user completes activation
 # (set-password). Always sends (fail-open) — no preference context is passed.
 # From welcome@ when sender identities are enabled. Not an employer/disciplinary
@@ -1235,7 +1235,7 @@ def send_password_reset_otp_email(to_email: str, name: str, otp_code: str) -> bo
     # phone or inbox list. Keep this string generic; the digits live only
     # inside the rendered body where the user has to actively open the mail.
     html = _base_layout(body, f"Your {BRAND_NAME} password recovery code is inside — expires in 5 minutes.")
-    # ZT-IAM-04 sender governance: security@ sender + reply-to when sender
+    # TV-IAM-04 sender governance: security@ sender + reply-to when sender
     # identities are enabled; None reply-to preserves today's default when off.
     try:
         from app.notifications import classification as _cls
@@ -1247,7 +1247,7 @@ def send_password_reset_otp_email(to_email: str, name: str, otp_code: str) -> bo
 
 
 # ══════════════════════════════════════════════
-# 2c. PASSWORD CHANGED  (ZT-IAM-05)
+# 2c. PASSWORD CHANGED  (TV-IAM-05)
 # Essential - security, non-suppressible. Sent after a successful password
 # RESET or logged-in CHANGE (never first-time invite activation). Routed through
 # the sender-governance seam (family="iam.password_changed" → security@ sender
@@ -2129,7 +2129,7 @@ def send_support_ticket_email(
     )
 
 # ══════════════════════════════════════════════
-# SCHEDULE PUBLISHED / CHANGED / CANCELED  (ZT-ATT-01)
+# SCHEDULE PUBLISHED / CHANGED / CANCELED  (TV-ATT-01)
 # Operational - workforce. Sent to the affected worker when a shift assignment
 # is published, changed, or canceled. Always sends (fail-open) — no preference
 # context is passed. From notifications@ when sender identities are enabled;
@@ -2206,7 +2206,7 @@ def send_schedule_notification(
 
 
 # ══════════════════════════════════════════════
-# LEAVE REQUEST SUBMITTED → EMPLOYEE  (ZT-LVE-01)
+# LEAVE REQUEST SUBMITTED → EMPLOYEE  (TV-LVE-01)
 # Operational - leave. Confirmation to the requesting worker on submit. Always
 # sends (fail-open) — no preference context is passed. From approvals@ when
 # sender identities are enabled. NEVER includes leave reason / medical details.
@@ -2278,7 +2278,7 @@ def send_leave_submitted_to_employee(
 
 
 # ══════════════════════════════════════════════
-# SUPPORT REQUEST RECEIVED → REQUESTER  (ZT-SUP-01)
+# SUPPORT REQUEST RECEIVED → REQUESTER  (TV-SUP-01)
 # Essential - support, non-suppressible. Acknowledgment to the person who filed
 # the ticket. From/reply-to support@ when sender identities are enabled. Carries
 # only reference / subject / priority / status — never the ticket body or any
@@ -2352,7 +2352,7 @@ def send_support_request_received(
 
 
 # ══════════════════════════════════════════════
-# DATA REQUEST RECEIVED → REQUESTER  (ZT-DAT-01, received leg only)
+# DATA REQUEST RECEIVED → REQUESTER  (TV-DAT-01, received leg only)
 # Critical - data governance, non-suppressible. Acknowledgment to the person who
 # filed a data-rights request (DSAR / deletion / export / correction). From and
 # reply-to privacy@ when sender identities are enabled. Carries ONLY reference /

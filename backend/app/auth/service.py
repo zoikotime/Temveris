@@ -801,7 +801,7 @@ def set_password(data: SetPasswordRequest, request: Request, response: Response,
     db.commit()
     db.refresh(user)
 
-    # ZT-ONB-02 account-activated welcome (Operational; fail-open). Best-effort:
+    # TV-ONB-02 account-activated welcome (Operational; fail-open). Best-effort:
     # never block activation on email. No preference context is passed, so the
     # welcome always sends. reply-to = the inviting admin when available.
     try:
@@ -817,7 +817,7 @@ def set_password(data: SetPasswordRequest, request: Request, response: Response,
             reply_to=(_inviter.email if _inviter else None),
         )
     except Exception:
-        _auth_logger.warning("[set-password] ZT-ONB-02 activation email failed (activation preserved)", exc_info=True)
+        _auth_logger.warning("[set-password] TV-ONB-02 activation email failed (activation preserved)", exc_info=True)
 
     # Establish a full persistent session so the just-activated user is
     # auto-logged-in AND survives the short access-token lifetime via refresh.
@@ -1236,7 +1236,7 @@ def reset_password(data: ResetPasswordRequest, db: Session = Depends(get_db)):
     user.is_password_set = True
     user.is_active       = True
     # Setting a password is acceptance: the worker moves from a reserved
-    # (unbilled) invitation to a billable seat (ZT-COM-BILL-001 §A1 — "the
+    # (unbilled) invitation to a billable seat (TV-COM-BILL-001 §A1 — "the
     # billable event is acceptance/activation of the worker"). Best-effort seat
     # resync; a Stripe outage must never block someone setting their password.
     #
@@ -1296,13 +1296,13 @@ def reset_password(data: ResetPasswordRequest, db: Session = Depends(get_db)):
 
     db.commit()
 
-    # ZT-IAM-05 password-changed notification (Essential - security). Best-effort:
+    # TV-IAM-05 password-changed notification (Essential - security). Best-effort:
     # a mail failure must never block the completed reset.
     try:
         from app.email_service import send_password_changed_email
         send_password_changed_email(user.email, user.name or "")
     except Exception:
-        _auth_logger.warning("[reset-password] ZT-IAM-05 email failed (reset preserved)", exc_info=True)
+        _auth_logger.warning("[reset-password] TV-IAM-05 email failed (reset preserved)", exc_info=True)
 
     # No auto-login — the spec asks the user to re-authenticate with the
     # new password. This is also the safer choice: it makes the user prove

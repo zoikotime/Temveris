@@ -1,6 +1,6 @@
 """ECO day administrator alert — the §24.3 day-scoped primitive (ruling D-C: B)
 
-ZT-SPEC-ECO-002 v2.0 §24.3 and §33.1.
+TV-SPEC-ECO-002 v2.0 §24.3 and §33.1.
 
 §24.3: a day whose requirement resolves at no rank produces *"no shortfall, no
 advisory, no notification to the Worker, and an operational alert to the Tenant

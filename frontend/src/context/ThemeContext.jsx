@@ -90,7 +90,7 @@ const ThemeContext = createContext({
   C: makeC(false),
 });
 
-const STORAGE_KEY = "zt_theme_dark";
+const STORAGE_KEY = "tv_theme_dark";
 
 const readInitial = () => {
   try {

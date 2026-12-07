@@ -204,9 +204,9 @@ chrome.idle.onStateChanged.addListener((state) => {
 // ──────────────────────────────────────────────
 // Heartbeat alarm
 // ──────────────────────────────────────────────
-chrome.alarms.create("zt-heartbeat", { periodInMinutes: HEARTBEAT_SEC / 60 });
+chrome.alarms.create("tv-heartbeat", { periodInMinutes: HEARTBEAT_SEC / 60 });
 chrome.alarms.onAlarm.addListener((alarm) => {
-  if (alarm.name === "zt-heartbeat") sendHeartbeat(false);
+  if (alarm.name === "tv-heartbeat") sendHeartbeat(false);
 });
 
 // ──────────────────────────────────────────────
@@ -214,7 +214,7 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 // ──────────────────────────────────────────────
 chrome.runtime.onMessage.addListener((msg, sender) => {
   if (!current || !sender.tab || sender.tab.id !== current.tabId) return;
-  if (msg?.type !== "zt-interaction") return;
+  if (msg?.type !== "tv-interaction") return;
   current.mouseClicks += msg.clicks || 0;
   current.keyPresses  += msg.keys   || 0;
   current.scrolls     += msg.scrolls || 0;

@@ -3,7 +3,7 @@
  * investigation. REMOVE once the root cause (A–E) is confirmed.
  *
  * Everything is tagged "[BlinkInvestigation]" and mirrored into a localStorage
- * ring buffer (`zt_blink_log`). The ring buffer is the important part: the
+ * ring buffer (`tv_blink_log`). The ring buffer is the important part: the
  * events we are chasing (location.reload, loadURL, navigation, crashes) tear
  * the page down, so pure console output is often lost. localStorage SURVIVES a
  * reload/navigation and even an app restart, so the entries written in the last
@@ -11,7 +11,7 @@
  *
  * Channels:
  *   1. console.warn("[BlinkInvestigation]", …)  → visible live in DevTools
- *   2. localStorage "zt_blink_log" (capped)      → survives reloads, exportable
+ *   2. localStorage "tv_blink_log" (capped)      → survives reloads, exportable
  *   3. window.__blinkLog(entry)                  → bridge for the Electron MAIN
  *        process to append its own events (loadURL / logout / nav-cage) into
  *        the SAME buffer right before it tears the renderer down.
@@ -20,7 +20,7 @@
  */
 
 const TAG = "[BlinkInvestigation]";
-const STORE_KEY = "zt_blink_log";
+const STORE_KEY = "tv_blink_log";
 const MAX_ENTRIES = 300;
 
 const CHUNK_RE =
@@ -44,7 +44,7 @@ function readUserId() {
   try {
     return (
       localStorage.getItem("user_id") ||
-      localStorage.getItem("zt_user_id") ||
+      localStorage.getItem("tv_user_id") ||
       localStorage.getItem("email") ||
       "unknown"
     );

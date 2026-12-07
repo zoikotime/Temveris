@@ -1,5 +1,5 @@
 """
-ZT-SPEC-ECO-002 §42 — golden vector fixture validation, and execution of eight.
+TV-SPEC-ECO-002 §42 — golden vector fixture validation, and execution of eight.
 ===============================================================================
 
 WHAT THIS FILE RUNS, AND WHAT IT STILL DOES NOT
@@ -200,7 +200,7 @@ def by_id(vectors):
 
 def test_fixture_file_exists_and_is_valid_json(golden):
     assert isinstance(golden, dict)
-    assert golden["_spec"] == "ZT-SPEC-ECO-002"
+    assert golden["_spec"] == "TV-SPEC-ECO-002"
     assert golden["_spec_version"] == "2.0"
 
 

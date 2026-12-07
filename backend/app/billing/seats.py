@@ -1,4 +1,4 @@
-"""Seat quantity synchronisation — ZT-COM-BILL-001 Phase 2.2.
+"""Seat quantity synchronisation — TV-COM-BILL-001 Phase 2.2.
 
 Billable seats are *derived* from an organization's workers (§17
 ``organization.active_billable_workers`` — "Derived from worker billing

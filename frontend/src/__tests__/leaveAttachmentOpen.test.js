@@ -26,7 +26,7 @@ let openSpy;
 beforeEach(() => {
   globalThis.URL.createObjectURL = vi.fn(() => "blob:fake-url");
   globalThis.URL.revokeObjectURL = vi.fn();
-  localStorage.setItem("zt_token", "tok123");
+  localStorage.setItem("tv_token", "tok123");
 });
 
 afterEach(() => {

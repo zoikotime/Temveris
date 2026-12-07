@@ -20,7 +20,7 @@ import { API_BASE } from "../../config";
 import { useTheme } from "../../context/ThemeContext";
 import { wsGet, wsSend } from "./_api";
 
-const token = () => localStorage.getItem("zt_token") || localStorage.getItem("token");
+const token = () => localStorage.getItem("tv_token") || localStorage.getItem("token");
 
 // ── Visual tokens ─────────────────────────────────────────────────────────────
 // All palette swatches derive from the active theme via useTheme().C — so the

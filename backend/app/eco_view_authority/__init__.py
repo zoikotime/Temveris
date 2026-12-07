@@ -2,7 +2,7 @@
 Temveris — VIEW-AUTHORITY: who may READ a tenant's ECO records.
 ================================================================
 
-ZT-SPEC-ECO-002 v2.0. Owner ruling B2, Option B, for GV-17 (§24.7).
+TV-SPEC-ECO-002 v2.0. Owner ruling B2, Option B, for GV-17 (§24.7).
 
 STATUS: IMPLEMENTED, NOT WIRED, NOTHING EXPOSED. No route, scheduler or
 service consults it. The table has zero rows.

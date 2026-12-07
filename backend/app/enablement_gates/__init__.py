@@ -1,5 +1,5 @@
 """
-The §44.3 enablement-gate assessment (ZT-SPEC-ECO-002 v2.0).
+The §44.3 enablement-gate assessment (TV-SPEC-ECO-002 v2.0).
 ============================================================
 
 Nine gates, assessed per Tenant, read-only.

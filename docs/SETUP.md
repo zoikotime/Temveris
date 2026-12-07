@@ -5,7 +5,7 @@ How to run the app locally, and which accounts a production deployment needs.
 Commands are for a Unix-style shell; Windows differences are noted inline.
 Local ports: backend **8010**, frontend **5180**, PostgreSQL **5433** (host side).
 They avoid 8000, 5173 and 5432, which other local apps often hold. To use other
-ports, change them consistently in both `.env` files and the start commands.
+ports, change them consistently in `.env` and the start commands.
 
 ## Requirements
 
@@ -33,17 +33,17 @@ Stop and start it with `docker stop temveris-pg` and `docker start temveris-pg`.
 
 ## 2. Backend
 
-From `backend/`:
+### One `.env` for everything
+
+All settings, for the backend, the web app and the desktop app's scripts, live
+in one file at the repository root:
 
 ```sh
-python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
-pip install -r requirements.txt
 cp .env.example .env            # Windows: copy .env.example .env
 ```
 
-`.env.example` is an older, incomplete template (some keys appear twice). For
-local work, replace the contents of `backend/.env` with:
+`.env.example` lists every setting with a short note. For local work, `.env`
+needs only:
 
 ```ini
 DATABASE_URL=postgresql://temveris:<local-password>@127.0.0.1:5433/temveris_local
@@ -59,6 +59,24 @@ SUPER_ADMIN_EMAILS=<your email address>
 BILLING_PROVIDER=stub
 CRM_PROVIDER=stub
 BILLING_JOBS_DISABLED=1
+
+VITE_API_URL=http://localhost:8010
+VITE_PUBLIC_ORIGIN=http://localhost:5180
+VITE_DEV_API_TARGET=http://127.0.0.1:8010
+```
+
+`.env` is git-ignored: real keys never go to GitHub. Only `.env.example`, with
+no values, is committed. Only `VITE_*` names are built into the browser bundle,
+so never give a secret a `VITE_` name.
+
+### Install
+
+From `backend/`:
+
+```sh
+python -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
+pip install -r requirements.txt
 ```
 
 Create `SECRET_KEY` with `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
@@ -70,7 +88,7 @@ sent, and files are stored on local disk. Stripe is not configured, so upgrades
 and payment-card changes on the Billing page fail locally. When you connect a
 real service, add the settings listed for it in section 5.
 
-`backend/.env` and `frontend/.env` are git-ignored. Never commit them.
+`.env` is git-ignored. Never commit it.
 
 ### Migrations
 
@@ -79,7 +97,7 @@ alembic upgrade heads
 ```
 
 Run it from `backend/` with the virtual environment active. It reads
-`DATABASE_URL` from `backend/.env` and builds the whole schema in an empty
+`DATABASE_URL` from `.env` and builds the whole schema in an empty
 database. Run it again after pulling new migrations. Migrations need
 PostgreSQL; they do not run on SQLite.
 
@@ -106,21 +124,10 @@ From `frontend/`:
 
 ```sh
 npm ci
-cp .env.example .env            # Windows: copy .env.example .env
 ```
 
-Set these lines in `frontend/.env`:
-
-```ini
-VITE_API_URL=http://localhost:8010
-VITE_PUBLIC_ORIGIN=http://localhost:5180
-VITE_DEV_API_TARGET=http://127.0.0.1:8010
-VITE_SUPABASE_URL=
-VITE_SUPABASE_ANON_KEY=
-VITE_TURNSTILE_SITE_KEY=
-```
-
-Leave the Supabase values empty: they serve a Google sign-in flow that the
+The web app reads the `VITE_*` lines of the root `.env` (section 2). Leave
+`VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` empty: they serve a Google sign-in flow that the
 current login page does not offer. An empty Turnstile key hides the signup
 challenge.
 
@@ -134,11 +141,11 @@ npm run dev -- --host 127.0.0.1 --port 5180 --strictPort
 Open `http://localhost:5180`. If the backend runs on another address, change
 `VITE_API_URL` and `VITE_DEV_API_TARGET` to that address (the dev server
 forwards `/ws` and other relative paths there), and update `BACKEND_URL` in
-`backend/.env`.
+`.env`.
 
 ## 4. Create the first admin
 
-1. Put your email address in `SUPER_ADMIN_EMAILS` in `backend/.env`.
+1. Put your email address in `SUPER_ADMIN_EMAILS` in `.env`.
 2. From `backend/`, with the virtual environment active, run:
 
    ```sh
