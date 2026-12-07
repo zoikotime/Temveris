@@ -16,14 +16,6 @@ const API =
 export default defineConfig({
   plugins: [react()],
   envDir: ENV_DIR,
-  // Strip console.log/debug/info (and debugger) from PRODUCTION bundles only.
-  // `pure` lets esbuild drop these unused-result calls during minification;
-  // dev (unminified) keeps them. console.warn / console.error are preserved
-  // for legitimate error reporting.
-  esbuild: {
-    pure: ["console.log", "console.debug", "console.info"],
-    drop: ["debugger"],
-  },
   server: {
     proxy: {
       "/auth": API,
@@ -75,6 +67,10 @@ export default defineConfig({
     reportCompressedSize: false,
     chunkSizeWarningLimit: 1500,
     rollupOptions: {
+      // Production only: calls to console.log/debug/info are dropped (their
+      // result is never used); console.warn/error stay for real errors. The
+      // minifier already drops `debugger;`.
+      treeshake: { manualPureFunctions: ["console.log", "console.debug", "console.info"] },
       output: {
         // Split heavy vendor libraries into their own chunks so the initial
         // login screen does not have to download recharts/icons/etc.
