@@ -4,12 +4,11 @@ name: Release Desktop Tracker
 # Builds the Electron desktop tracker and publishes the installer + latest.yml
 # to the public Supabase bucket (YOUR_UPDATES_BUCKET) that electron-updater reads.
 #
-# This is the ONLY supported way to cut a desktop release. The deploy.yml /
-# deploy-dev.yml workflows build the BACKEND only and have zero effect on the
-# tracker — pushing to main does NOT release Electron. A release happens only
-# when you push a version tag (vX.Y.Z) or run this workflow manually.
+# This is the ONLY supported way to cut a desktop release. Pushing to main
+# does NOT release Electron. A release happens only when you push a version
+# tag (vX.Y.Z) or run this workflow manually.
 #
-# Required repo secrets (shared with deploy.yml):
+# Required repo secrets:
 #   SUPABASE_URL                 e.g. https://YOUR_SUPABASE_PROJECT_REF.supabase.co
 #   SUPABASE_SERVICE_ROLE_KEY    service-role key (release-time only; never ships to clients)
 

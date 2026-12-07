@@ -2,8 +2,8 @@
 name: CI
 
 # PR build check — runs on every PR targeting main or develop so you see a
-# green/red status on the PR before merging. Does NOT deploy; the deploy.yml
-# / deploy-dev.yml workflows still own that on push to main / develop.
+# green/red status on the PR before merging. Does NOT deploy; the repo has
+# no deploy workflow.
 on:
   pull_request:
     branches: [main, develop]

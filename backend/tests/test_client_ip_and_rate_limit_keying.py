@@ -309,7 +309,7 @@ class TestForwardedAllowIpsIsNotTheFix:
         root = BACKEND_ROOT.parent
         out = subprocess.run(
             ["git", "grep", "-l", "FORWARDED_ALLOW_IPS", "--",
-             ".github", "Dockerfile", "Dockerfile.slim", "docker-compose.yml"],
+             ".github", "Dockerfile", "docker-compose.yml"],
             cwd=root, capture_output=True, text=True,
         )
         assert out.stdout.strip() == "", (

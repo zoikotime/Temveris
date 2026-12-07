@@ -203,15 +203,10 @@ Hosting notes:
 - `VITE_*` values are fixed when the frontend is built, so pass them as Docker
   build arguments. The `Dockerfile` currently accepts only
   `VITE_TURNSTILE_SITE_KEY`.
-- `.github/workflows/deploy.yml` (runs on every push to `main`) and
-  `deploy-dev.yml` (every push to `develop`) are Cloud Run templates. Until
-  they are filled in, disable GitHub Actions for the repository or expect those
-  runs to fail. To fill them in, replace their `YOUR_*` placeholders, add the
-  repository secrets they reference, and change the values `deploy.yml`
-  hard-codes: `STRIPE_MODE=test`, `CORS_ALLOW_ORIGINS=*` (the backend treats
-  `*` as unset and only allows localhost) and no `COOKIE_SECURE`.
-- `deploy-dev.yml` builds `Dockerfile.slim`, which does not run migrations.
-  Run `alembic upgrade heads` against that database yourself.
+- There is no deploy workflow: pushing to `main` deploys nothing. The
+  Cloud Run workflows were removed because they were unfilled templates
+  that failed on every push. Build and run the `Dockerfile` image on the host
+  you choose.
 - Desktop installers and auto-updates need a public download host as well; see
   `TEMVERIS_TODO.md`.
 - The order in which to add real accounts and keys is in `docs/KEYS_CHECKLIST.md`.
