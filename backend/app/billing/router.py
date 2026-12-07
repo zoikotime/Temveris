@@ -29,6 +29,7 @@ from app.billing import suspension as billing_suspension
 from app.billing import service as billing_service
 from app.billing import trial as billing_trial
 from app.billing import webhooks as billing_webhooks
+from app import csv_safe
 from app.billing.schemas import (
     UpgradeRequest, DowngradeRequestIn, EnterpriseQuoteIn,
     BillingContactIn, BillingContactPatch, TaxProfileIn, PaymentMethodIn,
@@ -1609,15 +1610,13 @@ def export_audit_csv(
           .limit(5000)
           .all()
     )
-    lines = ["timestamp,actor,action,summary,ip"]
+    buf = io.StringIO()
+    w = csv_safe.writer(buf)
+    w.writerow(["timestamp", "actor", "action", "summary", "ip"])
     for r in rows:
-        ts = r.created_at.isoformat() if r.created_at else ""
-        actor = (r.actor_email or "").replace(",", " ")
-        action = (r.action_key or "").replace(",", " ")
-        summary = (r.summary or "").replace('"', "'").replace("\n", " ").replace(",", ";")
-        ip = r.ip_address or ""
-        lines.append(f'{ts},{actor},{action},"{summary}",{ip}')
-    body = "\n".join(lines).encode("utf-8")
+        w.writerow([r.created_at.isoformat() if r.created_at else "",
+                    r.actor_email, r.action_key, r.summary, r.ip_address])
+    body = buf.getvalue().encode("utf-8")
     return Response(
         content=body,
         media_type="text/csv",
@@ -1639,9 +1638,11 @@ def download_statement(
           .order_by(models.BillingInvoice.billing_period_start.desc())
           .all()
     )
-    lines = ["invoice_number,period_start,period_end,subtotal,tax,total,currency,status"]
+    buf = io.StringIO()
+    w = csv_safe.writer(buf)
+    w.writerow(["invoice_number", "period_start", "period_end", "subtotal", "tax", "total", "currency", "status"])
     for r in invoices:
-        lines.append(",".join([
+        w.writerow([
             r.invoice_number,
             r.billing_period_start.isoformat() if r.billing_period_start else "",
             r.billing_period_end.isoformat() if r.billing_period_end else "",
@@ -1650,8 +1651,8 @@ def download_statement(
             f"{r.total_amount:.2f}",
             r.currency,
             r.status,
-        ]))
-    body = "\n".join(lines).encode("utf-8")
+        ])
+    body = buf.getvalue().encode("utf-8")
 
     ip, ua_hash = _client_meta(request)
     billing_service.write_audit(

@@ -28,7 +28,7 @@ prove who changed which control and when.
 
 from __future__ import annotations
 
-import csv
+from app import csv_safe
 import io
 import json
 import logging
@@ -1120,7 +1120,7 @@ def export_evidence(
         q = q.filter(models.AuditLog.organization_id == org_id)
     rows = q.order_by(desc(models.AuditLog.created_at)).limit(5000).all()
     buf = io.StringIO()
-    writer = csv.writer(buf)
+    writer = csv_safe.writer(buf)
     writer.writerow(["EventID", "OccurredAt", "Actor", "ActorEmail", "Entity", "Action", "Risk", "IP", "Payload"])
     for r, u in rows:
         writer.writerow([

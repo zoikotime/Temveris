@@ -123,6 +123,7 @@ export default function ClockInWidget({ isDark = false }) {
   // session clock. Overtime checking is now driven by the backend /employees/me
   // governance view on the regular poll cadence (30s) instead of redundant /break/active.
   const overtimeFiredRef = useRef(false);
+  const [overtimeAlert, setOvertimeAlert] = useState(null);
 
   // daily accumulation
   const [dailyWorkedSecs, setDailyWorkedSecs] = useState(0);

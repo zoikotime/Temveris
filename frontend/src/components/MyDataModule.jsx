@@ -27,6 +27,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import API from "../api/axios";
 import { useTheme } from "../context/ThemeContext";
+import { csvRows } from "../utils/csv";
 
 // Module-level context so sub-components get C without prop-drilling.
 const CCtx = React.createContext(null);
@@ -66,14 +67,7 @@ const fmtRel = (iso) => {
 };
 
 const downloadCSV = (filename, rows, headers) => {
-  // Tiny CSV generator — quotes anything containing a comma, quote, or newline
-  const esc = (v) => {
-    if (v == null) return "";
-    const s = String(v);
-    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-  };
-  const csv = [headers.map(h => h.label).join(","),
-               ...rows.map(r => headers.map(h => esc(r[h.key])).join(","))].join("\n");
+  const csv = csvRows([headers.map(h => h.label), ...rows.map(r => headers.map(h => r[h.key]))]);
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
   const url  = URL.createObjectURL(blob);
   const a    = document.createElement("a");

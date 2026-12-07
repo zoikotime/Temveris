@@ -34,6 +34,7 @@ import FloatingAssistantBot from "../components/FloatingAssistantBot";
 import DownloadAppButton from "../components/DownloadAppButton";
 import { refreshAccessToken } from "../api/refresh";
 import AuthImage from "../components/admin/AuthImage";
+import { csvRows } from "../utils/csv";
 
 // Tab modules are conditionally rendered by `tab === "..."` further down.
 // Code-split each one so the Dashboard route chunk (413 KB before this) only
@@ -5561,18 +5562,7 @@ export default function EmployeeDashboard() {
                             String(tsView.workedDays || 0),
                           ],
                         ];
-                        const csv = rows
-                          .map((r) =>
-                            r
-                              .map((v) => {
-                                const s = String(v ?? "");
-                                return /[",\n]/.test(s)
-                                  ? `"${s.replace(/"/g, '""')}"`
-                                  : s;
-                              })
-                              .join(","),
-                          )
-                          .join("\r\n");
+                        const csv = csvRows(rows, "\r\n");
                         const blob = new Blob([csv], {
                           type: "text/csv;charset=utf-8",
                         });

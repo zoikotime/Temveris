@@ -116,16 +116,16 @@ These are absent on purpose. Do not report them as missing.
    This needs a product decision.
 2. **Role names are inconsistent.** The backend uses both `manager` and
    `people_manager`, and both `finance_admin` and `payroll_finance_admin`.
-3. **Live updates stop on an idle tab.** The `/ws` endpoint (`backend/main.py:1085`) closes before accepting,
-   so the browser sees HTTP 403 / close code 1006. The client refreshes its
-   token only on code 1008 (`pages/Dashboard.jsx:1144`), so once the 30-minute
-   token expires it keeps retrying with the stale token until some other call
-   refreshes it. This dates from the initial import. Fix: accept, then close
-   with 1008. Not changed here.
+3. **Live updates stopped on an idle tab (fixed in Phase 7B).** The `/ws`
+   endpoint closed before accepting, so the browser saw HTTP 403 / close code
+   1006 and never refreshed its expired token (the clients refresh only on
+   1008). It now accepts, then closes with 1008 (`backend/main.py`
+   `_ws_reject`, test `tests/test_ws_reject.py`).
 4. **Forgot-password says "OTP has been sent" even when no email provider is
    configured.** This is optimistic by design. Locally, the code cannot be
    received, so reset passwords with `create_admin.py`.
 5. **Super-admin "Trial Pipeline" shows 0 while the demo organization's
    billing state is Trial.** The card counts signup-pipeline rows, not trial
    subscriptions. Cosmetic.
-6. **Spreadsheet formula injection in CSV exports.** See `docs/EXPORTS.md`.
+6. **Spreadsheet formula injection in CSV exports (fixed in Phase 7B).** See
+   `docs/EXPORTS.md`.

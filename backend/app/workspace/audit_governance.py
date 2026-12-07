@@ -25,7 +25,7 @@ mutation is itself auditable.
 
 from __future__ import annotations
 
-import csv
+from app import csv_safe
 import io
 import logging
 from datetime import datetime, timedelta, timezone
@@ -511,7 +511,7 @@ def export_csv(
     rows = audit_q.limit(5000).all()
 
     buf = io.StringIO()
-    writer = csv.writer(buf)
+    writer = csv_safe.writer(buf)
     writer.writerow(["EventID", "OccurredAt", "Actor", "ActorEmail", "Role", "Entity", "Action", "IP", "Risk"])
     for r, u in rows:
         writer.writerow([

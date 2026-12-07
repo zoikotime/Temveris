@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import toast from "react-hot-toast";
 import { exportAttendanceMuster } from "../../utils/musterReport";
 import { getOrgTimeZone } from "../../lib/orgTime";
+import { csvRows } from "../../utils/csv";
 // Extracted from AdminDashboard.jsx ("timesheets" tab) for lazy-loading.
 // Shared theme/helpers/state/ref passed as props. `employees` is used here only
 // for names/lookup — not the shared status engine.
@@ -57,11 +58,6 @@ export default function TimesheetsTab({
                   })()
                 : "";
 
-              const escCsv = (v) => {
-                const s = v == null ? "" : String(v);
-                // RFC-4180-ish quoting: wrap in quotes and double-up internal quotes.
-                return `"${s.replace(/"/g, '""')}"`;
-              };
 
               const handleExport = () => {
                 // Month view → polished, colour-banded Attendance Muster
@@ -81,7 +77,7 @@ export default function TimesheetsTab({
                 }
                 const rows = [[T.employee || "Employee", T.date || "Date", T.clockInCol || "Clock In", T.clockOutCol || "Clock Out", T.workHoursCol || "Work Hours", T.activeTimeCol || "Active Time", T.workedDays || "Worked Days"]];
                 visibleEmployees.forEach(emp => { const s = getEmpStats(emp); rows.push([emp.name, fmtDateLabel(tsDate), s.cinStr || "—", s.coutStr || "—", s.workStr, s.activeStr, s.workedDays]); });
-                const csv = rows.map(r => r.map(escCsv).join(",")).join("\n");
+                const csv = csvRows(rows);
                 const a = document.createElement("a");
                 a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
                 a.download = `timesheet_${tsDate.toISOString().slice(0,10)}.csv`;

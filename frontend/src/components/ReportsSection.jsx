@@ -10,6 +10,7 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useLanguage } from "../context/LanguageContext";
 import { getOrgTimeZone } from "../lib/orgTime";
 import { useCapability, FeatureLocked } from "../entitlements/Gate";
+import { csvRows } from "../utils/csv";
 
 // xlsx is ~250 KB minified — easily the biggest single dep on the Admin
 // route. Loading it on demand (the user has to click "Export to Excel")
@@ -69,9 +70,7 @@ const initials = (name) =>
 const sortByName = (arr) => [...arr].sort((a, b) => (a.name || "").localeCompare(b.name || ""));
 
 const exportCSV = (filename, headers, rows) => {
-  const csv = [headers, ...rows]
-    .map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","))
-    .join("\n");
+  const csv = csvRows([headers, ...rows]);
   // UTF-8 BOM ("﻿") prefix tells Excel to decode the file as UTF-8.
   // Without it, Excel falls back to Windows-1252 and characters like the
   // em-dash ("—") render as garbled "â€"" sequences — which is what

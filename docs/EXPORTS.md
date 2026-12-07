@@ -30,16 +30,16 @@ checked on the local stack (`local.ini`, demo data, 2026-12-05).
 None of these contains a product name. No 'zoiko' appeared in any export or
 report response.
 
-## Open: spreadsheet formula injection
+## Spreadsheet formula injection (fixed)
 
-No CSV writer, on the server (`csv.writer`) or in the browser
-(`ReportsSection`, `MyDataModule`, `PayrollCalculatorModule`, `Dashboard`,
-`TimesheetsTab`), escapes cells that start with `=`, `+`, `-` or `@`. A worker
-whose name, reason or note starts with `=` would have that cell run as a
-formula when an admin opens the file in Excel or Sheets.
+A cell that starts with `=`, `+`, `-` or `@` runs as a formula when the file
+is opened in Excel or Sheets. Every CSV writer now goes through one helper
+that prefixes such cells with `'`, so they open as text. Plain numbers such as
+`-12.50` are left alone.
+
+- Server: `backend/app/csv_safe.py` (billing audit, billing statement,
+  workspace audit log, security evidence).
+- Browser: `frontend/src/utils/csv.js` (Reporting, My Data, Payroll,
+  Attendance & Timesheets, the worker timesheet).
 
 XLSX files are not affected: SheetJS `aoa_to_sheet` stores strings as text.
-
-The fix is to prefix such cells with `'` in one shared helper per side. It is
-not made here, because Part E covers only brand strings, file names and
-crashes. It is an owner decision.

@@ -1077,12 +1077,20 @@ async def request_timing(request: Request, call_next):
 # ----------------------------------------------
 # WEBSOCKET
 # ----------------------------------------------
+async def _ws_reject(websocket: WebSocket) -> None:
+    # Accept, then close with 1008. Closing before accept() makes Starlette
+    # answer the handshake with HTTP 403, which browsers report as close code
+    # 1006, and the clients refresh their token only on 1008.
+    await websocket.accept()
+    await websocket.close(code=1008)
+
+
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket, token: Optional[str] = None):
     # Reject unauthenticated connections before they join the broadcast pool.
     _ws_token = token or websocket.query_params.get("token")
     if not _ws_token or not decode_access_token(_ws_token):
-        await websocket.close(code=1008)
+        await _ws_reject(websocket)
         return
 
     # Resolve organization_id from JWT so the socket is placed in the correct
@@ -1117,7 +1125,7 @@ async def websocket_endpoint(websocket: WebSocket, token: Optional[str] = None):
         pass
 
     if _ws_denied:
-        await websocket.close(code=1008)
+        await _ws_reject(websocket)
         return
 
     await manager.connect(websocket, organization_id)
