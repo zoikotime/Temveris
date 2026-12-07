@@ -775,11 +775,13 @@ def remove_logo(
         .filter(models.OrgSettings.organization_id == org_id)
         .first()
     )
-    if row and row.logo_path and os.path.exists(row.logo_path):
-        try:
-            os.remove(row.logo_path)
-        except Exception:
-            pass
+    # logo_path holds the served URL (/static/org/org_N/company_logo.ext), not a
+    # disk path, so resolve it through the bucket or the file is orphaned.
+    from app.storage import delete_object, ORG_LOGOS
+    url = (row.logo_url or row.logo_path or "") if row else ""
+    name = url[len(ORG_LOGOS.url_prefix) + 1:] if url.startswith(ORG_LOGOS.url_prefix + "/") else ""
+    if name.startswith(f"org_{org_id}/") and ".." not in name:
+        delete_object(ORG_LOGOS, name)
     if row:
         row.logo_path = None
         row.logo_url  = None

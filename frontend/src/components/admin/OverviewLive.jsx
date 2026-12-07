@@ -10,25 +10,20 @@
  * (EmpCard / MyTeamTab: the server's `active_pct`, floored at 65), so the List
  * and Grid views of one worker always agree.
  */
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Users, Coffee, Clock, CirclePause, CalendarDays, UserX, TriangleAlert,
-  ChevronRight, ChevronDown, Info, UserPlus, CalendarPlus, FileText, Settings,
+  ChevronRight, ChevronDown, UserPlus, CalendarPlus, FileText, Settings,
   Ellipsis, CircleCheck, ChartPie, Zap, Calendar, LayoutGrid, List,
 } from "lucide-react";
 import { initials } from "./adminShared";
 import {
-  OV_COLORS, workforcePct, navyFor, rowView, avatarTone,
+  OV_COLORS, OV_TILES, workforcePct, navyFor, rowView, avatarTone,
   distributionRows, historyDistributionRows, LIVE_GRACE_MS,
 } from "./overviewModel";
 import { getOrgTimeZone } from "../../lib/orgTime";
 
 const CARD_SHADOW = "0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.04)";
-
-// A status colour washed over the theme surface, so a tinted card reads in
-// light and dark mode alike.
-const tint = (C, color, alpha = "12") =>
-  `linear-gradient(0deg, ${color}${alpha}, ${color}${alpha}), ${C.surface}`;
 
 // ── Title row ────────────────────────────────────────────────────────────────
 
@@ -58,7 +53,7 @@ export function OverviewTitle({ C, T, wsStatus, historical, dateLabel }) {
         timeZone: getOrgTimeZone(),
       });
   const live = liveState === "live"
-    ? { label: T.liveUpper || "LIVE", color: "#16A34A", hint: T.liveUpdatesOn || "Live updates are on." }
+    ? { label: T.liveUpper || "LIVE", color: "#2A9D6F", hint: T.liveUpdatesOn || "Live updates are on." }
     : liveState === "reconnecting"
       ? { label: T.reconnectingUpper || "RECONNECTING", color: "#D97706",
           hint: T.liveUpdatesPaused || "Live updates paused while reconnecting. The figures still refresh every few minutes." }
@@ -83,7 +78,8 @@ export function OverviewTitle({ C, T, wsStatus, historical, dateLabel }) {
                 borderRadius: 999, background: `${live.color}1F`, color: live.color,
                 fontSize: 12, fontWeight: 800, letterSpacing: ".6px",
               }}>
-              <span aria-hidden style={{ width: 8, height: 8, borderRadius: "50%", background: live.color }} />
+              <span aria-hidden className="tv-ov-live-dot" data-on={liveState === "live" ? "true" : "false"}
+                style={{ width: 8, height: 8, borderRadius: "50%", background: live.color }} />
               {live.label}
             </span>
             <span aria-hidden style={{ width: 1, height: 22, background: C.border }} />
@@ -100,65 +96,165 @@ export function OverviewTitle({ C, T, wsStatus, historical, dateLabel }) {
 
 // ── Stat cards ───────────────────────────────────────────────────────────────
 
-function BigCard(props) {
-  const { C, T, label, val, color, Icon, total, hint, onClick, testId } = props;
-  const pct = workforcePct(val, total);
+// Counting animations run only where the browser can say whether the person
+// asked for reduced motion; anywhere else (and for them) the number is final.
+const canAnimate = () =>
+  typeof window !== "undefined" && typeof window.matchMedia === "function"
+  && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Rolls from the number on screen to the new one: from 0 on load, then from
+// the old count to the new one whenever a live update changes it.
+function CountUp({ value }) {
+  const target = Number(value) || 0;
+  const animate = canAnimate();
+  const [shown, setShown] = useState(0);
+  const shownRef = useRef(0);
+  useEffect(() => {
+    if (!canAnimate()) return undefined;
+    const from = shownRef.current;
+    const t0 = performance.now();
+    let raf;
+    const step = (t) => {
+      const p = Math.min(1, (t - t0) / 800);
+      const v = Math.round(from + (target - from) * (1 - (1 - p) ** 3));
+      shownRef.current = v;
+      setShown(v);
+      if (p < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
+  return animate ? shown : target;
+}
+
+// Share of the workforce as a ring that draws itself in.
+function ShareRing({ pct, fg, size = 50, stroke = 5 }) {
+  const r = (size - stroke) / 2;
+  const circ = 2 * Math.PI * r;
   return (
-    <button type="button" className="tv-ov-card" onClick={onClick} data-testid={testId}
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden style={{ flexShrink: 0, transform: "rotate(-90deg)" }}>
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={fg} strokeOpacity=".22" strokeWidth={stroke} />
+      <circle className="tv-ov-ring" cx={size / 2} cy={size / 2} r={r} fill="none" stroke={fg} strokeWidth={stroke}
+        strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={circ * (1 - Math.min(100, pct) / 100)}
+        style={{ "--circ": circ }} />
+    </svg>
+  );
+}
+
+function BigCard(props) {
+  const { T, k, label, val, Icon, total, hint, onClick, testId, index = 0 } = props;
+  const pct = workforcePct(val, total);
+  const tile = OV_TILES[k] || OV_TILES.working;
+  const chip = tile.fg === "#FFFFFF" ? "rgba(255,255,255,.2)" : "rgba(30,27,58,.12)";
+  return (
+    <button type="button" className="tv-ov-card tv-ov-tile tv-ov-enter" onClick={onClick} data-testid={testId}
+      title={hint}
       aria-label={`${label}: ${val}, ${pct}% ${T.ofWorkforce || "of workforce"}`}
       style={{
-        background: tint(C, color, "10"), border: `1.5px solid ${color}55`, borderRadius: 16,
-        padding: "18px 18px 0", textAlign: "left", cursor: "pointer", fontFamily: "inherit",
-        color: C.text, display: "flex", flexDirection: "column", minWidth: 0,
+        "--d": `${index * 70}ms`, "--glow": tile.to,
+        background: `linear-gradient(140deg, ${tile.from} 0%, ${tile.to} 100%)`, color: tile.fg,
+        border: "none", borderRadius: 18, padding: 18, minHeight: 168, minWidth: 0,
+        display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 14,
+        textAlign: "left", cursor: "pointer", fontFamily: "inherit",
+        boxShadow: `0 10px 22px -16px ${tile.to}`,
       }}>
-      <span style={{ display: "flex", alignItems: "center", gap: 14, minHeight: 60 }}>
-        <span aria-hidden className="tv-ov-big-ic" style={{
-          width: 56, height: 56, borderRadius: 14, flexShrink: 0,
-          background: `linear-gradient(135deg, ${color}D9, ${color})`,
+      <Icon className="tv-ov-mark" size={92} strokeWidth={1.4} color={tile.fg} aria-hidden />
+      <span style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+        <span aria-hidden className="tv-ov-tile-ic" style={{
+          width: 42, height: 42, borderRadius: 12, background: chip, flexShrink: 0,
           display: "inline-flex", alignItems: "center", justifyContent: "center",
-          boxShadow: `0 6px 14px -6px ${color}`,
         }}>
-          <Icon size={28} color="#fff" strokeWidth={2.2} />
+          <Icon size={21} color={tile.fg} strokeWidth={2.2} />
         </span>
-        <span style={{ minWidth: 0 }}>
-          <span data-testid={`${testId}-value`} className="tv-ov-big-num" style={{ display: "block", fontSize: 32, fontWeight: 800, lineHeight: 1, letterSpacing: "-1px" }}>{val}</span>
-          <span style={{ display: "block", fontSize: 14, fontWeight: 600, marginTop: 6, lineHeight: 1.25 }}>{label}</span>
-        </span>
+        <ShareRing pct={pct} fg={tile.fg} />
       </span>
-      <span className="tv-ov-big-foot" style={{
-        display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8,
-        borderTop: `1px solid ${color}2E`, marginTop: 16, padding: "10px 0 12px",
-        fontSize: 12.5, color: C.textSub,
-      }}>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 5, minWidth: 0 }}>
-          <span data-testid={`${testId}-pct`} style={{ whiteSpace: "nowrap" }}><strong style={{ color, fontWeight: 700 }}>{pct}%</strong> {T.ofWorkforce || "of workforce"}</span>
-          {hint && <span title={hint} style={{ display: "inline-flex" }}><Info size={13} aria-hidden /></span>}
+      <span style={{ minWidth: 0 }}>
+        <span data-testid={`${testId}-value`} className="tv-ov-big-num"
+          style={{ display: "block", fontSize: 38, fontWeight: 800, lineHeight: 1, letterSpacing: "-1.2px", fontVariantNumeric: "tabular-nums" }}>
+          <CountUp value={val} />
         </span>
-        <ChevronRight size={16} color={C.textSub} aria-hidden />
+        <span style={{ display: "block", fontSize: 14.5, fontWeight: 700, marginTop: 6, lineHeight: 1.25 }}>{label}</span>
+      </span>
+      <span className="tv-ov-big-foot" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, fontSize: 12.5 }}>
+        <span data-testid={`${testId}-pct`} style={{ whiteSpace: "nowrap", opacity: .9 }}>
+          <strong style={{ fontWeight: 800 }}>{pct}%</strong> {T.ofWorkforce || "of workforce"}
+        </span>
+        <ChevronRight className="tv-ov-go" size={18} color={tile.fg} aria-hidden />
       </span>
     </button>
   );
 }
 
 function SmallCard(props) {
-  const { C, T, label, val, color, Icon, total, onClick, testId } = props;
+  const { C, T, label, val, color, Icon, total, onClick, testId, index = 0 } = props;
   const pct = workforcePct(val, total);
   return (
-    <button type="button" className="tv-ov-card" onClick={onClick} data-testid={testId}
+    <button type="button" className="tv-ov-card tv-ov-meter tv-ov-enter" onClick={onClick} data-testid={testId}
       aria-label={`${label}: ${val}, ${pct}% ${T.ofWorkforce || "of workforce"}`}
       style={{
-        background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14,
-        padding: "14px 16px", display: "flex", alignItems: "center", gap: 12,
+        "--d": `${index * 70}ms`, "--glow": color,
+        background: C.surface, border: `1px solid ${C.border}`, borderRadius: 16,
+        padding: "14px 16px", display: "flex", flexDirection: "column", gap: 10,
         textAlign: "left", cursor: "pointer", fontFamily: "inherit", color: C.text,
         minWidth: 0, boxShadow: CARD_SHADOW,
       }}>
-      <Icon size={28} color={color} strokeWidth={1.8} aria-hidden style={{ flexShrink: 0 }} />
-      <span style={{ fontSize: 14.5, fontWeight: 600, flex: "1 1 auto", minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{label}</span>
-      <span data-testid={`${testId}-value`} style={{ fontSize: 28, fontWeight: 800, letterSpacing: "-1px", lineHeight: 1, flexShrink: 0 }}>{val}</span>
-      <span aria-hidden style={{ width: 1, alignSelf: "stretch", background: C.border, flexShrink: 0 }} />
-      <span data-testid={`${testId}-pct`} style={{ fontSize: 11.5, color: C.textSub, lineHeight: 1.3, width: 58, flexShrink: 0 }}>
-        <strong style={{ color }}>{pct}%</strong> {T.ofWorkforce || "of workforce"}
+      <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <span aria-hidden className="tv-ov-meter-ic" style={{
+          width: 38, height: 38, borderRadius: "50%", background: color, flexShrink: 0,
+          display: "inline-flex", alignItems: "center", justifyContent: "center", boxShadow: `0 6px 14px -8px ${color}`,
+        }}>
+          <Icon size={19} color="#FFFFFF" strokeWidth={2.1} />
+        </span>
+        <span style={{ fontSize: 14.5, fontWeight: 650, flex: "1 1 auto", minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{label}</span>
+        <span data-testid={`${testId}-value`} style={{ fontSize: 28, fontWeight: 800, letterSpacing: "-1px", lineHeight: 1, color, fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>
+          <CountUp value={val} />
+        </span>
       </span>
+      <span aria-hidden style={{ height: 6, borderRadius: 999, background: `${color}22`, overflow: "hidden" }}>
+        <span className="tv-ov-bar" style={{ display: "block", height: "100%", width: `${Math.min(100, pct)}%`, background: color, borderRadius: 999 }} />
+      </span>
+      <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+        <span data-testid={`${testId}-pct`} style={{ fontSize: 12, color: C.textSub }}>
+          <strong style={{ color, fontWeight: 800 }}>{pct}%</strong> {T.ofWorkforce || "of workforce"}
+        </span>
+        <ChevronRight className="tv-ov-go" size={16} color={C.textSub} aria-hidden />
+      </span>
+    </button>
+  );
+}
+
+function AttentionCard({ T, count, onClick, index = 0 }) {
+  const hot = count > 0;
+  return (
+    <button type="button" className="tv-ov-card tv-ov-alert tv-ov-enter" data-testid="ov-card-attention" data-hot={hot ? "true" : "false"}
+      onClick={onClick}
+      aria-label={`${T.requiresAttention || "Requires Attention"}: ${count}`}
+      style={{
+        "--d": `${index * 70}ms`,
+        background: "linear-gradient(135deg, #2B2752, #1E1B3A)",
+        border: `1px solid ${hot ? "rgba(226,163,59,.45)" : "rgba(255,255,255,.08)"}`, borderRadius: 16,
+        padding: "14px 16px", display: "flex", alignItems: "center", gap: 14, textAlign: "left",
+        cursor: "pointer", fontFamily: "inherit", color: "#FFFFFF", minWidth: 0,
+      }}>
+      <span aria-hidden className="tv-ov-alert-ic" style={{
+        position: "relative", width: 46, height: 46, borderRadius: "50%", flexShrink: 0,
+        background: hot ? "rgba(226,163,59,.18)" : "rgba(255,255,255,.08)",
+        display: "inline-flex", alignItems: "center", justifyContent: "center",
+      }}>
+        <TriangleAlert size={22} color={hot ? "#E2A33B" : "#ABA6CC"} strokeWidth={2} />
+      </span>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span style={{ display: "flex", alignItems: "baseline", gap: 14 }}>
+          <span style={{ fontSize: 15, fontWeight: 700 }}>{T.requiresAttention || "Requires Attention"}</span>
+          <span data-testid="ov-card-attention-value" style={{ fontSize: 26, fontWeight: 800, lineHeight: 1, color: hot ? "#F2BE5E" : "#FFFFFF", fontVariantNumeric: "tabular-nums" }}>
+            <CountUp value={count} />
+          </span>
+        </span>
+        <span style={{ display: "block", fontSize: 11.5, color: "rgba(255,255,255,.72)", marginTop: 4, lineHeight: 1.4 }}>
+          {T.ovAttentionDesc || "Workers past their start time who haven't clocked in, including today's absences."}
+        </span>
+      </span>
+      <ChevronRight className="tv-ov-go" size={18} color="#ECEAF7" aria-hidden style={{ flexShrink: 0 }} />
     </button>
   );
 }
@@ -168,62 +264,43 @@ export function OverviewStatCards({ C, T, counts, total, requiresAttention, hist
     // A past date: the attendance report's summary, not live states.
     const tot = Number(history.total) || 0;
     const cards = [
-      { k: "present",     label: T.present || "Present",              val: history.present ?? 0,     color: OV_COLORS.working,  Icon: CircleCheck },
-      { k: "absent",      label: T.absent || "Absent",                val: history.absent ?? 0,      color: OV_COLORS.absent,   Icon: UserX },
-      { k: "clocked_out", label: T.clockedOutStatus || "Clocked Out", val: history.clocked_out ?? 0, color: OV_COLORS.idle,     Icon: CirclePause },
-      { k: "on_leave",    label: T.onLeaveStatus || "On Leave",       val: history.on_leave ?? 0,    color: OV_COLORS.on_leave, Icon: CalendarDays },
+      { k: "present",     label: T.present || "Present",              val: history.present ?? 0,     Icon: CircleCheck },
+      { k: "absent",      label: T.absent || "Absent",                val: history.absent ?? 0,      Icon: UserX },
+      { k: "clocked_out", label: T.clockedOutStatus || "Clocked Out", val: history.clocked_out ?? 0, Icon: CirclePause },
+      { k: "on_leave",    label: T.onLeaveStatus || "On Leave",       val: history.on_leave ?? 0,    Icon: CalendarDays },
     ];
     return (
       <div className="tv-ov-big">
-        {cards.map((c) => (
-          <BigCard key={c.k} C={C} T={T} {...c} total={tot} testId={`ov-card-${c.k}`} onClick={() => onOpen(c.k, true)} />
+        {cards.map((c, i) => (
+          <BigCard key={c.k} T={T} {...c} index={i} total={tot} testId={`ov-card-${c.k}`} onClick={() => onOpen(c.k, true)} />
         ))}
       </div>
     );
   }
 
   const big = [
-    { k: "working",     label: T.working || "Working",                     val: counts.working,     color: OV_COLORS.working,     Icon: Users,
+    { k: "working",     label: T.working || "Working",                   val: counts.working,     Icon: Users,
       hint: T.ovHintWorking || "Clocked in and working right now." },
-    { k: "on_break",    label: T.onBreak || "On Break",                    val: counts.on_break,    color: OV_COLORS.on_break,    Icon: Coffee,
+    { k: "on_break",    label: T.onBreak || "On Break",                  val: counts.on_break,    Icon: Coffee,
       hint: T.ovHintOnBreak || "Clocked in and on a break right now." },
-    { k: "not_started", label: T.awaitingClockIn || "Awaiting Clock-In",   val: counts.not_started, color: OV_COLORS.not_started, Icon: Clock,
+    { k: "not_started", label: T.awaitingClockIn || "Awaiting Clock-In", val: counts.not_started, Icon: Clock,
       hint: T.ovHintAwaiting || "Not clocked in yet today, and not late yet." },
-    { k: "idle",        label: T.stoppedWorking || "Stopped Working",      val: counts.idle,        color: OV_COLORS.idle,        Icon: CirclePause,
+    { k: "idle",        label: T.stoppedWorking || "Stopped Working",    val: counts.idle,        Icon: CirclePause,
       hint: T.ovHintStopped || "Worked earlier today and is not working now." },
   ];
   return (
     <>
       <div className="tv-ov-big">
-        {big.map((c) => (
-          <BigCard key={c.k} C={C} T={T} {...c} total={total} testId={`ov-card-${c.k}`} onClick={() => onOpen(c.k)} />
+        {big.map((c, i) => (
+          <BigCard key={c.k} T={T} {...c} index={i} total={total} testId={`ov-card-${c.k}`} onClick={() => onOpen(c.k)} />
         ))}
       </div>
       <div className="tv-ov-small">
-        <SmallCard C={C} T={T} label={T.onLeave || "On Leave"} val={counts.on_leave} color={OV_COLORS.on_leave}
+        <SmallCard C={C} T={T} index={4} label={T.onLeave || "On Leave"} val={counts.on_leave} color={OV_COLORS.on_leave}
           Icon={CalendarDays} total={total} testId="ov-card-on_leave" onClick={() => onOpen("on_leave")} />
-        <SmallCard C={C} T={T} label={T.absent || "Absent"} val={counts.absent} color={OV_COLORS.absent}
+        <SmallCard C={C} T={T} index={5} label={T.absent || "Absent"} val={counts.absent} color={OV_COLORS.absent}
           Icon={UserX} total={total} testId="ov-card-absent" onClick={() => onOpen("absent")} />
-        <button type="button" className="tv-ov-card" data-testid="ov-card-attention"
-          onClick={() => onOpen("requires_attention")}
-          aria-label={`${T.requiresAttention || "Requires Attention"}: ${requiresAttention}`}
-          style={{
-            background: tint(C, "#F59E0B", "17"), border: "1px solid #F59E0B66", borderRadius: 14,
-            padding: "12px 16px", display: "flex", alignItems: "center", gap: 14, textAlign: "left",
-            cursor: "pointer", fontFamily: "inherit", color: C.text, minWidth: 0,
-          }}>
-          <TriangleAlert size={34} color="#D97706" strokeWidth={1.8} aria-hidden style={{ flexShrink: 0 }} />
-          <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: "flex", alignItems: "center", gap: 18 }}>
-              <span style={{ fontSize: 15, fontWeight: 700 }}>{T.requiresAttention || "Requires Attention"}</span>
-              <span data-testid="ov-card-attention-value" style={{ fontSize: 24, fontWeight: 800, lineHeight: 1 }}>{requiresAttention}</span>
-            </span>
-            <span style={{ display: "block", fontSize: 11.5, color: C.textSub, marginTop: 3, lineHeight: 1.35 }}>
-              {T.ovAttentionDesc || "Workers past their start time who haven't clocked in, including today's absences."}
-            </span>
-          </span>
-          <ChevronRight size={18} color={C.textSub} aria-hidden style={{ flexShrink: 0 }} />
-        </button>
+        <AttentionCard T={T} index={6} count={requiresAttention} onClick={() => onOpen("requires_attention")} />
       </div>
     </>
   );
@@ -356,13 +433,15 @@ export function OverviewWorkerTable({ C, T, isDark, emps, onView, onEdit, onDele
         <thead>
           <tr>
             {headers.map((h) => <th key={h} scope="col" style={th}>{h}</th>)}
-            <th scope="col" style={{ ...th, width: 44 }}><span className="sr-only" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{T.actions || "Actions"}</span></th>
+            {/* relative: otherwise the hidden label is placed against the page, escapes
+                the clipped shell and leaves empty scroll space under the app */}
+            <th scope="col" style={{ ...th, width: 44, position: "relative" }}><span className="sr-only" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{T.actions || "Actions"}</span></th>
           </tr>
         </thead>
         <tbody>
           {rows.map(({ emp, v }) => {
             const [abg, afg] = avatarTone(emp.name || "");
-            const dot = v.cfg.dot;
+            const dot = OV_COLORS[v.cfg.key] || v.cfg.dot;
             return (
               <tr key={emp.id} className="tv-ov-row" style={{ cursor: "pointer" }} onClick={() => onView(emp)}>
                 <td style={td}>
@@ -379,7 +458,7 @@ export function OverviewWorkerTable({ C, T, isDark, emps, onView, onEdit, onDele
                 <td style={td}>
                   <span data-testid="ov-row-status" style={{
                     display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 10px", borderRadius: 999,
-                    background: `${dot}1F`, color: isDark ? dot : v.cfg.color, fontSize: 12, fontWeight: 700,
+                    background: `${dot}1F`, color: isDark ? dot : C.text, fontSize: 12, fontWeight: 700,
                   }}>
                     <span aria-hidden style={{ width: 7, height: 7, borderRadius: "50%", background: dot }} />
                     {v.cfg.label}
@@ -453,7 +532,9 @@ function PanelTitle(props) {
   const { C, Icon, children } = props;
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 12, paddingBottom: 12, borderBottom: `1px solid ${C.borderLight}`, marginBottom: 6 }}>
-      <Icon size={24} color={C.text} strokeWidth={1.9} aria-hidden />
+      <span aria-hidden style={{ width: 36, height: 36, borderRadius: 10, background: `${C.brand}1A`, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+        <Icon size={19} color={C.brand} strokeWidth={2} />
+      </span>
       <h2 style={{ fontSize: 18, fontWeight: 800, color: C.text, margin: 0, letterSpacing: "-.2px" }}>{children}</h2>
     </div>
   );
@@ -476,12 +557,12 @@ function Donut({ C, T, rows, total, size = 124, stroke = 20 }) {
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" style={{ flexShrink: 0 }}
       aria-label={live.map((x) => `${x.label} ${x.value}`).join(", ") || `${total}`}>
       <circle cx={c} cy={c} r={r} fill="none" stroke={C.borderLight} strokeWidth={stroke} />
-      {segs.map((s) => {
+      {segs.map((s, i) => {
         const visible = Math.max(0, s.len - gap);
         return (
-          <circle key={s.k} cx={c} cy={c} r={r} fill="none" stroke={s.color} strokeWidth={stroke}
+          <circle key={s.k} className="tv-ov-seg-arc" cx={c} cy={c} r={r} fill="none" stroke={s.color} strokeWidth={stroke}
             strokeDasharray={`${visible} ${circ - visible}`} strokeDashoffset={-s.start}
-            transform={`rotate(-90 ${c} ${c})`} />
+            transform={`rotate(-90 ${c} ${c})`} style={{ "--circ": circ, "--d": `${200 + i * 90}ms` }} />
         );
       })}
       <text x={c} y={c + 2} textAnchor="middle" fontSize="26" fontWeight="800" fill={C.text}>{total}</text>
@@ -526,13 +607,15 @@ export function OverviewSidePanel({ C, T, counts, total, history, dateLabel, onA
 
   return (
     <>
-      <section style={panel(C)} data-testid="ov-summary">
+      <section style={{ ...panel(C), "--tv-ov-row-hover": C.surfaceAlt }} data-testid="ov-summary">
         <PanelTitle C={C} Icon={CalendarDays}>
           {history ? `${T.summaryWord || "Summary"} · ${dateLabel}` : (T.todaysSummary || "Today's Summary")}
         </PanelTitle>
         {summaryRows.map((r, i) => (
-          <div key={r.k} style={{ display: "flex", alignItems: "center", gap: 12, padding: "9px 0", borderBottom: i < summaryRows.length - 1 ? `1px solid ${C.borderLight}` : "none" }}>
-            <r.Icon size={20} color={r.color} strokeWidth={1.9} aria-hidden />
+          <div key={r.k} className="tv-ov-sum-row" style={{ display: "flex", alignItems: "center", gap: 12, padding: "8px 8px", margin: "0 -8px", borderBottom: i < summaryRows.length - 1 ? `1px solid ${C.borderLight}` : "none" }}>
+            <span aria-hidden style={{ width: 30, height: 30, borderRadius: 9, background: `${r.color}1A`, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+              <r.Icon size={17} color={r.color} strokeWidth={2} />
+            </span>
             <span style={{ flex: 1, fontSize: 13.5, color: C.text }}>{r.label}</span>
             <span data-testid={`ov-summary-${r.k}`} style={{ fontSize: 16, fontWeight: 800, color: C.text }}>{r.val}</span>
           </div>
@@ -568,7 +651,9 @@ export function OverviewSidePanel({ C, T, counts, total, history, dateLabel, onA
                 background: C.surface, color: C.text, cursor: "pointer", fontFamily: "inherit",
                 fontSize: 12, fontWeight: 600, lineHeight: 1.25, textAlign: "center", minWidth: 0,
               }}>
-              <a.Icon size={26} color={C.brand} strokeWidth={1.8} aria-hidden />
+              <span aria-hidden className="tv-ov-qa-ic" style={{ width: 40, height: 40, borderRadius: 12, background: `${C.brand}14`, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+                <a.Icon size={21} color={C.brand} strokeWidth={1.9} />
+              </span>
               {a.label}
             </button>
           ))}

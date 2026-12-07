@@ -277,20 +277,20 @@ function AttendanceDonutBase({ C, analytics, hoveredAttIdx, setHoveredAttIdx, se
                         <PieChart>
                           <defs>
                             <linearGradient id="tvAttWorking" x1="0" y1="0" x2="1" y2="1">
-                              <stop offset="0%" stopColor="#86EFAC" /><stop offset="100%" stopColor="#15803D" />
+                              <stop offset="0%" stopColor="#6A61E0" /><stop offset="100%" stopColor="#3B3494" />
                             </linearGradient>
                             <linearGradient id="tvAttBreak" x1="0" y1="0" x2="1" y2="1">
-                              <stop offset="0%" stopColor="#FCD34D" /><stop offset="100%" stopColor="#B45309" />
+                              <stop offset="0%" stopColor="#F2BE5E" /><stop offset="100%" stopColor="#D9922A" />
                             </linearGradient>
                             <linearGradient id="tvAttAbsent" x1="0" y1="0" x2="1" y2="1">
-                              <stop offset="0%" stopColor="#FCA5A5" /><stop offset="100%" stopColor="#B91C1C" />
+                              <stop offset="0%" stopColor="#E2605A" /><stop offset="100%" stopColor="#A92F29" />
                             </linearGradient>
                           </defs>
                           <Pie
                             data={[
-                              { name: "Working",  value: Math.max(analytics.attendance.working, 0),  filterKey: "working",  grad: "tvAttWorking", color: "#22C55E" },
-                              { name: "On Break", value: Math.max(analytics.attendance.on_break, 0), filterKey: "on_break", grad: "tvAttBreak",   color: "#F59E0B" },
-                              { name: "Absent",   value: Math.max(analytics.attendance.absent, 0),   filterKey: "absent",   grad: "tvAttAbsent",  color: "#EF4444" },
+                              { name: "Working",  value: Math.max(analytics.attendance.working, 0),  filterKey: "working",  grad: "tvAttWorking", color: "#4F46B8" },
+                              { name: "On Break", value: Math.max(analytics.attendance.on_break, 0), filterKey: "on_break", grad: "tvAttBreak",   color: "#E2A33B" },
+                              { name: "Absent",   value: Math.max(analytics.attendance.absent, 0),   filterKey: "absent",   grad: "tvAttAbsent",  color: "#D2463F" },
                             ].filter(d => d.value > 0)}
                             dataKey="value" nameKey="name"
                             cx="50%" cy="50%" innerRadius={35} outerRadius={58}
@@ -326,9 +326,15 @@ function AttendanceDonutBase({ C, analytics, hoveredAttIdx, setHoveredAttIdx, se
                             }}
                             isAnimationActive animationDuration={600}
                           >
-                            <Cell fill="url(#tvAttWorking)" />
-                            <Cell fill="url(#tvAttBreak)" />
-                            <Cell fill="url(#tvAttAbsent)" />
+                            {/* One cell per slice actually drawn, coloured by its own
+                                status: empty statuses are filtered out above, so a
+                                fixed Working/Break/Absent order painted "all absent"
+                                in the Working colour. */}
+                            {["working", "on_break", "absent"]
+                              .filter((k) => Math.max(analytics.attendance[k], 0) > 0)
+                              .map((k) => (
+                                <Cell key={k} fill={`url(#${{ working: "tvAttWorking", on_break: "tvAttBreak", absent: "tvAttAbsent" }[k]})`} />
+                              ))}
                           </Pie>
                           {/* No <Tooltip>: the activeShape above already renders the
                               segment's name + count + % inside the donut. A tooltip

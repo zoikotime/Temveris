@@ -1,4 +1,3 @@
-import { BRAND } from "../brand";
 import React, { useMemo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useLanguage } from "../context/LanguageContext";
@@ -214,8 +213,7 @@ function AdminSidebar({ activeKey }) {
       renderIcon={(n, s, c) => <Icon n={n} s={s} c={c} />}
       renderBadge={renderBadge}
       logo={workspaceLogo || null}
-      title={workspaceName || BRAND.name}
-      subtitle={T.adminConsole || "Admin console"}
+      title={workspaceName}
       cta={{ label: T.openMyDashboard || "Open My Dashboard", icon: "external", onClick: () => navigate("/dashboard") }}
       user={adminUser}
       accountLabel={T.accountMenu || "Account menu"}

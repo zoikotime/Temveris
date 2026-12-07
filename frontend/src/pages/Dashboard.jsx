@@ -34,6 +34,7 @@ import DownloadAppButton from "../components/DownloadAppButton";
 import { refreshAccessToken } from "../api/refresh";
 import AuthImage from "../components/admin/AuthImage";
 import ShellNav from "../components/shell/ShellNav";
+import { OVERVIEW_CSS } from "../components/admin/overviewModel";
 import { csvRows } from "../utils/csv";
 
 // Tab modules are conditionally rendered by `tab === "..."` further down.
@@ -2359,6 +2360,8 @@ export default function EmployeeDashboard() {
         button:active{opacity:0.9;transform:scale(0.98)}
 
       `}</style>
+      {/* Same card hover/entrance system as the admin Overview */}
+      <style>{OVERVIEW_CSS}</style>
 
       {/* Loading screen */}
       {loading && (
@@ -3564,110 +3567,96 @@ export default function EmployeeDashboard() {
                         trackedSecs > 0
                           ? Math.round((idleSecs / trackedSecs) * 100)
                           : 0;
+                      // Solid colour tiles, same family as the admin KPI row.
+                      // Amber uses ink text: white on amber fails contrast.
                       return [
                         {
                           label: T.total_worked || "Total Worked",
                           value: fmtHM(dailyWorkedSecs),
                           icon: "clock",
-                          color: "#4F46B8",
-                          bg: isDark ? "#0D2847" : "#EEEDFB",
-                          bdr: "#B2DDFF",
+                          from: "#5A51CF", to: "#352E8A", fg: "#FFFFFF",
                         },
                         {
                           label: T.active_time || "Active Time",
                           value: fmtHM(activeSecs),
                           icon: "check",
-                          color: "#1F7A55",
-                          bg: isDark ? "#0D3D1F" : "#F0FDF4",
-                          bdr: "#A9EFC5",
+                          from: "#22875F", to: "#125A3E", fg: "#FFFFFF",
                         },
                         {
                           label: T.idle_time || "Idle Time",
                           value: `${idlePct}%`,
+                          pct: idlePct,
                           icon: "moon",
-                          color: "#B54708",
-                          bg: isDark ? "#3D2A0A" : "#FFFAEB",
-                          bdr: "#FEDF89",
+                          from: "#F2BE5E", to: "#D9922A", fg: "#1E1B3A",
                         },
                         {
                           label: T.productive_apps || "Productive Apps",
                           value: `${productivePct}%`,
-                          icon: "check",
-                          color: "#2A9D6F",
-                          bg: isDark ? "#1A1A1A" : "#F5F3FF",
-                          bdr: "#C4B5FD",
+                          pct: productivePct,
+                          icon: "trending_up",
+                          from: "#2B7BB3", to: "#17507D", fg: "#FFFFFF",
                         },
                       ];
-                    })().map((m) => (
+                    })().map((m, i) => (
                       <div
                         key={m.label}
+                        className="tv-ov-card tv-kpi-card tv-ov-tile tv-ov-enter"
                         style={{
-                          ...card(),
+                          "--d": `${i * 80}ms`, "--kc": m.to, "--glow": m.to,
+                          background: `radial-gradient(120% 90% at 100% 0%, rgba(255,255,255,.18) 0%, transparent 55%), linear-gradient(135deg, ${m.from} 0%, ${m.to} 100%)`,
+                          borderRadius: 18,
                           padding: "20px 22px",
-                          // Even-weighted colored border on all four sides
-                          // (instead of a left-only accent) so each card
-                          // reads as a unified, finished tile rather than a
-                          // generic "AI"-looking left-stripe panel.
-                          border: `1.5px solid ${m.bdr}`,
-                          boxShadow: `0 1px 0 ${m.bdr}40 inset, 0 4px 12px -8px ${m.color}33`,
-                          transition:
-                            "transform .18s ease, box-shadow .18s ease, border-color .18s ease",
-                        }}
-                        className="card-hover"
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.borderColor = m.color;
-                          e.currentTarget.style.boxShadow = `0 1px 0 ${m.bdr}40 inset, 0 10px 24px -8px ${m.color}55`;
-                          e.currentTarget.style.transform = "translateY(-1px)";
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.borderColor = m.bdr;
-                          e.currentTarget.style.boxShadow = `0 1px 0 ${m.bdr}40 inset, 0 4px 12px -8px ${m.color}33`;
-                          e.currentTarget.style.transform = "none";
+                          boxShadow: `0 10px 24px -16px ${m.to}`,
+                          color: m.fg,
                         }}
                       >
                         <div
                           style={{
                             display: "flex",
                             alignItems: "center",
+                            justifyContent: "space-between",
                             gap: 10,
-                            marginBottom: 14,
+                            marginBottom: 12,
                           }}
                         >
-                          <div
+                          <span style={{ fontSize: 13, fontWeight: 650, color: m.fg, opacity: 0.9 }}>
+                            {m.label}
+                          </span>
+                          <span
+                            aria-hidden
+                            className="tv-kpi-ic"
                             style={{
-                              width: 36,
-                              height: 36,
-                              borderRadius: 10,
-                              background: m.bg,
-                              border: `1px solid ${m.bdr}`,
+                              width: 40,
+                              height: 40,
+                              borderRadius: "50%",
+                              background: `${m.fg}22`,
+                              border: `1px solid ${m.fg}33`,
                               display: "flex",
                               alignItems: "center",
                               justifyContent: "center",
+                              flexShrink: 0,
                             }}
                           >
-                            <Ico n={m.icon} s={17} c={m.color} />
-                          </div>
-                          <span
-                            style={{
-                              fontSize: 12,
-                              color: C.textSub,
-                              fontWeight: 500,
-                            }}
-                          >
-                            {m.label}
+                            <Ico n={m.icon} s={19} c={m.fg} />
                           </span>
                         </div>
                         <p
                           style={{
-                            fontSize: 28,
-                            fontWeight: 800,
-                            color: C.text,
+                            fontSize: 30,
+                            fontWeight: 850,
+                            color: m.fg,
+                            lineHeight: 1,
                             fontVariantNumeric: "tabular-nums",
                             letterSpacing: -0.5,
                           }}
                         >
                           {m.value}
                         </p>
+                        {typeof m.pct === "number" && (
+                          <div style={{ marginTop: 14, height: 6, borderRadius: 999, background: `${m.fg}2E`, overflow: "hidden" }}>
+                            <div className="tv-ov-bar" style={{ height: "100%", width: `${Math.min(100, Math.max(0, m.pct))}%`, background: m.fg, borderRadius: 999 }} />
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -3690,55 +3679,58 @@ export default function EmployeeDashboard() {
                         label: T.clock_in_time || "Clock In",
                         value: clockInStr,
                         icon: "play",
-                        color: "#22C55E",
+                        color: "#2A9D6F",
                       },
                       {
                         label: T.clock_out_time || "Clock Out",
                         value: clockOutStr,
                         icon: "x",
-                        color: "#EF4444",
+                        color: "#D2463F",
                       },
                       {
                         label: T.breakLabel || "Break Time",
                         value: fmtHM(breakElapsed),
                         icon: "clock",
-                        color: "#F59E0B",
+                        color: "#C98420",
                       },
-                    ].map((m) => (
+                    ].map((m, i) => (
                       <div
                         key={m.label}
+                        className="tv-ov-card tv-ov-meter tv-ov-enter"
                         style={{
                           ...card(),
+                          "--d": `${320 + i * 80}ms`, "--glow": m.color,
+                          background: `radial-gradient(110% 120% at 100% 0%, ${m.color}1A 0%, transparent 60%), ${C.surface}`,
                           padding: "18px 22px",
                           display: "flex",
                           alignItems: "center",
                           gap: 14,
                         }}
-                        className="card-hover"
                       >
                         <div
+                          aria-hidden
+                          className="tv-ov-meter-ic"
                           style={{
-                            width: 40,
-                            height: 40,
-                            borderRadius: 12,
-                            background: `${m.color}12`,
+                            width: 44,
+                            height: 44,
+                            borderRadius: "50%",
+                            background: m.color,
+                            boxShadow: `0 8px 16px -10px ${m.color}`,
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",
                             flexShrink: 0,
                           }}
                         >
-                          <Ico n={m.icon} s={18} c={m.color} />
+                          <Ico n={m.icon} s={19} c="#FFFFFF" />
                         </div>
                         <div>
                           <p
                             style={{
-                              fontSize: 11,
+                              fontSize: 12.5,
                               color: C.textSub,
-                              fontWeight: 500,
+                              fontWeight: 600,
                               marginBottom: 4,
-                              textTransform: "uppercase",
-                              letterSpacing: "0.5px",
                             }}
                           >
                             {m.label}
@@ -3746,8 +3738,8 @@ export default function EmployeeDashboard() {
                           <p
                             style={{
                               fontSize: 22,
-                              fontWeight: 700,
-                              color: C.text,
+                              fontWeight: 800,
+                              color: m.color,
                               fontVariantNumeric: "tabular-nums",
                             }}
                           >
@@ -4256,19 +4248,19 @@ export default function EmployeeDashboard() {
                           // Real active duration (from the existing /activity-log
                           // summary state) — NOT dailyWorkedSecs, which is Work Hours.
                           value: fmtHM(todayActivity.activeSecs),
-                          color: "#1F7A55",
+                          color: "#22875F",
                         },
                         {
                           label: T.breakTimeSummary || "Break Time",
                           value: fmtHM(breakElapsed),
-                          color: "#F59E0B",
+                          color: "#C98420",
                         },
                         {
                           label: T.productiveSummary || "Productive",
                           // Real productivity % from the same summary state
                           // (safe 0% when there is no categorised activity).
                           value: `${todayActivity.productivePct || 0}%`,
-                          color: "#2A9D6F",
+                          color: "#2B7BB3",
                         },
                         {
                           label: T.status || "Status",
@@ -4278,15 +4270,17 @@ export default function EmployeeDashboard() {
                               ? T.working || "Working"
                               : T.offline || "Offline",
                           color: onBreak
-                            ? "#F59E0B"
+                            ? "#C98420"
                             : clockedIn
-                              ? "#22C55E"
-                              : "#9CA3AF",
+                              ? "#2A9D6F"
+                              : "#6E6790",
                         },
                       ].map((m) => (
                         <div
                           key={m.label}
+                          className="tv-ov-card tv-ov-meter"
                           style={{
+                            "--glow": m.color,
                             textAlign: "center",
                             padding: "12px 8px",
                             background: C.surface,

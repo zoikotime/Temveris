@@ -19,7 +19,7 @@ import {
   OverviewTitle, OverviewStatCards, OverviewFilterBar,
   OverviewWorkerTable, OverviewSidePanel,
 } from "../components/admin/OverviewLive";
-import { OVERVIEW_CSS, navyFor } from "../components/admin/overviewModel";
+import { OVERVIEW_CSS, OV_COLORS, navyFor } from "../components/admin/overviewModel";
 
 // Tab modules are gated by `tab === "..."` further down — keep them out of the
 // AdminDashboard route chunk (which was 552 KB) so the initial Overview tab
@@ -4878,12 +4878,12 @@ export default function AdminDashboard() {
 
   const statusTabs = useMemo(() => [
     { k: "all",          l: `${T.all || "All"} (${activeTotal})`, dot: "#94A3B8" },
-    { k: "working",      l: `${T.working      || "Working"}      (${workingNow})`,      dot: "#16A34A" },
-    { k: "on_break",     l: `${T.onBreak      || "On Break"}     (${onBreakNow})`,      dot: "#F59E0B" },
-    { k: "not_started",  l: `${T.awaitingClockIn || "Awaiting Clock-In"} (${notStartedNow})`, dot: "#3B82F6" },
-    { k: "idle",         l: `${T.stoppedWorking || "Stopped Working"} (${idleCount})`,  dot: "#9CA3AF" },
-    { k: "on_leave",     l: `${T.onLeave      || "On Leave"}     (${onLeaveCount})`,    dot: "#A855F7" },
-    { k: "absent",       l: `${T.absent       || "Absent"}       (${absentCount})`,     dot: "#DC2626" },
+    { k: "working",      l: `${T.working      || "Working"}      (${workingNow})`,      dot: OV_COLORS.working },
+    { k: "on_break",     l: `${T.onBreak      || "On Break"}     (${onBreakNow})`,      dot: OV_COLORS.on_break },
+    { k: "not_started",  l: `${T.awaitingClockIn || "Awaiting Clock-In"} (${notStartedNow})`, dot: OV_COLORS.not_started },
+    { k: "idle",         l: `${T.stoppedWorking || "Stopped Working"} (${idleCount})`,  dot: OV_COLORS.idle },
+    { k: "on_leave",     l: `${T.onLeave      || "On Leave"}     (${onLeaveCount})`,    dot: OV_COLORS.on_leave },
+    { k: "absent",       l: `${T.absent       || "Absent"}       (${absentCount})`,     dot: OV_COLORS.absent },
   ], [T, activeTotal, workingNow, onBreakNow, notStartedNow, idleCount, onLeaveCount, absentCount]);
 
   const isPlaceholder = false; // all tabs now have real implementations
@@ -5543,10 +5543,10 @@ export default function AdminDashboard() {
                   width: 38, height: 38, borderRadius: "50%",
                   background: adminUser.profile_picture
                     ? `url(${adminUser.profile_picture}) center/cover`
-                    : "linear-gradient(135deg,#1F9D55,#15803D)",
+                    : "linear-gradient(135deg,#6F66D9,#4F46B8)",
                   display: "flex", alignItems: "center", justifyContent: "center",
                   color: "#fff", fontWeight: 800, fontSize: 14,
-                  boxShadow: profileMenuOpen ? `0 0 0 3px ${C.brandBg}` : "0 2px 8px rgba(21,128,61,0.30)",
+                  boxShadow: profileMenuOpen ? `0 0 0 3px ${C.brandBg}` : "0 2px 8px rgba(79,70,184,0.30)",
                   border: profileMenuOpen ? `2px solid ${C.brand}` : "2px solid transparent",
                   transition: "box-shadow .2s, border .2s, transform .2s",
                 }}>
@@ -5927,14 +5927,14 @@ export default function AdminDashboard() {
                     {
                       label: T.totalEmployees || "Total Employees",
                       val: total,
-                      icon: "users", color: "#4F46B8", bg: "#EEEDFB",
+                      icon: "users", color: "#2B7BB3", to: "#17507D", fg: "#FFFFFF",
                       sub: `${att.on_leave || 0} on leave today`,
                       action: { kind: "drill", filter: "all", hint: T.adminDashboardViewAllWorkersHint || "View all workers →" },
                     },
                     {
                       label: T.presentToday || "Present Today",
                       val: att.present || 0,
-                      icon: "check", color: "#1F7A55", bg: "#F0FDF4",
+                      icon: "check", color: "#22875F", to: "#125A3E", fg: "#FFFFFF",
                       sub: `${presentPct}% attendance · ${att.absent || 0} absent`,
                       progress: presentPct,
                       action: { kind: "drill", filter: "present", hint: T.adminDashboardSeeWhosInHint || "See who's in →" },
@@ -5942,7 +5942,7 @@ export default function AdminDashboard() {
                     {
                       label: T.currentlyWorking || "Currently Working",
                       val: att.working || 0,
-                      icon: "activity", color: "#7C3AED", bg: "#F5F3FF",
+                      icon: "activity", color: "#5A51CF", to: "#352E8A", fg: "#FFFFFF",
                       sub: `${att.on_break || 0} on break · ${workingPct}% of present`,
                       progress: workingPct,
                       action: { kind: "drill", filter: "working", hint: T.adminDashboardOpenLiveGridHint || "Open live grid →" },
@@ -5950,7 +5950,8 @@ export default function AdminDashboard() {
                     {
                       label: T.avgHoursPerEmployee || "Avg Hours / Employee",
                       val: `${analytics.summary.avg_hours_per_employee}h`,
-                      icon: "clock", color: "#B54708", bg: "#FFFAEB",
+                      // ponytail: ink text, white on amber fails contrast (same as the On Break tile)
+                      icon: "clock", color: "#F2BE5E", to: "#D9922A", fg: "#1E1B3A",
                       sub: `Over the last ${analytics.summary.days} days`,
                       sparkline: sparkSeries,
                       action: { kind: "scroll", target: "tv-daily-hours-chart", hint: T.adminDashboardViewDailyTrendHint || "View daily trend →" },
@@ -5977,75 +5978,47 @@ export default function AdminDashboard() {
 
                   return (
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16 }}>
-                      {cards.map(s => (
+                      {cards.map((s, i) => (
                         <button
                           key={s.label}
                           type="button"
                           onClick={() => handleCardAction(s.action)}
-                          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleCardAction(s.action); } }}
-                          className="tv-kpi-card"
+                          className="tv-kpi-card tv-ov-tile tv-ov-enter"
                           style={{
-                            background: C.surface, borderRadius: C.r, border: `1px solid ${C.border}`,
-                            padding: "22px 22px", display: "flex", flexDirection: "column", gap: 14,
-                            boxShadow: C.shadow, transition: "all .25s cubic-bezier(.34,1.56,.64,1)",
-                            cursor: "pointer", textAlign: "left", fontFamily: "inherit",
-                            position: "relative", overflow: "hidden", color: "inherit",
-                            outline: "none",
+                            "--d": `${i * 80}ms`, "--kc": s.color, "--glow": s.to,
+                            background: `radial-gradient(120% 90% at 100% 0%, rgba(255,255,255,.18) 0%, transparent 55%), linear-gradient(135deg, ${s.color} 0%, ${s.to} 100%)`,
+                            borderRadius: 18, border: "none",
+                            padding: "20px 20px 18px", display: "flex", flexDirection: "column", gap: 14,
+                            boxShadow: `0 10px 24px -16px ${s.to}`, cursor: "pointer", textAlign: "left", fontFamily: "inherit",
+                            position: "relative", overflow: "hidden", color: s.fg,
                           }}
-                          onMouseEnter={e => {
-                            e.currentTarget.style.boxShadow = C.shadowMd;
-                            e.currentTarget.style.transform = "translateY(-3px)";
-                            e.currentTarget.style.borderColor = s.color;
-                            const hint = e.currentTarget.querySelector(".tv-kpi-hint");
-                            if (hint) { hint.style.opacity = "1"; hint.style.transform = "translateX(0)"; }
-                          }}
-                          onMouseLeave={e => {
-                            e.currentTarget.style.boxShadow = C.shadow;
-                            e.currentTarget.style.transform = "none";
-                            e.currentTarget.style.borderColor = C.border;
-                            const hint = e.currentTarget.querySelector(".tv-kpi-hint");
-                            if (hint) { hint.style.opacity = "0"; hint.style.transform = "translateX(6px)"; }
-                          }}
-                          onFocus={e => { e.currentTarget.style.boxShadow = `0 0 0 3px ${s.color}33, ${C.shadowMd}`; e.currentTarget.style.borderColor = s.color; }}
-                          onBlur={e => { e.currentTarget.style.boxShadow = C.shadow; e.currentTarget.style.borderColor = C.border; }}
                         >
-                          {/* Accent stripe on top — picks up the card's color */}
-                          <span aria-hidden style={{ position: "absolute", inset: "0 0 auto 0", height: 3, background: `linear-gradient(90deg, ${s.color}, ${s.color}66)`, opacity: .9 }} />
-
-                          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-                            <div style={{ width: 56, height: 56, borderRadius: 14, background: s.bg, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                              <Icon n={s.icon} s={26} c={s.color} />
+                          <div style={{ position: "relative", zIndex: 1, display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
+                            <div style={{ minWidth: 0 }}>
+                              <p style={{ margin: 0, fontSize: 13.5, fontWeight: 650, color: s.fg, opacity: 0.9 }}>{s.label}</p>
+                              <p style={{ margin: "8px 0 0", fontSize: 34, fontWeight: 850, color: s.fg, lineHeight: 1, letterSpacing: "-1px", fontVariantNumeric: "tabular-nums" }}>{s.val}</p>
                             </div>
-                            <div style={{ minWidth: 0, flex: 1 }}>
-                              <p style={{ fontSize: 32, fontWeight: 900, color: C.text, lineHeight: 1, letterSpacing: "-1px" }}>{s.val}</p>
-                              <p style={{ fontSize: 12, color: C.textSub, fontWeight: 700, marginTop: 6, letterSpacing: ".3px", textTransform: "uppercase" }}>{s.label}</p>
-                            </div>
+                            <span aria-hidden className="tv-kpi-ic" style={{ width: 46, height: 46, borderRadius: "50%", background: `${s.fg}22`, border: `1px solid ${s.fg}33`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                              <Icon n={s.icon} s={22} c={s.fg} />
+                            </span>
                           </div>
 
                           {/* Per-card secondary content: progress bar, sparkline, or plain sub */}
-                          {typeof s.progress === "number" ? (
-                            <div>
-                              <div style={{ height: 6, borderRadius: 999, background: C.borderLight, overflow: "hidden" }}>
-                                <div style={{ height: "100%", width: `${Math.min(100, Math.max(0, s.progress))}%`, background: `linear-gradient(90deg, ${s.color}, ${s.color}cc)`, transition: "width .5s ease" }} />
+                          <div style={{ position: "relative", zIndex: 1 }}>
+                            {typeof s.progress === "number" ? (
+                              <div style={{ height: 6, borderRadius: 999, background: `${s.fg}2E`, overflow: "hidden" }}>
+                                <div className="tv-ov-bar" style={{ height: "100%", width: `${Math.min(100, Math.max(0, s.progress))}%`, background: s.fg, borderRadius: 999 }} />
                               </div>
-                              <p style={{ fontSize: 11, color: C.textSub, marginTop: 6 }}>{s.sub}</p>
-                            </div>
-                          ) : s.sparkline ? (
-                            <div>
-                              <KpiSparkline values={s.sparkline} color={s.color} />
-                              <p style={{ fontSize: 11, color: C.textSub, marginTop: 6 }}>{s.sub}</p>
-                            </div>
-                          ) : (
-                            <p style={{ fontSize: 11, color: C.textSub }}>{s.sub}</p>
-                          )}
+                            ) : s.sparkline ? (
+                              <KpiSparkline values={s.sparkline} color={s.fg} />
+                            ) : null}
+                            <p style={{ fontSize: 11.5, color: s.fg, opacity: 0.85, marginTop: s.progress != null || s.sparkline ? 7 : 0 }}>{s.sub}</p>
+                          </div>
 
-                          {/* Hover affordance — fades in to telegraph the drill-down */}
+                          {/* Fades in on hover or focus to show where the card leads */}
                           <span className="tv-kpi-hint" style={{
-                            position: "absolute", right: 16, bottom: 14,
-                            fontSize: 11, fontWeight: 700, color: s.color,
-                            opacity: 0, transform: "translateX(6px)",
-                            transition: "opacity .2s, transform .2s",
-                            pointerEvents: "none",
+                            position: "absolute", right: 16, bottom: 14, zIndex: 1,
+                            fontSize: 11.5, fontWeight: 700, color: s.fg, pointerEvents: "none",
                           }}>{s.action?.hint || (T.adminDashboardOpenHint || "Open →")}</span>
                         </button>
                       ))}
@@ -6214,7 +6187,7 @@ export default function AdminDashboard() {
                     {/* Attendance Donut */}
                     <div style={{
                       position: "relative",
-                      background: `linear-gradient(135deg, ${C.surface} 0%, ${C.surface} 60%, rgba(34,197,94,0.06) 100%)`,
+                      background: `linear-gradient(135deg, ${C.surface} 0%, ${C.surface} 60%, rgba(79,70,184,0.07) 100%)`,
                       borderRadius: 16, border: `1px solid ${C.border}`, padding: "20px 24px",
                       overflow: "hidden",
                     }}>
@@ -6222,7 +6195,7 @@ export default function AdminDashboard() {
                       <div aria-hidden style={{
                         position: "absolute", top: "30%", left: "50%", transform: "translate(-50%, -50%)",
                         width: 180, height: 180, borderRadius: "50%",
-                        background: "radial-gradient(circle, rgba(34,197,94,0.18), rgba(34,197,94,0) 70%)",
+                        background: "radial-gradient(circle, rgba(79,70,184,0.16), rgba(79,70,184,0) 70%)",
                         pointerEvents: "none",
                         animation: "tvGlowPulse 3.5s ease-in-out infinite",
                       }} />
@@ -6238,7 +6211,7 @@ export default function AdminDashboard() {
                           the "77% PRESENT / Working / Working:30" stacked-text bug). */}
                       {hoveredAttIdx == null && (
                         <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
-                          <p style={{ fontSize: 22, fontWeight: 900, color: "#22C55E", margin: 0, lineHeight: 1, letterSpacing: "-.5px", textShadow: "0 0 16px rgba(34,197,94,0.45)" }}>
+                          <p style={{ fontSize: 22, fontWeight: 900, color: C.brand, margin: 0, lineHeight: 1, letterSpacing: "-.5px" }}>
                             {analytics.attendance.total > 0
                               ? Math.round((analytics.attendance.working / analytics.attendance.total) * 100)
                               : 0}%
@@ -6252,9 +6225,9 @@ export default function AdminDashboard() {
                       <style>{`@keyframes tvGlowPulse{0%,100%{opacity:.7;transform:translate(-50%,-50%) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}}`}</style>
                       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                         {[
-                          { label: T.working || "Working",   val: analytics.attendance.working,   color: "#22C55E", key: "working"  },
-                          { label: T.onBreak || "On Break",  val: analytics.attendance.on_break,  color: "#F59E0B", key: "on_break" },
-                          { label: T.absent  || "Absent",    val: analytics.attendance.absent,    color: "#EF4444", key: "absent"   },
+                          { label: T.working || "Working",   val: analytics.attendance.working,   color: OV_COLORS.working,  key: "working"  },
+                          { label: T.onBreak || "On Break",  val: analytics.attendance.on_break,  color: OV_COLORS.on_break, key: "on_break" },
+                          { label: T.absent  || "Absent",    val: analytics.attendance.absent,    color: OV_COLORS.absent,   key: "absent"   },
                         ].map(r => {
                           const isActive = statusFilter === r.key;
                           return (
@@ -6289,104 +6262,49 @@ export default function AdminDashboard() {
                       <p style={{ fontSize: 12, color: C.textSub, marginBottom: 16 }}>Last {analyticsDays} days</p>
                       {(() => {
                         const rows = [
-                          { label: T.approved || "Approved", val: analytics.leave_summary.approved, color: "#22C55E", soft: "#86EFAC", deep: "#15803D", bg: "rgba(34,197,94,0.10)",  status: "approved", icon: "check" },
-                          { label: T.pending  || "Pending",  val: analytics.leave_summary.pending,  color: "#F59E0B", soft: "#FCD34D", deep: "#B45309", bg: "rgba(245,158,11,0.10)", status: "pending",  icon: "clock" },
-                          { label: T.rejected || "Rejected", val: analytics.leave_summary.rejected, color: "#EF4444", soft: "#FCA5A5", deep: "#B91C1C", bg: "rgba(239,68,68,0.10)",  status: "rejected", icon: "x"     },
+                          { label: T.approved || "Approved", val: analytics.leave_summary.approved, color: "#2A9D6F", status: "approved", icon: "check" },
+                          { label: T.pending  || "Pending",  val: analytics.leave_summary.pending,  color: "#C98420", status: "pending",  icon: "clock" },
+                          { label: T.rejected || "Rejected", val: analytics.leave_summary.rejected, color: "#D2463F", status: "rejected", icon: "x"     },
                         ];
                         const total = rows.reduce((s, r) => s + (r.val || 0), 0) || 1;
                         return (
-                          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                            {rows.map(r => {
+                          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                            {rows.map((r, i) => {
                               const pct = Math.round(((r.val || 0) / total) * 100);
                               return (
                                 <button
                                   key={r.label}
                                   type="button"
+                                  className="tv-ov-card tv-ov-meter tv-ov-enter"
                                   onClick={() => navigate(`/admin/leave?status=${r.status}`)}
                                   style={{
-                                    position: "relative", overflow: "hidden",
-                                    display: "flex", flexDirection: "column", gap: 8,
-                                    padding: "12px 14px",
-                                    background: `
-                                      radial-gradient(circle at 100% 0%, ${r.color}22, transparent 50%),
-                                      linear-gradient(135deg, ${r.bg} 0%, ${r.color}1F 100%)
-                                    `,
-                                    borderRadius: 12,
-                                    border: `1px solid ${r.color}55`,
-                                    cursor: "pointer", fontFamily: "inherit",
-                                    transition: "transform .18s ease, box-shadow .18s ease, border-color .2s",
-                                    textAlign: "left",
-                                  }}
-                                  onMouseEnter={e => {
-                                    e.currentTarget.style.transform = "translateY(-2px)";
-                                    e.currentTarget.style.boxShadow = `0 12px 28px -8px ${r.color}77, 0 0 0 1px ${r.color}66`;
-                                    e.currentTarget.style.borderColor = r.color;
-                                  }}
-                                  onMouseLeave={e => {
-                                    e.currentTarget.style.transform = "translateY(0)";
-                                    e.currentTarget.style.boxShadow = "none";
-                                    e.currentTarget.style.borderColor = `${r.color}55`;
+                                    "--glow": r.color, "--d": `${i * 70}ms`,
+                                    display: "flex", flexDirection: "column", gap: 9, padding: "12px 14px",
+                                    background: C.surface, borderRadius: 14, border: `1px solid ${C.border}`,
+                                    cursor: "pointer", fontFamily: "inherit", textAlign: "left", color: C.text,
                                   }}
                                 >
-                                  {/* corner sparkle */}
-                                  <span aria-hidden style={{
-                                    position: "absolute", top: -20, right: -20, width: 60, height: 60, borderRadius: "50%",
-                                    background: `radial-gradient(circle, ${r.color}33, transparent 70%)`,
-                                    filter: "blur(8px)", pointerEvents: "none",
-                                  }} />
-                                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", position: "relative" }}>
-                                    <span style={{ display: "inline-flex", alignItems: "center", gap: 10, fontSize: 13, fontWeight: 700, color: r.color }}>
-                                      <span style={{
-                                        width: 30, height: 30, borderRadius: 8,
-                                        background: `linear-gradient(135deg, ${r.soft}, ${r.color}, ${r.deep})`,
-                                        display: "inline-flex", alignItems: "center", justifyContent: "center",
-                                        boxShadow: `0 4px 12px -2px ${r.color}77`,
-                                      }}>
-                                        <Icon n={r.icon} s={14} c="#fff" />
-                                      </span>
-                                      {r.label}
-                                    </span>
-                                    <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                                      <span style={{
-                                        fontSize: 24, fontWeight: 900, color: r.color,
-                                        fontVariantNumeric: "tabular-nums",
-                                        textShadow: `0 0 14px ${r.color}66`,
-                                        letterSpacing: "-.5px",
-                                      }}>{r.val}</span>
-                                      <span style={{ fontSize: 12, color: r.color, fontWeight: 700 }}>→</span>
-                                    </span>
-                                  </div>
-                                  {/* Share-of-total progress bar with animated shimmer */}
-                                  <div style={{ display: "flex", alignItems: "center", gap: 8, position: "relative" }}>
-                                    <div style={{ flex: 1, height: 5, borderRadius: 3, background: `${r.color}25`, overflow: "hidden", position: "relative" }}>
-                                      <div style={{
-                                        height: "100%",
-                                        width: `${pct}%`,
-                                        background: `linear-gradient(90deg, ${r.soft}, ${r.color}, ${r.deep})`,
-                                        transition: "width .6s ease",
-                                        boxShadow: `0 0 10px ${r.color}99, inset 0 0 6px rgba(255,255,255,0.25)`,
-                                        position: "relative",
-                                      }} />
-                                      {/* shimmer sweep */}
-                                      <span aria-hidden style={{
-                                        position: "absolute", top: 0, left: `${Math.max(0, pct - 8)}%`, width: "16%", height: "100%",
-                                        background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent)",
-                                        animation: "tvShimmer 2.4s ease-in-out infinite",
-                                        pointerEvents: "none",
-                                      }} />
-                                    </div>
-                                    <span style={{
-                                      fontSize: 10, fontWeight: 800, color: r.color,
-                                      fontVariantNumeric: "tabular-nums", minWidth: 30, textAlign: "right",
-                                      textShadow: `0 0 8px ${r.color}55`,
+                                  <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                                    <span aria-hidden className="tv-ov-meter-ic" style={{
+                                      width: 32, height: 32, borderRadius: "50%", background: r.color, flexShrink: 0,
+                                      display: "inline-flex", alignItems: "center", justifyContent: "center",
+                                      boxShadow: `0 6px 14px -8px ${r.color}`,
                                     }}>
-                                      {pct}%
+                                      <Icon n={r.icon} s={15} c="#FFFFFF" />
                                     </span>
-                                  </div>
+                                    <span style={{ flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: 650 }}>{r.label}</span>
+                                    <span style={{ fontSize: 22, fontWeight: 800, color: r.color, fontVariantNumeric: "tabular-nums", lineHeight: 1 }}>{r.val}</span>
+                                    <span aria-hidden className="tv-ov-go" style={{ display: "inline-flex" }}><Icon n="chevron_right" s={15} c={C.textSub} /></span>
+                                  </span>
+                                  <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                                    <span aria-hidden style={{ flex: 1, height: 6, borderRadius: 999, background: `${r.color}22`, overflow: "hidden" }}>
+                                      <span className="tv-ov-bar" style={{ display: "block", height: "100%", width: `${pct}%`, background: r.color, borderRadius: 999 }} />
+                                    </span>
+                                    <span style={{ fontSize: 11, fontWeight: 700, color: C.textSub, fontVariantNumeric: "tabular-nums", minWidth: 30, textAlign: "right" }}>{pct}%</span>
+                                  </span>
                                 </button>
                               );
                             })}
-                            <style>{`@keyframes tvShimmer{0%{transform:translateX(-200%)}100%{transform:translateX(700%)}}`}</style>
                           </div>
                         );
                       })()}

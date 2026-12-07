@@ -345,6 +345,7 @@ export default function WorkspaceProfileTab({ isAdmin, showToast, setSubTab }) {
   // ── Logo upload ──
   const handleLogoUpload = async (e) => {
     const file = e.target.files[0];
+    e.target.value = ""; // picking the same file again still uploads it
     if (!file) return;
     const fd = new FormData();
     fd.append("logo", file);
@@ -362,6 +363,21 @@ export default function WorkspaceProfileTab({ isAdmin, showToast, setSubTab }) {
         refreshWorkspace();
       } else {
         showToast(d.detail || (T.failedToUploadLogo || "Failed to upload logo"), "error");
+      }
+    } catch { showToast(T.networkError || "Network error", "error"); }
+  };
+
+  // ── Logo removal: the workspace goes back to the Temveris logo ──
+  const handleLogoRemove = async () => {
+    if (!window.confirm(T.removeLogoConfirm || `Remove the workspace logo? The ${BRAND.name} logo will show until you upload a new one.`)) return;
+    try {
+      const res = await authFetch(`${API_BASE}/org/logo`, { method: "DELETE", retries: 0 });
+      if (res.ok) {
+        showToast(T.logoRemoved || "Workspace logo removed");
+        refreshWorkspace();
+      } else {
+        const d = await res.json().catch(() => ({}));
+        showToast(d.detail || (T.failedToRemoveLogo || "Failed to remove logo"), "error");
       }
     } catch { showToast(T.networkError || "Network error", "error"); }
   };
@@ -650,18 +666,14 @@ export default function WorkspaceProfileTab({ isAdmin, showToast, setSubTab }) {
         <FieldRow C={C} label={T.workspaceLogo || "Workspace logo"}>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 12 }}>
             <span style={{
-              width: 36, height: 36, borderRadius: 8,
-              background: logoUrl ? "transparent" : "#10B981",
+              width: 44, height: 44, borderRadius: 10, background: "#FFFFFF", padding: 3,
               display: "inline-flex", alignItems: "center", justifyContent: "center",
-              color: "#fff", fontWeight: 800, fontSize: 14, overflow: "hidden",
-              border: `1px solid ${C.border}`,
+              overflow: "hidden", border: `1px solid ${C.border}`, boxSizing: "border-box",
             }}>
-              {logoUrl
-                ? <img src={logoUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                : initials(companyName)}
+              <img src={logoUrl || BRAND.icon} alt="" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
             </span>
             <span style={{ fontSize: 13, color: C.textSub }}>
-              {logoUrl ? (T.logoUploaded || "Logo uploaded") : (T.notUploaded || "Not uploaded")}
+              {logoUrl ? (T.logoUploaded || "Logo uploaded") : (T.usingDefaultLogo || `Using the ${BRAND.name} logo`)}
             </span>
             {isAdmin && (
               <>
@@ -673,6 +685,14 @@ export default function WorkspaceProfileTab({ isAdmin, showToast, setSubTab }) {
                            cursor: "pointer", fontFamily: "inherit" }}>
                   {logoUrl ? (T.replaceLogo || "Replace") : (T.uploadLogo || "Upload")}
                 </button>
+                {logoUrl && (
+                  <button onClick={handleLogoRemove}
+                    style={{ padding: "4px 10px", borderRadius: 6, border: `1px solid ${C.border}`,
+                             background: C.surface, color: C.red, fontWeight: 600, fontSize: 11.5,
+                             cursor: "pointer", fontFamily: "inherit" }}>
+                    {T.removeLogo || "Remove"}
+                  </button>
+                )}
               </>
             )}
           </span>
