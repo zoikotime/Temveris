@@ -196,7 +196,8 @@ def test_manual_shadow_hooks_after_gate_consolidation():
     (activity.anomaly/risk-users, payroll.calculator/configs, integrations.api
     GET) into the self-observing rollout gate, leaving 16 manual hooks. Those 3
     capabilities are now observed by the gate across every wired route, not by a
-    single per-route hook."""
+    single per-route hook. Task 2.1 removed 3 more with the app/URL routes
+    (/browser/live, website categories, apps history), leaving 13."""
     import ast, pathlib
     app = pathlib.Path(__file__).resolve().parents[1] / "app"
     n = 0
@@ -209,7 +210,7 @@ def test_manual_shadow_hooks_after_gate_consolidation():
         for node in ast.walk(ast.parse(src)):
             if isinstance(node, ast.Call) and getattr(node.func, "id", None) == "_shadow":
                 n += 1
-    assert n == 16
+    assert n == 13
 
 
 def test_gate_wired_only_to_approved_caps_and_still_off():

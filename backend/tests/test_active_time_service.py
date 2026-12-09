@@ -66,7 +66,7 @@ def _setup(db, *, n=12, interval=30, win=HEAVY, on_break=False, has_screenshot=T
         ts = clock_in + timedelta(seconds=k * interval)
         service.materialize_window(
             db, user_id=u.id, session_id=sess.id, activity_id=None, timestamp=ts,
-            interval_seconds=interval, app_name="VS Code",
+            interval_seconds=interval,
             has_screenshot=has_screenshot, hook_active=hook_active, on_break=on_break,
             **win,
         )
@@ -197,7 +197,7 @@ def _mixed(db, profiles, *, interval=30, worked_span=None):
         service.materialize_window(
             db, user_id=u.id, session_id=sess.id, activity_id=None,
             timestamp=clock_in + timedelta(seconds=k * interval),
-            interval_seconds=interval, app_name="VS Code",
+            interval_seconds=interval,
             has_screenshot=True, hook_active=True, on_break=False, **p,
         )
     db.commit()

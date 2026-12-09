@@ -111,16 +111,6 @@ def get_capture_config(
             "who_can_view": ["Direct manager", "HR Admin", "Payroll", "You"],
         },
         {
-            "key": "app_usage", "icon": "monitor",
-            "label": "App and website usage",
-            "state": "on" if _bool("track_apps", True) else "off",
-            "detail": "Records app and site categories during work sessions, based on workspace policy.",
-            "why": "Productivity insights and compliance with acceptable-use policies.",
-            "retention_days": 180,
-            "retention_label": "180 days",
-            "who_can_view": ["Direct manager", "You"],
-        },
-        {
             "key": "screenshots", "icon": "camera",
             "label": "Screenshots",
             "state": "on" if _bool("perm_emp_see_screenshot", True) else "off",

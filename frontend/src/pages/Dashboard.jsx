@@ -88,52 +88,6 @@ const fmtHM = (s) => {
   return `${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m`;
 };
 
-// ─── DESKTOP-TOOL CLASSIFICATION ──────────────────────────────────────────────
-// The tracker reports the foreground process name (Activity.app_name). Websites
-// are already shown by the browser/domain views, so the "Top Tools" widget
-// excludes browsers and pure-noise processes and shows the desktop applications
-// the user actually works in (IDEs, Office, design tools, etc.).
-const BROWSER_PROCS = new Set([
-  "chrome", "google chrome", "msedge", "microsoft edge", "edge", "brave",
-  "brave browser", "firefox", "mozilla firefox", "opera", "opera gx", "safari",
-  "iexplore", "internet explorer", "vivaldi", "chromium", "arc",
-]);
-const NON_TOOL_PROCS = new Set([
-  "idle", "desktop", "lockapp", "lock screen", "searchhost",
-  "startmenuexperiencehost", "shellexperiencehost", "applicationframehost",
-  "unknown", "",
-  // OS shell / host / background noise.
-  "pickerhost", "textinputhost", "systemsettings", "dwm", "sihost", "ctfmon",
-  "runtimebroker", "fontdrvhost", "dllhost", "smartscreen",
-  "securityhealthsystray", "mcuicnt",
-]);
-// Friendly display names for common process names. Eclipse on Windows fronts as
-// the JVM (javaw), so map the JVM family onto Eclipse.
-const TOOL_LABELS = {
-  javaw: "Eclipse / Java", java: "Eclipse / Java", eclipse: "Eclipse",
-  code: "VS Code", "code - insiders": "VS Code", cursor: "Cursor",
-  devenv: "Visual Studio", idea64: "IntelliJ IDEA", idea: "IntelliJ IDEA",
-  pycharm64: "PyCharm", pycharm: "PyCharm", webstorm64: "WebStorm",
-  studio64: "Android Studio", opencode: "OpenCode", antigravity: "Antigravity",
-  "antigravity ide": "Antigravity", electron: "Electron",
-  winword: "Word", "microsoft word": "Word", excel: "Excel",
-  powerpnt: "PowerPoint", outlook: "Outlook", onenote: "OneNote",
-  photoshop: "Photoshop", illustrator: "Illustrator", figma: "Figma",
-  postman: "Postman", slack: "Slack", teams: "Microsoft Teams",
-  "ms-teams": "Microsoft Teams", zoom: "Zoom", explorer: "File Explorer",
-  "whatsapp.root": "WhatsApp", terminal: "Terminal", windowsterminal: "Terminal",
-};
-const normalizeProc = (raw) =>
-  (raw || "").trim().toLowerCase().replace(/\.exe$/, "");
-const prettyApp = (raw) => {
-  const key = normalizeProc(raw);
-  return TOOL_LABELS[key] || (raw || "").trim() || "Unknown";
-};
-const isDesktopTool = (raw) => {
-  const key = normalizeProc(raw);
-  return key && !BROWSER_PROCS.has(key) && !NON_TOOL_PROCS.has(key);
-};
-
 // Live work / break timer (seconds granularity). Isolated as its own memoized
 // leaf so the per-second tick re-renders ONLY this tiny component instead of the
 // entire Dashboard tree. It derives the value from the parent's STABLE timing
@@ -610,15 +564,14 @@ export default function EmployeeDashboard() {
   const [breakElapsed, setBreakElapsed] = useState(0);
   const [dailyWorkedSecs, setDailyWorkedSecs] = useState(0);
 
-  // Today's activity summary — drives the "Active Time / Idle Time % /
-  // Productive Apps %" KPI tiles on the Today tab. Backed by the same
+  // Today's activity summary — drives the "Active Time / Idle Time %" KPI
+  // tiles on the Today tab. Backed by the same
   // /api/activity-log/summary endpoint the Activity Log page uses, so the
   // numbers match across both views (previously these tiles showed a
   // hard-coded "0%" because no fetch was wired up).
   const [todayActivity, setTodayActivity] = useState({
     activeSecs: 0,
     idleSecs: 0,
-    productivePct: 0,
   });
   const prevWorkedSecsRef = useRef(0);
   const clockInMsRef = useRef(null);
@@ -1347,8 +1300,8 @@ export default function EmployeeDashboard() {
     return () => clearInterval(iv);
   }, [tab, empSsSort, empSsDate, ssRefreshTick]);
 
-  // Today's activity summary — keeps the four KPI tiles (Total Worked /
-  // Active Time / Idle Time % / Productive Apps %) on the Today tab in lock
+  // Today's activity summary — keeps the three KPI tiles (Total Worked /
+  // Active Time / Idle Time %) on the Today tab in lock
   // step with the Activity Log page. We fetch only when this tab is visible
   // to avoid pinging the summary endpoint while the user is on a different
   // tab; refresh every 30 s while visible so the tiles tick toward the
@@ -1384,16 +1337,9 @@ export default function EmployeeDashboard() {
         if (!res.ok || cancelled) return;
         const data = await res.json();
         const t = data?.totals || {};
-        const p = data?.productivity || {};
-        const totalCategorised =
-          (p.productive || 0) + (p.neutral || 0) + (p.distracting || 0);
         setTodayActivity({
           activeSecs: t.active_seconds || 0,
           idleSecs: t.idle_seconds || 0,
-          productivePct:
-            totalCategorised > 0
-              ? Math.round(((p.productive || 0) / totalCategorised) * 100)
-              : 0,
         });
       } catch {
         /* best-effort — keep last known good values */
@@ -1493,11 +1439,10 @@ export default function EmployeeDashboard() {
     };
   }, [tab, tsDateOffset]);
 
-  // AI Daily Summary fetch — also triggered for "my-work" so the Top Apps
-  // pie chart on the My Work tab is populated from real backend data.
+  // AI Daily Summary fetch.
   // Re-fires when the user changes the date or hits the manual refresh button.
   useEffect(() => {
-    if (tab !== "ai-summary" && tab !== "my-work") return;
+    if (tab !== "ai-summary") return;
     const tok = getToken();
     if (!tok) return;
     const uid = localStorage.getItem("user_id");
@@ -2216,81 +2161,6 @@ export default function EmployeeDashboard() {
     return arr.map((s) => Math.min(1, s / 3600));
   })();
   const maxAct = Math.max(...actHours, 1);
-  // ── Top Apps & Websites — derived from /ai/summary/{uid} ───────────────────
-  // Backend returns `top_apps: [{app_name, count}, ...]` already sorted by
-  // count desc. We pick the first 6, normalise counts to percentages, and
-  // attach a colour. Falls back to a single "No data" slice when the user
-  // hasn't been tracked yet so the pie chart never renders empty.
-  const APP_COLORS = [
-    { color: "#8B5CF6", bg: "#EDE9FE" },
-    { color: "#06B6D4", bg: "#CFFAFE" },
-    { color: "#22C55E", bg: "#DCFCE7" },
-    { color: "#3B82F6", bg: "#DBEAFE" },
-    { color: "#F59E0B", bg: "#FEF3C7" },
-    { color: "#EF4444", bg: "#FEE2E2" },
-  ];
-  const apps = useMemo(() => {
-    const raw = (aiSummary?.top_apps || []).slice(0, 6);
-    if (raw.length === 0) {
-      return [
-        {
-          name: T.noData || "No data yet",
-          pct: 100,
-          color: "#CBD5E1",
-          bg: "#F1F5F9",
-        },
-      ];
-    }
-    const total = raw.reduce((s, a) => s + (a.count || 0), 0) || 1;
-    let used = 0;
-    return raw.map((a, i) => {
-      // Round so the slices sum to exactly 100% on the last entry
-      const pct =
-        i === raw.length - 1
-          ? Math.max(0, 100 - used)
-          : Math.round((a.count / total) * 100);
-      used += pct;
-      return {
-        name: a.app_name || "Unknown",
-        pct,
-        ...APP_COLORS[i % APP_COLORS.length],
-      };
-    });
-    // APP_COLORS holds only static literals (constant value every render), so it
-    // is intentionally excluded from the deps to keep this memo effective.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [aiSummary, T]);
-
-  // ── Top Tools — desktop applications the user works in (Eclipse, VS Code,
-  // Figma, Office…), surfaced separately from websites. Browsers dominate the
-  // raw top_apps list by count, so without this filter a user's actual tools
-  // never appear. Process variants are merged under one friendly label.
-  const tools = useMemo(() => {
-    // Prefer the backend's dedicated, browser-excluded list (not capped by the
-    // 5-app top_apps slice, so lower-ranked tools like Eclipse still surface).
-    // Fall back to filtering top_apps for older backends that don't send it.
-    const raw =
-      aiSummary?.top_tools && aiSummary.top_tools.length
-        ? aiSummary.top_tools
-        : (aiSummary?.top_apps || []).filter((a) => isDesktopTool(a.app_name));
-    const merged = {};
-    raw.forEach((a) => {
-      const label = prettyApp(a.app_name);
-      merged[label] = (merged[label] || 0) + (a.count || 0);
-    });
-    const arr = Object.entries(merged)
-      .map(([name, count]) => ({ name, count }))
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 6);
-    const total = arr.reduce((s, t) => s + t.count, 0) || 1;
-    return arr.map((t, i) => ({
-      ...t,
-      pct: Math.round((t.count / total) * 100),
-      ...APP_COLORS[i % APP_COLORS.length],
-    }));
-    // APP_COLORS is a static literal list (see note on `apps` above).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [aiSummary]);
   const tsDate = new Date();
   tsDate.setDate(tsDate.getDate() + tsDateOffset);
   const isTodayTs = tsDateOffset === 0;
@@ -2457,25 +2327,6 @@ export default function EmployeeDashboard() {
               }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                {empLightbox.appName && (
-                  <div
-                    style={{
-                      width: 34,
-                      height: 34,
-                      borderRadius: "50%",
-                      background: `hsl(${(empLightbox.appName.charCodeAt(0) * 37) % 360},60%,45%)`,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      color: "#fff",
-                      fontWeight: 800,
-                      fontSize: 13,
-                      flexShrink: 0,
-                    }}
-                  >
-                    {empLightbox.appName[0].toUpperCase()}
-                  </div>
-                )}
                 <div>
                   <p
                     style={{
@@ -2488,18 +2339,6 @@ export default function EmployeeDashboard() {
                   >
                     {name}
                   </p>
-                  {empLightbox.appName && (
-                    <p
-                      style={{
-                        color: "#4F46B8",
-                        fontSize: 11,
-                        fontWeight: 600,
-                        margin: 0,
-                      }}
-                    >
-                      {empLightbox.appName}
-                    </p>
-                  )}
                 </div>
               </div>
               <div
@@ -3172,7 +3011,7 @@ export default function EmployeeDashboard() {
                       the attendance ACTION surface (running timer + Take a
                       Break / Resume Work / Clock Out), all of which live in the
                       desktop app. The read-only numbers below — Total Worked
-                      Hours, Active Time, Idle %, Productive Apps %, the
+                      Hours, Active Time, Idle %, the
                       CLOCK-IN / CLOCK-OUT / BREAK tiles, Activities and Today's
                       Summary — are unaffected and still render. */}
                   {clockedIn && attendanceActionsAllowed && (
@@ -3543,13 +3382,13 @@ export default function EmployeeDashboard() {
 
                   {/* ── Stats Cards ── */}
                   {/* Hidden for desktop-only workers: Total Worked / Active
-                      Time / Idle % / Productive Apps % are all work-time UI,
+                      Time / Idle % are all work-time UI,
                       which belongs in the desktop app for these employees. */}
                   {!desktopClockInRequired && (
                   <div
                     style={{
                       display: "grid",
-                      gridTemplateColumns: "repeat(4, 1fr)",
+                      gridTemplateColumns: "repeat(3, 1fr)",
                       gap: 16,
                     }}
                   >
@@ -3557,11 +3396,9 @@ export default function EmployeeDashboard() {
                       // Values mirror the Activity Log page (/api/activity-log/summary):
                       //   Active Time = tick seconds minus per-tick idle seconds
                       //   Idle %      = idle_seconds / (active + idle)
-                      //   Productive %= productive / (productive + neutral + distracting)
                       // Total Worked stays clock-derived (`dailyWorkedSecs`) because
                       // that's what the Live Work Timer is counting up to.
-                      const { activeSecs, idleSecs, productivePct } =
-                        todayActivity;
+                      const { activeSecs, idleSecs } = todayActivity;
                       const trackedSecs = activeSecs + idleSecs;
                       const idlePct =
                         trackedSecs > 0
@@ -3588,13 +3425,6 @@ export default function EmployeeDashboard() {
                           pct: idlePct,
                           icon: "moon",
                           from: "#F2BE5E", to: "#D9922A", fg: "#1E1B3A",
-                        },
-                        {
-                          label: T.productive_apps || "Productive Apps",
-                          value: `${productivePct}%`,
-                          pct: productivePct,
-                          icon: "trending_up",
-                          from: "#2B7BB3", to: "#17507D", fg: "#FFFFFF",
                         },
                       ];
                     })().map((m, i) => (
@@ -3751,11 +3581,11 @@ export default function EmployeeDashboard() {
                   </div>
                   )}
 
-                  {/* ── Two Column: Activity Timeline + Top Apps ── */}
+                  {/* ── Activity Timeline ── */}
                   <div
                     style={{
                       display: "grid",
-                      gridTemplateColumns: "1fr 1fr",
+                      gridTemplateColumns: "1fr",
                       gap: 16,
                     }}
                   >
@@ -3938,243 +3768,6 @@ export default function EmployeeDashboard() {
                         </div>
                       </div>
                     </div>
-
-                    {/* Top Apps & Websites */}
-                    <div
-                      style={{
-                        ...card(),
-                        padding: "22px 24px",
-                        display: "flex",
-                        flexDirection: "column",
-                      }}
-                    >
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 8,
-                          marginBottom: 18,
-                        }}
-                      >
-                        <div
-                          style={{
-                            width: 32,
-                            height: 32,
-                            borderRadius: 8,
-                            background: isDark ? "#1A1A1A" : "#F5F3FF",
-                            border: "1px solid #C4B5FD",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                          }}
-                        >
-                          <Ico n="globe" s={15} c="#2A9D6F" />
-                        </div>
-                        <p
-                          style={{
-                            fontSize: 14,
-                            fontWeight: 700,
-                            color: C.text,
-                          }}
-                        >
-                          {T.top_apps || "Top Apps & Websites"}
-                        </p>
-                      </div>
-                      <div
-                        style={{
-                          flex: 1,
-                          display: "grid",
-                          gridTemplateColumns: "1fr auto",
-                          gap: 20,
-                          alignItems: "start",
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: "flex",
-                            flexDirection: "column",
-                            gap: 6,
-                          }}
-                        >
-                          {apps.map((app) => (
-                            <div
-                              key={app.name}
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: 10,
-                              }}
-                            >
-                              <div
-                                style={{
-                                  width: 28,
-                                  height: 28,
-                                  borderRadius: 7,
-                                  background: app.bg,
-                                  display: "flex",
-                                  alignItems: "center",
-                                  justifyContent: "center",
-                                  flexShrink: 0,
-                                }}
-                              >
-                                <div
-                                  style={{
-                                    width: 10,
-                                    height: 10,
-                                    borderRadius: 3,
-                                    background: app.color,
-                                  }}
-                                />
-                              </div>
-                              <div style={{ flex: 1, minWidth: 0 }}>
-                                <div
-                                  style={{
-                                    display: "flex",
-                                    justifyContent: "space-between",
-                                    marginBottom: 3,
-                                  }}
-                                >
-                                  <span
-                                    style={{
-                                      fontSize: 12,
-                                      fontWeight: 600,
-                                      color: C.text,
-                                      overflow: "hidden",
-                                      textOverflow: "ellipsis",
-                                      whiteSpace: "nowrap",
-                                    }}
-                                  >
-                                    {app.name}
-                                  </span>
-                                  <span
-                                    style={{
-                                      fontSize: 11,
-                                      fontWeight: 600,
-                                      color: C.textSub,
-                                      flexShrink: 0,
-                                    }}
-                                  >
-                                    {app.pct}%
-                                  </span>
-                                </div>
-                                <div
-                                  style={{
-                                    height: 4,
-                                    borderRadius: 2,
-                                    background: C.borderLight,
-                                    overflow: "hidden",
-                                  }}
-                                >
-                                  <div
-                                    style={{
-                                      height: "100%",
-                                      width: `${app.pct}%`,
-                                      borderRadius: 2,
-                                      background: app.color,
-                                      transition: "width 0.5s",
-                                    }}
-                                  />
-                                </div>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                        <svg
-                          viewBox="0 0 140 140"
-                          width={120}
-                          height={120}
-                          style={{ flexShrink: 0, alignSelf: "center" }}
-                        >
-                          {apps.reduce((acc, app, i) => {
-                            const prev = apps
-                              .slice(0, i)
-                              .reduce((s, a) => s + a.pct, 0);
-                            const r = 56,
-                              ri = 36,
-                              cx = 70,
-                              cy = 70;
-                            const s1 = (prev / 100) * 2 * Math.PI - Math.PI / 2,
-                              e1 =
-                                ((prev + app.pct) / 100) * 2 * Math.PI -
-                                Math.PI / 2;
-                            const lg = app.pct > 50 ? 1 : 0;
-                            const x1 = cx + r * Math.cos(s1),
-                              y1 = cy + r * Math.sin(s1),
-                              x2 = cx + r * Math.cos(e1),
-                              y2 = cy + r * Math.sin(e1);
-                            const xi1 = cx + ri * Math.cos(s1),
-                              yi1 = cy + ri * Math.sin(s1),
-                              xi2 = cx + ri * Math.cos(e1),
-                              yi2 = cy + ri * Math.sin(e1);
-                            acc.push(
-                              <path
-                                key={app.name}
-                                d={`M${x1} ${y1} A${r} ${r} 0 ${lg} 1 ${x2} ${y2} L${xi2} ${yi2} A${ri} ${ri} 0 ${lg} 0 ${xi1} ${yi1}Z`}
-                                fill={app.color}
-                                opacity={0.8}
-                              />,
-                            );
-                            return acc;
-                          }, [])}
-                          <circle cx="70" cy="70" r="28" fill={C.surface} />
-                          <text
-                            x="70"
-                            y="66"
-                            textAnchor="middle"
-                            style={{
-                              fontSize: 14,
-                              fontWeight: 800,
-                              fill: C.text,
-                            }}
-                          >
-                            {apps.reduce((s, a) => s + a.pct, 0)}%
-                          </text>
-                          <text
-                            x="70"
-                            y="80"
-                            textAnchor="middle"
-                            style={{
-                              fontSize: 8,
-                              fontWeight: 500,
-                              fill: C.textLight,
-                            }}
-                          >
-                            {T.usageLabel || "Usage"}
-                          </text>
-                        </svg>
-                      </div>
-                    </div>
-
-                    {/* Top Tools — desktop apps the user works in (Eclipse, VS
-                        Code, Figma, Office…). Surfaced separately because the
-                        websites/donut above are browser-dominated, so the user's
-                        actual tools would otherwise never show. */}
-                    {tools.length > 0 && (
-                      <div style={{ marginTop: 18, paddingTop: 16, borderTop: `1px solid ${C.border}` }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
-                          <div style={{ width: 28, height: 28, borderRadius: 7, background: C.brandBg, border: `1px solid ${C.brandBdr}`, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                            <Ico n="briefcase" s={14} c={C.brand} />
-                          </div>
-                          <p style={{ fontSize: 14, fontWeight: 700, color: C.text }}>
-                            {T.topTools || "Top Tools"}
-                          </p>
-                        </div>
-                        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                          {tools.map((t) => (
-                            <div key={t.name}>
-                              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 3 }}>
-                                <span style={{ width: 8, height: 8, borderRadius: 3, background: t.color, flexShrink: 0 }} />
-                                <span style={{ flex: 1, minWidth: 0, fontSize: 12, fontWeight: 600, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.name}</span>
-                                <span style={{ fontSize: 11, fontWeight: 700, color: C.brand, flexShrink: 0 }}>{t.pct}%</span>
-                              </div>
-                              <div style={{ height: 4, borderRadius: 99, background: C.borderLight, overflow: "hidden" }}>
-                                <div style={{ height: "100%", width: `${t.pct}%`, background: t.color, borderRadius: 99, transition: "width .4s" }} />
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
                   </div>
 
                   {/* ── Today's Summary Card ── */}
@@ -4233,7 +3826,7 @@ export default function EmployeeDashboard() {
                     <div
                       style={{
                         display: "grid",
-                        gridTemplateColumns: "repeat(5,1fr)",
+                        gridTemplateColumns: "repeat(4,1fr)",
                         gap: 12,
                       }}
                     >
@@ -4254,13 +3847,6 @@ export default function EmployeeDashboard() {
                           label: T.breakTimeSummary || "Break Time",
                           value: fmtHM(breakElapsed),
                           color: "#C98420",
-                        },
-                        {
-                          label: T.productiveSummary || "Productive",
-                          // Real productivity % from the same summary state
-                          // (safe 0% when there is no categorised activity).
-                          value: `${todayActivity.productivePct || 0}%`,
-                          color: "#2B7BB3",
                         },
                         {
                           label: T.status || "Status",
@@ -4638,7 +4224,6 @@ export default function EmployeeDashboard() {
                                 setLightboxImageFailed(ssFailed);
                                 setEmpLightbox({
                                   url: fullSrc,
-                                  appName: ss.app_name,
                                   timestamp: ts,
                                   mouseClicks: ss.mouse_clicks || 0,
                                   keyPresses: ss.key_presses || 0,
@@ -4746,53 +4331,6 @@ export default function EmployeeDashboard() {
                                   {T.idleTagLabel || "IDLE"}
                                 </div>
                               )}
-                              {ss.app_name && (
-                                <div
-                                  style={{
-                                    position: "absolute",
-                                    bottom: 7,
-                                    left: 7,
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: 5,
-                                    background: "rgba(0,0,0,.55)",
-                                    backdropFilter: "blur(4px)",
-                                    padding: "3px 8px",
-                                    borderRadius: 5,
-                                  }}
-                                >
-                                  <div
-                                    style={{
-                                      width: 14,
-                                      height: 14,
-                                      borderRadius: 3,
-                                      background: `hsl(${(ss.app_name.charCodeAt(0) * 37) % 360},60%,55%)`,
-                                      display: "flex",
-                                      alignItems: "center",
-                                      justifyContent: "center",
-                                      fontSize: 8,
-                                      color: "#fff",
-                                      fontWeight: 800,
-                                      flexShrink: 0,
-                                    }}
-                                  >
-                                    {(ss.app_name[0] || "?").toUpperCase()}
-                                  </div>
-                                  <span
-                                    style={{
-                                      fontSize: 10,
-                                      color: "#fff",
-                                      fontWeight: 600,
-                                      overflow: "hidden",
-                                      textOverflow: "ellipsis",
-                                      whiteSpace: "nowrap",
-                                      maxWidth: 100,
-                                    }}
-                                  >
-                                    {ss.app_name}
-                                  </span>
-                                </div>
-                              )}
                             </div>
                             <div style={{ padding: "9px 11px 10px" }}>
                               <div
@@ -4865,7 +4403,6 @@ export default function EmployeeDashboard() {
                                       e.stopPropagation();
                                       setEmpLightbox({
                                         url: fullSrc,
-                                        appName: ss.app_name,
                                         timestamp: ts,
                                         mouseClicks: ss.mouse_clicks || 0,
                                         keyPresses: ss.key_presses || 0,

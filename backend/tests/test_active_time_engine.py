@@ -2,7 +2,7 @@
 
 Pure-engine tests (no DB). Cover the nine product acceptance cases, the
 role-fairness OR-gate (developer / designer / writer all fully active),
-app-engagement, the dual-input bonus, interval-scaling, degraded hook,
+the dual-input bonus, interval-scaling, degraded hook,
 continuity, anomaly flags, coverage, and anti-inflation.
 
 Run:  pytest backend/tests/test_active_time_engine.py -q
@@ -20,22 +20,20 @@ from app.active_time import (
 )
 from app.active_time.engine import LABEL_HIGHLY, LABEL_BREAK, CLASS_ACTIVE, CLASS_BREAK
 
-CFG = ScoringConfig()   # defaults: min 100/min each; weights kb.30 mouse.20 focus.20 cont.15 ss.10 app.05
+CFG = ScoringConfig()   # defaults: min 100/min each; weights kb.28 mouse.17 focus.25 cont.15 ss.10, normalised
 # At the 30s default interval each per-interval minimum is 50.
 
 
 def windows(n, **kw):
-    """n identical 30s windows with a real foreground app + screenshot."""
+    """n identical 30s windows with a screenshot."""
     kw.setdefault("interval_seconds", 30)
     kw.setdefault("has_screenshot", True)
-    kw.setdefault("app_name", "VS Code")
     return [WindowInput(**kw) for _ in range(n)]
 
 
 def one(**kw):
     kw.setdefault("interval_seconds", 30)
     kw.setdefault("has_screenshot", True)
-    kw.setdefault("app_name", "VS Code")
     return score_window(WindowInput(**kw), CFG)
 
 
@@ -147,25 +145,14 @@ def test_dual_input_bonus_beats_single_channel():
 
 
 # ──────────────────────────────────────────────────────────────────────────
-# App engagement (idle app != active app)
+# Idle window != active window
 # ──────────────────────────────────────────────────────────────────────────
-def test_app_engagement_active_vs_idle_vs_none():
-    active = one(key_presses=20, mouse_clicks=10, active_seconds=20, app_name="VS Code")
-    idle_app = score_window(WindowInput(30, key_presses=0, mouse_clicks=0, active_seconds=0,
-                            has_screenshot=True, app_name="Chrome"), CFG)
-    no_app = score_window(WindowInput(30, key_presses=0, mouse_clicks=0, active_seconds=0,
-                          has_screenshot=True, app_name="Desktop"), CFG)
-    assert active.app_engagement_score == 1.0
-    assert idle_app.app_engagement_score == 0.4
-    assert no_app.app_engagement_score == 0.0
-
-
-def test_idle_chrome_scores_below_active_chrome():
-    active_chrome = one(key_presses=40, mouse_clicks=20, mouse_scrolls=10, mouse_moves=15, active_seconds=28, app_name="Chrome")
-    idle_chrome = score_window(WindowInput(30, key_presses=0, mouse_clicks=0, active_seconds=0,
-                               has_screenshot=True, app_name="Chrome"), CFG)
-    assert idle_chrome.score < active_chrome.score
-    assert idle_chrome.score < 21   # essentially inactive
+def test_idle_window_scores_below_active_window():
+    active = one(key_presses=40, mouse_clicks=20, mouse_scrolls=10, mouse_moves=15, active_seconds=28)
+    idle = score_window(WindowInput(30, key_presses=0, mouse_clicks=0, active_seconds=0,
+                        has_screenshot=True), CFG)
+    assert idle.score < active.score
+    assert idle.score < 21   # essentially inactive
 
 
 # ──────────────────────────────────────────────────────────────────────────
@@ -174,14 +161,14 @@ def test_idle_chrome_scores_below_active_chrome():
 def test_threshold_scales_with_interval():
     # 50 keys + 50 mouse in 30s clears BOTH per-interval minimums (100/min × 0.5).
     w30 = score_window(WindowInput(30, key_presses=60, mouse_clicks=40, mouse_scrolls=10,
-                       mouse_moves=10, active_seconds=30, has_screenshot=True, app_name="X"), CFG)
+                       mouse_moves=10, active_seconds=30, has_screenshot=True), CFG)
     assert w30.fully_active is True
 
     # The SAME 60+60 over a 30-minute interval clears neither (min = 100/min × 30 = 3000).
     w1800_low = score_window(WindowInput(1800, key_presses=60, mouse_clicks=40, mouse_scrolls=10,
-                            mouse_moves=10, active_seconds=1800, has_screenshot=True, app_name="X"), CFG)
+                            mouse_moves=10, active_seconds=1800, has_screenshot=True), CFG)
     w1800_ok = score_window(WindowInput(1800, key_presses=3000, mouse_clicks=2000, mouse_scrolls=500,
-                           mouse_moves=600, active_seconds=1800, has_screenshot=True, app_name="X"), CFG)
+                           mouse_moves=600, active_seconds=1800, has_screenshot=True), CFG)
     assert w1800_low.fully_active is False, "flat 60 must NOT pass a 30-min interval"
     assert w1800_ok.fully_active is True
 
@@ -206,8 +193,8 @@ def test_degraded_hook_capped_and_flagged():
 # Continuity
 # ──────────────────────────────────────────────────────────────────────────
 def test_continuity_penalises_isolated_burst():
-    active = dict(key_presses=90, mouse_clicks=45, mouse_scrolls=10, mouse_moves=25, active_seconds=30, has_screenshot=True, app_name="X")
-    idle = dict(key_presses=0, mouse_clicks=0, mouse_scrolls=0, mouse_moves=0, active_seconds=0, has_screenshot=False, app_name="Desktop")
+    active = dict(key_presses=90, mouse_clicks=45, mouse_scrolls=10, mouse_moves=25, active_seconds=30, has_screenshot=True)
+    idle = dict(key_presses=0, mouse_clicks=0, mouse_scrolls=0, mouse_moves=0, active_seconds=0, has_screenshot=False)
     continuous = [WindowInput(30, **active) for _ in range(5)]
     burst = [WindowInput(30, **idle), WindowInput(30, **idle), WindowInput(30, **active),
              WindowInput(30, **idle), WindowInput(30, **idle)]
@@ -218,8 +205,8 @@ def test_continuity_penalises_isolated_burst():
 
 
 def test_five_active_fifteen_idle_is_low():
-    active = dict(key_presses=90, mouse_clicks=45, mouse_scrolls=10, mouse_moves=25, active_seconds=30, has_screenshot=True, app_name="X")
-    idle = dict(key_presses=0, mouse_clicks=0, active_seconds=0, has_screenshot=False, app_name="Desktop")
+    active = dict(key_presses=90, mouse_clicks=45, mouse_scrolls=10, mouse_moves=25, active_seconds=30, has_screenshot=True)
+    idle = dict(key_presses=0, mouse_clicks=0, active_seconds=0, has_screenshot=False)
     day = [WindowInput(30, **active) for _ in range(10)] + [WindowInput(30, **idle) for _ in range(30)]
     # Displayed band: idle windows floor near 65, active windows ~100, so a
     # mostly-idle day averages low-band (not the old <35 ratio).
@@ -237,7 +224,7 @@ def test_empty_screenshot_anomaly_flagged():
 
 def test_missing_screenshot_high_activity_flagged():
     w = score_window(WindowInput(30, key_presses=200, mouse_clicks=100, mouse_scrolls=20, mouse_moves=20,
-                     active_seconds=30, has_screenshot=False, app_name="X"), CFG)
+                     active_seconds=30, has_screenshot=False), CFG)
     assert "MISSING_SCREENSHOT_HIGH_ACTIVITY" in w.flags
     assert w.screenshot_score == 0.0
 
@@ -268,7 +255,7 @@ def test_full_coverage_no_flag():
 # ──────────────────────────────────────────────────────────────────────────
 def test_minute_expansion_coverage_accurate():
     ws = score_windows([WindowInput(90, key_presses=300, mouse_clicks=150, mouse_scrolls=30, mouse_moves=60,
-                       active_seconds=90, has_screenshot=True, app_name="X")], CFG)
+                       active_seconds=90, has_screenshot=True)], CFG)
     minutes = expand_minutes(ws)
     assert len(minutes) == 2
     assert abs(sum(m.active_seconds for m in minutes) - ws[0].active_credit_seconds) <= 1
@@ -286,10 +273,10 @@ def test_classify_bands():
 # Config
 # ──────────────────────────────────────────────────────────────────────────
 def test_config_weights_normalise():
-    c = ScoringConfig(w_keyboard=6, w_mouse=4, w_focus=4, w_continuity=3, w_screenshot=2, w_app=1)
+    c = ScoringConfig(w_keyboard=6, w_mouse=4, w_focus=4, w_continuity=3, w_screenshot=2)
     nw = c.normalized_weights()
     assert abs(sum(nw.values()) - 1.0) < 1e-9
-    assert set(nw) == {"keyboard", "mouse", "focus", "continuity", "screenshot", "app"}
+    assert set(nw) == {"keyboard", "mouse", "focus", "continuity", "screenshot"}
 
 
 def test_config_from_settings_and_caps():
@@ -297,19 +284,19 @@ def test_config_from_settings_and_caps():
         "active_time.min_keystrokes_per_min": "200",
         "active_time.daily_cap": "150",       # clamped to 100
         "active_time.degraded_cap": "-5",     # clamped to 0
-        "active_time.weight_app_engagement": "0.08",
+        "active_time.weight_screenshot": "0.08",
     })
     assert c.min_keystrokes_per_min == 200
     assert c.daily_cap == 100
     assert c.degraded_cap == 0
-    assert c.w_app == 0.08
+    assert c.w_screenshot == 0.08
 
 
 def test_zero_weights_fall_back_to_defaults():
-    c = ScoringConfig(w_keyboard=0, w_mouse=0, w_focus=0, w_continuity=0, w_screenshot=0, w_app=0)
+    c = ScoringConfig(w_keyboard=0, w_mouse=0, w_focus=0, w_continuity=0, w_screenshot=0)
     nw = c.normalized_weights()
     assert abs(sum(nw.values()) - 1.0) < 1e-9
-    assert nw["keyboard"] == 0.28   # matches _DEFAULT_WEIGHTS (calibrated 2026-06-22)
+    assert abs(nw["keyboard"] - 0.28 / 0.95) < 1e-9   # _DEFAULT_WEIGHTS, normalised
 
 
 def test_display_active_pct_bounds_and_spread():

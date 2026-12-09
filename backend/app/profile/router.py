@@ -841,27 +841,6 @@ def productivity_summary(
         .scalar()
     ) or 0
 
-    # ── Top 5 apps used today ───────────────────────────────────────────────
-    top_apps_q = (
-        db.query(
-            models.Activity.app_name,
-            func.count(models.Activity.id).label("samples"),
-        )
-        .filter(
-            models.Activity.user_id == current_user.id,
-            models.Activity.timestamp >= start_of_day,
-            models.Activity.app_name.isnot(None),
-        )
-        .group_by(models.Activity.app_name)
-        .order_by(func.count(models.Activity.id).desc())
-        .limit(5)
-        .all()
-    )
-    top_apps = [
-        {"app_name": app or "Unknown", "samples": int(samples)}
-        for app, samples in top_apps_q
-    ]
-
     # ── Past-7-day total (for the Profile page badge) ───────────────────────
     week_total = (
         db.query(func.coalesce(func.sum(models.ClockSession.total_seconds), 0))
@@ -913,6 +892,5 @@ def productivity_summary(
         "week": {
             "total_seconds":   int(week_total),
         },
-        "top_apps":        top_apps,
         "recent_activity": recent_activity,
     }

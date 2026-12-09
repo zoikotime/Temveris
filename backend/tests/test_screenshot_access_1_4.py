@@ -51,7 +51,7 @@ def world(client, engine):
         admin = models.User(name=f"ss14 admin {tag}", email=f"ss14a_{tag}_{uuid.uuid4().hex}@x.com",
                             password="x", role="admin", is_active=True, organization_id=oid)
         s.add(admin); s.commit()
-        shot = models.Activity(user_id=admin.id, organization_id=oid, app_name="x",
+        shot = models.Activity(user_id=admin.id, organization_id=oid,
                                timestamp=datetime.now(timezone.utc), thumbnail=THUMB)
         s.add(shot); s.commit()
         out[tag] = {"org": oid, "shot": shot.id,
@@ -64,7 +64,7 @@ def world(client, engine):
     s.add(models.ClockSession(user_id=orphan_owner.id, organization_id=None, is_active=True,
                               clock_in_time=datetime.now(timezone.utc)))
     s.commit()
-    orphan = models.Activity(user_id=orphan_owner.id, organization_id=None, app_name="x",
+    orphan = models.Activity(user_id=orphan_owner.id, organization_id=None,
                              timestamp=datetime.now(timezone.utc), thumbnail=THUMB)
     s.add(orphan); s.commit()
     out["orphan"] = orphan.id
@@ -113,7 +113,7 @@ def test_local_storage_image_is_served(client, world, engine, tmp_path, monkeypa
     (tmp_path / f"org_{oid}" / "1_1.webp").write_bytes(b"RIFFlocal-image")
     s = sessionmaker(bind=engine)()
     owner = s.get(models.Activity, world["A"]["shot"]).user_id
-    shot = models.Activity(user_id=owner, organization_id=oid, app_name="x",
+    shot = models.Activity(user_id=owner, organization_id=oid,
                            timestamp=datetime.now(timezone.utc), file_path=f"/uploads/org_{oid}/1_1.webp")
     s.add(shot); s.commit(); sid = shot.id; s.close()
     r = client.get(f"/api/screenshots/{sid}/image", headers=world["A"]["h"])

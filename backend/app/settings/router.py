@@ -42,13 +42,10 @@ DEFAULTS: Dict[str, Any] = {
     "idle_threshold_minutes": "15",     # desktop tracker — minutes idle before "Idle" status
     "work_hours_threshold":   "8:45",   # risk router — minimum daily hours (HH:MM)
     "risk_alert_enabled":     "true",   # risk router — send HR alert when below threshold
-    # Activity-tracking flags → desktop tracker (main.js / browser-tracker.js).
-    # All default ON to preserve today's always-on behaviour.
+    # Activity-tracking flags → desktop tracker (main.js). Aggregate counts
+    # only: the tracker never records which key, application, window or URL.
     "track_mouse":            "true",   # count mouse clicks / moves / scrolls
     "track_keyboard":         "true",   # count keystrokes
-    "track_apps":             "true",   # capture foreground application name
-    "track_browser":          "true",   # capture browser tab / domain activity
-    "track_urls":             "true",   # capture full URL (off → domain only)
 }
 
 DESCRIPTIONS: Dict[str, str] = {
@@ -60,9 +57,6 @@ DESCRIPTIONS: Dict[str, str] = {
     "risk_alert_enabled":     "Send HR risk alert email when below threshold (true/false).",
     "track_mouse":            "Record mouse activity (clicks, movement, scroll) on the desktop tracker.",
     "track_keyboard":         "Record keystroke counts on the desktop tracker.",
-    "track_apps":             "Record which application is in the foreground.",
-    "track_browser":          "Record browser tab / domain activity.",
-    "track_urls":             "Record the full page URL. Turn off to keep only the domain.",
 }
 
 # Active Time Engine tunables (weights + thresholds). Declared here so the

@@ -3,7 +3,8 @@
  *
  * These pin the presentation contract: the frontend only consumes the backend
  * projection, HIDE removes an item, the load/error fallback renders everything,
- * privacy stays hidden, and CONFIGURATION_REQUIRED is never an upsell.
+ * the removed app/website items stay gone, and CONFIGURATION_REQUIRED is never
+ * an upsell.
  */
 import { describe, it, expect } from "vitest";
 
@@ -44,9 +45,12 @@ describe("registry — mapping integrity", () => {
     }
   });
 
-  it("maps the privacy sidebar items to the globally denied keys", () => {
-    expect(NAV_CAPABILITY.appshistory).toBe("productivity.apps_history");
-    expect(NAV_CAPABILITY.browsercategories).toBe("productivity.website_categories");
+  it("has no nav item for the removed apps history / website categories", () => {
+    expect(NAV_CAPABILITY).not.toHaveProperty("appshistory");
+    expect(NAV_CAPABILITY).not.toHaveProperty("browsercategories");
+    const caps = Object.values(NAV_CAPABILITY);
+    expect(caps).not.toContain("productivity.apps_history");
+    expect(caps).not.toContain("productivity.website_categories");
   });
 
   it("maps Screenshots to the viewer capability, not capture", () => {
@@ -79,8 +83,8 @@ describe("registry — SHOW / LOCK / HIDE / READ_ONLY", () => {
   });
 
   it("HIDE removes the item", () => {
-    const p = proj({ "productivity.apps_history": PRESENTATION.HIDE });
-    expect(shouldRenderNav("appshistory", p)).toBe(false);
+    const p = proj({ "reports.standard": PRESENTATION.HIDE });
+    expect(shouldRenderNav("reports", p)).toBe(false);
   });
 
   it("LOCK renders but is flagged locked", () => {
@@ -102,27 +106,6 @@ describe("registry — CONFIGURATION_REQUIRED is not an upsell", () => {
     expect(needsConfiguration("reports", p)).toBe(true);
     expect(isLocked("reports", p)).toBe(false);
     expect(shouldRenderNav("reports", p)).toBe(true);
-  });
-});
-
-describe("registry — privacy stays hidden", () => {
-  it("hides apps history and website categories when the backend hides them", () => {
-    const p = proj({
-      "productivity.apps_history": PRESENTATION.HIDE,
-      "productivity.website_categories": PRESENTATION.HIDE,
-    });
-    expect(shouldRenderNav("appshistory", p)).toBe(false);
-    expect(shouldRenderNav("browsercategories", p)).toBe(false);
-  });
-
-  it("has no frontend exception that could reveal them", () => {
-    // Even if the backend erroneously said SHOW, the frontend would obey the
-    // backend rather than a local override — there is no local privacy rule to
-    // second-guess. This asserts the registry carries no such override.
-    const p = proj({ "productivity.apps_history": PRESENTATION.SHOW });
-    // The frontend has no independent hide rule, so it consumes SHOW verbatim —
-    // proving the frontend never *invents* visibility, in either direction.
-    expect(shouldRenderNav("appshistory", p)).toBe(true);
   });
 });
 

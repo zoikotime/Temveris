@@ -73,15 +73,6 @@ KEY_META: Dict[str, Dict[str, Any]] = {
     "track_keyboard": {
         "group": "Activity Tracking", "label": "Keyboard tracking", "type": "bool",
     },
-    "track_apps": {
-        "group": "Activity Tracking", "label": "Application tracking", "type": "bool",
-    },
-    "track_browser": {
-        "group": "Activity Tracking", "label": "Browser tracking", "type": "bool",
-    },
-    "track_urls": {
-        "group": "Activity Tracking", "label": "URL tracking (off = domain only)", "type": "bool",
-    },
 }
 
 # NOTE: the Work Schedule Policy rows are merged into KEY_META by

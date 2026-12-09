@@ -28,7 +28,7 @@ WHAT MUST NEVER BE ADDED HERE
   to prevent, and the defect (D-03 in the specification's own register) for
   which TV-WFM-ECO-001 v1.0 was withdrawn.
 * Any import of `app.active_time`, `models.Activity`, `models.ActivityWindow`,
-  `models.BrowserActivity` or `models.AppSession`. INV-6 forbids this control
+  or any application-name source. INV-6 forbids this control
   from reading screenshots, keystroke content or application names at any tier;
   INV-7 keeps scoring out of the decision path. Enforced by an import-graph test.
 * Any repair, clamping, merging or skipping of invalid or overlapping evidence.

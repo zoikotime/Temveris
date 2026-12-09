@@ -164,10 +164,11 @@ class TestTrackingStop:
         decision = enforcement.evaluate_worker(db, w.id)
         rec = enforcement.record_quarantine(
             db, worker_id=w.id, telemetry_kind=TelemetryKind.SCREENSHOT.value,
-            decision=decision, payload_meta={"app_name": "Chrome", "mouse_clicks": 5},
+            decision=decision, payload_meta={"window_title": "secret", "mouse_clicks": 5},
             source_ip="203.0.113.7")
         db.flush()
         assert rec.status == "quarantined"
+        assert rec.payload_meta == {"mouse_clicks": 5}   # no window title kept (2.1)
         assert rec.incident_id is not None
         # A CRITICAL incident was opened for the post-exit tracking attempt.
         inc = db.query(SecurityIncident).filter(SecurityIncident.id == rec.incident_id).first()

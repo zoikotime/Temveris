@@ -77,11 +77,10 @@ def lc_engine():
         models.LeavePolicy, models.Team, models.AuditLog, models.ClockSession,
         models.Activity, models.LeaveRequest, models.UserSession,
         models.RefreshToken, models.Holiday,
-        # The three tables whose ORM models declare an organization_id that the
+        # The tables whose ORM models declare an organization_id that the
         # real database does not have. They are purged through the tenant's
         # users; these tests prove the rows actually go.
         models.PayrollRun, models.PayrollItem, models.IntegrityScore,
-        models.DailyIntelligenceSummary,
         cm.CommercialOrganization, cm.CommercialSubscription, cm.CommercialEvent,
         cm.EntitlementsCache,
     ):
@@ -181,11 +180,11 @@ def make_tenant(db, name: str, *, state: str = "active", users: int = 2):
     db.add(models.ClockSession(user_id=created[0].id, organization_id=org.id,
                                clock_in_time=datetime.now(timezone.utc), is_active=False))
     db.add(models.Activity(user_id=created[0].id, organization_id=org.id,
-                           timestamp=datetime.now(timezone.utc), app_name="Editor"))
+                           timestamp=datetime.now(timezone.utc)))
     db.add(models.AuditLog(actor_id=created[0].id, organization_id=org.id,
                            entity="User", action="UserLogin", payload={}))
 
-    # ── The three user-scoped tables the P0 was about ────────────────────────
+    # ── The user-scoped tables the P0 was about ──────────────────────────────
     # Reached through the org's users, not through organization_id, because the
     # real schema has no such column on them.
     run = models.PayrollRun(organization_id=org.id,
@@ -197,9 +196,6 @@ def make_tenant(db, name: str, *, state: str = "active", users: int = 2):
                               worked_hours=8.0, net_pay=100.0))
     db.add(models.IntegrityScore(user_id=created[0].id,
                                  date=datetime.now(timezone.utc), score=90.0))
-    db.add(models.DailyIntelligenceSummary(user_id=created[0].id,
-                                           summary_date=datetime.now(timezone.utc),
-                                           narrative="test narrative", headline="ok"))
 
     comm = cm.CommercialOrganization(
         id=f"org_test_{n}", name=name, commercial_state=state,
@@ -570,11 +566,6 @@ class TestDeletionBehaviour:
         """P0 regression — see test_user_scoped_payroll_items_are_removed."""
         self._assert_user_scoped_table_purged(db, super_admin, "integrity_scores")
 
-    def test_user_scoped_intelligence_summaries_are_removed(self, db, super_admin):
-        """P0 regression — see test_user_scoped_payroll_items_are_removed."""
-        self._assert_user_scoped_table_purged(
-            db, super_admin, "daily_intelligence_summaries")
-
     @staticmethod
     def _assert_user_scoped_table_purged(db, super_admin, table):
         from app.super_admin.router import delete_organization, OrgDeleteRequest
@@ -811,8 +802,8 @@ class TestManifestCoverage:
     def test_no_manifest_table_is_missing_its_scope_column(self, db):
         """The P0 in one assertion.
 
-        `payroll_items`, `integrity_scores` and `daily_intelligence_summaries`
-        were listed as organization_id-scoped because their ORM models declare
+        `payroll_items` and `integrity_scores` (and the since-dropped
+        `daily_intelligence_summaries`) were listed as organization_id-scoped because their ORM models declare
         that column, but no migration ever added it — so every delete raised
         UndefinedColumn and rolled back. This asserts no manifest entry is
         filtered on a column the connected schema does not have.
@@ -823,15 +814,14 @@ class TestManifestCoverage:
             + ", ".join(report["scope_column_missing"])
         )
 
-    def test_the_three_p0_tables_are_user_scoped_not_org_scoped(self):
+    def test_the_p0_tables_are_user_scoped_not_org_scoped(self):
         """Dialect-independent statement of the fix.
 
         The SQLite test schema is built from the ORM models, which DO declare
         `organization_id`, so a column-existence check cannot catch a
         re-introduction here. This asserts the classification itself.
         """
-        for table in ("payroll_items", "integrity_scores",
-                      "daily_intelligence_summaries"):
+        for table in ("payroll_items", "integrity_scores"):
             assert table in deletion_service.USER_SCOPED_TABLES, (
                 f"{table} must be purged through the tenant's users — the real "
                 "schema has no organization_id on it"

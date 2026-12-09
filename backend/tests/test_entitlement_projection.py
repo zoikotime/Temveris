@@ -351,7 +351,7 @@ def test_shadow_hooks_remain_observation_only():
             if isinstance(n, ast.Call) and getattr(n.func, "id", None) == "_shadow":
                 total += 1
                 consumed += id(n) not in bare
-    assert total == 16, total          # Phase 4.3 consolidated 3 anchor hooks into the gate
+    assert total == 13, total          # 4.3 moved 3 into the gate; 2.1 removed 3 with their routes
     assert consumed == 0
 
 

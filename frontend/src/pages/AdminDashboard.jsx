@@ -1,6 +1,6 @@
 import { BRAND } from "../brand";
 import React, { useState, useEffect, useCallback, useMemo, useRef, lazy, Suspense } from "react";
-import { getOrgTimeZone, orgDayBoundsUTC, orgHourOf } from "../lib/orgTime";
+import { getOrgTimeZone, orgHourOf } from "../lib/orgTime";
 import { useNavigate, useLocation } from "react-router-dom";
 import AdminSidebar from "../components/AdminSidebar";
 const TemverisLogo = BRAND.wordmark;
@@ -30,8 +30,6 @@ const ActivityLog              = lazy(() => import("../components/ActivityLog"))
 const BillingModule            = lazy(() => import("../components/BillingModule"));
 const PayrollCalculatorModule  = lazy(() => import("../components/PayrollCalculatorModule"));
 const LeaveSummaryModule       = lazy(() => import("../components/LeaveSummaryModule"));
-const BrowserCategoriesTab     = lazy(() => import("../components/admin/BrowserCategoriesTab"));
-const AppsHistoryTab           = lazy(() => import("../components/admin/AppsHistoryTab"));
 const TimesheetsTab            = lazy(() => import("../components/admin/TimesheetsTab"));
 const ScreenshotsTab           = lazy(() => import("../components/admin/ScreenshotsTab"));
 const MyTeamTab               = lazy(() => import("../components/admin/MyTeamTab"));
@@ -39,7 +37,6 @@ const DailyHoursChart   = lazy(() => import("../components/admin/charts/Overview
 const DeptDonut         = lazy(() => import("../components/admin/charts/OverviewCharts").then(m => ({ default: m.DeptDonut })));
 const TopEmployeesChart = lazy(() => import("../components/admin/charts/OverviewCharts").then(m => ({ default: m.TopEmployeesChart })));
 const AttendanceDonut   = lazy(() => import("../components/admin/charts/OverviewCharts").then(m => ({ default: m.AttendanceDonut })));
-const TopAppsDonut      = lazy(() => import("../components/admin/charts/OverviewCharts").then(m => ({ default: m.TopAppsDonut })));
 
 // ── Idle chunk preloader ─────────────────────────────────────────────────────
 // Each tab above is its own lazy chunk, so the first switch to a tab downloads
@@ -53,8 +50,6 @@ const TAB_CHUNK_LOADERS = [
   () => import("../components/admin/MyTeamTab"),
   () => import("../components/admin/ScreenshotsTab"),
   () => import("../components/admin/TimesheetsTab"),
-  () => import("../components/admin/AppsHistoryTab"),
-  () => import("../components/admin/BrowserCategoriesTab"),
   () => import("../components/admin/charts/OverviewCharts"),
   () => import("../components/ReportsSection"),
   () => import("../components/LeaveSummaryModule"),
@@ -103,7 +98,7 @@ import { useAuth } from "../context/AuthContext";
 import { useWorkspace } from "../context/WorkspaceContext";
 // Phase 4a: C-free presentational/utility layer relocated to a shared module.
 // (Icon / EmpCard / TimelineView stay here — they use the module-level theme C.)
-import { parseUTC, fmtTimeIST, istDateKey, effectiveStatus, computeShiftInfo, initials, spawnRipple, getAppMeta, getTabFavicon, getStatusCfg, normEmpType, AppIcon, STATUS_CONFIG, KpiSparkline, Badge, TV_ACCENT, ProductivityRing, PulseBar, APP_CATEGORY } from "../components/admin/adminShared";
+import { parseUTC, fmtTimeIST, istDateKey, effectiveStatus, computeShiftInfo, initials, spawnRipple, getStatusCfg, normEmpType, STATUS_CONFIG, KpiSparkline, Badge, TV_ACCENT, ProductivityRing, PulseBar } from "../components/admin/adminShared";
 import AuthImage from "../components/admin/AuthImage";
 import Gate, { useCapability } from "../entitlements/Gate";
 import { useEntitlements } from "../context/EntitlementsContext";
@@ -407,7 +402,7 @@ const EmpCard = React.memo(({ emp, onView, onEdit, onDelete, onToggleType }) => 
   // live-clock intervals re-render the parent every second, so a 100-card
   // grid recomputed all of this 100× per second. Memoize on `emp` (the only
   // input these reads) so a card only recomputes when its own data changes.
-  const { accentKey, acc, appName, isToday, clockInIST, empTypeLabel, workSecs, displayPct, showActive, limitedTracking } = useMemo(() => {
+  const { accentKey, acc, clockInIST, empTypeLabel, workSecs, displayPct, showActive, limitedTracking } = useMemo(() => {
     const shift = computeShiftInfo(emp);
     const rawStatus = effectiveStatus(emp);
     // Approved-leave wins over shift phase: a worker on leave is not Absent,
@@ -431,7 +426,6 @@ const EmpCard = React.memo(({ emp, onView, onEdit, onDelete, onToggleType }) => 
                                                                              "yet";
     const acc = TV_ACCENT[accentKey];
 
-    const appName    = emp.current_app || emp.active_app || "";
     const isToday    = emp.clock_in_time && istDateKey(emp.clock_in_time) === istDateKey(new Date());
     const clockInIST = isToday ? fmtTimeIST(emp.clock_in_time) : "—";
 
@@ -456,7 +450,7 @@ const EmpCard = React.memo(({ emp, onView, onEdit, onDelete, onToggleType }) => 
     const showActive = ["working", "on_break", "stopped"].includes(accentKey);
     const limitedTracking = Array.isArray(emp.activity_flags) && emp.activity_flags.includes("LIMITED_TRACKING");
 
-    return { accentKey, acc, appName, isToday, clockInIST, empTypeLabel, workSecs, displayPct, showActive, limitedTracking };
+    return { accentKey, acc, clockInIST, empTypeLabel, workSecs, displayPct, showActive, limitedTracking };
   }, [emp]);
 
   const fmtHm = (s) => {
@@ -610,61 +604,18 @@ const EmpCard = React.memo(({ emp, onView, onEdit, onDelete, onToggleType }) => 
         </span>
       </div>
 
-      {/* ── ACTIVE APP + CLOCK-IN + WORKED ── */}
+      {/* ── STATUS NOTE + CLOCK-IN + WORKED ── */}
       <div style={{
         display: "grid",
-        gridTemplateColumns: appName && isToday ? "1fr auto" : "1fr",
+        gridTemplateColumns: "1fr auto",
         gap: 10, alignItems: "center", marginBottom: 12,
       }}>
-        {appName && isToday ? (
-          (() => {
-            const appMeta = getAppMeta(appName);
-            // Browser tab context comes from the Temveris browser extension
-            // via /browser/heartbeat → LiveStatus → /employees/team. When
-            // present, render "Chrome / ChatGPT" (or "Chrome / chat.openai.com"
-            // if the tab title is empty) so admins see WHICH site the worker
-            // is on, not just the browser itself.
-            const tab = emp.current_tab || null;
-            const rawTitle = (tab?.tab_title || "").trim();
-            // Tab titles are often "ChatGPT — gpt-4o" or "Inbox (12) · Gmail".
-            // Trim long tail after the first " — " / " · " / " | " so the chip
-            // stays compact without losing the brand name.
-            const tabLabel = rawTitle
-              ? rawTitle.split(/\s[—·|–-]\s/)[0].trim()
-              : (tab?.domain || "").replace(/^www\./, "");
-            const showTab  = !!tabLabel && tabLabel.toLowerCase() !== appMeta.label.toLowerCase();
-            return (
-              <div style={{
-                display: "inline-flex", alignItems: "center", gap: 8,
-                padding: "6px 10px", borderRadius: 10,
-                background: chipBg, border: `1px solid ${chipBdr}`,
-                fontSize: 11, color: textMd, fontWeight: 600,
-                minWidth: 0,
-              }}
-              title={showTab ? `${appMeta.label} / ${rawTitle || tab.domain}` : appMeta.label}>
-                {/* Show the site's own favicon when the worker is in a browser
-                    (matching the Site & App Usage tab), and fall back to the
-                    browser/app logo when there is no favicon to show. */}
-                <AppIcon app={appMeta} size={14} favicon={getTabFavicon(appName, tab)} />
-                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                  {appMeta.label}{showTab && (
-                    <>
-                      <span style={{ opacity: 0.5, margin: "0 4px" }}>/</span>
-                      <span style={{ color: textHi, fontWeight: 700 }}>{tabLabel}</span>
-                    </>
-                  )}
-                </span>
-              </div>
-            );
-          })()
-        ) : (
-          <div style={{ fontSize: 11, color: textLo, fontStyle: "italic" }}>
-            {accentKey === "yet" ? (T.adminDashboardAwaitingClockInCard || "Awaiting clock-in") :
-             accentKey === "absent" ? (T.adminDashboardNotPresentToday || "Not present today") :
-             accentKey === "on_leave" ? (T.adminDashboardOnApprovedLeave || "On approved leave") :
-             accentKey === "stopped" ? (T.adminDashboardShiftEndedCard || "Shift ended") : (T.adminDashboardNoActiveApp || "No active app")}
-          </div>
-        )}
+        <div style={{ fontSize: 11, color: textLo, fontStyle: "italic" }}>
+          {accentKey === "yet" ? (T.adminDashboardAwaitingClockInCard || "Awaiting clock-in") :
+           accentKey === "absent" ? (T.adminDashboardNotPresentToday || "Not present today") :
+           accentKey === "on_leave" ? (T.adminDashboardOnApprovedLeave || "On approved leave") :
+           accentKey === "stopped" ? (T.adminDashboardShiftEndedCard || "Shift ended") : null}
+        </div>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 1 }}>
           <span style={{ fontSize: 11, fontWeight: 700, color: textHi, fontVariantNumeric: "tabular-nums" }}>
             {clockInIST}
@@ -798,70 +749,24 @@ EmpCard.displayName = "EmpCard";
 
 // ─── EMPLOYEE DETAIL PANEL ────────────────────────────────────────────────────
 
-// Maps a browser productivity category (from the backend's
-// `/browser/summary` and friends) to a compact badge colour scheme. We keep
-// this in a single place so the live tile, detail panel, and history table
-// all render identical chips.
-const BROWSER_CAT = {
-  work:        { label: "Work",        color: "#047857", bg: "#ECFDF5", bdr: "#A7F3D0" },
-  neutral:     { label: "Neutral",     color: "#4338CA", bg: "#EEF2FF", bdr: "#C7D2FE" },
-  distraction: { label: "Distraction", color: "#B91C1C", bg: "#FEF2F2", bdr: "#FECACA" },
-};
-const browserCatCfg = (c) => BROWSER_CAT[c] || BROWSER_CAT.neutral;
-
 const fmtSecs = (s) => {
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
   return `${String(h).padStart(2,"0")}h ${String(m).padStart(2,"0")}m ${String(sec).padStart(2,"0")}s`;
 };
 
-const DonutChart = React.memo(({ data, size = 160 }) => {
-  const { T } = useLanguage();
-  const total = data.reduce((s, d) => s + d.value, 0) || 1;
-  const r = size / 2 - 14, cx = size / 2, cy = size / 2;
-  let cumAngle = -Math.PI / 2;
-  const slices = data.map(d => {
-    const angle = (d.value / total) * 2 * Math.PI;
-    // A single slice covering the whole circle can't be drawn as an arc — the
-    // start and end points coincide, so the arc collapses to nothing and the
-    // ring disappears, leaving only the center label floating in empty space
-    // (the "1 app → huge dead box" bug). Flag it and render a full disc instead.
-    const full = angle >= 2 * Math.PI - 1e-6;
-    const x1 = cx + r * Math.cos(cumAngle), y1 = cy + r * Math.sin(cumAngle);
-    cumAngle += angle;
-    const x2 = cx + r * Math.cos(cumAngle), y2 = cy + r * Math.sin(cumAngle);
-    const lg = angle > Math.PI ? 1 : 0;
-    const path = `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${lg} 1 ${x2} ${y2} Z`;
-    return { path, full, color: d.color, label: d.label };
-  });
-  return (
-    <svg width={size} height={size}>
-      <circle cx={cx} cy={cy} r={r} fill="transparent" />
-      {slices.map((s, i) => s.full
-        ? <circle key={i} cx={cx} cy={cy} r={r} fill={s.color} opacity={0.85} />
-        : <path key={i} d={s.path} fill={s.color} opacity={0.85} />)}
-      <circle cx={cx} cy={cy} r={r * 0.55} fill={C.surface} />
-      <text x={cx} y={cy - 4} textAnchor="middle" fontSize="11" fontWeight="700" fill={C.text}>{data.length}</text>
-      <text x={cx} y={cy + 12} textAnchor="middle" fontSize="10" fill={C.textSub}>{T.adminDashboardAppsDonutLabel || "Apps"}</text>
-    </svg>
-  );
-});
-DonutChart.displayName = "DonutChart";
-
 const EmpDetailPanel = ({ emp, onClose, token }) => {
   // Top-level component — must pull T from the language context, otherwise
-  // the T.info / T.appUsage references below throw on render.
+  // the T.* references below throw on render.
   const { T } = useLanguage();
   const { isDark } = useTheme();
   const navigate = useNavigate();
   const cfg = getStatusCfg(emp.status);
   const [allSessions, setAllSessions] = useState([]);  // [{session_id, clock_in_time, clock_out_time, breaks:[]}]
-  const [appHistory, setAppHistory] = useState([]);
   const [adjustments, setAdjustments] = useState([]); // admin-credited time adjustments (from TimeAdjustment rows)
   const [panelTab, setPanelTab]   = useState("info");
   // ── Date filter ─────────────────────────────────────────────────────────────
-  // YYYY-MM-DD in IST. Applied to Clock Summary, App Usage and Browser tabs
-  // so the admin can scrub back through any calendar day. The Worker's
-  // Details tab ignores this — it shows the live current-state snapshot.
+  // YYYY-MM-DD in IST. Applied to the Clock Summary tab so the admin can
+  // scrub back through any calendar day.
   const istToday = () => new Date().toLocaleDateString("en-CA", { timeZone: getOrgTimeZone() });
   const [selectedDate, setSelectedDate] = useState(istToday);
   const isToday = selectedDate === istToday();
@@ -871,39 +776,15 @@ const EmpDetailPanel = ({ emp, onClose, token }) => {
     const iv = setInterval(() => setNowMs(Date.now()), 1000);
     return () => clearInterval(iv);
   }, []);
-  // Browser activity state for the "Browser" tab — fetched lazily when the
-  // admin opens that tab. Re-runs whenever `selectedDate` changes so the
-  // pie / bar / timeline always match the picked day.
-  const [browserSummary, setBrowserSummary] = useState(null);
-  const [browserHistory, setBrowserHistory] = useState([]);
-  const [browserTrend, setBrowserTrend]     = useState(null); // 14-day productivity-score series
-  const [browserLoading, setBrowserLoading] = useState(false);
 
   useEffect(() => {
     const tok = token || readToken();
     if (!tok || !emp.id) return;
-    // The three panel-mount fetches are independent, so kick them off together
+    // The two panel-mount fetches are independent, so kick them off together
     // via Promise.all instead of as separate statements — each resolves on its
     // own setState below, identical to before, but the intent (run concurrently,
     // not in sequence) is explicit. URLs / params / headers are unchanged.
     Promise.all([
-      // /api/app-analytics is a per-day endpoint — pass the selected calendar
-      // day so App Usage matches whatever date the admin is scrubbing to.
-      authFetch(`${API_BASE}/api/app-analytics?user_id=${emp.id}&date=${selectedDate}`, { headers: { Authorization: `Bearer ${tok}` } })
-        .then(r => r.json()).then(d => {
-          const userRow = Array.isArray(d.users) ? (d.users.find(u => u.user_id === emp.id) || d.users[0]) : null;
-          if (userRow?.apps) {
-            setAppHistory(userRow.apps.map(a => ({
-              app_name:       a.app,
-              total_seconds:  a.seconds,
-              active_seconds: a.active_seconds,
-              idle_seconds:   a.idle_seconds,
-              category:       a.category,   // productive | neutral | distracting | blocked
-            })));
-          } else {
-            setAppHistory([]);
-          }
-        }).catch(() => { setAppHistory([]); }),
       // /break/sessions returns the last N days. Fetch a 90-day window so we
       // always have the selected date in the result set; buildSessionRows()
       // filters to the picked day client-side.
@@ -938,31 +819,6 @@ const EmpDetailPanel = ({ emp, onClose, token }) => {
     window.addEventListener("admin_time_adjustment_updated", onAdj);
     return () => window.removeEventListener("admin_time_adjustment_updated", onAdj);
   }, [emp?.id, token]);
-
-  // [from, to) bracketing the selected calendar day on the ORGANIZATION's
-  // clock. It used to subtract a fixed 5.5 hours, so every non-IST workspace
-  // queried the wrong 24 hours — while the date picker beside it already used
-  // getOrgTimeZone().
-  const browserRangeBounds = useCallback(
-    () => orgDayBoundsUTC(selectedDate), [selectedDate]);
-
-  useEffect(() => {
-    if (panelTab !== "browser") return;
-    const tok = token || readToken();
-    if (!tok || !emp.id) return;
-    const [from, to] = browserRangeBounds();
-    const qs = `user_id=${emp.id}&from=${encodeURIComponent(from.toISOString())}&to=${encodeURIComponent(to.toISOString())}`;
-    setBrowserLoading(true);
-    Promise.all([
-      authFetch(`${API_BASE}/browser/summary?${qs}`, { headers: { Authorization: `Bearer ${tok}` } }).then(r => r.ok ? r.json() : null),
-      authFetch(`${API_BASE}/browser/history?${qs}&limit=500`, { headers: { Authorization: `Bearer ${tok}` } }).then(r => r.ok ? r.json() : []),
-      authFetch(`${API_BASE}/browser/trend?user_id=${emp.id}&days=14`, { headers: { Authorization: `Bearer ${tok}` } }).then(r => r.ok ? r.json() : null),
-    ]).then(([s, h, t]) => {
-      setBrowserSummary(s);
-      setBrowserHistory(Array.isArray(h) ? h : []);
-      setBrowserTrend(t);
-    }).catch(() => {}).finally(() => setBrowserLoading(false));
-  }, [panelTab, selectedDate, emp.id, token, browserRangeBounds]);
 
   // Build timeline rows for ALL sessions sorted chronologically (morning → evening).
   // Each session expands into work/break/break_ongoing segments.
@@ -1097,7 +953,7 @@ const EmpDetailPanel = ({ emp, onClose, token }) => {
 
   const fmt12 = (d) => d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true, timeZone: getOrgTimeZone() });
   // Re-derive only when the underlying data ticks (live clock once a second,
-  // the picked day, or freshly-fetched sessions/adjustments/apps) instead of
+  // the picked day, or freshly-fetched sessions/adjustments) instead of
   // rebuilding these arrays on every unrelated re-render. buildSessionRows is
   // a pure function of (nowMs, selectedDate, allSessions), so those are its
   // exhaustive inputs; eslint can't see through the helper call so the dep
@@ -1110,11 +966,6 @@ const EmpDetailPanel = ({ emp, onClose, token }) => {
     () => adjustments.filter(a => a.is_active && a.date === selectedDate),
     [adjustments, selectedDate],
   );
-  const topApps = useMemo(
-    () => [...appHistory].sort((a, b) => b.total_seconds - a.total_seconds).slice(0, 8),
-    [appHistory],
-  );
-  const PALETTE = ["#818CF8","#34D399","#F59E0B","#60A5FA","#F472B6","#A78BFA","#FB923C","#2DD4BF"];
 
   return (
     <div style={{ position: "fixed", inset: 0, background: "rgba(16,24,40,0.55)", zIndex: 3000, display: "flex", alignItems: "center", justifyContent: "flex-end" }} onClick={onClose}>
@@ -1133,7 +984,7 @@ const EmpDetailPanel = ({ emp, onClose, token }) => {
             </div>
           </div>
           <div style={{ display: "flex", gap: 2, background: C.bg, borderRadius: 8, padding: 3, marginBottom: 12 }}>
-            {[["info",T.workerDetails||"Worker's Details"],["intel",T.intelligence||"Intelligence"],["apps",T.appUsage||"App Usage"],["browser",T.browserActivity||"Browser"],["timeline",T.clockSummary||"Clock Summary"]].map(([k,l]) => (
+            {[["info",T.workerDetails||"Worker's Details"],["intel",T.intelligence||"Intelligence"],["timeline",T.clockSummary||"Clock Summary"]].map(([k,l]) => (
               <button key={k} onClick={() => setPanelTab(k)} style={{
                 flex: 1, padding: "7px", borderRadius: 6, border: "none", cursor: "pointer",
                 background: panelTab === k ? C.surface : "transparent",
@@ -1144,10 +995,9 @@ const EmpDetailPanel = ({ emp, onClose, token }) => {
             ))}
           </div>
 
-          {/* Date filter — applies to App Usage, Browser and Clock Summary.
-              Hidden on Worker's Details because that tab is a live snapshot
-              of the current state, not a historical view. */}
-          {panelTab !== "info" && (
+          {/* Date filter — applies to Clock Summary only. Worker's Details is
+              a live snapshot and Intelligence covers a fixed 7-day window. */}
+          {panelTab === "timeline" && (
             <div style={{
               display: "flex", alignItems: "center", gap: 10,
               padding: "10px 12px", marginBottom: 14,
@@ -1197,7 +1047,6 @@ const EmpDetailPanel = ({ emp, onClose, token }) => {
                 { icon: "briefcase", label: T.department||"Department", val: emp.department },
                 { icon: "tag",       label: T.employmentType||"Employment Type", val: emp.employment_type },
                 { icon: "clock",     label: T.clockInCol||"Clock In",   val: emp.clock_in_time ? fmtTimeIST(emp.clock_in_time) : "—" },
-                { icon: "monitor",   label: T.activeApp||"Active App",  val: emp.current_app ? getAppMeta(emp.current_app).label : "—" },
               ].map(({ icon, label, val }) => val ? (
                 <div key={label} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 0", borderBottom: `1px solid ${C.borderLight}` }}>
                   <Icon n={icon} s={15} c={C.textLight} />
@@ -1207,309 +1056,6 @@ const EmpDetailPanel = ({ emp, onClose, token }) => {
               ) : null)}
             </>
           )}
-          {panelTab === "apps" && (() => {
-            const CAT_BADGE = {
-              productive:  { label: "productive",   color: "#16A34A", bg: "#F0FDF4" },
-              neutral:     { label: "neutral",      color: "#7C3AED", bg: "#F5F3FF" },
-              distracting: { label: "unproductive", color: "#DC2626", bg: "#FEF2F2" },
-              blocked:     { label: "blocked",      color: "#374151", bg: "#F3F4F6" },
-            };
-            const totalSecs = topApps.reduce((s, x) => s + x.total_seconds, 0) || 1;
-            const totalActive = topApps.reduce((s, x) => s + (x.active_seconds || 0), 0);
-            const activePct = Math.round((totalActive / totalSecs) * 100);
-            return (
-              <div>
-                {topApps.length === 0 ? (
-                  <div style={{ textAlign: "center", padding: "40px 0", color: C.textSub }}>
-                    <div style={{ fontSize: 32, marginBottom: 8 }}>📊</div>
-                    <p style={{ margin: 0, fontSize: 13 }}>
-                      {isToday
-                        ? (T.noAppUsageToday || "No app usage data for today")
-                        : `${T.noAppUsageForDate || "No app usage data for"} ${selectedDate}`}
-                    </p>
-                  </div>
-                ) : (
-                  <>
-                    {/* Summary strip */}
-                    <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
-                      {[
-                        { label: T.totalTime || "Total Time", val: fmtSecs(totalSecs) },
-                        { label: T.activeTime || "Active",    val: fmtSecs(totalActive) },
-                        { label: T.productivity || "Productive", val: `${activePct}%` },
-                      ].map(({ label, val }) => (
-                        <div key={label} style={{ flex: 1, padding: "8px 10px", background: C.bg, borderRadius: 8, border: `1px solid ${C.border}`, textAlign: "center" }}>
-                          <div style={{ fontSize: 13, fontWeight: 800, color: C.brand }}>{val}</div>
-                          <div style={{ fontSize: 10, color: C.textSub, marginTop: 2 }}>{label}</div>
-                        </div>
-                      ))}
-                    </div>
-                    <div style={{ display: "flex", justifyContent: "center", marginBottom: 16 }}>
-                      <DonutChart size={160} data={topApps.map((a, i) => ({ label: a.app_name, value: a.total_seconds, color: PALETTE[i % PALETTE.length] }))} />
-                    </div>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                      {topApps.map((a, i) => {
-                        const cat = CAT_BADGE[a.category] || APP_CATEGORY(a.app_name);
-                        const appMeta = getAppMeta(a.app_name);
-                        const pct = Math.round((a.total_seconds / totalSecs) * 100);
-                        const activePctApp = a.total_seconds > 0 ? Math.round(((a.active_seconds || 0) / a.total_seconds) * 100) : 0;
-                        return (
-                          <div key={i} style={{ padding: "10px 12px", background: C.bg, borderRadius: 8, border: `1px solid ${C.border}` }}>
-                            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
-                              <div style={{ width: 8, height: 8, borderRadius: "50%", background: PALETTE[i % PALETTE.length], flexShrink: 0 }} />
-                              <div style={{ width: 26, height: 26, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                                <AppIcon app={appMeta} size={22} />
-                              </div>
-                              <div style={{ flex: 1, minWidth: 0 }}>
-                                <div style={{ fontSize: 13, fontWeight: 600, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{appMeta?.label || a.app_name}</div>
-                                <div style={{ fontSize: 10, color: C.textSub }}>{fmtSecs(a.total_seconds)} · {activePctApp}% active</div>
-                              </div>
-                              <span style={{ fontSize: 10, fontWeight: 700, color: cat.color, background: cat.bg, padding: "2px 7px", borderRadius: 99, flexShrink: 0 }}>{cat.label}</span>
-                              <span style={{ fontSize: 11, fontWeight: 700, color: C.brand, flexShrink: 0 }}>{pct}%</span>
-                            </div>
-                            <div style={{ height: 3, borderRadius: 99, background: C.borderLight, overflow: "hidden" }}>
-                              <div style={{ height: "100%", width: `${pct}%`, background: `linear-gradient(90deg,${C.brand},#3B3494)`, borderRadius: 99 }} />
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </>
-                )}
-              </div>
-            );
-          })()}
-          {panelTab === "browser" && (() => {
-            // Build hourly buckets (0–23) of active browser seconds. We bucket by
-            // the session's start hour — good enough for a bar overview; a more
-            // accurate version would split sessions that span the hour boundary.
-            const hours = Array(24).fill(0);
-            browserHistory.forEach(h => {
-              const hr = new Date(h.started_at).getHours();
-              hours[hr] += (h.duration_sec || 0);
-            });
-            const maxHr = Math.max(1, ...hours);
-            const sites = browserSummary?.sites || [];
-            const pieData = sites.slice(0, 8).map((s, i) => ({
-              label: s.domain, value: s.duration, color: PALETTE[i % PALETTE.length],
-            }));
-            return (
-              <div>
-                {/* Header summary — the date itself is set via the calendar
-                    filter above the tabs, so we only need the live totals. */}
-                {browserSummary && (
-                  <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 14 }}>
-                    <span style={{ fontSize: 11, color: C.textSub }}>
-                      {fmtSecs(browserSummary.total_sec || 0)} · {browserSummary.active_pct || 0}% {T.active || "active"}
-                    </span>
-                  </div>
-                )}
-
-                {/* ── Productivity score ── */}
-                {browserSummary && browserSummary.total_sec > 0 && (() => {
-                  const score = browserSummary.productivity_score || 0;
-                  const col = score >= 70 ? "#047857" : score >= 40 ? "#B45309" : "#B91C1C";
-                  const cats = browserSummary.categories || { work: 0, neutral: 0, distraction: 0 };
-                  const tot = Math.max(1, cats.work + cats.neutral + cats.distraction);
-                  return (
-                    <div style={{ padding: "10px 12px", borderRadius: 10, border: `1px solid ${C.border}`, background: C.bg, marginBottom: 14 }}>
-                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-                        <span style={{ fontSize: 11, color: C.textSub, fontWeight: 700, letterSpacing: ".3px", textTransform: "uppercase" }}>
-                          {T.productivityScoreLabel || "Productivity score"}
-                        </span>
-                        <span style={{ fontSize: 18, fontWeight: 900, color: col, fontVariantNumeric: "tabular-nums" }}>{score}</span>
-                      </div>
-                      <div style={{ display: "flex", height: 8, borderRadius: 99, overflow: "hidden", background: C.borderLight }}>
-                        <div style={{ width: `${(cats.work/tot)*100}%`,        background: BROWSER_CAT.work.color }} />
-                        <div style={{ width: `${(cats.neutral/tot)*100}%`,     background: BROWSER_CAT.neutral.color }} />
-                        <div style={{ width: `${(cats.distraction/tot)*100}%`, background: BROWSER_CAT.distraction.color }} />
-                      </div>
-                      <div style={{ display: "flex", gap: 12, marginTop: 8, fontSize: 10, color: C.textSub }}>
-                        <span><span style={{ display: "inline-block", width: 7, height: 7, borderRadius: "50%", background: BROWSER_CAT.work.color, marginRight: 4 }} />{T.work || "Work"} {fmtSecs(cats.work)}</span>
-                        <span><span style={{ display: "inline-block", width: 7, height: 7, borderRadius: "50%", background: BROWSER_CAT.neutral.color, marginRight: 4 }} />{T.neutral || "Neutral"} {fmtSecs(cats.neutral)}</span>
-                        <span><span style={{ display: "inline-block", width: 7, height: 7, borderRadius: "50%", background: BROWSER_CAT.distraction.color, marginRight: 4 }} />{T.distraction || "Distraction"} {fmtSecs(cats.distraction)}</span>
-                      </div>
-                    </div>
-                  );
-                })()}
-
-                {/* ── 14-day productivity trend ── */}
-                {browserTrend?.series?.length > 0 && browserTrend.series.some(d => d.score !== null) && (() => {
-                  const series = browserTrend.series;
-                  const W = 300, H = 60, PAD = 4;
-                  const xs = (i) => PAD + (i * (W - 2 * PAD)) / Math.max(1, series.length - 1);
-                  const ys = (v) => H - PAD - ((v / 100) * (H - 2 * PAD));
-                  const points = series.map((d, i) => d.score === null ? null : [xs(i), ys(d.score)]);
-                  const path = points.reduce((p, pt, i) => {
-                    if (!pt) return p;
-                    const prev = points.slice(0, i).reverse().find(Boolean);
-                    return p + (prev ? ` L${pt[0]},${pt[1]}` : `M${pt[0]},${pt[1]}`);
-                  }, "");
-                  const scored = series.filter(d => d.score !== null);
-                  const avg = scored.length ? Math.round(scored.reduce((s, d) => s + d.score, 0) / scored.length) : 0;
-                  const last = scored[scored.length - 1]?.score ?? 0;
-                  const first = scored[0]?.score ?? 0;
-                  const delta = Math.round(last - first);
-                  return (
-                    <div style={{ padding: "10px 12px", borderRadius: 10, border: `1px solid ${C.border}`, background: C.surface, marginBottom: 14 }}>
-                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
-                        <span style={{ fontSize: 11, color: C.textSub, fontWeight: 700, letterSpacing: ".3px", textTransform: "uppercase" }}>
-                          {T.trendPeriod14Day || "14-day trend"}
-                        </span>
-                        <span style={{ fontSize: 11, color: C.textSub }}>
-                          {T.avg || "avg"} <b style={{ color: C.text }}>{avg}</b>
-                          {delta !== 0 && (
-                            <span style={{ marginLeft: 8, color: delta > 0 ? "#047857" : "#B91C1C", fontWeight: 700 }}>
-                              {delta > 0 ? "▲" : "▼"} {Math.abs(delta)}
-                            </span>
-                          )}
-                        </span>
-                      </div>
-                      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} style={{ display: "block" }}>
-                        <line x1={PAD} y1={ys(50)} x2={W - PAD} y2={ys(50)} stroke={C.borderLight} strokeDasharray="2 3" />
-                        {path && <path d={path} fill="none" stroke={C.brand} strokeWidth="2" />}
-                        {points.map((pt, i) => pt && (
-                          <circle key={i} cx={pt[0]} cy={pt[1]} r="2.5" fill={series[i].score >= 70 ? "#047857" : series[i].score >= 40 ? "#B45309" : "#B91C1C"}>
-                            <title>{series[i].date}: {series[i].score}</title>
-                          </circle>
-                        ))}
-                      </svg>
-                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 9, color: C.textLight, marginTop: 2 }}>
-                        <span>{series[0]?.date?.slice(5)}</span>
-                        <span>{series[series.length - 1]?.date?.slice(5)}</span>
-                      </div>
-                    </div>
-                  );
-                })()}
-
-                {browserLoading ? (
-                  <div style={{ padding: "30px 0", textAlign: "center", color: C.textSub, fontSize: 12 }}>{T.loadingEllipsis || "Loading…"}</div>
-                ) : sites.length === 0 ? (() => {
-                  // Fall back to desktop-tracker browser app time when no extension data exists
-                  const BROWSER_RE = /\b(chrome|chromium|firefox|msedge|edge|safari|brave|opera|vivaldi|arc)\b/i;
-                  const browserApps = appHistory.filter(a => BROWSER_RE.test(a.app_name || ""));
-                  const totalBrowserSec = browserApps.reduce((s, a) => s + (a.total_seconds || 0), 0);
-                  return (
-                    <div>
-                      {browserApps.length > 0 ? (
-                        <>
-                          {/* Summary strip */}
-                          <div style={{ padding: "10px 12px", borderRadius: 10, border: `1px solid ${C.border}`, background: C.bg, marginBottom: 14, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                            <span style={{ fontSize: 11, color: C.textSub, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".3px" }}>
-                              {T.browserTimeTracked || "Browser time (desktop tracker)"}
-                            </span>
-                            <span style={{ fontSize: 15, fontWeight: 800, color: C.brand }}>{fmtSecs(totalBrowserSec)}</span>
-                          </div>
-                          {/* Per-browser app bars */}
-                          <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 16 }}>
-                            {browserApps.sort((a, b) => b.total_seconds - a.total_seconds).map((a, i) => {
-                              const appMeta = getAppMeta(a.app_name);
-                              const pct = totalBrowserSec > 0 ? Math.round((a.total_seconds / totalBrowserSec) * 100) : 0;
-                              return (
-                                <div key={a.app_name} style={{ padding: "10px 12px", background: C.surface, borderRadius: 8, border: `1px solid ${C.border}` }}>
-                                  <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
-                                    <div style={{ width: 24, height: 24, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                                      <AppIcon app={appMeta} size={20} />
-                                    </div>
-                                    <span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: C.text }}>{appMeta?.label || a.app_name}</span>
-                                    <span style={{ fontSize: 12, color: C.textSub, fontVariantNumeric: "tabular-nums" }}>{fmtSecs(a.total_seconds)}</span>
-                                    <span style={{ fontSize: 11, fontWeight: 700, color: C.brand }}>{pct}%</span>
-                                  </div>
-                                  <div style={{ height: 4, borderRadius: 99, background: C.borderLight, overflow: "hidden" }}>
-                                    <div style={{ height: "100%", width: `${pct}%`, background: `linear-gradient(90deg,${C.brand},#3B3494)`, borderRadius: 99 }} />
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                          {/* Upgrade prompt */}
-                          <div style={{ padding: "12px 14px", borderRadius: 10, border: `1px dashed ${C.border}`, background: C.bg, display: "flex", gap: 10, alignItems: "flex-start" }}>
-                            <Icon n="monitor" s={16} c={C.textLight} style={{ flexShrink: 0, marginTop: 1 }} />
-                            <div>
-                              <p style={{ margin: 0, fontSize: 12, fontWeight: 600, color: C.text }}>{T.browserExtensionTitle || "Want URL-level tracking?"}</p>
-                              <p style={{ margin: "3px 0 0", fontSize: 11, color: C.textSub }}>{T.browserExtensionNote || `Install the ${BRAND.name} browser extension to see exact websites, tab titles, and per-domain time.`}</p>
-                            </div>
-                          </div>
-                        </>
-                      ) : (
-                        <div style={{ textAlign: "center", padding: "40px 0", color: C.textSub }}>
-                          <div style={{ fontSize: 32, marginBottom: 8 }}>🌐</div>
-                          <p style={{ margin: 0, fontSize: 13 }}>{T.noBrowserActivity || "No browser activity in this range"}</p>
-                          <p style={{ margin: "6px 0 0", fontSize: 11 }}>{T.browserExtensionNote || `Install the ${BRAND.name} browser extension to capture URLs and tab titles.`}</p>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })() : (
-                  <>
-                    {/* ── Time-per-domain donut + legend ── */}
-                    <div style={{ display: "flex", justifyContent: "center", marginBottom: 16 }}>
-                      <DonutChart size={160} data={pieData} />
-                    </div>
-
-                    {/* ── Hourly bar chart (active seconds per hour) ── */}
-                    <p style={{ fontSize: 12, fontWeight: 700, color: C.text, margin: "4px 0 8px" }}>{T.hourlyActivity || "Hourly activity"}</p>
-                    <div style={{ display: "flex", alignItems: "flex-end", gap: 2, height: 60, padding: "0 2px", marginBottom: 8 }}>
-                      {hours.map((v, i) => (
-                        <div key={i} title={`${i}:00 — ${fmtSecs(v)}`}
-                          style={{ flex: 1, minWidth: 0, height: `${Math.max(2, (v / maxHr) * 100)}%`, background: v > 0 ? `linear-gradient(to top, ${C.brand}, ${C.brandDark})` : C.borderLight, borderRadius: "3px 3px 0 0", transition: "height .3s" }} />
-                      ))}
-                    </div>
-                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 9, color: C.textLight, marginBottom: 18 }}>
-                      <span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>23h</span>
-                    </div>
-
-                    {/* ── Per-domain breakdown ── */}
-                    <p style={{ fontSize: 12, fontWeight: 700, color: C.text, margin: "4px 0 8px" }}>{T.topWebsites || "Top websites"}</p>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 18 }}>
-                      {sites.slice(0, 10).map((s, i) => (
-                        <div key={s.domain} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", background: C.bg, borderRadius: 8, border: `1px solid ${C.border}` }}>
-                          <div style={{ width: 8, height: 8, borderRadius: "50%", background: PALETTE[i % PALETTE.length], flexShrink: 0 }} />
-                          <div style={{ width: 20, height: 20, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                            {s.favicon_url
-                              ? <img src={s.favicon_url} alt="" loading="lazy" decoding="async" style={{ width: 16, height: 16, objectFit: "contain" }} onError={e => { e.currentTarget.style.display = "none"; }} />
-                              : <Icon n="monitor" s={13} c={C.textLight} />}
-                          </div>
-                          <div style={{ flex: 1, minWidth: 0 }}>
-                            <p style={{ fontSize: 12, fontWeight: 600, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.domain}</p>
-                            <p style={{ fontSize: 10, color: C.textSub }}>{s.visits} {s.visits === 1 ? (T.visit || "visit") : (T.visits || "visits")} · {fmtSecs(s.duration)}</p>
-                          </div>
-                          {s.category && (() => {
-                            const cc = browserCatCfg(s.category);
-                            return (
-                              <span style={{ fontSize: 9, fontWeight: 700, padding: "2px 6px", borderRadius: 99, color: cc.color, background: cc.bg, border: `1px solid ${cc.bdr}`, flexShrink: 0, letterSpacing: ".2px", textTransform: "uppercase" }}>{cc.label}</span>
-                            );
-                          })()}
-                          <span style={{ fontSize: 11, fontWeight: 700, color: C.brand, flexShrink: 0 }}>{s.percentage}%</span>
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* ── Recent tab timeline ── */}
-                    <p style={{ fontSize: 12, fontWeight: 700, color: C.text, margin: "4px 0 8px" }}>{T.recentTabs || "Recent tabs"}</p>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                      {browserHistory.slice(0, 20).map(h => (
-                        <a key={h.id} href={h.url} target="_blank" rel="noreferrer"
-                          style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px", borderRadius: 6, color: "inherit", textDecoration: "none", fontSize: 11, borderLeft: `3px solid ${C.brand}`, background: C.bg }}
-                          onMouseEnter={e => { e.currentTarget.style.background = C.brandBg; }}
-                          onMouseLeave={e => { e.currentTarget.style.background = C.bg; }}>
-                          {h.favicon_url
-                            ? <img src={h.favicon_url} alt="" loading="lazy" decoding="async" style={{ width: 14, height: 14, objectFit: "contain", flexShrink: 0 }} onError={e => { e.currentTarget.style.display = "none"; }} />
-                            : <Icon n="monitor" s={12} c={C.textLight} />}
-                          <span style={{ color: C.textSub, width: 54, flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>
-                            {new Date(h.started_at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: getOrgTimeZone() })}
-                          </span>
-                          <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", color: C.text, fontWeight: 500 }}>
-                            {h.tab_title || h.domain}
-                          </span>
-                          <span style={{ color: C.brand, fontWeight: 600, flexShrink: 0 }}>{fmtSecs(h.duration_sec)}</span>
-                        </a>
-                      ))}
-                    </div>
-                  </>
-                )}
-              </div>
-            );
-          })()}
           {panelTab === "intel" && (
             // Workforce Intelligence / anomaly detection is a tiered capability
             // (activity.anomaly — Governed+). The backend projection decides
@@ -1520,7 +1066,7 @@ const EmpDetailPanel = ({ emp, onClose, token }) => {
                   {T.adminDashboardLoadingIntelligence || "Loading Intelligence…"}
                 </div>
               }>
-                <IntelligencePanel emp={emp} date={selectedDate} />
+                <IntelligencePanel emp={emp} />
               </Suspense>
             </Gate>
           )}
@@ -3153,7 +2699,6 @@ export default function AdminDashboard() {
   const [holidayCsvFormat, setHolidayCsvFormat] = useState("auto");
   const [holidayToast, setHolidayToast]       = useState("");
 
-  const [overviewApps, setOverviewApps]   = useState([]);
   const [weekBars, setWeekBars]           = useState([]);
   const [overviewStats, setOverviewStats] = useState({ totalScreenshots: 0, activeToday: 0, avgHours: "0h 00m" });
   const [lastUpdated, setLastUpdated]     = useState(null);
@@ -3168,40 +2713,15 @@ export default function AdminDashboard() {
   // Overview interactivity — Daily Hours chart series visibility + bar hover.
   const [dailyHoursSeries, setDailyHoursSeries] = useState({ worked: true, break: true });
   const [dailyHoursHover,  setDailyHoursHover]  = useState(-1);
-  // Top Apps donut hover index for animated active slice.
-  const [hoveredAppIdx, setHoveredAppIdx] = useState(null);
   // Top Employees hover (vertical bar chart).
   const [hoveredEmpIdx, setHoveredEmpIdx] = useState(-1);
   const [rptAnalyticsDays, setRptAnalyticsDays] = useState(7);
-  const [siteUsageData, setSiteUsageData]   = useState(null);
-  const [siteUsageLoading, setSiteUsageLoading] = useState(false);
-  const [siteUsageDate, setSiteUsageDate]   = useState(() => new Date().toISOString().slice(0, 10));
-  const [siteUsageEmp, setSiteUsageEmp]     = useState(null);
-
-  // Live browser tab state, keyed by user_id. Seeded from /browser/live and
-  // kept fresh via "browser_activity" WebSocket events. Consumed by the
-  // Site & App Usage admin tab's "Live Now" tiles.
-  const [browserLive, setBrowserLive] = useState({});
-
-  // ── Site category override management (SETTINGS > Site Categories) ──
-  const [bcOverrides, setBcOverrides]     = useState([]);        // admin-defined overrides
-  const [bcDefaults, setBcDefaults]       = useState([]);        // built-in defaults (read-only)
-  const [bcLoading, setBcLoading]         = useState(false);
-  const [bcDraft, setBcDraft]             = useState({ domain: "", category: "work" });
-  const [bcSaving, setBcSaving]           = useState(false);
-  const [bcMsg, setBcMsg]                 = useState("");
-  const [bcSearch, setBcSearch]           = useState("");
-
   const [recentScreenshots, setRecentScreenshots] = useState([]);
   const [screenshotData, setScreenshotData] = useState([]);
   const [ssLoading, setSsLoading] = useState(false);
   const [ssSelectedUser, setSsSelectedUser] = useState(null);
   // Screenshots' member search is driven by the global header `search` (below),
   // so the header box filters this tab too — no separate ssEmpSearch state.
-  const [ssAppSearch, setSsAppSearch] = useState("");
-  // Debounced app-search keeps the fetch from re-firing on every keystroke —
-  // the URL only updates 300ms after the user pauses typing.
-  const [ssAppSearchDebounced, setSsAppSearchDebounced] = useState("");
   // Holds the in-flight screenshots request so a newer click/filter change
   // can abort the older one. Without this, a slow response for Employee A
   // could land after a faster response for Employee B and overwrite it.
@@ -3576,17 +3096,10 @@ export default function AdminDashboard() {
     if (!token) return;
     try {
       const headers = { Authorization: `Bearer ${token}` };
-      // Parallelize the two API calls (removed the heavy 500-activity fetch;
-      // activeToday is derived from the already-loaded employees list instead)
-      const [appRes, hmRes] = await Promise.all([
-        authFetch(`${API_BASE}/api/app-history`, { headers }),
-        authFetch(`${API_BASE}/api/activity-heatmap?days=7`, { headers }),
-      ]);
-      const [appData, hmData] = await Promise.all([appRes.json(), hmRes.json()]);
-      if (appData.timeline) {
-        const sorted = [...appData.timeline].sort((a, b) => b.total_seconds - a.total_seconds).slice(0, 8);
-        setOverviewApps(sorted);
-      }
+      // activeToday is derived from the already-loaded employees list, so the
+      // heatmap is the only call here.
+      const hmRes = await authFetch(`${API_BASE}/api/activity-heatmap?days=7`, { headers });
+      const hmData = await hmRes.json();
       if (hmData.heatmap) {
         const dayMap = {};
         hmData.heatmap.forEach(h => { dayMap[h.date] = (dayMap[h.date] || 0) + h.count; });
@@ -3613,83 +3126,6 @@ export default function AdminDashboard() {
   }, [token]);
 
   useEffect(() => { fetchAnalytics(analyticsDays); }, [analyticsDays, fetchAnalytics]);
-
-  // Pulls the team's current browser tabs from the backend. Populated on
-  // mount and whenever the admin hits the Refresh button; WebSocket deltas
-  // keep it live between pulls.
-  const fetchBrowserLive = useCallback(async () => {
-    if (!token) return;
-    try {
-      const res = await authFetch(`${API_BASE}/browser/live`, { headers: { Authorization: `Bearer ${token}` } });
-      if (!res.ok) return;
-      const data = await res.json();
-      if (!Array.isArray(data)) return;
-      const map = {};
-      data.forEach(r => { map[r.user_id] = r; });
-      setBrowserLive(map);
-    } catch {}
-  }, [token]);
-
-  const fetchSiteUsage = useCallback(async (dateStr) => {
-    if (!token) return;
-    setSiteUsageLoading(true);
-    try {
-      const res = await authFetch(`${API_BASE}/api/app-analytics?date=${dateStr || new Date().toISOString().slice(0, 10)}`, { headers: { Authorization: `Bearer ${token}` } });
-      if (res.ok) setSiteUsageData(await res.json());
-    } catch {} finally { setSiteUsageLoading(false); }
-  }, [token]);
-
-  // Category-override CRUD: list, upsert, delete. Defaults are pulled once
-  // and shown read-only so the admin can see what's already categorised
-  // without needing to duplicate entries in the override table.
-  const fetchBrowserCategories = useCallback(async () => {
-    if (!token) return;
-    setBcLoading(true);
-    try {
-      const [oRes, dRes] = await Promise.all([
-        authFetch(`${API_BASE}/browser/categories`,          { headers: { Authorization: `Bearer ${token}` } }),
-        authFetch(`${API_BASE}/browser/categories/defaults`, { headers: { Authorization: `Bearer ${token}` } }),
-      ]);
-      setBcOverrides(oRes.ok ? await oRes.json() : []);
-      setBcDefaults(dRes.ok ? await dRes.json() : []);
-    } catch {}
-    finally { setBcLoading(false); }
-  }, [token]);
-
-  useEffect(() => {
-    if (tab === "browsercategories") fetchBrowserCategories();
-  }, [tab, fetchBrowserCategories]);
-
-  const saveBrowserCategory = useCallback(async (domain, category) => {
-    if (!token) return;
-    const d = (domain || "").trim().toLowerCase().replace(/^\.+/, "");
-    if (!d) { setBcMsg(T.adminDashboardEnterDomain || "Enter a domain (e.g. example.com)"); return; }
-    setBcSaving(true); setBcMsg("");
-    try {
-      const res = await authFetch(`${API_BASE}/browser/categories`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ domain: d, category }),
-      });
-      if (!res.ok) throw new Error((await res.json()).detail || "Save failed");
-      setBcDraft({ domain: "", category: "work" });
-      setBcMsg(`Saved ${d} → ${category}`);
-      await fetchBrowserCategories();
-    } catch (e) {
-      setBcMsg(e.message || (T.adminDashboardSaveFailedMsg || "Save failed"));
-    } finally { setBcSaving(false); }
-  }, [token, fetchBrowserCategories]);
-
-  const deleteBrowserCategory = useCallback(async (domain) => {
-    if (!token) return;
-    if (!window.confirm(`Remove override for ${domain}?`)) return;
-    try {
-      await authFetch(`${API_BASE}/browser/categories/${encodeURIComponent(domain)}`, {
-        method: "DELETE", headers: { Authorization: `Bearer ${token}` },
-      });
-      await fetchBrowserCategories();
-    } catch {}
-  }, [token, fetchBrowserCategories]);
 
   const fetchRecentScreenshots = useCallback(async () => {
     if (!token) return;
@@ -3826,7 +3262,6 @@ export default function AdminDashboard() {
       if (ssSelectedUser !== null) params.set("user_id", ssSelectedUser);
       if (ssActivityFilter === "active") params.set("is_active", "true");
       if (ssActivityFilter === "idle") params.set("is_active", "false");
-      if (ssAppSearchDebounced) params.set("app_name", ssAppSearchDebounced);
       if (ssDateFilter) params.set("date", ssDateFilter);
       params.set("sort", ssSort);
       params.set("limit", "500");
@@ -3852,7 +3287,7 @@ export default function AdminDashboard() {
         setSsLoading(false);
       }
     }
-  }, [token, ssSelectedUser, ssActivityFilter, ssAppSearchDebounced, ssSort, ssDateFilter]);
+  }, [token, ssSelectedUser, ssActivityFilter, ssSort, ssDateFilter]);
 
   const getToken = () => readToken();
 
@@ -3974,7 +3409,7 @@ export default function AdminDashboard() {
 
   // Fast-path refetch for LOW-frequency, high-importance events: clock in/out
   // and break start/end. These are human-paced (not bursty like screenshots /
-  // app_activity), so coalescing them over the full 2s debounce needlessly
+  // activity heartbeats), so coalescing them over the full 2s debounce needlessly
   // delayed the authoritative server-computed fields (worked_today_seconds,
   // current_break_seconds, break_overrun, active_pct) by ~2s. A 250ms window
   // still collapses a morning-rush burst into one /employees/team call while
@@ -4008,7 +3443,7 @@ export default function AdminDashboard() {
     if (refreshing) return;
     setRefreshing(true);
     try {
-      const jobs = [fetchEmployees(), fetchMyStatus(), fetchOverviewMetrics(), fetchBrowserLive()];
+      const jobs = [fetchEmployees(), fetchMyStatus(), fetchOverviewMetrics()];
       if (tab === "manageleave" || tab === "leavesummary") jobs.push(fetchLeaveRequests());
       if (tab === "overview") { jobs.push(fetchRiskAlerts()); jobs.push(fetchRecentScreenshots()); }
       if (tab === "screenshots") jobs.push(fetchScreenshots());
@@ -4020,30 +3455,24 @@ export default function AdminDashboard() {
     } finally {
       setRefreshing(false);
     }
-  }, [refreshing, tab, analyticsDays, fetchEmployees, fetchMyStatus, fetchOverviewMetrics, fetchBrowserLive, fetchLeaveRequests, fetchRiskAlerts, fetchRecentScreenshots, fetchScreenshots, fetchPayrollData, fetchAnalytics]);
+  }, [refreshing, tab, analyticsDays, fetchEmployees, fetchMyStatus, fetchOverviewMetrics, fetchLeaveRequests, fetchRiskAlerts, fetchRecentScreenshots, fetchScreenshots, fetchPayrollData, fetchAnalytics]);
 
   // ── PERF: requestAnimationFrame batching for high-frequency WebSocket patches ──
-  // On a busy workspace, status / app / break / clock / browser-tab events arrive
+  // On a busy workspace, status / break / clock / activity events arrive
   // many times per second. Each previously triggered an immediate setState → a
   // full dashboard re-render PER MESSAGE. We buffer the (functional) state patches
   // and apply them in a single setState on the next animation frame, collapsing a
   // burst of N messages into ONE render. Data correctness is unchanged:
-  //  • employee patches are re-synced by the 2s debouncedFetchEmployees refetch
-  //    (authoritative server state) — batching only changes render cadence;
-  //  • browserLive is last-write-wins per user key, so coalescing a frame's
-  //    heartbeats is identical to applying them sequentially.
+  // employee patches are re-synced by the 2s debouncedFetchEmployees refetch
+  // (authoritative server state) — batching only changes render cadence.
   const wsEmpPatches = useRef([]);
-  const wsBrowserPatches = useRef([]);
   const wsLastUpdatedPending = useRef(false);
   const wsRafId = useRef(null);
   const flushWsPatches = useCallback(() => {
     wsRafId.current = null;
     const emp = wsEmpPatches.current;
-    const brow = wsBrowserPatches.current;
     wsEmpPatches.current = [];
-    wsBrowserPatches.current = [];
     if (emp.length) setEmployees(prev => emp.reduce((acc, fn) => fn(acc), prev));
-    if (brow.length) setBrowserLive(prev => brow.reduce((acc, fn) => fn(acc), prev));
     if (wsLastUpdatedPending.current) { wsLastUpdatedPending.current = false; setLastUpdated(new Date()); }
   }, []);
   const scheduleWsFlush = useCallback(() => {
@@ -4054,18 +3483,14 @@ export default function AdminDashboard() {
 
   // ── WebSocket with auto-reconnect and real-time state updates ──
   // Only fetch core data on mount — tab-specific data is fetched when the tab opens.
-  // `browserLive` is consumed solely by the "browsercategories" tab (which fetches
-  // it on open) and is kept live thereafter by the WebSocket browser_activity
-  // handler, so there is no need to fetch it up front on every admin load.
   useEffect(() => {
     // Batched setters — intentionally SHADOW the component-scope setters for the
     // lifetime of this effect so the message handler's existing
-    // setEmployees / setBrowserLive / setLastUpdated calls are transparently
+    // setEmployees / setLastUpdated calls are transparently
     // coalesced into one render per frame (see flushWsPatches above). No call-site
     // changes; patch logic untouched. The 300-item cap force-flushes if rAF is
-    // paused (e.g. a backgrounded tab) so the buffers can never grow without bound.
+    // paused (e.g. a backgrounded tab) so the buffer can never grow without bound.
     const setEmployees = (fn) => { wsEmpPatches.current.push(fn); if (wsEmpPatches.current.length > 300) flushWsPatches(); else scheduleWsFlush(); };
-    const setBrowserLive = (fn) => { wsBrowserPatches.current.push(fn); if (wsBrowserPatches.current.length > 300) flushWsPatches(); else scheduleWsFlush(); };
     const setLastUpdated = () => { wsLastUpdatedPending.current = true; scheduleWsFlush(); };
 
     fetchEmployees();
@@ -4112,7 +3537,6 @@ export default function AdminDashboard() {
                         status: data.status || emp.status,
                         clock_in_time: data.clock_in_time !== undefined ? data.clock_in_time : emp.clock_in_time,
                         clock_out_time: data.clock_out_time !== undefined ? data.clock_out_time : emp.clock_out_time,
-                        current_app: data.current_app !== undefined ? data.current_app : emp.current_app,
                         last_seen: data.timestamp || emp.last_seen,
                       }
                     : emp
@@ -4149,17 +3573,6 @@ export default function AdminDashboard() {
               setOverviewStats(prev => ({ ...prev, totalScreenshots: prev.totalScreenshots + 1 }));
               setLastUpdated(new Date());
               if (tabRef.current === "screenshots") debouncedFetchScreenshots();
-            }
-
-            // Real-time app activity update
-            if (data.type === "app_activity") {
-              setEmployees(prev =>
-                prev.map(emp =>
-                  emp.id === data.employee_id
-                    ? { ...emp, current_app: data.app_name || emp.current_app, last_seen: data.timestamp || emp.last_seen }
-                    : emp
-                )
-              );
             }
 
             // Real-time break update — update card status silently (no notification)
@@ -4281,57 +3694,6 @@ export default function AdminDashboard() {
               } catch {}
             }
 
-            // Real-time browser tab state from the Temveris browser extension
-            if (data.type === "browser_activity") {
-              setBrowserLive(prev => {
-                if (data.event === "tab_closed") {
-                  // On close we just stamp the last_ended so the card fades;
-                  // the next heartbeat from a new tab will replace the entry.
-                  const entry = prev[data.user_id];
-                  if (!entry) return prev;
-                  return { ...prev, [data.user_id]: { ...entry, last_ended: data.ended_at } };
-                }
-                // heartbeat → full upsert
-                return {
-                  ...prev,
-                  [data.user_id]: {
-                    user_id:     data.user_id,
-                    user_name:   data.user_name,
-                    url:         data.url,
-                    domain:      data.domain,
-                    tab_title:   data.tab_title,
-                    favicon_url: data.favicon_url,
-                    browser:     data.browser,
-                    is_idle:     !!data.is_idle,
-                    tab_since:   data.tab_since,
-                    updated_at:  data.timestamp,
-                  },
-                };
-              });
-              // Also patch the employees array so the worker card's
-              // "Chrome / ChatGPT" chip refreshes on every tab switch
-              // instead of waiting for the next /employees poll.
-              if (data.event !== "tab_closed") {
-                setEmployees(prev =>
-                  prev.map(emp =>
-                    emp.id === data.user_id
-                      ? {
-                          ...emp,
-                          current_tab: {
-                            tab_title:    data.tab_title || null,
-                            domain:       data.domain || null,
-                            browser:      data.browser || null,
-                            favicon_url:  data.favicon_url || null,
-                            window_title: emp.current_tab?.window_title || null,
-                          },
-                        }
-                      : emp
-                  )
-                );
-              }
-              setLastUpdated(new Date());
-            }
-
             // Real-time risk alert
             if (data.type === "risk_alert") {
               setRiskAlerts(prev => [{
@@ -4389,7 +3751,6 @@ export default function AdminDashboard() {
       // setStates into a torn-down effect.
       if (wsRafId.current != null) { try { cancelAnimationFrame(wsRafId.current); } catch { /* */ } wsRafId.current = null; }
       wsEmpPatches.current = [];
-      wsBrowserPatches.current = [];
       wsLastUpdatedPending.current = false;
       if (wsReconnectTimer.current) clearTimeout(wsReconnectTimer.current);
       const sock = wsRef.current;
@@ -4411,7 +3772,7 @@ export default function AdminDashboard() {
         try { sock.close(); } catch { /* */ }
       }
     };
-  }, [fetchEmployees, fetchOverviewMetrics, fetchMyStatus, fetchBrowserLive, debouncedFetchEmployees]);
+  }, [fetchEmployees, fetchOverviewMetrics, fetchMyStatus, debouncedFetchEmployees]);
 
   // Warm the lazy tab chunks during idle so tab-switching doesn't flash the
   // Suspense fallback while the chunk downloads. Runs once.
@@ -4513,14 +3874,6 @@ export default function AdminDashboard() {
     if (viewEmp) { const updated = employees.find(e => e.id === viewEmp.id); if (updated) setViewEmp(updated); }
   }, [employees]);
 
-  // Debounce the screenshots app-search box. Without this, every keystroke
-  // fired a fresh /api/screenshots request (each pulling up to 500 rows),
-  // which made the grid feel sluggish while typing.
-  useEffect(() => {
-    const t = setTimeout(() => setSsAppSearchDebounced(ssAppSearch), 300);
-    return () => clearTimeout(t);
-  }, [ssAppSearch]);
-
   useEffect(() => { if (tab === "screenshots") fetchScreenshots(); }, [tab, fetchScreenshots]);
   // Landing on Manage Holidays loads the reference data the selectors need.
   // The holiday rows themselves come from the country/year effect below, so a
@@ -4583,7 +3936,6 @@ export default function AdminDashboard() {
     fetchPublicHolidays();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
-  useEffect(() => { if (tab === "browsercategories") { fetchSiteUsage(siteUsageDate); fetchBrowserLive(); } }, [tab]);  // eslint-disable-line
   useEffect(() => {
     if (tab !== "screenshots") return;
     const iv = setInterval(() => fetchScreenshots({ background: true }), 1200000);
@@ -4844,8 +4196,6 @@ export default function AdminDashboard() {
     ]},
     { section: "PRODUCTIVITY", items: [
       { k: "activitylog",       icon: "activity",  label: T.activityLog          || "Activity Log" },
-      { k: "appshistory",       icon: "activity",  label: T.appsHistory          || "Apps History" },
-      { k: "browsercategories", icon: "tag",       label: T.websiteCategories    || "Website Categories" },
     ]},
     { section: "LEAVE", items: [
       { k: "manageleave",   icon: "calendar",  label: T.leaveManagement || "Leave Management" },
@@ -4970,12 +4320,6 @@ export default function AdminDashboard() {
     return s === "absent" || s === "on_leave";
   }), [employees]);
 
-  // "Currently Using Apps" — workers with an active app whose status is Working.
-  const activeAppEmps = useMemo(
-    () => employees.filter(e => e.current_app && (e.status || "").toLowerCase() === "working"),
-    [employees],
-  );
-
   // "Work Hours Summary" — today's logged work per employee (sorted desc).
   // Only consumed when `historyData` is absent; the historical branch in the
   // JSX still derives from historyData inline. Included `historyData` and
@@ -5020,43 +4364,6 @@ export default function AdminDashboard() {
     () => upcomingHolidays(publicHolidays, new Date().toISOString().slice(0, 10), 6),
     [publicHolidays],
   );
-
-  // ── Apps Analytics state (wired to /api/app-analytics) ──
-  const [appsHistoryDate, setAppsHistoryDate]       = useState(() => new Date().toISOString().slice(0, 10));
-  const [appsHistoryUserId, setAppsHistoryUserId]   = useState("");
-  const [appsAnalytics, setAppsAnalytics]           = useState(null);
-  const [appsHistoryLoading, setAppsHistoryLoading] = useState(false);
-  const [appExpandedUser, setAppExpandedUser]        = useState(null);
-
-  const fetchAppsHistory = useCallback(async () => {
-    if (tab !== "appshistory" || !token) return;
-    setAppsHistoryLoading(true);
-    try {
-      const params = new URLSearchParams({ date: appsHistoryDate });
-      if (appsHistoryUserId) params.append("user_id", appsHistoryUserId);
-      const res = await authFetch(`${API_BASE}/api/app-analytics?${params.toString()}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) {
-        setAppsAnalytics(await res.json());
-      } else {
-        setAppsAnalytics(null);
-      }
-    } catch { setAppsAnalytics(null); }
-    setAppsHistoryLoading(false);
-  }, [tab, token, appsHistoryDate, appsHistoryUserId]);
-
-  useEffect(() => { fetchAppsHistory(); }, [fetchAppsHistory]);
-
-  const fmtAppDur = (secs) => {
-    const s = Math.max(0, Math.floor(+secs || 0));
-    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
-    if (h > 0) return `${h}h ${m}m`;
-    if (m > 0) return `${m}m ${s % 60}s`;
-    return `${s}s`;
-  };
-
-  const APP_COLORS = ["#4F46B8","#22C55E","#F59E0B","#EF4444","#8B5CF6","#EC4899","#06B6D4","#F97316","#6366F1","#14B8A6"];
 
   return (
     <>
@@ -5192,7 +4499,6 @@ export default function AdminDashboard() {
                 <div style={{ width: 34, height: 34, borderRadius: "50%", background: "linear-gradient(135deg,#4F46B8,#3B3494)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 800, fontSize: 13, flexShrink: 0 }}>{((lightboxUrl.name || "?")[0]).toUpperCase()}</div>
                 <div>
                   <p style={{ color: "#fff", fontWeight: 700, fontSize: 13, margin: 0, lineHeight: 1.3 }}>{lightboxUrl.name || (T.adminDashboardUnknown || "Unknown")}</p>
-                  {lightboxUrl.appName && <p style={{ color: "#4F46B8", fontSize: 11, fontWeight: 600, margin: 0 }}>{lightboxUrl.appName}</p>}
                 </div>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 16, marginLeft: 24 }}>
@@ -5399,7 +4705,7 @@ export default function AdminDashboard() {
                 On sizing: a fixed basis with no grow, so the box sizes
                 independently of the buttons beside it and shrinks to minWidth on
                 narrow screens instead of pushing them into wrapping. */}
-            {["overview", "myteam", "timesheets", "screenshots", "browsercategories"].includes(tab) && (
+            {["overview", "myteam", "timesheets", "screenshots"].includes(tab) && (
             <div style={{ flex: "0 1 400px", position: "relative", minWidth: 180 }}>
               <SearchIcon size={18} color={C.textLight} aria-hidden style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }} />
               <input ref={searchInputRef} type="search"
@@ -6312,56 +5618,6 @@ export default function AdminDashboard() {
                   </div>
                 )}
 
-                {/* ══ App Usage (kept from original) ══ */}
-                <div style={{ background: C.surface, borderRadius: 16, border: `1px solid ${C.border}`, padding: 22 }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-                    <div>
-                      <p style={{ fontWeight: 700, fontSize: 15, color: C.text }}>{T.appUsageToday || "App Usage Today"}</p>
-                      <p style={{ fontSize: 12, color: C.textSub }}>{T.allEmployeesCombined || "All employees combined"}</p>
-                    </div>
-                    <button onClick={fetchOverviewMetrics} title={T.refresh || "Refresh"} style={{ background: C.bg, border: `1px solid ${C.border}`, borderRadius: 6, padding: "5px 10px", fontSize: 11, color: C.textSub, cursor: "pointer", fontFamily: "inherit" }}>↻</button>
-                  </div>
-                  {overviewApps.length === 0 ? (
-                    <div style={{ textAlign: "center", padding: "24px 0", color: C.textSub, fontSize: 13 }}>{T.noDataYetToday || "No data yet today"}</div>
-                  ) : (
-                    <div style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: 20, alignItems: "center" }}>
-                      <Suspense fallback={<div style={{ height: 200 }} />}>
-                        <TopAppsDonut C={C} hoveredAppIdx={hoveredAppIdx} overviewApps={overviewApps} setHoveredAppIdx={setHoveredAppIdx} />
-                      </Suspense>
-                      <div style={{ display: "flex", flexDirection: "column", gap: 6, overflow: "hidden" }}>
-                        {overviewApps.map((a, i) => {
-                          const cat = APP_CATEGORY(a.app_name);
-                          const mins = Math.floor(a.total_seconds / 60);
-                          const isHover = hoveredAppIdx === i;
-                          const gradPair = [
-                            ["#A5B4FC","#4338CA"],["#6EE7B7","#047857"],["#FCD34D","#B45309"],["#93C5FD","#1E40AF"],
-                            ["#F9A8D4","#BE185D"],["#C4B5FD","#6D28D9"],["#FDBA74","#C2410C"],["#5EEAD4","#0D9488"],
-                          ][i % 8];
-                          return (
-                            <div key={i}
-                              onMouseEnter={() => setHoveredAppIdx(i)}
-                              onMouseLeave={() => setHoveredAppIdx(null)}
-                              style={{
-                                display: "flex", alignItems: "center", gap: 8,
-                                padding: "6px 10px",
-                                background: isHover ? `linear-gradient(90deg, ${gradPair[0]}22, transparent)` : C.bg,
-                                borderRadius: 8,
-                                border: `1px solid ${isHover ? gradPair[1] : C.border}`,
-                                transition: "all .15s",
-                                cursor: "default",
-                              }}>
-                              <span style={{ width: 10, height: 10, borderRadius: "50%", background: `linear-gradient(135deg,${gradPair[0]},${gradPair[1]})`, flexShrink: 0 }} />
-                              <span style={{ flex: 1, fontSize: 12, fontWeight: 600, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.app_name}</span>
-                              <span style={{ fontSize: 11, fontWeight: 700, color: C.textSub, flexShrink: 0 }}>{Math.floor(mins / 60)}h {mins % 60}m</span>
-                              <span style={{ fontSize: 10, fontWeight: 700, color: cat.color, background: cat.bg, padding: "1px 6px", borderRadius: 99, flexShrink: 0 }}>{cat.label}</span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-                </div>
-
                 {/* ══ NEW OVERVIEW SECTIONS ══ */}
 
                 {/* ── Work Load Analysis ── */}
@@ -6500,44 +5756,6 @@ export default function AdminDashboard() {
                       );
                     })()}
                   </div>
-                </div>
-
-                {/* ── Currently Using Apps and Websites ── */}
-                <div style={{ background: C.surface, borderRadius: 16, border: `1px solid ${C.border}`, padding: "22px 24px", boxShadow: C.shadow }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 18 }}>
-                    <div style={{ width: 32, height: 32, borderRadius: 10, background: "#EDE9FE", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                      <Icon n="monitor" s={16} c="#7C3AED" />
-                    </div>
-                    <div>
-                      <p style={{ fontWeight: 700, fontSize: 14, color: C.text }}>{T.currentlyUsingAppsWebsites || "Currently Using Apps & Websites"}</p>
-                      <p style={{ fontSize: 11, color: C.textSub }}>{T.realtimeActiveAppsSubtitle || "Real-time active applications"}</p>
-                    </div>
-                  </div>
-                  {(() => {
-                    const activeEmps = activeAppEmps;
-                    if (activeEmps.length === 0) return <p style={{ textAlign: "center", color: C.textSub, fontSize: 13, padding: "20px 0" }}>{T.noActiveAppsNow || "No active apps right now"}</p>;
-                    return (
-                      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 10 }}>
-                        {activeEmps.slice(0, 16).map(emp => {
-                          const lm = getAppMeta(emp.current_app);
-                          return (
-                            <div key={emp.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 14px", background: isDark ? "#1F2937" : C.bg, borderRadius: 10, border: `1px solid ${C.border}`, transition: "all .15s" }}
-                              onMouseEnter={e => { e.currentTarget.style.borderColor = C.brand; e.currentTarget.style.boxShadow = C.shadow; }}
-                              onMouseLeave={e => { e.currentTarget.style.borderColor = C.border; e.currentTarget.style.boxShadow = "none"; }}>
-                              <div style={{ width: 32, height: 32, borderRadius: 8, background: `linear-gradient(135deg,${C.brand},${C.brandDark})`, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 700, fontSize: 11, flexShrink: 0 }}>{(emp.name || "?")[0]}</div>
-                              <div style={{ flex: 1, minWidth: 0 }}>
-                                <p style={{ fontWeight: 600, fontSize: 13, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{emp.name}</p>
-                              </div>
-                              <div style={{ display: "flex", alignItems: "center", gap: 5, padding: "4px 10px", background: C.surface, borderRadius: 7, border: `1px solid ${C.border}` }}>
-                                <AppIcon app={lm} size={14} favicon={getTabFavicon(emp.current_app, emp.current_tab)} />
-                                <span style={{ fontSize: 11, fontWeight: 600, color: C.text, maxWidth: 90, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{lm.label}</span>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    );
-                  })()}
                 </div>
 
                 {/* ── Recent Screenshots ── */}
@@ -6826,15 +6044,14 @@ export default function AdminDashboard() {
             {tab === "screenshots" && (
               <Suspense fallback={<TabFallback />}>
                 <ScreenshotsTab
-                  C={C} T={T} isDark={isDark} Icon={Icon} AppIcon={AppIcon} initials={initials} fmtTimeIST={fmtTimeIST}
-                  getAppMeta={getAppMeta} effectiveStatus={effectiveStatus} employees={employees}
+                  C={C} T={T} isDark={isDark} Icon={Icon} initials={initials} fmtTimeIST={fmtTimeIST}
+                  effectiveStatus={effectiveStatus} employees={employees}
                   token={token} showToast={showToast} fetchScreenshots={fetchScreenshots}
                   screenshotData={screenshotData} ssLoading={ssLoading} ssBlurImages={ssBlurImages}
                   ssShowIdle={ssShowIdle} setSsShowIdle={setSsShowIdle} ssSort={ssSort} setSsSort={setSsSort}
                   ssActivityFilter={ssActivityFilter} setSsActivityFilter={setSsActivityFilter}
                   ssDateFilter={ssDateFilter} setSsDateFilter={setSsDateFilter}
                   ssEmpSearch={search} setSsEmpSearch={setSearch}
-                  ssAppSearch={ssAppSearch} setSsAppSearch={setSsAppSearch}
                   ssSelectedUser={ssSelectedUser} setSsSelectedUser={setSsSelectedUser}
                   ssSelectedIds={ssSelectedIds} setSsSelectedIds={setSsSelectedIds}
                   setLightboxUrl={setLightboxUrl}
@@ -6930,7 +6147,7 @@ export default function AdminDashboard() {
                                   const docUrl = `${API_BASE}${r.attachment_path}`;
                                   const isPdf = (r.attachment_name || "").toLowerCase().endsWith(".pdf");
                                   return (
-                                    <button onClick={() => isPdf ? window.open(docUrl, "_blank") : setLightboxUrl({ url: docUrl, name: r.name, appName: "Attachment" })}
+                                    <button onClick={() => isPdf ? window.open(docUrl, "_blank") : setLightboxUrl({ url: docUrl, name: r.name })}
                                       style={{ display: "flex", alignItems: "center", gap: 5, padding: "5px 10px", borderRadius: 6, border: `1px solid ${C.greenBdr}`, background: C.greenBg, color: C.green, fontWeight: 700, fontSize: 11, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>
                                       {isPdf ? (T.adminDashboardPdfButton || "📄 PDF") : (T.adminDashboardViewDocButton || "🖼 View")}
                                     </button>
@@ -7047,26 +6264,6 @@ export default function AdminDashboard() {
                   />
                 </Suspense>
               </div>
-            )}
-
-            {/* Apps History is privacy-denied for every plan (productivity.apps_history
-                ∈ GLOBALLY_DENIED). The backend projection returns HIDE, so the Gate
-                renders nothing — never an upsell. This mirrors the sidebar, which
-                already hides the nav item, and closes the deep-link gap. */}
-            {tab === "appshistory" && (
-              <Gate capability="productivity.apps_history">
-                <Suspense fallback={<TabFallback />}>
-                  <AppsHistoryTab
-                    C={C} T={T} isDark={isDark} Icon={Icon} card={card} APP_COLORS={APP_COLORS}
-                    employeesAlpha={employeesAlpha} fmtAppDur={fmtAppDur}
-                    fetchAppsHistory={fetchAppsHistory} appsAnalytics={appsAnalytics}
-                    appsHistoryLoading={appsHistoryLoading}
-                    appsHistoryDate={appsHistoryDate} setAppsHistoryDate={setAppsHistoryDate}
-                    appsHistoryUserId={appsHistoryUserId} setAppsHistoryUserId={setAppsHistoryUserId}
-                    appExpandedUser={appExpandedUser} setAppExpandedUser={setAppExpandedUser}
-                  />
-                </Suspense>
-              </Gate>
             )}
 
             {/* ─── MANAGE HOLIDAY ─── */}
@@ -7950,26 +7147,6 @@ export default function AdminDashboard() {
               <Suspense fallback={<TabFallback />}>
                 <BillingModule />
               </Suspense>
-            )}
-
-            {/* Website Categories is privacy-denied for every plan
-                (productivity.website_categories ∈ GLOBALLY_DENIED). Backend
-                projection → HIDE, so the Gate renders nothing (never an upsell),
-                mirroring the sidebar and closing the deep-link gap. */}
-            {tab === "browsercategories" && (
-              <Gate capability="productivity.website_categories">
-                <Suspense fallback={<TabFallback />}>
-                  <BrowserCategoriesTab
-                    C={C} T={T} isDark={isDark} Icon={Icon} initials={initials} card={card} search={search}
-                    browserLive={browserLive} employees={employees}
-                    siteUsageData={siteUsageData} siteUsageLoading={siteUsageLoading}
-                    siteUsageEmp={siteUsageEmp} setSiteUsageEmp={setSiteUsageEmp}
-                    siteUsageDate={siteUsageDate} setSiteUsageDate={setSiteUsageDate}
-                    bcOverrides={bcOverrides} bcDefaults={bcDefaults}
-                    fetchSiteUsage={fetchSiteUsage} fetchBrowserLive={fetchBrowserLive}
-                  />
-                </Suspense>
-              </Gate>
             )}
 
           </div>

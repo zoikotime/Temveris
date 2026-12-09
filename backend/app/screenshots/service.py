@@ -28,7 +28,6 @@ def get_screenshots(
     organization_id: Optional[int] = None,
     user_id: Optional[int] = None,
     date_filter: Optional[date] = None,
-    app_name: Optional[str] = None,
     is_active: Optional[bool] = None,
     sort: str = "newest",
     skip: int = 0,
@@ -55,9 +54,6 @@ def get_screenshots(
 
     if date_filter is not None:
         q = q.filter(func.date(models.Activity.timestamp) == date_filter)
-
-    if app_name:
-        q = q.filter(models.Activity.app_name.ilike(f"%{app_name}%"))
 
     if is_active is not None:
         q = q.filter(models.Activity.is_active == is_active)

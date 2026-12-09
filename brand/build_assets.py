@@ -140,10 +140,6 @@ def main():
     for n in (16, 32, 48, 64, 128, 256, 512):
         fit(icon, n, n).save(out(f"desktop-tracker/assets/icons/{n}x{n}.png"))
 
-    # Browser extension
-    for n in (16, 48, 128):
-        fit(icon, n, n).save(out(f"browser-extension/icons/icon{n}.png"))
-
     used = [n for n in ("icon.png", "logo.png", "logo-white.png", "icon.svg", "logo.svg", "logo-white.svg")
             if (BRAND / n).exists()]
     print("masters used:", used or "none (placeholder)")

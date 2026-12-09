@@ -38,9 +38,6 @@ const {
 } = require("electron");
 const path = require("path");
 const fs = require("fs");
-const { execFile } = require("child_process");
-const { promisify } = require("util");
-const execFileP = promisify(execFile);
 const AutoLaunch = require("auto-launch");
 // electron-updater is lazy-loaded inside setupAutoUpdater() — see note there.
 // Requiring it at top-level evaluates an `AppUpdater` singleton that touches
@@ -49,7 +46,6 @@ const AutoLaunch = require("auto-launch");
 // certain electron@29 / node 20.x combos. Packaged builds always have the
 // app fully initialised, so the late require there is safe.
 let autoUpdater = null;
-const browserTracker = require("./browser-tracker");
 
 // node-fetch is ESM-only, so this CommonJS file must load it via dynamic
 // import(). Previously every network function called `await import("node-fetch")`
@@ -184,11 +180,10 @@ let idleThresholdMins = 15; // system default; admin "idle_threshold_minutes" ov
 // Activity-tracking flags — server-driven via GET /settings (effective per-user
 // through the org→team→employee cascade). Default ON to match legacy behaviour;
 // updated in fetchAndApplySettings and gated at each collection point.
+// The agent never reads which app or window is in front, or any URL: app and
+// URL history are excluded from the product (scope X1-X3), not just switched off.
 let trackMouse = true;
 let trackKeyboard = true;
-let trackApps = true;
-let trackBrowser = true;
-let trackUrls = true;
 let captureFailCount = 0; // consecutive capture failures for user notification
 
 // ─── ACTIVITY INTEGRITY (anti-fake-activity) ──────────────────────────────────
@@ -561,9 +556,6 @@ function resetResolvedPolicy() {
   idleThresholdMins = 15;
   trackMouse = true;
   trackKeyboard = true;
-  trackApps = true;
-  trackBrowser = true;
-  trackUrls = true;
   console.log("[session] Resolved policy reset to system defaults");
 }
 
@@ -943,7 +935,7 @@ function setupAutoUpdater() {
 
 // Shared "tear everything down, then quit-and-install" path used by both the
 // renderer button and the tray menu item. Centralising it guarantees we stop
-// the screenshot + heartbeat + browser-tracker timers BEFORE NSIS tries to
+// the screenshot + heartbeat timers BEFORE NSIS tries to
 // overwrite the running binary — otherwise a stray timer firing mid-swap can
 // keep file handles open on Windows and stall the install.
 function performQuitAndInstall() {
@@ -2211,124 +2203,6 @@ function resetActivityCounters() {
 // retention, and an explicit statement of whether it may affect an employee's
 // score.
 
-// ─── FOREGROUND WINDOW DETECTION (Win32) ─────────────────────────────────────
-// Returns { appName, windowTitle } for the window the user is actually focused
-// on. Uses GetForegroundWindow via PowerShell Add-Type so we report the real
-// active app, not whichever process happens to be using the most CPU.
-//
-// IMPORTANT: this runs ASYNC (execFile, not execFileSync). The previous
-// implementation blocked the Electron main process for up to 8s on machines
-// where PowerShell startup is slow (heavy A/V, restricted ExecutionPolicy,
-// roaming profiles), which froze IPC, uploads, and status polling — that
-// was the root cause of "tracking fails for some people".
-//
-// Results are cached for FOREGROUND_CACHE_MS so the heartbeat (60s) and
-// screenshot (30s) ticks don't both spawn PowerShell in quick succession.
-let _foregroundCache = null; // { value, ts }
-// Bumped 4s → 10s so the 10s browser-tracker poll (BROWSER_POLL_INTERVAL) and
-// the 60s heartbeat reuse this cache instead of forcing a fresh PowerShell/
-// osascript spawn each time — fewer foreground-detection child processes, same
-// reported app/title values.
-const FOREGROUND_CACHE_MS = 15 * 1000; // re-query at most every ~15s (was 10s) — lets the 30s screenshot / 60s heartbeat reuse the browser-poll's read instead of each spawning a fresh PowerShell
-
-const FG_PS_SCRIPT = `$sig = @'
-[DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
-[DllImport("user32.dll")] public static extern int GetWindowText(IntPtr hWnd, System.Text.StringBuilder text, int count);
-[DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
-'@
-Add-Type -MemberDefinition $sig -Name Win32 -Namespace TvNative | Out-Null
-try {
-  $hwnd = [TvNative.Win32]::GetForegroundWindow()
-  $sb = New-Object System.Text.StringBuilder 512
-  [TvNative.Win32]::GetWindowText($hwnd, $sb, 512) | Out-Null
-  $title = $sb.ToString()
-  $procId = 0
-  [TvNative.Win32]::GetWindowThreadProcessId($hwnd, [ref]$procId) | Out-Null
-  $proc = Get-Process -Id $procId -ErrorAction SilentlyContinue
-  $name = if ($proc) { $proc.ProcessName } else { 'Desktop' }
-  "$name|$title"
-} catch { 'Desktop|Desktop' }`;
-
-// macOS equivalent: AppleScript via osascript queries System Events for the
-// frontmost application + window title. Requires Automation permission to
-// "System Events" (macOS prompts the first time osascript is called). If the
-// user denies, we silently fall back to "Desktop" — same behaviour as before.
-const FG_OSASCRIPT = `tell application "System Events"
-  set frontProc to first process whose frontmost is true
-  set frontName to name of frontProc
-  set frontTitle to ""
-  try
-    set frontTitle to name of front window of frontProc
-  end try
-end tell
-return frontName & "|" & frontTitle`;
-
-async function getForegroundApp() {
-  let appName = "Desktop",
-    windowTitle = "Desktop";
-  if (process.platform !== "win32" && process.platform !== "darwin") {
-    return { appName, windowTitle };
-  }
-
-  if (
-    _foregroundCache &&
-    Date.now() - _foregroundCache.ts < FOREGROUND_CACHE_MS
-  ) {
-    return _foregroundCache.value;
-  }
-
-  try {
-    let raw = "";
-    if (process.platform === "win32") {
-      const { stdout } = await execFileP(
-        "powershell.exe",
-        [
-          "-NoProfile",
-          "-NonInteractive",
-          "-WindowStyle",
-          "Hidden",
-          "-Command",
-          FG_PS_SCRIPT,
-        ],
-        { encoding: "utf-8", timeout: 8000, windowsHide: true },
-      );
-      raw = (stdout || "").trim();
-    } else {
-      const { stdout } = await execFileP(
-        "/usr/bin/osascript",
-        ["-e", FG_OSASCRIPT],
-        { encoding: "utf-8", timeout: 5000 },
-      );
-      raw = (stdout || "").trim();
-    }
-    if (raw.length > 0) {
-      const idx = raw.indexOf("|");
-      if (idx >= 0) {
-        const procName = raw.substring(0, idx).trim();
-        const title = raw.substring(idx + 1).trim();
-        if (procName) appName = procName;
-        if (title) windowTitle = title;
-      } else {
-        windowTitle = raw;
-        appName = raw;
-      }
-    }
-  } catch (e) {
-    // Native query unavailable / blocked / timed out. Reuse the most recent
-    // good value if it's still reasonably fresh so the dashboard doesn't
-    // flap to "Desktop" every time the helper misbehaves.
-    if (_foregroundCache && Date.now() - _foregroundCache.ts < 60_000) {
-      return _foregroundCache.value;
-    }
-  }
-  if (appName.toLowerCase().endsWith(".exe")) appName = appName.slice(0, -4);
-  appName = (appName || "Desktop").substring(0, 80);
-  windowTitle = (windowTitle || appName).substring(0, 255);
-  const value = { appName, windowTitle };
-  _foregroundCache = { value, ts: Date.now() };
-  return value;
-}
-
 // ─── macOS SCREEN RECORDING PERMISSION ───────────────────────────────────────
 // On macOS 10.15+ apps cannot capture the screen until the user explicitly
 // grants Screen Recording permission in System Settings → Privacy & Security.
@@ -2466,20 +2340,19 @@ async function captureScreenshotPng() {
 
 // ─── HEARTBEAT ──────────────────────────────────────────────────────────────
 // Lightweight ping to the backend every HEARTBEAT_INTERVAL ms so the admin
-// "My Team" dashboard sees the live foreground app without waiting for the
-// next screenshot upload. No image, no activity counters — just app_name.
-// Windows' lock screen surfaces as the "LockApp" process. Treat that (or any
-// explicit lock-screen event) as "don't report — user is away from keyboard".
-function isLockScreenActive(appName) {
+// "My Team" dashboard sees the worker is online without waiting for the next
+// screenshot upload. No image, no activity counters, no app or window names.
+// Locked workstation = away from keyboard: don't report. The lock-screen event
+// sets isScreenLocked; the idle-state query also catches a lock the event missed.
+function isLockScreenActive() {
   if (isScreenLocked) return true;
-  const a = (appName || "").toLowerCase();
-  return a === "lockapp" || a === "logonui" || a === "loginwindow";
+  try { return powerMonitor.getSystemIdleState(1) === "locked"; }
+  catch { return false; }
 }
 
 async function sendHeartbeat() {
   if (!isTracking || !authToken) return;
-  const { appName, windowTitle } = await getForegroundApp();
-  if (isLockScreenActive(appName)) return; // paused while locked
+  if (isLockScreenActive()) return; // paused while locked
   try {
     const fetchFn = await getFetch();
     const res = await fetchFn(`${API_BASE}/tracking/sync`, {
@@ -2489,8 +2362,6 @@ async function sendHeartbeat() {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        app_name: trackApps ? appName : "",
-        window_title: trackApps ? windowTitle : "",
         timestamp: new Date().toISOString(),
         // Lets the admin dashboard surface "who's stuck on old version".
         // Without this we have no way to tell which employees missed an update.
@@ -2566,18 +2437,6 @@ async function fetchAndApplySettings() {
       v === undefined ? cur : (v === "true" || v === true);
     trackMouse = flag(s?.track_mouse, trackMouse);
     trackKeyboard = flag(s?.track_keyboard, trackKeyboard);
-
-    trackApps = flag(s?.track_apps, trackApps);
-    trackUrls = flag(s?.track_urls, trackUrls);
-    const nextBrowser = flag(s?.track_browser, trackBrowser);
-    if (nextBrowser !== trackBrowser) {
-      trackBrowser = nextBrowser;
-      console.log("[settings] track_browser →", trackBrowser);
-      if (isTracking) {
-        if (trackBrowser) startBrowserTracker();
-        else browserTracker.stop().catch(() => {});
-      }
-    }
 
     const secs = parseInt(s?.screenshot_interval);
     console.log(
@@ -2655,8 +2514,8 @@ async function startTracking() {
   if (settingsTimer) clearInterval(settingsTimer);
   settingsTimer = setInterval(fetchAndApplySettings, 60 * 1000); // re-fetch every 60 s
 
-  // Live app heartbeat — runs independently of the screenshot timer so the
-  // admin "My Team" dashboard sees the user's foreground app within ~15s,
+  // Online heartbeat — runs independently of the screenshot timer so the
+  // admin "My Team" dashboard sees the worker is online within a minute,
   // regardless of how long the screenshot interval is configured for.
   if (heartbeatTimer) {
     clearInterval(heartbeatTimer);
@@ -2666,34 +2525,6 @@ async function startTracking() {
   heartbeatTimer = setInterval(() => {
     sendHeartbeat().catch(() => {});
   }, HEARTBEAT_INTERVAL);
-
-  // Browser tab intelligence — UIAutomation-based native capture that feeds
-  // the backend's /browser/heartbeat + /browser/event pipeline. Without this
-  // the admin dashboard only sees "Chrome" / "Edge" rather than the actual
-  // tabs (GitHub, Jira, Figma, etc.). Runs in parallel with the screenshot
-  // and status timers; failures are swallowed inside the module so they
-  // can't crash the tracker.
-  if (trackBrowser) startBrowserTracker();
-
-}
-
-// Browser-tab tracking start — extracted so the track_browser flag can toggle
-// it live from fetchAndApplySettings without duplicating the options bag.
-function startBrowserTracker() {
-  browserTracker.start({
-    apiBase: API_BASE,
-    getAuthToken: () => authToken,
-    getForeground: () => getForegroundApp(),
-    getCounters: () => ({ keys: keyCountGlobal, clicks: mouseClickGlobal }),
-    isTracking: () => isTracking,
-    isIdle: () => {
-      try { return powerMonitor.getSystemIdleTime() >= idleThresholdMins * 60; }
-      catch { return false; }
-    },
-    // track_urls off → the module sends domain only, no full URL/path/title.
-    getCaptureUrls: () => trackUrls,
-    log: (msg) => console.log(msg),
-  });
 }
 
 function stopTracking() {
@@ -2713,8 +2544,6 @@ function stopTracking() {
   }
   stopActivityPolling();
   stopGlobalInputHook();
-  // Flush in-flight browser tab session so its duration isn't lost.
-  browserTracker.stop().catch(() => {});
   resetActivityCounters();
   updateTray();
   console.log("[tracker] STOPPED");
@@ -3005,9 +2834,6 @@ async function captureAndUpload() {
   } catch {}
   resetActivityCounters();
 
-  // Get the currently focused window + its process name.
-  const { appName, windowTitle } = await getForegroundApp();
-
   // Per-capture fact, not a setting: set only when applyPrivacyBlur() runs.
   let blurAppliedThisCapture = false;
 
@@ -3015,7 +2841,7 @@ async function captureAndUpload() {
   // away from keyboard, and a screenshot of the lock screen is both useless
   // and a (mild) privacy concern. Activity counters already reset above so
   // the next post-unlock upload starts clean.
-  if (isLockScreenActive(appName)) {
+  if (isLockScreenActive()) {
     console.log("[capture] Skipped — screen is locked");
     return;
   }
@@ -3040,7 +2866,7 @@ async function captureAndUpload() {
     imageBase64 = pngBuf.toString("base64");
     captureFailCount = 0; // reset on success
     console.log(
-      `[capture] ${appName} | clicks=${mc} moves=${mm} scrolls=${ms} ` +
+      `[capture] clicks=${mc} moves=${mm} scrolls=${ms} ` +
         `keys=${kc} activeSec=${as}/${iv} idle=${idleSecs}s ` +
         `pngBytes=${pngBuf.length}`,
     );
@@ -3074,7 +2900,7 @@ async function captureAndUpload() {
         }).show();
       } catch {}
     }
-    // Do NOT return — still upload activity data (app, clicks, keys) without
+    // Do NOT return — still upload activity counts (clicks, keys) without
     // the screenshot image so the admin can see the employee is working even
     // when screen capture is unavailable on this machine.
     imageBase64 = "";
@@ -3087,8 +2913,6 @@ async function captureAndUpload() {
   const payload = {
     image: imageBase64,
     timestamp: new Date().toISOString(),
-    app_name: trackApps ? appName : "",
-    window_title: trackApps ? windowTitle : "",
     mouse_clicks: mc,
     mouse_moves: mm,           // 1-sec polls where the cursor moved
     mouse_scrolls: ms,         // wheel events in this interval

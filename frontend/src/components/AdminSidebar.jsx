@@ -59,8 +59,6 @@ const NAV_ITEMS = [
   ]},
   { section: "PRODUCTIVITY", icon: "activity", items: [
     { k: "activitylog",       icon: "activity", label: "Activity Log",          route: "/admin", tab: "activitylog" },
-    { k: "appshistory",       icon: "activity", label: "Apps History",          route: "/admin", tab: "appshistory" },
-    { k: "browsercategories", icon: "tag",      label: "Website Categories",    route: "/admin", tab: "browsercategories" },
   ]},
   { section: "LEAVE", icon: "calendar", items: [
     { k: "manageleave",   icon: "calendar",  label: "Leave Management", route: "/admin/leave" },
@@ -110,8 +108,6 @@ function AdminSidebar({ activeKey }) {
     screenshots:       T.screenshotsSidebar     || "Screenshots",
     timesheets:        T.attendanceTimesheets   || "Attendance & Timesheets",
     reports:           T.reporting              || "Reporting",
-    appshistory:       T.appsHistoryNav         || "Apps History",
-    browsercategories: T.websiteCategories      || "Website Categories",
     manageleave:       T.leaveManagement        || "Leave Management",
     leavesummary:      T.leaveSummarySidebar    || "Leave Summary",
     manageholiday:     T.publicHolidays         || "Public Holidays",

@@ -29,8 +29,6 @@ function DailySummaryView({
   const [donutHover, setDonutHover] = useState(-1);
   // Area chart series visibility — clickable legend toggles Hours / Productivity.
   const [seriesOn, setSeriesOn] = useState({ hours: true, productivity: true });
-  // Top app pinned via click — highlighted bar + small "View activity" hint.
-  const [pinnedApp, setPinnedApp] = useState(null);
   // Which stat card is expanded inline (one at a time). null = none.
   const [expandedCard, setExpandedCard] = useState(null);
 
@@ -156,23 +154,6 @@ function DailySummaryView({
   const weeklyTotal = weeklyData.reduce((a, b) => a + b.hours, 0);
   const weeklyAvg   = weeklyData.length > 0 ? weeklyTotal / weeklyData.length : 0;
   const weeklyBest  = weeklyData.reduce((best, d) => (d.hours > (best?.hours ?? -1) ? d : best), null);
-
-  // Top apps — sort + cap. Each bar gets its own vibrant brand palette colour
-  // so a multi-app day is visually scanable.
-  const APP_PALETTE = [
-    "#22C55E", // green
-    "#3B82F6", // blue
-    "#A855F7", // violet
-    "#F59E0B", // amber
-    "#EF4444", // red
-    "#06B6D4", // cyan
-  ];
-  const topApps = (summary.top_apps || []).slice(0, 6).map((a, i) => ({
-    name:  a.app_name || "Unknown",
-    count: a.count || 0,
-    color: APP_PALETTE[i % APP_PALETTE.length],
-    gid:   `tvBarApp${i}`,
-  }));
 
   // Stat-card deltas — always computed so the comparison panel never goes
   // missing. weeklyAvg falls back to 0 when there's no history so the first
@@ -892,124 +873,8 @@ function DailySummaryView({
         </div>
       </div>
 
-      {/* ── Top Apps Bar + Engagement detail ── */}
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.4fr) minmax(0,1fr)", gap: 14 }}>
-
-        {/* Top Apps */}
-        <div style={{ ...card(), padding: 18 }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-            <p style={{ fontSize: 14, fontWeight: 700, color: C.text, margin: 0 }}>
-              {T.topApps || "Top apps & websites"}
-            </p>
-            {pinnedApp && (
-              <button
-                type="button"
-                onClick={() => setPinnedApp(null)}
-                style={{ fontSize: 11, color: C.textSub, background: "transparent", border: "none", padding: "2px 6px", cursor: "pointer", fontFamily: "inherit", fontWeight: 600 }}>
-                {T.clearSelection || "Clear"}
-              </button>
-            )}
-          </div>
-          {topApps.length > 0 ? (
-            <>
-              <div style={{ height: Math.max(160, topApps.length * 40 + 24) }}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart
-                    layout="vertical"
-                    data={topApps}
-                    margin={{ top: 4, right: 60, left: 4, bottom: 0 }}
-                    barCategoryGap={12}
-                    onClick={(e) => {
-                      const row = e?.activePayload?.[0]?.payload;
-                      if (!row) return;
-                      setPinnedApp(prev => prev?.name === row.name ? null : row);
-                    }}
-                    style={{ cursor: "pointer" }}
-                  >
-                    <defs>
-                      {/* Each bar gets its own horizontal gradient (light→dark
-                          of its base colour) so multi-app days are scanable
-                          at a glance. */}
-                      {topApps.map((a) => (
-                        <linearGradient key={a.gid} id={a.gid} x1="0" y1="0" x2="1" y2="0">
-                          <stop offset="0%"   stopColor={a.color} stopOpacity={0.55} />
-                          <stop offset="100%" stopColor={a.color} stopOpacity={1.0}  />
-                        </linearGradient>
-                      ))}
-                    </defs>
-                    <CartesianGrid stroke={C.borderLight} horizontal={false} strokeDasharray="3 3" />
-                    <XAxis type="number" stroke={C.textLight} fontSize={11} tickLine={false} axisLine={false} />
-                    <YAxis type="category" dataKey="name" stroke={C.text} fontSize={12} fontWeight={600} tickLine={false} axisLine={false} width={110} />
-                    <Tooltip
-                      contentStyle={tooltipStyle}
-                      formatter={(v) => [`${v} ${T.captures || "captures"}`, ""]}
-                      cursor={{ fill: isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.04)" }}
-                    />
-                    <Bar
-                      dataKey="count"
-                      radius={[0, 8, 8, 0]}
-                      isAnimationActive={true}
-                      animationDuration={520}
-                      label={({ x, y, width, height, value }) => {
-                        const total = topApps.reduce((s, b) => s + b.count, 0) || 1;
-                        const pct = Math.round((value / total) * 100);
-                        return (
-                          <text
-                            x={x + width + 8}
-                            y={y + height / 2 + 4}
-                            fill={C.textSub}
-                            fontSize={11}
-                            fontWeight={700}
-                          >
-                            {pct}%
-                          </text>
-                        );
-                      }}
-                    >
-                      {topApps.map((a, i) => (
-                        <Cell
-                          key={i}
-                          fill={`url(#${a.gid})`}
-                          opacity={pinnedApp && pinnedApp.name !== a.name ? 0.35 : 1}
-                          stroke={pinnedApp?.name === a.name ? a.color : "none"}
-                          strokeWidth={pinnedApp?.name === a.name ? 2 : 0}
-                          cursor="pointer"
-                        />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-
-              {/* Pinned app detail strip — appears when a user clicks a bar. */}
-              {pinnedApp && (() => {
-                const totalCaps = topApps.reduce((a, b) => a + b.count, 0) || 1;
-                const sharePct = ((pinnedApp.count / totalCaps) * 100).toFixed(0);
-                return (
-                  <div style={{
-                    marginTop: 10, padding: "10px 12px", borderRadius: 10,
-                    border: `1px solid ${pinnedApp.color}55`,
-                    background: `${pinnedApp.color}10`,
-                    display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap",
-                  }}>
-                    <span style={{ width: 10, height: 10, borderRadius: 3, background: pinnedApp.color, flexShrink: 0 }} />
-                    <div style={{ flex: 1, minWidth: 140 }}>
-                      <p style={{ fontSize: 13, fontWeight: 800, color: C.text, margin: 0 }}>{pinnedApp.name}</p>
-                      <p style={{ fontSize: 11, color: C.textSub, margin: "2px 0 0" }}>
-                        {pinnedApp.count} {T.captures || "captures"} · {sharePct}% {T.ofTotal || "of total"}
-                      </p>
-                    </div>
-                    <div style={{ height: 6, background: C.borderLight, borderRadius: 3, flex: 1, minWidth: 120, overflow: "hidden" }}>
-                      <div style={{ height: "100%", width: `${sharePct}%`, background: pinnedApp.color, transition: "width .4s" }} />
-                    </div>
-                  </div>
-                );
-              })()}
-            </>
-          ) : (
-            <ChartEmpty C={C} icon="monitor" message={T.aiNoApps || "No app data recorded."} height={160} />
-          )}
-        </div>
+      {/* ── Engagement detail ── */}
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr)", gap: 14 }}>
 
         {/* Engagement detail */}
         <div style={{ ...card(), padding: 18 }}>

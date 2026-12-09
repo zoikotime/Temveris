@@ -49,11 +49,11 @@ Exit for every row: the collector, route, job and permission are removed, the se
 
 | ID | Excluded item | Evidence | Action | Task | Size | Exit status |
 |---|---|---|---|---|---|---|
-| X1 | Window titles | `main.js:2147-2243`; `tracking/router.py:254, 286-338, 1192-1193` | REMOVE | 2.1 | M | open |
-| X2 | App names, app history, app sessions; WebSocket broadcast to the org | same, plus `activity_windows`, `app_sessions` | REMOVE | 2.1 | M | open |
-| X3 | URL and tab history | `browser-tracker.js:124-196`; `browser-extension/`; `browser/router.py:121, 188-193, 232-262` | REMOVE | 2.1 | S | open |
+| X1 | Window titles | `main.js:2147-2243`; `tracking/router.py:254, 286-338, 1192-1193` | REMOVE | 2.1 | M | done (2.1): collector, columns and routes removed; migration `be1e3ea752ce` drops the columns |
+| X2 | App names, app history, app sessions; WebSocket broadcast to the org | same, plus `activity_windows`, `app_sessions` | REMOVE | 2.1 | M | done (2.1): app names, `app_sessions`, `activity_windows.app_name` and the WebSocket app broadcasts removed |
+| X3 | URL and tab history | `browser-tracker.js:124-196`; `browser-extension/`; `browser/router.py:121, 188-193, 232-262` | REMOVE | 2.1 | S | done (2.1): `browser-tracker.js`, `browser-extension/`, `/browser/*` and `browser_activities` removed |
 | X4 | Productivity scores, rankings, input-based risk and fraud flags | `employees/router.py:4495-4512`; `intelligence/risk_engine.py:230-254`; `intelligence/router.py:75`; `tracking/router.py:1149-1209`; `reports/router.py:1672`; `AdminDashboard.jsx:1309-1319, 4146-4149, 4365` | REMOVE | 2.2 | M | open |
-| X5 | App productivity classification (`app_review`) | `app/app_review/` (793 lines) | REMOVE | 2.1, 2.2 | S | open |
+| X5 | App productivity classification (`app_review`) | `app/app_review/` (793 lines) | REMOVE | 2.1, 2.2 | S | done (2.1): `app/app_review/`, `app_categories`, `domain_categories` and the productivity buckets removed |
 | X6 | Video (timelapse MP4) | `screenshots/service.py:152-253`; `screenshots/router.py:227-257`; `TimelapseTab.jsx` | REMOVE | 1.3 | M | done (1.3): service, 3 routes, Time Playback tab, imageio/imageio-ffmpeg/numpy; `test_timelapse_removed.py` |
 | X7 | GPS (POW `work_records` latitude/longitude) | `proof_of_work/wec_routes.py:33, 49` | REMOVE (whole POW module) | 1.2 | M | done (1.2) |
 | X8 | IP geolocation (`/detect-language`, `/reports/login-ip`, `ip-api.com`) | `backend/main.py:1386`; `reports/router.py` | REMOVE | 2.3 | S | open |
@@ -83,8 +83,8 @@ Exit for every row: the collector, route, job and permission are removed, the se
 
 | ID | Sev | Finding | Evidence | Task | Status |
 |---|---|---|---|---|---|
-| R1 | crit | Window titles and app names collected and exposed | `main.js:2147-2243`; `tracking/router.py:254, 286-338, 1192` | 2.1 | open |
-| R2 | crit | URL history: tracker, extension, `/browser/*`, org-wide visibility | `browser-tracker.js:124-196`; `browser/router.py:121, 232-262` | 2.1 | open |
+| R1 | crit | Window titles and app names collected and exposed | `main.js:2147-2243`; `tracking/router.py:254, 286-338, 1192` | 2.1 | done (2.1) |
+| R2 | crit | URL history: tracker, extension, `/browser/*`, org-wide visibility | `browser-tracker.js:124-196`; `browser/router.py:121, 232-262` | 2.1 | done (2.1) |
 | R3 | crit | Scores, rank-based Active %, input-based risk/fraud flags | `employees/router.py:4495-4512`; `risk_engine.py:230-254`; `intelligence/router.py:75` | 2.2 | open |
 | R4 | crit | Timelapse video plus cross-tenant read/delete | `screenshots/service.py:152-253`; `router.py:227-257` | 1.3 | done (1.3) |
 | R5 | crit | Public screenshot bucket and unauthenticated `/uploads` | `storage/service.py:34-42`; `backend/main.py:2680-2693` | 1.4 | done (1.4) |
@@ -115,7 +115,7 @@ Exit for every row: the collector, route, job and permission are removed, the se
 | R30 | med | Playback times hard-coded IST; no gap markers | `ScreenshotsTab.jsx:231, 277` | 3.5 | open |
 | R31 | med | Accessibility gaps | grep counts (audit Section 10) | 6.4 | open |
 | R32 | high | Inherited pricing ($8/$15/$25) and 14-vs-30-day trial conflict | `alembic/versions/c7e4b1a93f52…:7-9`; `billing/trial.py:58`; `commercial/constants.py:12` | 6.2 | open |
-| R33 | med | AI summary calls an external LLM | `intelligence/summarizer.py:7, 35-37` | 2.5 | open |
+| R33 | med | AI summary calls an external LLM | `intelligence/summarizer.py:7, 35-37` | 2.5 | in progress: `intelligence/summarizer.py` and its external call removed (2.1); the `/ai/summary` LLM call is 2.5 |
 | R34 | med | Unbacked "immutable" / "tamper-evident" copy | `BillingModule.jsx:1984`; `PayrollCalculatorModule.jsx:1138, 1923`; `billing/service.py:296, 302`; `commercial/manifests.py:173`; `knowledge.json:653-659` | 5.1, 6.3 | open |
 | R35 | med | Tokens have no issuer/audience claims | `auth/service.py:164, 197` | 5.6 | open |
 | R36 | — | Unsigned desktop builds; placeholder update URL | `desktop-tracker/package.json:104-106` | NOT CODE | open |
@@ -125,11 +125,11 @@ Exit for every row: the collector, route, job and permission are removed, the se
 
 | Data | Stored in | Collector | Direct API reachable at baseline | Task | Status |
 |---|---|---|---|---|---|
-| Window titles | `live_statuses`, `app_sessions`, `activities` | `main.js:2147-2243`; `tracking/router.py:254, 286-338, 1192-1193` | Yes: `POST /tracking/sync` (no open-session check, `:279-305`) and `/tracking/screenshot`; on by default via `track_apps` | 2.1 | open |
-| App names / app history | as above, plus `activity_windows`; broadcast to the org over WebSocket | same | Yes (same routes) | 2.1 | open |
-| URL / tab history | `browser_activities`, `live_statuses` | `browser-tracker.js:124-196`; `browser-extension/`; `browser/router.py:121` | Yes: `/browser/heartbeat` and `/browser/event` need no session (`:188-193`); `/browser/history` readable by any org member (`:232-262`) | 2.1 | open |
+| Window titles | `live_statuses`, `app_sessions`, `activities` | `main.js:2147-2243`; `tracking/router.py:254, 286-338, 1192-1193` | Yes: `POST /tracking/sync` (no open-session check, `:279-305`) and `/tracking/screenshot`; on by default via `track_apps` | 2.1 | done (2.1): nothing left to store them; AT02 test `test_no_app_or_url_history_2_1.py` |
+| App names / app history | as above, plus `activity_windows`; broadcast to the org over WebSocket | same | Yes (same routes) | 2.1 | done (2.1) |
+| URL / tab history | `browser_activities`, `live_statuses` | `browser-tracker.js:124-196`; `browser-extension/`; `browser/router.py:121` | Yes: `/browser/heartbeat` and `/browser/event` need no session (`:188-193`); `/browser/history` readable by any org member (`:232-262`) | 2.1 | done (2.1) |
 | Legacy telemetry | `activities` | `backend/main.py:1538-1552, 1606-1665` | Yes: `/api/track` accepts off-clock and anonymous data | 1.7 | done (1.7): route and its optional-auth helper removed |
-| Key/click counts (allowed as aggregates) | `activities`, `activity_windows`, `browser_activities` | `main.js:244-385` | Yes (counts only); also via `/browser/heartbeat` and `/browser/event` whatever `screenshot_enabled` says | 2.1, 3.6 | open |
+| Key/click counts (allowed as aggregates) | `activities`, `activity_windows`, `browser_activities` | `main.js:244-385` | Yes (counts only); also via `/browser/heartbeat` and `/browser/event` whatever `screenshot_enabled` says | 2.1, 3.6 | in progress: `/browser/*` path gone (2.1); `screenshot_enabled` coupling is 3.6 |
 | Cursor coordinates | not stored | in memory only (`main.js:2066-2094`) | No | 3.6 | open |
 | Raw key content | not stored | key code read only to skip modifiers (`main.js:382`) | No | 3.6 | open |
 | Clipboard | none found | — | UNVERIFIED (`OtpInput.jsx`) | 2.6 | open |
@@ -158,8 +158,8 @@ Task 1.9 adds every further endpoint it finds. `backend/tests/test_tenant_sweep_
 | `POST /org/teams`, `PUT /org/teams/{team_id}` (found in 1.9) | `head_user_id` from the body, any user | `org/router.py:849, 899-900` | med | 1.9 | done (1.9) |
 | `POST /payroll/configs`, `DELETE /payroll/configs/{user_id}` (found in 1.9) | Org check skipped for rows with no organization | `payroll/router.py:296, 321` | low | 1.9 | done (1.9) |
 | `POST /api/offboarding/revoke-access`, `POST /api/offboarding/cases` (found in 1.9) | A bare `worker_id` deactivated and revoked any user in any tenant | `offboarding/services.py:307-329, 730-740` | crit | 1.9 | done (1.9): worker must belong to the caller's organization |
-| `GET /api/activities`, `/api/app-history`, `/api/app-analytics` (found in 1.9) | Any member read a colleague's (or, with no `user_id`, the whole organization's) app names and window titles | `backend/main.py:1522, 1563, 1654` | high | 1.9 | done (1.9): non-admin/HR callers get only their own; the routes go in 2.1 |
-| `GET /api/productivity-insights` (found in 1.9) | Tenant-scoped, but any member reads every colleague's productivity | `backend/main.py:2091` | med | 2.2 | open (X4 removal) |
+| `GET /api/activities`, `/api/app-history`, `/api/app-analytics` (found in 1.9) | Any member read a colleague's (or, with no `user_id`, the whole organization's) app names and window titles | `backend/main.py:1522, 1563, 1654` | high | 1.9 | done (1.9); routes removed in 2.1 |
+| `GET /api/productivity-insights` (found in 1.9) | Tenant-scoped, but any member reads every colleague's productivity | `backend/main.py:2091` | med | 2.2 | done (2.1): route removed with the app classification it read |
 | `PUT /employees/{emp_id}` (found in 1.5) | Any member could edit any colleague in the organization: team, name, department, `is_active` | `employees/router.py:722-756` | high | 1.5 | done (1.5): admin/HR only |
 
 ## 7. Public screenshot URLs and bucket settings

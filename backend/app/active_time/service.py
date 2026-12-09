@@ -157,48 +157,6 @@ def _has_open_break(db: Session, user_id: int, at: datetime) -> bool:
 # ──────────────────────────────────────────────────────────────────────────
 # Window ↔ engine conversion
 # ──────────────────────────────────────────────────────────────────────────
-def _attach_browser_ratios(
-    db: Session, user_id: int, rows: List["models.ActivityWindow"],
-    inputs: List[WindowInput], day_start: datetime, day_end: datetime,
-) -> None:
-    """Best-effort: set ``browser_active_ratio`` (active_sec/duration_sec) on each
-    window input from BrowserActivity rows whose focus falls inside the window.
-
-    Never raises — browser data is an optional sub-score; if anything goes wrong
-    the windows simply score on the six core channels as before.
-    """
-    try:
-        brows = (
-            db.query(
-                models.BrowserActivity.started_at,
-                models.BrowserActivity.active_sec,
-                models.BrowserActivity.duration_sec,
-            )
-            .filter(
-                models.BrowserActivity.user_id == user_id,
-                models.BrowserActivity.started_at >= day_start,
-                models.BrowserActivity.started_at < day_end,
-            )
-            .all()
-        )
-        if not brows:
-            return
-        # Bucket each browser session into the window that contains its start.
-        for row, wi in zip(rows, inputs):
-            ws = _aware(row.window_start)
-            we = ws + timedelta(seconds=int(row.interval_seconds or 0))
-            active = dur = 0
-            for b in brows:
-                bs = _aware(b.started_at)
-                if ws <= bs < we:
-                    active += int(b.active_sec or 0)
-                    dur += int(b.duration_sec or 0)
-            if dur > 0:
-                wi.browser_active_ratio = max(0.0, min(1.0, active / dur))
-    except Exception:
-        pass
-
-
 def _row_to_input(w: models.ActivityWindow) -> WindowInput:
     return WindowInput(
         interval_seconds=int(w.interval_seconds or 0),
@@ -210,7 +168,6 @@ def _row_to_input(w: models.ActivityWindow) -> WindowInput:
         has_screenshot=bool(w.has_screenshot),
         hook_active=bool(w.hook_active),
         on_break=bool(w.on_break),
-        app_name=w.app_name,
         window_start=w.window_start,
     )
 
@@ -231,7 +188,6 @@ def materialize_window(
     mouse_moves: int,
     mouse_scrolls: int,
     active_seconds: int,
-    app_name: Optional[str],
     has_screenshot: bool,
     hook_active: bool,
     on_break: bool,
@@ -255,7 +211,6 @@ def materialize_window(
             has_screenshot=bool(has_screenshot),
             hook_active=bool(hook_active),
             on_break=bool(on_break),
-            app_name=app_name,
         )
         ws = score_window(wi, config)  # provisional (standalone) score
 
@@ -273,7 +228,6 @@ def materialize_window(
             mouse_events=mouse_events,
             active_seconds=wi.active_seconds,
             idle_seconds=max(0, interval - wi.active_seconds),
-            app_name=app_name,
             has_screenshot=bool(has_screenshot),
             hook_active=bool(hook_active),
             on_break=bool(on_break),
@@ -282,7 +236,6 @@ def materialize_window(
             focus_score=ws.focus_score,
             continuity_score=ws.continuity_score,
             screenshot_score=ws.screenshot_score,
-            app_engagement_score=ws.app_engagement_score,
             score=ws.score,
             label=ws.label,
             fully_active=ws.fully_active,
@@ -330,7 +283,6 @@ def recompute_daily(
         return None
 
     inputs = [_row_to_input(w) for w in rows]
-    _attach_browser_ratios(db, user_id, rows, inputs, day_start, day_end)
     scored = score_windows(inputs, config)
 
     if worked_seconds is None:

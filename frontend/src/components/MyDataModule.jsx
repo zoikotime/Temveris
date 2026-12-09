@@ -489,16 +489,6 @@ const DEFAULT_CAPTURE = {
       who_can_view: ["Direct manager", "HR Admin", "Payroll", "You"],
     },
     {
-      key: "app_usage", icon: "monitor",
-      label: "App and website usage",
-      state: "on",
-      detail: "Records app and site categories during work sessions, based on workspace policy.",
-      why: "Productivity insights and compliance with acceptable-use policies.",
-      retention_days: 180,
-      retention_label: "180 days",
-      who_can_view: ["Direct manager", "You"],
-    },
-    {
       key: "screenshots", icon: "camera",
       label: "Screenshots",
       state: "on",
@@ -840,12 +830,6 @@ const PRIVACY_CONTROLS = [
     default: true, lockable: false,
   },
   {
-    key: "hide_browser_tab_titles",
-    title: "Hide non-work browser tab titles in stored records",
-    sub:   "Replaces tab titles with the domain only for sites outside your work category.",
-    default: true, lockable: true,
-  },
-  {
     key: "weekly_summary_email",
     title: "Email me a weekly summary of what was recorded about me",
     sub:   "A Friday digest covering hours, capture counts, and any access events on your data.",
@@ -928,7 +912,6 @@ const CORRECTION_TYPES = [
   { value: "time_entry",    label: "Time entry" },
   { value: "idle_time",     label: "Idle time" },
   { value: "screenshot",    label: "Screenshot" },
-  { value: "app_classification", label: "App / website classification" },
   { value: "other",         label: "Other" },
 ];
 
@@ -1690,7 +1673,6 @@ export default function MyDataModule({ pane = "whats-recorded" }) {
         blur_screenshots:        prefs.blur_screenshots        ?? true,
         screenshot_notification: prefs.screenshot_notification ?? false,
         tracking_indicator:      prefs.tracking_indicator      ?? true,
-        hide_browser_tab_titles: prefs.hide_browser_tab_titles ?? true,
         weekly_summary_email:    prefs.weekly_summary_email    ?? false,
       });
       setPrivacyLocks(prefs.locks || {});

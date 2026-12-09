@@ -785,7 +785,6 @@ export function ProfileContent({ embedded = false, maxWidth = 980, userId = null
   // ── derived UI bits ──────────────────────────────────────────────────────
   const today      = productivity?.today || null;
   const weekTotal  = productivity?.week?.total_seconds ?? 0;
-  const topApps    = productivity?.top_apps || [];
   const progressPct = Math.round(((today?.progress) ?? 0) * 100);
 
   const orgName = profile?.organization?.name || `${BRAND.name}`;
@@ -1027,49 +1026,12 @@ export function ProfileContent({ embedded = false, maxWidth = 980, userId = null
         {!productivity ? (
           <p style={{ fontSize: 13, color: C.textSub, margin: 0 }}>{T.profileNoActivityToday || "No activity captured yet today."}</p>
         ) : (
-          <>
-            <div style={{ display: "flex", gap: 24, flexWrap: "wrap", marginBottom: 16 }}>
-              <Stat label="Working Hours" value={fmtHM(today?.working_seconds || 0)} />
-              <Stat label="Break Time"    value={fmtHM(today?.break_seconds || 0)} accent={C.amber} />
-              <Stat label="Active Apps"   value={fmtHM(today?.active_seconds || 0)} accent={C.green} />
-              <Stat label="Idle Time"     value={fmtHM(today?.idle_seconds || 0)}   accent={C.amber} />
-            </div>
-            <div>
-              <p style={{ fontSize: 12, fontWeight: 700, color: C.text, letterSpacing: 0.4,
-                          textTransform: "uppercase", margin: "0 0 8px" }}>
-                Top Apps Today
-              </p>
-              {topApps.length === 0 ? (
-                <p style={{ fontSize: 13, color: C.textSub, margin: 0 }}>
-                  {T.profileNoAppActivity || "No app activity recorded — make sure the desktop tracker is running."}
-                </p>
-              ) : (
-                <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
-                  {topApps.map((app, i) => {
-                    const max = Math.max(1, topApps[0].samples || 1);
-                    const pct = Math.max(8, Math.round((app.samples / max) * 100));
-                    return (
-                      <li key={app.app_name + i} style={{ marginBottom: 8 }}>
-                        <div style={{ display: "flex", justifyContent: "space-between",
-                                      fontSize: 13, color: C.text, marginBottom: 4 }}>
-                          <span style={{ fontWeight: 600, overflow: "hidden",
-                                          textOverflow: "ellipsis", whiteSpace: "nowrap",
-                                          maxWidth: 320 }}>
-                            {app.app_name}
-                          </span>
-                          <span style={{ color: C.textSub }}>{app.samples} samples</span>
-                        </div>
-                        <div style={{ height: 6, background: C.borderLight, borderRadius: 3 }}>
-                          <div style={{ width: `${pct}%`, height: "100%",
-                                        background: C.brand, borderRadius: 3 }} />
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </div>
-          </>
+          <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
+            <Stat label="Working Hours" value={fmtHM(today?.working_seconds || 0)} />
+            <Stat label="Break Time"    value={fmtHM(today?.break_seconds || 0)} accent={C.amber} />
+            <Stat label="Active Time"   value={fmtHM(today?.active_seconds || 0)} accent={C.green} />
+            <Stat label="Idle Time"     value={fmtHM(today?.idle_seconds || 0)}   accent={C.amber} />
+          </div>
         )}
       </Card>
       )}

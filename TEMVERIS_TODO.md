@@ -13,7 +13,7 @@ before any public deployment, then delete its row.
 |---|---|---|
 | `https://app.temveris.example` (web app origin) | `VITE_PUBLIC_ORIGIN` default (`frontend/src/config.js`, `frontend/src/lib/supabase.js`, `.env.example`); desktop `WEBSITE_URL` default (`desktop-tracker/main.js`, override with env `TEMVERIS_URL`); `UNSUBSCRIBE_URL_BASE` and `EMAIL_LOGO_URL` defaults (`backend/app/notifications/suppression.py`, `backend/app/email_service.py`); desktop `homepage`; canonical/og/twitter URLs in `frontend/index.html`; Kairos `customer_application` / `campaign_redirect_domain` | Real app URL |
 | `https://temveris.example` (+ `/start`, `/contact`, `/pricing`) | Kairos knowledge base (`marketing_site`, signup and contact links), comments | Real marketing site |
-| `https://api.temveris.example` | Kairos `api_surface`; browser-extension popup placeholder; comment in `backend/main.py` | Real API URL |
+| `https://api.temveris.example` | Kairos `api_surface`; comment in `backend/main.py` | Real API URL |
 | `https://admin.temveris.example`, `https://status.temveris.example` | Kairos knowledge base | Real URLs, or remove |
 | `https://docs.temveris.example/security/recovery` | "View recovery policy" button, `frontend/src/components/workspace/SecurityCenter.jsx` | Real docs page |
 | `https://updates.temveris.example/${os}/` | Electron auto-update feed, `desktop-tracker/package.json` → `build.publish.url` | Real update host (bucket/CDN) |
@@ -24,7 +24,7 @@ before any public deployment, then delete its row.
 | `admin@temveris.example`, `admin3@temveris.example` | Admin dashboard initial state; `backend/create_admin.py` `TENANT_EMAIL`; `SUPER_EMAIL` is `info@temveris.example` | Real admin addresses |
 | `@temveris` | Twitter/X handle in `frontend/index.html` | Real handle |
 | Company / legal name `Temveris` | Desktop `author`, `copyright`, `maintainer`; `<meta name="author">`; Kairos `_meta.owner`; "Temveris Leave Policy" (`LeavePage.jsx`, `backend/app/leave/router.py`) | Legal entity name |
-| Placeholder logo set | `frontend/src/assets/Temveris_*`, `frontend/public/favicon.{svg,jpg}` (also og:image), `backend/app/email_assets/temveris_logo.png`, `desktop-tracker/assets/icon.{png,ico,icns}` + `icons/NxN.png`, `browser-extension/icons/*` | Drop real masters into `./brand/` and run `backend/venv/Scripts/python brand/build_assets.py` (see `brand/README.md`) |
+| Placeholder logo set | `frontend/src/assets/Temveris_*`, `frontend/public/favicon.{svg,jpg}` (also og:image), `backend/app/email_assets/temveris_logo.png`, `desktop-tracker/assets/icon.{png,ico,icns}` + `icons/NxN.png` | Drop real masters into `./brand/` and run `backend/venv/Scripts/python brand/build_assets.py` (see `brand/README.md`) |
 
 ## 2. Not changed on purpose (needs a decision or a later phase)
 

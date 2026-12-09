@@ -111,7 +111,7 @@ def seed(iso_db):
         clock_in_time=day_start, clock_out_time=day_start + timedelta(hours=8),
     ))
     db.add(models.Activity(
-        id=1, user_id=2, organization_id=1, app_name="VSCode",
+        id=1, user_id=2, organization_id=1,
         timestamp=day_start + timedelta(hours=1), is_active=True,
     ))
     db.add(models.LeaveRequest(
@@ -126,7 +126,7 @@ def seed(iso_db):
         clock_in_time=day_start, clock_out_time=day_start + timedelta(hours=8),
     ))
     db.add(models.Activity(
-        id=2, user_id=4, organization_id=2, app_name="Slack",
+        id=2, user_id=4, organization_id=2,
         timestamp=day_start + timedelta(hours=1), is_active=True,
     ))
     db.add(models.LeaveRequest(

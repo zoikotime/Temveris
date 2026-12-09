@@ -25,8 +25,7 @@ backend/venv/Scripts/python brand/build_assets.py
 It rewrites, keeping the same file names: the web app logos and favicon
 (`frontend/src/assets/Temveris_*`, `frontend/public/favicon.*`, which is also
 the og:image), the email header logo (`backend/app/email_assets/temveris_logo.png`),
-the desktop icons (`desktop-tracker/assets/icon.{png,ico,icns}`, `icons/NxN.png`)
-and the browser-extension icons. Brand colours (`frontend/tailwind.config.js`,
+and the desktop icons (`desktop-tracker/assets/icon.{png,ico,icns}`, `icons/NxN.png`). Brand colours (`frontend/tailwind.config.js`,
 `BRAND` in `backend/app/email_service.py`) are changed separately. If the
 logo's proportions change, update the `width`/`height` of the email `<img>`
 in `backend/app/email_service.py` to half the size of

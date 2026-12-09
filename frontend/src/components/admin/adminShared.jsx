@@ -2,7 +2,6 @@
 // AdminDashboard.jsx (Phase 4a). Contains NO dependency on the module-level
 // mutable theme `C`; the C-coupled components (Icon, EmpCard, TimelineView)
 // intentionally remain in AdminDashboard until the Context phase (4b).
-import React from "react";
 import { fmtTime as _fmtTime, dateKey as _dateKey, getOrgTimeZone } from "../../lib/orgTime";
 
 // Time formatting is delegated to lib/orgTime, which renders on the
@@ -113,136 +112,6 @@ export const spawnRipple = (e) => {
     btn.appendChild(span);
     setTimeout(() => span.remove(), 600);
   } catch { /* no-op */ }
-};
-
-export const APP_META = [
-  // [pattern, label, simple-icons slug, brand color]
-  // Microsoft revoked the CC0 license for their brand icons on Simple Icons
-  // (see simple-icons/simple-icons#11271), so every `microsoft*` slug — plus
-  // `visualstudiocode` — now 404s on the CDN. Keep these as `null` so the
-  // colored letter-tile fallback renders instead of spamming the console.
-  [/\b(code|vscode|visual ?studio ?code)\b/i, "VS Code",        null,                   "#007ACC"],
-  [/\bchrome\b/i,                              "Chrome",         "googlechrome",         "#4285F4"],
-  [/\bfirefox\b/i,                             "Firefox",        "firefoxbrowser",       "#FF7139"],
-  [/\b(msedge|edge)\b/i,                       "Edge",           null,                   "#0078D7"],
-  [/\bsafari\b/i,                              "Safari",         "safari",               "#006CFF"],
-  [/\bopera\b/i,                               "Opera",          "opera",                "#FF1B2D"],
-  [/\bbrave\b/i,                               "Brave",          "brave",                "#FB542B"],
-  [/\bfigma\b/i,                               "Figma",          "figma",                "#F24E1E"],
-  [/\bslack\b/i,                               "Slack",          "slack",                "#4A154B"],
-  [/\bdiscord\b/i,                             "Discord",        "discord",              "#5865F2"],
-  [/\bteams\b/i,                               "MS Teams",       null,                   "#6264A7"],
-  [/\bzoom\b/i,                                "Zoom",           "zoom",                 "#2D8CFF"],
-  [/\bnotion\b/i,                              "Notion",         "notion",               "#000000"],
-  [/\bobsidian\b/i,                            "Obsidian",       "obsidian",             "#7C3AED"],
-  [/\bpostman\b/i,                             "Postman",        "postman",              "#FF6C37"],
-  [/\bspotify\b/i,                             "Spotify",        "spotify",              "#1DB954"],
-  [/\bwhatsapp\b/i,                            "WhatsApp",       "whatsapp",             "#25D366"],
-  [/\btelegram\b/i,                            "Telegram",       "telegram",             "#26A5E4"],
-  [/\boutlook\b/i,                             "Outlook",        null,                   "#0078D4"],
-  [/\b(winword|msword|word)\b/i,               "Word",           null,                   "#2B579A"],
-  [/\bexcel\b/i,                               "Excel",          null,                   "#217346"],
-  [/\b(powerpnt|powerpoint)\b/i,               "PowerPoint",     null,                   "#B7472A"],
-  [/\bonenote\b/i,                             "OneNote",        null,                   "#7719AA"],
-  [/\bdocker\b/i,                              "Docker",         "docker",               "#2496ED"],
-  [/\bgithub\b/i,                              "GitHub",         "github",               "#181717"],
-  [/\bgitlab\b/i,                              "GitLab",         "gitlab",               "#FC6D26"],
-  [/\bandroid ?studio\b/i,                     "Android Studio", "androidstudio",        "#3DDC84"],
-  [/\bintellij\b/i,                            "IntelliJ",       "intellijidea",         "#000000"],
-  [/\bpycharm\b/i,                             "PyCharm",        "pycharm",              "#21D789"],
-  [/\bsublime\b/i,                             "Sublime",        "sublimetext",          "#FF9800"],
-  [/\b(atom)\b/i,                              "Atom",           "atom",                 "#66595C"],
-  [/\b(vim|neovim|nvim)\b/i,                   "Vim",            "vim",                  "#019733"],
-  [/\bwebstorm\b/i,                            "WebStorm",       "webstorm",             "#000000"],
-  // Known-but-no-slug: render a colored letter tile with the friendly label
-  [/\bworkfolio\b/i,                           "Workfolio",      null,                   "#0EA5E9"],
-  [/\b(explorer|file ?explorer)\b/i,           "File Explorer",  null,                   "#F6A623"],
-  [/\b(cmd|powershell|pwsh|bash|terminal|windowsterminal|wt)\b/i, "Terminal", null,      "#111827"],
-  [/\b(slackcall|meet|google ?meet)\b/i,       "Google Meet",    "googlemeet",           "#00897B"],
-];
-
-// Desktop process names that mean "the foreground app is a web browser", so a
-// captured tab favicon is safe to render in place of the browser's own logo.
-// Mirrors _BROWSER_RE in backend/app/employees/router.py. The guard matters
-// because /tracking/heartbeat overwrites LiveStatus.app_name WITHOUT clearing
-// url/domain/tab_title/favicon_url — so after a worker alt-tabs from Chrome to
-// VS Code, the row still carries the last tab's favicon. Without this check a
-// stale github.com icon would end up glued to a "VS Code" chip.
-export const BROWSER_APP_RE = /\b(chrome|edge|msedge|firefox|safari|brave|opera|vivaldi|arc)\b/i;
-
-// The site favicon to show for an app chip, or null to fall back to the app
-// icon. `tab` is the `current_tab` object from /employees/team
-// ({ domain, tab_title, favicon_url, ... }), which is null when the browser
-// extension has never reported for this user.
-export function getTabFavicon(rawAppName, tab) {
-  const url = tab && tab.favicon_url;
-  if (!url || !rawAppName) return null;
-  if (!BROWSER_APP_RE.test(String(rawAppName))) return null;
-  // Extension favicons are http(s) or data: URIs. Anything else (a
-  // chrome-extension:// internal page, say) can never load in the admin's
-  // browser, so skip it rather than render a broken image for a frame.
-  if (!/^(https?:|data:image\/)/i.test(url)) return null;
-  return url;
-}
-
-export function getAppMeta(rawName) {
-  if (!rawName) return null;
-  const cleaned = String(rawName).trim().replace(/\.exe$/i, "");
-  for (const [re, label, slug, color] of APP_META) {
-    if (re.test(cleaned)) return { label, slug, color };
-  }
-  const first = (cleaned[0] || "?").toUpperCase();
-  const hue = ((first.charCodeAt(0) || 0) * 37) % 360;
-  return { label: cleaned, slug: null, color: `hsl(${hue},65%,50%)` };
-}
-
-export const AppIcon = ({ app, size = 16, favicon = null }) => {
-  const [errored, setErrored] = React.useState(false);
-  // Remember WHICH favicon url failed rather than a bare boolean, so switching
-  // to a new tab re-tries instead of inheriting the previous site's failure.
-  const [favFailed, setFavFailed] = React.useState(null);
-  if (!app) return null;
-  // Prefer the real site favicon when the caller supplied one (browser chips),
-  // falling back to the app icon below if the image 404s or is blocked.
-  if (favicon && favFailed !== favicon) {
-    return (
-      <img
-        src={favicon}
-        alt={app.label}
-        width={size}
-        height={size}
-        loading="lazy"
-        decoding="async"
-        referrerPolicy="no-referrer"
-        onError={() => setFavFailed(favicon)}
-        style={{ display: "block", flexShrink: 0, objectFit: "contain" }}
-      />
-    );
-  }
-  if (app.slug && !errored) {
-    const hex = (app.color || "#000000").replace("#", "");
-    return (
-      <img
-        src={`https://cdn.simpleicons.org/${app.slug}/${hex}`}
-        alt={app.label}
-        width={size}
-        height={size}
-        onError={() => setErrored(true)}
-        style={{ display: "block", flexShrink: 0, objectFit: "contain" }}
-      />
-    );
-  }
-  return (
-    <span style={{
-      width: size, height: size, borderRadius: Math.max(3, Math.round(size / 4)),
-      background: app.color,
-      display: "inline-flex", alignItems: "center", justifyContent: "center",
-      fontSize: Math.max(8, size - 7), color: "#fff", fontWeight: 800,
-      flexShrink: 0, textTransform: "uppercase", lineHeight: 1,
-    }}>
-      {(app.label[0] || "?").toUpperCase()}
-    </span>
-  );
 };
 
 export const STATUS_CONFIG = {
@@ -398,21 +267,3 @@ export const PulseBar = ({ accent, active, isDark = true }) => (
     )}
   </div>
 );
-
-export const APP_CATEGORY = (name = "") => {
-  const n = name.toLowerCase();
-  if (/zoom|meet|teams|slack|discord|skype|webex/.test(n)) return { label: "productive", color: "#16A34A", bg: "#F0FDF4" };
-  if (/vscode|code|visual studio|intellij|pycharm|eclipse|vim|notepad|sublime/.test(n)) return { label: "productive", color: "#16A34A", bg: "#F0FDF4" };
-  if (/chrome|edge|firefox|safari|browser/.test(n)) return { label: "neutral", color: "#7C3AED", bg: "#F5F3FF" };
-  // Business comms (WhatsApp, WhatsApp.Root, Signal, Messenger, Skype) are
-  // routed through the neutral fallback below — they're commonly used for
-  // work conversations, so the client-side fallback shouldn't default
-  // them to "unproductive". Backend defaults match (see
-  // backend/app/app_review/productivity.py).
-  if (/\bwhatsapp(\.root|rt)?\b|\bsignal\b|\bmessenger\b|\bskype\b/.test(n)) return { label: "neutral", color: "#7C3AED", bg: "#F5F3FF" };
-  if (/telegram|instagram|facebook|twitter|youtube|netflix|tiktok/.test(n)) return { label: "unproductive", color: "#DC2626", bg: "#FEF2F2" };
-  if (/figma|photoshop|illustrator|canva|sketch/.test(n)) return { label: "productive", color: "#16A34A", bg: "#F0FDF4" };
-  if (/excel|word|powerpoint|sheets|docs/.test(n)) return { label: "productive", color: "#16A34A", bg: "#F0FDF4" };
-  return { label: "neutral", color: "#7C3AED", bg: "#F5F3FF" };
-};
-

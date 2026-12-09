@@ -7,7 +7,6 @@ from typing import Optional, Literal
 from pydantic import BaseModel, EmailStr
 import uuid
 import os
-import re
 
 from database.database import get_db
 from database import models
@@ -1392,7 +1391,7 @@ def delete_employee(
     # (synchronize_session=False => no row loading). break_sessions and
     # activities reference clock_sessions, so clear them before sessions.
     # leave_requests has no DB-level ON DELETE CASCADE, so it must be cleared
-    # explicitly. Every other child table (live_status, browser_activities,
+    # explicitly. Every other child table (live_status,
     # payroll, shifts, user_sessions, …) has ON DELETE CASCADE / SET NULL at
     # the DB level and is handled atomically when the users row is deleted.
     for model in (
@@ -3757,115 +3756,19 @@ def team_status(
         ).all()
         already_notified_absent = {row.target_id for row in prior_alerts if row.target_id}
 
-    # Current foreground app + tracker last-seen per user — LiveStatus is updated
-    # by the desktop tracker every ~15s via /tracking/heartbeat.
-    # If a user has no LiveStatus row yet (tracker never pinged), fall back to
-    # the most recent Activity row so we still show something useful.
-    current_app_map: dict = {}
+    # Tracker last-seen per user — LiveStatus.updated_at is refreshed by the
+    # desktop tracker every ~15s via /tracking/heartbeat. Only the timestamp is
+    # read: no application or tab is collected (handoff X1-X3).
     tracker_last_seen_map: dict = {}  # user_id → ISO timestamp string of last heartbeat
-    # Per-user browser tab context — populated by the Temveris browser
-    # extension via /browser/heartbeat. Surfaces alongside `current_app` so
-    # the admin card can render "Chrome / ChatGPT" instead of bare "Chrome".
-    current_tab_map: dict = {}
-
-    # Scope to the team members we're actually rendering rather than every
-    # LiveStatus row in the system.
     _team_user_ids = {u.id for u in users}
     live_rows = (
-        db.query(models.LiveStatus).filter(models.LiveStatus.user_id.in_(_team_user_ids)).all()
+        db.query(models.LiveStatus.user_id, models.LiveStatus.updated_at)
+        .filter(models.LiveStatus.user_id.in_(_team_user_ids)).all()
         if _team_user_ids else []
     )
     for ls in live_rows:
-        if ls.app_name:
-            current_app_map[ls.user_id] = ls.app_name
         if ls.updated_at:
             tracker_last_seen_map[ls.user_id] = iso_z(ls.updated_at)
-        # Only attach tab context when the extension has actually pinged
-        # (tab_title or domain present) — otherwise the frontend would
-        # render an awkward "Chrome / —" pair.
-        if ls.tab_title or ls.domain:
-            current_tab_map[ls.user_id] = {
-                "tab_title":    ls.tab_title or None,
-                "domain":       ls.domain or None,
-                "browser":      ls.browser or None,
-                "favicon_url":  ls.favicon_url or None,
-                "window_title": ls.window_title or None,
-            }
-
-    # Fallback for the card chip: when a user's foreground app is a browser
-    # but LiveStatus has no tab info (extension not heartbeating right now),
-    # surface the most recent BrowserActivity row from today so the card can
-    # still render "Chrome / app.grammarly.com" instead of bare "Chrome".
-    # Guarded on the app name being a browser so we don't decorate non-browser
-    # apps (VS Code, Slack) with a stale website.
-    _BROWSER_RE = re.compile(r"\b(chrome|edge|firefox|safari|brave|opera|vivaldi|arc)\b", re.I)
-    browser_fallback_ids = [
-        uid for uid, app in current_app_map.items()
-        if uid not in current_tab_map and app and _BROWSER_RE.search(app)
-    ]
-    if browser_fallback_ids:
-        latest_ba_ts_subq = (
-            db.query(
-                models.BrowserActivity.user_id,
-                func.max(models.BrowserActivity.ended_at).label("latest_ended"),
-            )
-            .filter(
-                models.BrowserActivity.user_id.in_(browser_fallback_ids),
-                models.BrowserActivity.ended_at >= day_start_utc,
-            )
-            .group_by(models.BrowserActivity.user_id)
-            .subquery()
-        )
-        latest_ba_rows = (
-            db.query(models.BrowserActivity)
-            .join(
-                latest_ba_ts_subq,
-                and_(
-                    models.BrowserActivity.user_id  == latest_ba_ts_subq.c.user_id,
-                    models.BrowserActivity.ended_at == latest_ba_ts_subq.c.latest_ended,
-                ),
-            )
-            .all()
-        )
-        for ba in latest_ba_rows:
-            if ba.tab_title or ba.domain:
-                current_tab_map[ba.user_id] = {
-                    "tab_title":   ba.tab_title or None,
-                    "domain":      ba.domain or None,
-                    "browser":     ba.browser or None,
-                    "favicon_url": ba.favicon_url or None,
-                    "window_title": None,
-                }
-
-    # Fallback: most recent Activity for users without a LiveStatus entry
-    missing_ids = [u.id for u in users if u.id not in current_app_map]
-    if missing_ids:
-        latest_ts_subq = (
-            db.query(
-                models.Activity.user_id,
-                func.max(models.Activity.timestamp).label("latest_ts"),
-            )
-            .filter(
-                models.Activity.app_name.isnot(None),
-                models.Activity.user_id.in_(missing_ids),
-            )
-            .group_by(models.Activity.user_id)
-            .subquery()
-        )
-        latest_acts = (
-            db.query(models.Activity)
-            .join(
-                latest_ts_subq,
-                and_(
-                    models.Activity.user_id   == latest_ts_subq.c.user_id,
-                    models.Activity.timestamp == latest_ts_subq.c.latest_ts,
-                ),
-            )
-            .all()
-        )
-        for a in latest_acts:
-            if a.user_id and a.app_name:
-                current_app_map[a.user_id] = a.app_name
 
     # Most recent COMPLETED break end per user today. Used by the idle-anchor
     # logic below: when a worker returns from a break, the idle clock should
@@ -4422,8 +4325,6 @@ def team_status(
             "idle_now_seconds":      idle_now_seconds,
             "is_idle_alert":         is_idle_alert,
             "idle_threshold_seconds": _idle_secs,
-            "current_app":           current_app_map.get(u.id, ""),
-            "current_tab":           current_tab_map.get(u.id),  # None when no browser activity
             "employment_type":       u.employment_type or "full_time",
             "team":                  u.team,
             "department":            u.department,

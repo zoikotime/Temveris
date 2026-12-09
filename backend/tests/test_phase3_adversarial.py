@@ -920,32 +920,6 @@ def test_no_producer_reaches_for_the_global_broadcast(db):
 # REGRESSION — CASCADE AND POLICY-SHARING  (Phase-3 P1 findings)
 # ══════════════════════════════════════════════════════════════════════════
 
-def test_domain_categories_do_not_cross_tenants(db, org_a, org_b):
-    """DomainCategory carries organization_id, but three intelligence modules
-    called load_overrides(db) with no org — so org A classifying a domain as
-    "work" changed how productive org B's people looked."""
-    from app.browser.productivity import load_overrides
-    db.add(models.DomainCategory(organization_id=org_a, domain="youtube.com",
-                                 category="work"))
-    db.add(models.DomainCategory(organization_id=org_b, domain="youtube.com",
-                                 category="distraction"))
-    db.commit()
-    assert load_overrides(db, org_a).get("youtube.com") == "work"
-    assert load_overrides(db, org_b).get("youtube.com") == "distraction"
-
-    # And the three consumers must ask with an org. A module that still calls
-    # load_overrides(db) bare would resolve one tenant's answer for everyone.
-    import pathlib
-    import re
-    root = pathlib.Path(__file__).resolve().parent.parent / "app"
-    bare = []
-    for f in root.rglob("*.py"):
-        for i, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
-            if re.search(r"load_overrides\(\s*db\s*\)", line.split("#", 1)[0]):
-                bare.append(f"{f.relative_to(root)}:{i}")
-    assert bare == [], f"unscoped domain-category load at: {bare}"
-
-
 def test_a_team_that_works_saturday_can_still_be_marked_absent(db, org_a):
     """The dashboard short-circuited absence on the ORG-level working day, so
     a team with a Saturday override could never be flagged absent on a
@@ -1079,13 +1053,12 @@ def test_no_module_level_cache_holds_tenant_data_without_an_org_key(db):
         "tracking._SCREENSHOT_INTERVAL_CACHE": "keyed by org_id",
         "tracking._ACTIVE_POLL_PERIOD_CACHE": "keyed by org_id",
         "activity_log._TICK_CACHE": "keyed by org_id",
-        "activity_log._OVERRIDE_CACHE": "keyed by organization_id",
     }
-    assert len(inventory) == 10
+    assert len(inventory) == 9
     for mod, attr in (
         (er, "_CACHE"), (er, "_TEAM_CACHE"), (er, "_DAY_SUMMARY_TICK_CACHE"),
         (rr, "_RPT_CACHE"), (tr, "_STATUS_CACHE"), (tr, "_DEDUP_CACHE"),
         (tr, "_SCREENSHOT_INTERVAL_CACHE"), (tr, "_ACTIVE_POLL_PERIOD_CACHE"),
-        (ar, "_TICK_CACHE"), (ar, "_OVERRIDE_CACHE"),
+        (ar, "_TICK_CACHE"),
     ):
         assert hasattr(mod, attr), f"{mod.__name__}.{attr} vanished — re-audit it"

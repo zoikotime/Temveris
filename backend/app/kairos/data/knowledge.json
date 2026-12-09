@@ -284,7 +284,7 @@
     {
       "id": "activity-log",
       "keywords": ["activity", "activity log", "app usage", "what i was doing", "daily activity", "app tracking", "work activity", "my activity", "apps i used", "activity history", "view activity", "what apps did i use", "usage log"],
-      "prompt": "Activity Log — Your daily app and work activity",
+      "prompt": "Activity Log — Your daily work timeline",
       "actionLabel": "Go to Activity Log",
       "intentId": "activity_log",
       "route": "/activity-log"
@@ -499,7 +499,7 @@
         "check my status", "where do i see my work", "floating badge",
         "work timer screen", "today panel", "live work view"
       ],
-      "response": "🏠 Today — Your Live Dashboard\n\nThe Today screen is your main home view. Here's what you'll see:\n\nTop section:\n- ⏱️ Live Work Timer — counts up from your clock-in time\n- 🟡 Take a Break button\n- 🔴 Clock Out button\n\nStats cards:\n- Total Worked Hours\n- Active Time\n- Idle Time %\n- Productive Apps %\n\nClock-in and Clock-out times — your session start and end\n\nWork Authenticity — your session confidence score with Verified or Flagged status\n\nActivities chart — bar chart of your activity across the day\nTop Apps Today — apps you used most\n\nToday's Summary — final totals for Work Hours, Active Time, Break Time, Productive % and Status\nUse this screen first when you want to confirm whether your current session is active.",
+      "response": "🏠 Today — Your Live Dashboard\n\nThe Today screen is your main home view. Here's what you'll see:\n\nTop section:\n- ⏱️ Live Work Timer — counts up from your clock-in time\n- 🟡 Take a Break button\n- 🔴 Clock Out button\n\nStats cards:\n- Total Worked Hours\n- Active Time\n- Idle Time %\n\nClock-in and Clock-out times — your session start and end\n\nWork Authenticity — your session confidence score with Verified or Flagged status\n\nActivities chart — bar chart of your activity across the day\n\nToday's Summary — final totals for Work Hours, Active Time, Break Time and Status\nUse this screen first when you want to confirm whether your current session is active.",
       "route": "/today",
       "suggestions": [
         "What is the Live Work Timer?",
@@ -601,11 +601,10 @@
         "how is time measured", "time breakdown", "hours breakdown",
         "work hours meaning", "session hours", "clocked hours"
       ],
-      "response": "📊 Active Time vs Total Work Hours\n\nTotal Work Hours — Total time from clock-in to clock-out including breaks\nActive Time — Time you were actively using your device: keyboard, mouse, apps\nBreak Time — Time you were officially on a recorded break\nIdle Time % — Percentage of work time where no activity was detected\nProductive Apps % — Percentage of time spent in work-classified applications\n\nExample: If you worked 1h 17m and Active Time is also 1h 17m, your Idle Time is 0% — meaning you were active throughout your entire session.",
+      "response": "📊 Active Time vs Total Work Hours\n\nTotal Work Hours — Total time from clock-in to clock-out including breaks\nActive Time — Time you were actively using your device: keyboard and mouse\nBreak Time — Time you were officially on a recorded break\nIdle Time % — Percentage of work time where no activity was detected\n\nExample: If you worked 1h 17m and Active Time is also 1h 17m, your Idle Time is 0% — meaning you were active throughout your entire session.",
       "route": "/today",
       "suggestions": [
         "What is Idle Time?",
-        "What are Productive Apps?",
         "How is my Work Authenticity score calculated?",
         "Back to Main Menu"
       ]
@@ -731,10 +730,9 @@
         "apps used today", "application history", "program history",
         "window usage", "software used", "what programs did i use"
       ],
-      "response": "📋 Activity Log\n\nFound under Work & Activity → Activity Log in the left sidebar.\n\nWhat it shows:\n- A timeline of your app and window usage throughout the day\n- Time spent in each application\n- Apps categorised as Productive, Neutral or Restricted based on your org's policy\n- Activity bar chart showing your active periods across the day\n- Which apps you used and for how long\n- When you were active vs idle\n- Your Top Apps for the day\n\nYou can only see your own activity log. Your manager may see an aggregated summary depending on their permission level.",
+      "response": "📋 Activity Log\n\nFound under Work & Activity → Activity Log in the left sidebar.\n\nWhat it shows:\n- A timeline of your day: clock-in, clock-out, breaks, and screenshots if your organisation has enabled them\n- Activity bar chart showing when you were active vs idle\n\nTemveris does not record which apps, windows or websites you use.\n\nYou can only see your own activity log. Your manager may see an aggregated summary depending on their permission level.",
       "route": "/activity-log",
       "suggestions": [
-        "What are Productive Apps?",
         "What is Idle Time?",
         "Back to Main Menu"
       ]
@@ -807,7 +805,7 @@
         "privacy of my data", "what do you know about me",
         "how much does it track", "tracking details", "data captured"
       ],
-      "response": "🔒 What Temveris Records About You\n\nTemveris is built on a transparency-first principle — you always know what is recorded.\n\nWhat may be recorded depending on your org's policy:\n\n⏱️ Work Time — Clock-in, clock-out, active time, break time, idle time\n📱 App Activity — Apps used and time spent, Productive, Neutral or Restricted\n📸 Screenshots — Periodic screenshots only if your org has enabled this\n🖥️ Device Signals — Device type, session continuity, verification checks\n🔐 Access History — Who accessed your data, when and why\n\nWhat is NOT recorded:\n- Personal apps or websites excluded by policy\n- Content you type — keylogging is not used\n- Audio or video of you personally\n- Any data outside your defined work sessions\n\nYour rights:\n- View your own data: My Data → What's Recorded\n- See who accessed your data: My Data → Access History\n- Manage preferences: My Data → Privacy Settings\n- Raise corrections or disputes at any time",
+      "response": "🔒 What Temveris Records About You\n\nTemveris is built on a transparency-first principle — you always know what is recorded.\n\nWhat may be recorded depending on your org's policy:\n\n⏱️ Work Time — Clock-in, clock-out, active time, break time, idle time\n⌨️ Activity Levels — Counts of keyboard and mouse activity, never which keys or what you type\n📸 Screenshots — Periodic screenshots only if your org has enabled this\n🖥️ Device Signals — Device type, session continuity, verification checks\n🔐 Access History — Who accessed your data, when and why\n\nWhat is NOT recorded:\n- Which apps, windows or websites you use\n- Content you type — keylogging is not used\n- Audio or video of you personally\n- Any data outside your defined work sessions\n\nYour rights:\n- View your own data: My Data → What's Recorded\n- See who accessed your data: My Data → Access History\n- Manage preferences: My Data → Privacy Settings\n- Raise corrections or disputes at any time",
       "route": "/whats-recorded",
       "suggestions": [
         "Can I see my Access History?",
@@ -833,7 +831,7 @@
         "does it record what i write", "does it capture text",
         "can it read my messages", "can it see my files"
       ],
-      "response": "🔐 What Temveris Does NOT Record\n\nTemveris does not use keylogging and does not record the content you type. It does not record personal audio or video of you.\n\nScreenshots may only be taken if enabled by your organisation and are shown transparently within the app — you can always view your own screenshots.\n\nTemveris tracks app activity (which apps are open and for how long) — not what you write, say or see in those apps.",
+      "response": "🔐 What Temveris Does NOT Record\n\nTemveris does not use keylogging and does not record the content you type. It does not record personal audio or video of you.\n\nScreenshots may only be taken if enabled by your organisation and are shown transparently within the app — you can always view your own screenshots.\n\nTemveris does not record which apps, windows or websites you use. Activity levels are counts of keyboard and mouse input only.",
       "route": "/whats-recorded",
       "suggestions": [
         "What gets recorded about me?",
@@ -878,7 +876,7 @@
         "can my manager see my apps", "can manager see idle time",
         "does manager see break time", "manager can see my screen"
       ],
-      "response": "👥 Manager Visibility\n\nYour manager may see work records based on your organisation's permissions. This may include:\n\n- Worked hours and clock-in/out times\n- Active time, break time and idle time\n- App categories (Productive, Neutral or Restricted)\n- Work Authenticity status\n- Screenshots (if enabled by your organisation)\n\nYou can review your own records under My Data → What's Recorded and review exactly who accessed your data under My Data → Access History.",
+      "response": "👥 Manager Visibility\n\nYour manager may see work records based on your organisation's permissions. This may include:\n\n- Worked hours and clock-in/out times\n- Active time, break time and idle time\n- Work Authenticity status\n- Screenshots (if enabled by your organisation)\n\nYou can review your own records under My Data → What's Recorded and review exactly who accessed your data under My Data → Access History.",
       "route": "/whats-recorded",
       "suggestions": [
         "What's recorded about me?",
@@ -900,7 +898,7 @@
         "change what is tracked", "opt out of tracking", "data exclusions",
         "app exclusions", "exclude apps from tracking"
       ],
-      "response": "⚙️ Privacy Settings\n\nFound under My Data → Privacy Settings in the left sidebar.\n\nWhat you can review and manage:\n- Which data categories are collected for your account\n- Your data retention period\n- Which app exclusions apply\n- Request data export or deletion where permitted\n\nImportant: Some privacy settings are controlled at the organisation level by your admin. Kairos cannot change those settings — only your admin can.\n\nFor data export or deletion requests, contact your HR admin or reach out to the Temveris support team.",
+      "response": "⚙️ Privacy Settings\n\nFound under My Data → Privacy Settings in the left sidebar.\n\nWhat you can review and manage:\n- Which data categories are collected for your account\n- Your data retention period\n- Request data export or deletion where permitted\n\nImportant: Some privacy settings are controlled at the organisation level by your admin. Kairos cannot change those settings — only your admin can.\n\nFor data export or deletion requests, contact your HR admin or reach out to the Temveris support team.",
       "route": "/privacy-settings",
       "suggestions": [
         "What gets recorded about me?",
@@ -1184,11 +1182,10 @@
         "what did i accomplish", "my daily stats", "productivity today",
         "today's performance", "daily insights", "daily statistics"
       ],
-      "response": "📊 Daily Summary\n\nFound under Insights → Daily Summary in the left sidebar.\n\nWhat it shows:\n- 🕐 Work Hours — total time clocked\n- ✅ Active Time — time with detected activity\n- ⏸️ Break Time — official break duration\n- 📈 Productive % — time in productive applications\n- 🟢 Work Status for the day\n- Comparison to your weekly average\n- Top apps used and activity patterns throughout the day\n\nThis data is only visible to you and authorised roles in your organisation.",
+      "response": "📊 Daily Summary\n\nFound under Insights → Daily Summary in the left sidebar.\n\nWhat it shows:\n- 🕐 Work Hours — total time clocked\n- ✅ Active Time — time with detected activity\n- ⏸️ Break Time — official break duration\n- 🟢 Work Status for the day\n- Comparison to your weekly average\n- Activity patterns throughout the day\n\nThis data is only visible to you and authorised roles in your organisation.",
       "route": "/daily-summary",
       "suggestions": [
         "What is Active Time?",
-        "What are Productive Apps?",
         "What is Idle Time?",
         "Back to Main Menu"
       ]
@@ -1209,7 +1206,7 @@
         "why is chrome neutral", "why is facebook restricted",
         "top apps today", "most used apps"
       ],
-      "response": "💻 Productive Apps & App Categorisation\n\nTemveris categorises the apps you use into three types:\n\n✅ Productive — Work-related apps your org has classified as productive\n⚪ Neutral — General-use apps not classified as productive or restricted\n🚫 Restricted — Apps your organisation has flagged as off-limits during work hours\n\nTop Apps Today is shown on your Today screen and displays which apps you used most.\n\nWho sets these categories?\nYour organisation's admin configures app classifications. If you believe an app is miscategorised, raise it with your manager or IT team.",
+      "response": "💻 Apps and Websites\n\nTemveris does not record which apps or websites you use, and it does not rate apps as productive, neutral or restricted.\n\nWhat may be recorded depends on your organisation's policy: work time, breaks, idle time and, if enabled, screenshots and activity counts. See My Data → What's Recorded.",
       "route": "/activity-log",
       "suggestions": [
         "What is the Activity Log?",

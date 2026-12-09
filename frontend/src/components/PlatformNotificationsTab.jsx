@@ -97,7 +97,7 @@ const DAILY_DIGESTS = [
   { key: "midday_pulse",  label: "Midday Pulse",       time: "12:30",
     contents: "Attendance exceptions, unexpected idle concentration, high-risk policy signals, unresolved manager actions." },
   { key: "end_of_day",    label: "End of Day Summary", time: "17:30",
-    contents: "Hours logged, attendance, top apps and sites, idle patterns, flagged exceptions, payroll-readiness indicators." },
+    contents: "Hours logged, attendance, idle patterns, flagged exceptions, payroll-readiness indicators." },
 ];
 
 const REALTIME_ALERTS = [

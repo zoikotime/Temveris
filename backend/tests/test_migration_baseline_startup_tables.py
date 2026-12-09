@@ -67,6 +67,8 @@ def test_upgrade_creates_tables_and_columns_and_reruns_as_a_noop():
         for table, column in COLUMNS:
             assert [c["name"] for c in insp.get_columns(table)].count(column) == 1, table
         for table in PRE_TENANT | STARTUP_ONLY:
+            if table not in Base.metadata.tables:
+                continue    # dropped later by be1e3ea752ce (task 2.1)
             created = {c["name"] for c in insp.get_columns(table)}
             model = {c.name for c in Base.metadata.tables[table].columns}
             assert created <= model, f"{table}: not on the model: {sorted(created - model)}"

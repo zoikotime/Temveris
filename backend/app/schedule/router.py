@@ -635,19 +635,6 @@ def day_insights(
         .first()
     )
 
-    top_apps = (
-        db.query(models.Activity.app_name, func.count(models.Activity.id).label("cnt"))
-        .filter(
-            models.Activity.user_id == user_id,
-            func.date(func.timezone(tz_name, func.timezone('UTC', models.Activity.timestamp))) == d,
-            models.Activity.app_name.isnot(None),
-        )
-        .group_by(models.Activity.app_name)
-        .order_by(desc("cnt"))
-        .limit(6)
-        .all()
-    )
-
     # Hour bucket is the organization's local hour, so the bar chart matches
     # the clock its employees actually work to.
     hourly = (
@@ -679,7 +666,6 @@ def day_insights(
             "active_ticks":       int(acts.active_ticks     or 0),
             "avg_productivity":   round(float(acts.avg_score or 0), 2),
         },
-        "top_apps": [{"app": r.app_name, "count": int(r.cnt)} for r in top_apps],
         "hourly":   [{"hour": r.hr, "active": int(r.active_ticks), "idle": int(r.idle_secs)} for r in hourly],
     }
 

@@ -13,7 +13,6 @@ shown in the UI screenshots:
   • Late Clock-In          → /reports/late-clockin
   • Overtime Report        → /reports/overtime
   • Custom Report          → /reports/custom
-  • Apps & Sites Usage     → /reports/apps-sites
   • Work Activity Log      → /reports/work-activity
   • Work Load Analysis     → /reports/workload
   • Shift Time Report      → /reports/shift-time
@@ -1132,80 +1131,8 @@ def custom_report(
 
 
 # ──────────────────────────────────────────────────────────────────────
-# 7.  APPS & SITES USAGE
-# ──────────────────────────────────────────────────────────────────────
-@router.get("/apps-sites")
-def apps_sites_usage(
-    date: Optional[str] = Query(None),
-    user_id: Optional[int] = Query(None),
-    db: Session = Depends(get_db),
-    current_org: models.Organization = Depends(get_current_organization),
-):
-    _ck = f"apps-sites:{date}:{user_id}"
-    _hit = _rpt_cache_get(current_org.id, _ck)
-    if _hit is not None:
-        return _hit
-    target = _parse_date(date, db, current_org.id)
-    start, end = _day_window(db, current_org.id, target)
-
-    q = db.query(models.Activity).filter(
-        models.Activity.organization_id == current_org.id,
-        models.Activity.timestamp       >= start,
-        models.Activity.timestamp       <  end,
-        models.Activity.app_name.isnot(None),
-    )
-    if user_id:
-        q = q.filter(models.Activity.user_id == user_id)
-    activities = q.order_by(models.Activity.timestamp.asc()).all()
-
-    # aggregate per (user_id, app_name)
-    bucket: dict[tuple, dict] = {}
-    last_ts: dict[tuple, datetime] = {}
-    for a in activities:
-        key = (a.user_id, a.app_name)
-        b = bucket.setdefault(key, {
-            "user_id": a.user_id,
-            "app_name": a.app_name,
-            "total_seconds": 0,
-            "key_presses":   0,
-            "mouse_clicks":  0,
-            "samples":       0,
-        })
-        if key in last_ts:
-            diff = int((a.timestamp - last_ts[key]).total_seconds())
-            if 0 < diff < 300:
-                b["total_seconds"] += diff
-        last_ts[key] = a.timestamp
-        b["key_presses"]  += a.key_presses  or 0
-        b["mouse_clicks"] += a.mouse_clicks or 0
-        b["samples"]      += 1
-
-    # Load only the users that actually appear in the aggregated activity,
-    # not the entire User table. On large deployments most users have no
-    # activity for a given day, so the old `.all()` loaded thousands of rows
-    # to use a handful.
-    needed_ids = {uid for (uid, _app) in bucket.keys() if uid is not None}
-    users = (
-        {u.id: u for u in db.query(models.User).filter(models.User.id.in_(needed_ids)).all()}
-        if needed_ids else {}
-    )
-    rows = []
-    for (uid, app), data in bucket.items():
-        u = users.get(uid)
-        rows.append({
-            "user_id":      uid,
-            "name":         u.name if u else "Unknown",
-            "team":         u.team if u else None,
-            "app_name":     app,
-            "duration":     _fmt_duration(data["total_seconds"]),
-            "duration_secs": data["total_seconds"],
-            "key_presses":  data["key_presses"],
-            "mouse_clicks": data["mouse_clicks"],
-        })
-    rows.sort(key=lambda r: -r["duration_secs"])
-    return _rpt_cache_set(current_org.id, _ck, {"date": target.isoformat(), "rows": rows})
-
-
+# 7.  (removed) Apps & sites usage: Temveris does not collect application or
+#     website names (handoff X1-X3), so there is nothing to report.
 # ──────────────────────────────────────────────────────────────────────
 # 8.  WORK ACTIVITY LOG
 # ──────────────────────────────────────────────────────────────────────

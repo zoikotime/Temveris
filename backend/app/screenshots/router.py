@@ -77,7 +77,6 @@ def _looks_like_base64_blob(value: Optional[str]) -> bool:
 def list_screenshots(
     user_id: Optional[int] = Query(None),
     date_filter: Optional[date] = Query(None, alias="date"),
-    app_name: Optional[str] = Query(None),
     is_active: Optional[bool] = Query(None),
     sort: str = Query("newest"),
     skip: int = Query(0, ge=0),
@@ -96,7 +95,6 @@ def list_screenshots(
             organization_id=current_org.id,
             user_id=user_id,
             date_filter=date_filter,
-            app_name=app_name,
             is_active=is_active,
             sort=sort,
             skip=skip,
@@ -114,8 +112,6 @@ def list_screenshots(
             user_id=act.user_id,
             employee_name=emp_name,
             timestamp=act.timestamp,
-            app_name=act.app_name,
-            window_title=act.window_title,
             # FIXED: The screenshots router is mounted at /api, so the image
             # endpoint lives at /api/screenshots/{id}/image (NOT /screenshots/...).
             # The frontend prepends API_BASE to this value, so we need the
@@ -145,7 +141,7 @@ def list_my_screenshots(
     """The caller's own screenshots (worker dashboard). The user comes from the
     token, never from the request."""
     return list_screenshots(
-        user_id=current_user.id, date_filter=date_filter, app_name=None, is_active=None,
+        user_id=current_user.id, date_filter=date_filter, is_active=None,
         sort=sort, skip=0, limit=limit, request=request, db=db,
         current_user=current_user, current_org=current_org)
 

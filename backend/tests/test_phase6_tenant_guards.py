@@ -556,8 +556,7 @@ def test_team_activity_signals_never_read_another_tenants_rows(db):
     now = datetime.now(timezone.utc)
     for uid, oid in ((ua.id, a), (ub.id, b)):
         db.add(models.Activity(user_id=uid, organization_id=oid,
-                               timestamp=now - timedelta(minutes=1),
-                               app_name="Code.exe", is_active=True,
+                               timestamp=now - timedelta(minutes=1), is_active=True,
                                idle_seconds=0))
     db.commit()
 
@@ -575,8 +574,7 @@ def test_team_counts_activity_rows_whose_org_column_is_null(db):
     user = _mk_user(db, org)
 
     db.add(models.Activity(user_id=user.id, organization_id=None,
-                           timestamp=datetime.now(timezone.utc) - timedelta(minutes=1),
-                           app_name="Legacy.exe", is_active=True, idle_seconds=0))
+                           timestamp=datetime.now(timezone.utc) - timedelta(minutes=1), is_active=True, idle_seconds=0))
     db.commit()
 
     assert user.id in {row["id"] for row in _team(db, org)}, (

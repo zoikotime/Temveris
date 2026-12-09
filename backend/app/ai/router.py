@@ -45,11 +45,6 @@ def _classify_distraction(pct: float) -> str:
     return "High"
 
 
-# Desktop-tool classifier is shared with the tracking heartbeat (timeline app
-# events) so both stay in sync. See app/_app_classify.py.
-from app._app_classify import is_desktop_tool as _is_desktop_tool
-
-
 # Idle accounting model
 # ----------------------
 # Activity.idle_seconds is intentionally NOT summed across rows — it's an
@@ -83,7 +78,6 @@ def _generate_summary(
     idle_pct: float,
     distraction_level: str,
     break_minutes: int,
-    top_apps: list[dict],
     user_name: str,
 ) -> str:
     """Generate a smart rule-based daily summary string."""
@@ -120,11 +114,6 @@ def _generate_summary(
     # Break insight
     if break_minutes > 0:
         parts.append(f"Took {break_minutes} minute{'s' if break_minutes != 1 else ''} of breaks.")
-
-    # Top apps
-    if top_apps:
-        app_names = ", ".join(a["app_name"] for a in top_apps[:3])
-        parts.append(f"Most used apps: {app_names}.")
 
     return " ".join(parts)
 
@@ -205,34 +194,6 @@ def get_daily_summary(
 
     distraction_level = _classify_distraction(idle_pct)
 
-    # ── Top apps ──
-    app_usage: dict[str, int] = {}
-    for a in activities:
-        name = a.app_name or "Unknown"
-        app_usage[name] = app_usage.get(name, 0) + 1
-
-    top_apps = sorted(
-        [{"app_name": k, "count": v} for k, v in app_usage.items()],
-        key=lambda x: x["count"],
-        reverse=True,
-    )[:5]
-
-    # ── Top tools ──
-    # Desktop applications the user actually works in (IDEs, Office, design
-    # tools…), i.e. non-browser foreground apps. Surfaced separately because the
-    # raw top_apps list is dominated by browser processes, which buries tools
-    # like Eclipse below the cut. Websites are already covered by the browser /
-    # domain views, so browsers are intentionally excluded here.
-    top_tools = sorted(
-        [
-            {"app_name": k, "count": v}
-            for k, v in app_usage.items()
-            if _is_desktop_tool(k)
-        ],
-        key=lambda x: x["count"],
-        reverse=True,
-    )[:8]
-
     # ── Generate summary ──
     summary_text = _generate_summary(
         hours_worked=hours_worked,
@@ -240,7 +201,6 @@ def get_daily_summary(
         idle_pct=idle_pct,
         distraction_level=distraction_level,
         break_minutes=round(total_break_secs / 60),
-        top_apps=top_apps,
         user_name=user.name or "Employee",
     )
 
@@ -260,8 +220,6 @@ def get_daily_summary(
         "total_key_presses": total_keys,
         "activity_count": activity_count,
         "sessions_count": len(sessions),
-        "top_apps": top_apps,
-        "top_tools": top_tools,
         "summary": summary_text,
     }
 

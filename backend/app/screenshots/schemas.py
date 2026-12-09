@@ -8,8 +8,6 @@ class ScreenshotOut(BaseModel):
     user_id: Optional[int]
     employee_name: Optional[str]
     timestamp: Optional[datetime]
-    app_name: Optional[str]
-    window_title: Optional[str]
     file_url: str
     # Thumbnail is now a fetchable URL (Supabase signed URL in prod,
     # or a /uploads/... path locally). Legacy rows may still return a

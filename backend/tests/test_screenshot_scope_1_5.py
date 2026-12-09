@@ -55,7 +55,7 @@ def w(client, engine):
         return u
 
     def shot(key, oid):
-        a = models.Activity(user_id=out["id"][key], organization_id=oid, app_name="x",
+        a = models.Activity(user_id=out["id"][key], organization_id=oid,
                             timestamp=datetime.now(timezone.utc), thumbnail=THUMB)
         s.add(a); s.commit()
         out["shot"][key] = a.id

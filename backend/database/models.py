@@ -309,8 +309,6 @@ class Activity(Base):
     organization_id = Column(Integer, ForeignKey("organizations.id",  ondelete="SET NULL"), nullable=True, index=True)
 
     timestamp    = Column(DateTime(timezone=True), nullable=False, index=True)
-    app_name     = Column(String(255), nullable=True)
-    window_title = Column(Text,        nullable=True)
     file_path    = Column(Text,        nullable=True)
 
     mouse_clicks = Column(Integer, default=0)
@@ -342,253 +340,30 @@ class Activity(Base):
     )
 
     def __repr__(self):
-        return f"<Activity {self.app_name}>"
+        return f"<Activity {self.id} user={self.user_id}>"
 
 
 # ──────────────────────────────────────────────
-# LIVE STATUS  (Current foreground app — one row per user, upserted)
-# Populated by the desktop tracker via POST /tracking/heartbeat every ~15s
-# so the admin "My Team" cards show what each employee is *actually* using
-# right now, independent of the screenshot interval.
+# LIVE STATUS  (tracker presence — one row per user, upserted)
+# Refreshed by the desktop tracker via POST /tracking/heartbeat every ~15s so
+# the admin can see that the tracker is running. No application, window or
+# URL is stored (handoff X1-X3).
 # ──────────────────────────────────────────────
 class LiveStatus(Base):
     __tablename__ = "live_statuses"
 
     user_id         = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     organization_id = Column(Integer, ForeignKey("organizations.id", ondelete="SET NULL"), nullable=True, index=True)
-    app_name        = Column(String(255), nullable=True)
-    window_title    = Column(Text,        nullable=True)
-
-    # Browser-level current state (populated by the Temveris browser extension).
-    # NULL when the foreground app isn't a browser or the extension isn't installed.
-    url          = Column(Text,        nullable=True)
-    domain       = Column(String(255), nullable=True)
-    tab_title    = Column(Text,        nullable=True)
-    favicon_url  = Column(Text,        nullable=True)
-    browser      = Column(String(64),  nullable=True)   # chrome | edge | firefox | ...
-    is_idle      = Column(Boolean,     default=False)
-    tab_since    = Column(DateTime(timezone=True), nullable=True)  # when the active tab last changed
 
     # Desktop tracker build the heartbeat came from (e.g. "1.0.11"). Lets the
     # admin dashboard surface "stuck on old version" without a separate poll.
-    # NULL for browser-only sessions and for legacy trackers that don't report it.
+    # NULL for legacy trackers that don't report it.
     app_version  = Column(String(32),  nullable=True)
 
     updated_at   = Column(DateTime(timezone=True), default=datetime.utcnow, onupdate=datetime.utcnow)
 
     def __repr__(self):
-        return f"<LiveStatus user={self.user_id} app={self.app_name}>"
-
-
-# ──────────────────────────────────────────────
-# BROWSER ACTIVITY  (Per-tab sessions from the Temveris browser extension)
-# One row per continuous tab focus interval — closed when the user switches
-# tabs, the tab goes inactive for ≥ idle threshold, or the browser closes.
-# ──────────────────────────────────────────────
-class BrowserActivity(Base):
-    __tablename__ = "browser_activities"
-
-    id              = Column(Integer, primary_key=True, index=True)
-    user_id         = Column(Integer, ForeignKey("users.id",          ondelete="SET NULL"), nullable=True, index=True)
-    session_id      = Column(Integer, ForeignKey("clock_sessions.id", ondelete="SET NULL"), nullable=True)
-    organization_id = Column(Integer, ForeignKey("organizations.id",  ondelete="SET NULL"), nullable=True, index=True)
-
-    url          = Column(Text,        nullable=False)
-    domain       = Column(String(255), nullable=False, index=True)
-    tab_title    = Column(Text,        nullable=True)
-    favicon_url  = Column(Text,        nullable=True)
-    browser      = Column(String(64),  nullable=True)
-
-    started_at   = Column(DateTime(timezone=True), nullable=False, index=True)
-    ended_at     = Column(DateTime(timezone=True), nullable=True)
-    duration_sec = Column(Integer, default=0)
-    active_sec   = Column(Integer, default=0)   # seconds with user interaction
-    idle_sec     = Column(Integer, default=0)
-
-    mouse_clicks = Column(Integer, default=0)
-    key_presses  = Column(Integer, default=0)
-    scrolls      = Column(Integer, default=0)
-
-    created_at   = Column(DateTime(timezone=True), default=datetime.utcnow)
-
-    __table_args__ = (
-        Index("ix_browser_activities_user_started", "user_id", "started_at"),
-        Index("ix_browser_activities_user_domain",  "user_id", "domain"),
-        Index("ix_browser_activities_org_started",  "organization_id", "started_at"),
-    )
-
-    def __repr__(self):
-        return f"<BrowserActivity user={self.user_id} domain={self.domain} dur={self.duration_sec}s>"
-
-
-# ──────────────────────────────────────────────
-# APP SESSION  (desktop foreground-tool usage for the activity timeline)
-# Written by the tracking heartbeat (/tracking/sync) whenever the foreground
-# desktop TOOL changes — one point-event per switch (browsers excluded; their
-# usage is already captured per-visit in browser_activities). This is a
-# DISPLAY-ONLY source for the timeline: it is deliberately NOT read by any
-# productivity / active-time / idle calculation, so it can never skew metrics.
-# ──────────────────────────────────────────────
-class AppSession(Base):
-    __tablename__ = "app_sessions"
-
-    id              = Column(Integer, primary_key=True, index=True)
-    user_id         = Column(Integer, ForeignKey("users.id",          ondelete="SET NULL"), nullable=True, index=True)
-    session_id      = Column(Integer, ForeignKey("clock_sessions.id", ondelete="SET NULL"), nullable=True)
-    organization_id = Column(Integer, ForeignKey("organizations.id",  ondelete="SET NULL"), nullable=True, index=True)
-
-    app_name     = Column(String(255), nullable=True)
-    window_title = Column(Text,        nullable=True)
-
-    started_at   = Column(DateTime(timezone=True), nullable=False, index=True)
-
-    created_at   = Column(DateTime(timezone=True), default=datetime.utcnow)
-
-    __table_args__ = (
-        Index("ix_app_sessions_user_started", "user_id", "started_at"),
-        Index("ix_app_sessions_org_started",  "organization_id", "started_at"),
-    )
-
-    def __repr__(self):
-        return f"<AppSession user={self.user_id} app={self.app_name}>"
-
-
-# ──────────────────────────────────────────────
-# DOMAIN CATEGORY OVERRIDES
-# Admin-curated work/neutral/distraction labels that override the built-in
-# defaults in app.browser.productivity.DEFAULT_CATEGORIES.
-# ──────────────────────────────────────────────
-class DomainCategory(Base):
-    __tablename__ = "domain_categories"
-
-    id              = Column(Integer, primary_key=True, autoincrement=True)
-    organization_id = Column(Integer, ForeignKey("organizations.id", ondelete="SET NULL"), nullable=True, index=True)
-    domain          = Column(String(255), nullable=False, index=True)
-    category        = Column(String(32),  nullable=False)   # work | neutral | distraction
-    updated_by_id   = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
-    updated_at      = Column(DateTime(timezone=True), default=datetime.utcnow, onupdate=datetime.utcnow)
-
-    def __repr__(self):
-        return f"<DomainCategory {self.domain}={self.category}>"
-
-
-# ──────────────────────────────────────────────
-# WORKFORCE INTELLIGENCE — derived analytics
-# These tables store *computed* signals derived from BrowserActivity +
-# Activity. They are write-rarely / read-often: a daily background job
-# materialises them once per (user, date) so the cinematic admin views
-# don't have to recompute heavy aggregates on every render. Cache key is
-# always (user_id, day) — recomputing replaces the existing row.
-# ──────────────────────────────────────────────
-class FocusSession(Base):
-    """A continuous block of deep work on a single domain or work-category app.
-
-    Definition: ≥ FOCUS_MIN_MINUTES of activity on the same domain (or same
-    work-category app), with no gap longer than FOCUS_GAP_SECONDS between
-    successive samples. Idle seconds inside the block do not break the
-    session — only a real context switch does."""
-    __tablename__ = "focus_sessions"
-
-    id           = Column(Integer, primary_key=True, index=True)
-    user_id      = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    started_at   = Column(DateTime(timezone=True), nullable=False, index=True)
-    ended_at     = Column(DateTime(timezone=True), nullable=False)
-    duration_sec = Column(Integer, default=0)
-    primary_domain = Column(String(255), nullable=True)
-    primary_app  = Column(String(255), nullable=True)
-    category     = Column(String(32),  nullable=True)   # work | neutral | distraction
-    depth_score  = Column(Float,       default=0.0)     # 0..1 — higher = more focused
-    tab_switches = Column(Integer,     default=0)
-    keystrokes   = Column(Integer,     default=0)
-    mouse_clicks = Column(Integer,     default=0)
-    created_at   = Column(DateTime(timezone=True), default=datetime.utcnow)
-
-    __table_args__ = (
-        Index("ix_focus_sessions_user_started", "user_id", "started_at"),
-    )
-
-    def __repr__(self):
-        return f"<FocusSession user={self.user_id} {self.primary_domain} {self.duration_sec}s depth={self.depth_score}>"
-
-
-class WorkflowTransition(Base):
-    """A single (from → to) hop between tabs / apps. Used to reconstruct
-    workflow sequences like GitHub → VS Code → Docker → Postman so the
-    dashboard can show "this looks like a backend deploy flow"."""
-    __tablename__ = "workflow_transitions"
-
-    id            = Column(Integer, primary_key=True, index=True)
-    user_id       = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    transitioned_at = Column(DateTime(timezone=True), nullable=False, index=True)
-    from_kind     = Column(String(16), nullable=False)  # 'tab' | 'app'
-    from_key      = Column(String(255), nullable=True)  # domain or app_name
-    to_kind       = Column(String(16), nullable=False)
-    to_key        = Column(String(255), nullable=True)
-    gap_sec       = Column(Integer, default=0)          # idle gap between the two
-    created_at    = Column(DateTime(timezone=True), default=datetime.utcnow)
-
-    __table_args__ = (
-        Index("ix_workflow_transitions_user_at", "user_id", "transitioned_at"),
-    )
-
-    def __repr__(self):
-        return f"<WorkflowTransition user={self.user_id} {self.from_key}→{self.to_key}>"
-
-
-class DailyIntelligenceSummary(Base):
-    """LLM-generated narrative summary of an employee's day, cached so we
-    don't re-spend Claude API tokens on every dashboard view. One row per
-    (user_id, summary_date). Recomputation replaces the existing row."""
-    __tablename__ = "daily_intelligence_summaries"
-
-    id              = Column(Integer, primary_key=True, index=True)
-    user_id         = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    summary_date    = Column(DateTime(timezone=True), nullable=False, index=True)
-    narrative       = Column(Text,    nullable=False)
-    headline        = Column(String(255), nullable=True)
-    productivity_pct = Column(Float, default=0.0)
-    deep_work_min   = Column(Integer, default=0)
-    context_switches = Column(Integer, default=0)
-    burnout_risk    = Column(String(16), default="low")  # low | moderate | high
-    primary_focus   = Column(String(255), nullable=True)
-    generator       = Column(String(32), default="rules")  # 'claude' | 'rules'
-    payload         = Column(JSON, nullable=True)          # raw inputs, for debugging
-    created_at      = Column(DateTime(timezone=True), default=datetime.utcnow)
-    updated_at      = Column(DateTime(timezone=True), default=datetime.utcnow, onupdate=datetime.utcnow)
-
-    __table_args__ = (
-        Index("ix_daily_intel_user_date", "user_id", "summary_date", unique=True),
-    )
-
-    def __repr__(self):
-        return f"<DailyIntelligenceSummary user={self.user_id} date={self.summary_date} gen={self.generator}>"
-
-
-# ──────────────────────────────────────────────
-# APP CATEGORY (admin overrides for desktop app classification)
-# Mirrors DomainCategory above. Drives the "App Review" admin page and
-# the "Productive Apps %" metric on Today / dashboards.
-# organization_id scopes overrides per tenant — org A cannot affect org B.
-# ──────────────────────────────────────────────
-class AppCategory(Base):
-    __tablename__ = "app_categories"
-
-    id              = Column(Integer, primary_key=True, autoincrement=True)
-    organization_id = Column(Integer, ForeignKey("organizations.id", ondelete="SET NULL"), nullable=True, index=True)
-    # Stored lowercase, no .exe — see app_review.productivity._normalize_app
-    app_name        = Column(String(255), nullable=False, index=True)
-    # productive | neutral | distracting | blocked
-    category        = Column(String(32),  nullable=False)
-    # Tracks where the row came from so the UI can show a "Suggested" badge
-    # even when the admin hasn't reviewed yet. "manual" = explicit admin set,
-    # "auto" = applied by the heuristic auto-suggest sweep.
-    source          = Column(String(16),  nullable=False, default="manual")
-    notes           = Column(Text,        nullable=True)
-    updated_by_id   = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
-    updated_at      = Column(DateTime(timezone=True), default=datetime.utcnow, onupdate=datetime.utcnow)
-
-    def __repr__(self):
-        return f"<AppCategory {self.app_name}={self.category} org={self.organization_id}>"
+        return f"<LiveStatus user={self.user_id} at={self.updated_at}>"
 
 
 # ──────────────────────────────────────────────
@@ -974,7 +749,6 @@ class ActivityWindow(Base):
     active_seconds = Column(Integer, default=0)  # OS non-idle seconds within the interval
     idle_seconds   = Column(Integer, default=0)
 
-    app_name      = Column(String(255), nullable=True)
     has_screenshot = Column(Boolean, default=False)
     hook_active   = Column(Boolean, default=True)   # native input hook loaded on the client?
     on_break      = Column(Boolean, default=False)
@@ -985,7 +759,6 @@ class ActivityWindow(Base):
     focus_score          = Column(Float, default=0.0)
     continuity_score     = Column(Float, default=0.0)
     screenshot_score     = Column(Float, default=0.0)
-    app_engagement_score = Column(Float, default=0.0)
     score                = Column(Float, default=0.0)   # 0..100
     label            = Column(String(20), default="idle")  # inactive|low|moderate|active|highly_active|break
 

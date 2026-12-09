@@ -8,7 +8,7 @@ new keys MUST be declared there to be editable).
 
 Scoring model (enterprise, role-fair):
   Activity Score = keyboard 30% + mouse 20% + focus 20% + continuity 15%
-                 + screenshot 10% + app-engagement 5%
+                 + screenshot 10%   (aggregate input only; normalised to 1.0)
 
   FULLY ACTIVE = combined score >= fully_active_threshold (80)
                  AND (keyboard >= min OR mouse >= min)        ← OR, not AND
@@ -48,7 +48,6 @@ SETTING_DEFAULTS: Dict[str, str] = {
     "active_time.weight_focus":              "0.25",
     "active_time.weight_continuity":         "0.15",
     "active_time.weight_screenshot":         "0.10",
-    "active_time.weight_app_engagement":     "0.05",
     "active_time.fully_active_threshold":    "80",    # combined score for the FULLY ACTIVE label
     "active_time.dual_input_bonus":          "0.10",  # +10% when BOTH keyboard & mouse minimums met
     "active_time.degraded_cap":              "60",    # max % when native input hook is down
@@ -65,10 +64,6 @@ SETTING_DEFAULTS: Dict[str, str] = {
     # interval) to recover true active seconds. Set to 1 for any tracker build
     # that already reports real seconds (disables scaling). Tracker unchanged.
     "active_time.active_poll_period_seconds": "3",
-    # Browser-activity sub-score weight — only contributes when the service can
-    # supply a per-window browser active-ratio (else it is renormalised out, so
-    # the six-channel model is unchanged when no browser data exists).
-    "active_time.weight_browser":            "0.06",
     # ── Displayed Active Time band (2026-06-30) ───────────────────────────────
     # The number on the dashboard cards is a per-window score built ONLY from
     # keyboard + mouse activity and averaged across the day, mapped into a
@@ -90,7 +85,6 @@ SETTING_DESCRIPTIONS: Dict[str, str] = {
     "active_time.weight_focus":              "Weight of the focus / within-window engagement sub-score (0..1).",
     "active_time.weight_continuity":         "Weight of the continuity sub-score (penalises burst-then-idle) (0..1).",
     "active_time.weight_screenshot":         "Weight of the screenshot-validation sub-score (0..1).",
-    "active_time.weight_app_engagement":     "Weight of the app-engagement sub-score — real foreground app + interaction (0..1).",
     "active_time.fully_active_threshold":    "Combined score (0..100) required for the FULLY ACTIVE label.",
     "active_time.dual_input_bonus":          "Score multiplier bonus when BOTH keyboard and mouse minimums are met (e.g. 0.10 = +10%).",
     "active_time.degraded_cap":              "Maximum Active % a machine can score when the native input hook is unavailable (0..100).",
@@ -99,7 +93,6 @@ SETTING_DESCRIPTIONS: Dict[str, str] = {
     "active_time.idle_threshold_seconds":    "Seconds of no input before a stretch is considered idle.",
     "active_time.continuity_neighbors":      "How many neighbouring windows on each side feed the continuity smoothing.",
     "active_time.active_poll_period_seconds": "Seconds between the tracker's idle-sampling polls; the reported active_seconds (a count of active polls) is multiplied by this to recover real active seconds. Set 1 if the tracker already reports real seconds.",
-    "active_time.weight_browser":            "Weight of the browser-activity sub-score (0..1); applied only when per-window browser active-ratio is available.",
     "active_time.display_floor":             "Lowest Active Time % a dashboard card can display (the band floor). The displayed % spans floor..100.",
     "active_time.activity_knee":             "Per-window keyboard / mouse count that earns the 'both minimums met' anchor on the displayed band.",
     "active_time.activity_full_per_min":     "Per-minute keyboard / mouse rate at which a channel saturates the displayed band to 100%.",
@@ -130,7 +123,6 @@ class ScoringConfig:
     w_focus: float = 0.25
     w_continuity: float = 0.15
     w_screenshot: float = 0.10
-    w_app: float = 0.05
     fully_active_threshold: float = 80.0
     dual_input_bonus: float = 0.10
     degraded_cap: float = 60.0
@@ -139,38 +131,29 @@ class ScoringConfig:
     idle_threshold_seconds: int = 180
     continuity_neighbors: int = 1
     active_poll_period_seconds: int = 3
-    w_browser: float = 0.06
     display_floor: float = 65.0
     activity_knee: float = 50.0
     activity_full_per_min: float = 100.0
 
-    # Weights in canonical order (keyboard, mouse, focus, continuity, screenshot, app)
+    # Weights in canonical order (keyboard, mouse, focus, continuity, screenshot)
     _DEFAULT_WEIGHTS = {
         "keyboard": 0.28, "mouse": 0.17, "focus": 0.25,
-        "continuity": 0.15, "screenshot": 0.10, "app": 0.05,
+        "continuity": 0.15, "screenshot": 0.10,
     }
 
-    def normalized_weights(self, include_browser: bool = False) -> Dict[str, float]:
-        """Weights re-normalised to sum to 1.0 (defensive against bad admin input).
-
-        When ``include_browser`` is True the browser sub-score weight joins the
-        normalisation (used only for windows that actually carry browser data);
-        the default six-channel result is unchanged so existing callers/tests
-        see identical behaviour.
-        """
+    def normalized_weights(self) -> Dict[str, float]:
+        """Weights re-normalised to sum to 1.0 (defensive against bad admin input)."""
         raw = {
             "keyboard": max(0.0, self.w_keyboard),
             "mouse": max(0.0, self.w_mouse),
             "focus": max(0.0, self.w_focus),
             "continuity": max(0.0, self.w_continuity),
             "screenshot": max(0.0, self.w_screenshot),
-            "app": max(0.0, self.w_app),
         }
-        if include_browser:
-            raw["browser"] = max(0.0, self.w_browser)
         total = sum(raw.values())
         if total <= 0:
-            return dict(self._DEFAULT_WEIGHTS)
+            raw = dict(self._DEFAULT_WEIGHTS)
+            total = sum(raw.values())
         return {k: v / total for k, v in raw.items()}
 
     @classmethod
@@ -185,7 +168,6 @@ class ScoringConfig:
             w_focus=_to_float(g("active_time.weight_focus"), 0.25),
             w_continuity=_to_float(g("active_time.weight_continuity"), 0.15),
             w_screenshot=_to_float(g("active_time.weight_screenshot"), 0.10),
-            w_app=_to_float(g("active_time.weight_app_engagement"), 0.05),
             fully_active_threshold=min(100.0, max(0.0, _to_float(g("active_time.fully_active_threshold"), 80.0))),
             dual_input_bonus=max(0.0, _to_float(g("active_time.dual_input_bonus"), 0.10)),
             degraded_cap=min(100.0, max(0.0, _to_float(g("active_time.degraded_cap"), 60.0))),
@@ -194,7 +176,6 @@ class ScoringConfig:
             idle_threshold_seconds=max(1, _to_int(g("active_time.idle_threshold_seconds"), 180)),
             continuity_neighbors=max(0, _to_int(g("active_time.continuity_neighbors"), 1)),
             active_poll_period_seconds=max(1, _to_int(g("active_time.active_poll_period_seconds"), 3)),
-            w_browser=_to_float(g("active_time.weight_browser"), 0.06),
             display_floor=min(99.0, max(0.0, _to_float(g("active_time.display_floor"), 65.0))),
             activity_knee=max(1.0, _to_float(g("active_time.activity_knee"), 50.0)),
             activity_full_per_min=max(1.0, _to_float(g("active_time.activity_full_per_min"), 100.0)),

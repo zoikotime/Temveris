@@ -21,7 +21,7 @@ WHAT IT DOES NOT DO — AND MUST NEVER DO
 * It does not read `clock_sessions`, `break_sessions` or `offline_intervals`.
   Step 1 is the ledger primitive; wiring is Steps 9–10.
 * It imports nothing from `app.active_time`, `models.Activity`,
-  `models.ActivityWindow`, `models.BrowserActivity` or `models.AppSession`
+  `models.ActivityWindow` or any application-name source
   (INV-6, INV-7). This is asserted by an import-graph test.
 
 IDEMPOTENCY (§22.1)

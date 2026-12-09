@@ -80,8 +80,6 @@ class OrganizationDeletionError(Exception):
 OPERATIONAL_TABLES: Sequence[str] = (
     # ── Activity + tracking (highest volume, and children of clock_sessions) ──
     "activities",
-    "browser_activities",
-    "app_sessions",
     "live_statuses",
     "offline_intervals",
     "break_sessions",
@@ -106,11 +104,6 @@ OPERATIONAL_TABLES: Sequence[str] = (
     "work_events",
     # `integrity_scores` is NOT here — user-scoped in the real schema.
     "risk_alerts",
-    # ── Intelligence ─────────────────────────────────────────────────────────
-    # `daily_intelligence_summaries` is NOT here — user-scoped in the real schema.
-    # ── Categorisation ───────────────────────────────────────────────────────
-    "app_categories",
-    "domain_categories",
     # ── Security centre ──────────────────────────────────────────────────────
     "security_break_glass_accounts",
     "security_exceptions",
@@ -223,8 +216,6 @@ USER_SCOPED_TABLES: Sequence[str] = (
     "activity_minute_scores",
     "activity_daily_scores",
     "activity_windows",
-    "focus_sessions",
-    "workflow_transitions",
     "time_adjustments",
     "employees",
     "password_reset_otps",
@@ -235,7 +226,6 @@ USER_SCOPED_TABLES: Sequence[str] = (
     # ── Moved from OPERATIONAL_TABLES: no organization_id in the real schema ──
     "payroll_items",
     "integrity_scores",
-    "daily_intelligence_summaries",
 )
 
 #: Column used to reach users in USER_SCOPED_TABLES when it is not ``user_id``.

@@ -1,4 +1,4 @@
-// Phase: defer Recharts off the admin landing critical path. The 5 Overview
+// Phase: defer Recharts off the admin landing critical path. The 4 Overview
 // charts are extracted here and lazy-loaded so vendor-charts (~321 kB) is no
 // longer statically imported by AdminDashboard.jsx. Chart bodies are verbatim;
 // data/theme/hover-state arrive as props.
@@ -345,70 +345,8 @@ function AttendanceDonutBase({ C, analytics, hoveredAttIdx, setHoveredAttIdx, se
   );
 }
 
-function TopAppsDonutBase({ C, hoveredAppIdx, overviewApps, setHoveredAppIdx }) {
-  return (
-                      <ResponsiveContainer width={200} height={200}>
-                        <PieChart>
-                          <defs>
-                            {[
-                              ["#A5B4FC","#4338CA"], // indigo
-                              ["#6EE7B7","#047857"], // emerald
-                              ["#FCD34D","#B45309"], // amber
-                              ["#93C5FD","#1E40AF"], // blue
-                              ["#F9A8D4","#BE185D"], // pink
-                              ["#C4B5FD","#6D28D9"], // violet
-                              ["#FDBA74","#C2410C"], // orange
-                              ["#5EEAD4","#0D9488"], // teal
-                            ].map(([a, b], i) => (
-                              <linearGradient key={i} id={`tvAppGrad${i}`} x1="0" y1="0" x2="1" y2="1">
-                                <stop offset="0%"   stopColor={a} />
-                                <stop offset="100%" stopColor={b} />
-                              </linearGradient>
-                            ))}
-                          </defs>
-                          <Pie
-                            data={overviewApps.map((a, i) => ({ name: a.app_name, value: a.total_seconds, idx: i }))}
-                            dataKey="value" nameKey="name"
-                            cx="50%" cy="50%"
-                            innerRadius={55} outerRadius={88}
-                            paddingAngle={2} strokeWidth={0}
-                            activeIndex={hoveredAppIdx ?? -1}
-                            activeShape={(props) => {
-                              const total = overviewApps.reduce((s, x) => s + (x.total_seconds || 0), 0) || 1;
-                              const pct = ((props.value || 0) / total) * 100;
-                              const m = Math.floor((props.value || 0) / 60);
-                              return (
-                                <g>
-                                  <text x={props.cx} y={props.cy - 6} textAnchor="middle" fontSize={11} fontWeight={700} fill={C.text}>
-                                    {String(props.name).slice(0, 14)}
-                                  </text>
-                                  <text x={props.cx} y={props.cy + 10} textAnchor="middle" fontSize={12} fontWeight={800} fill={props.fill}>
-                                    {Math.floor(m / 60)}h {m % 60}m · {pct.toFixed(0)}%
-                                  </text>
-                                  <Sector {...props} outerRadius={props.outerRadius + 5} />
-                                  <Sector cx={props.cx} cy={props.cy}
-                                          innerRadius={props.outerRadius + 7}
-                                          outerRadius={props.outerRadius + 10}
-                                          startAngle={props.startAngle} endAngle={props.endAngle}
-                                          fill={props.fill} opacity={0.35} />
-                                </g>
-                              );
-                            }}
-                            onMouseEnter={(_, i) => setHoveredAppIdx(i)}
-                            onMouseLeave={() => setHoveredAppIdx(null)}
-                            isAnimationActive animationDuration={620}
-                            style={{ cursor: "pointer" }}
-                          >
-                            {overviewApps.map((_, i) => <Cell key={i} fill={`url(#tvAppGrad${i % 8})`} />)}
-                          </Pie>
-                          <Tooltip contentStyle={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 10, fontSize: 12, boxShadow: "0 8px 24px rgba(0,0,0,0.12)" }} formatter={v => { const m = Math.floor(v / 60); return [`${Math.floor(m / 60)}h ${m % 60}m`]; }} />
-                        </PieChart>
-                      </ResponsiveContainer>
-  );
-}
-
 // PERF: memoized so a hover on one chart (which flips only that chart's hover
-// state in the parent) no longer re-renders the other four, and so an
+// state in the parent) no longer re-renders the other three, and so an
 // unrelated parent re-render with unchanged data props skips the (expensive)
 // recharts SVG recompute entirely. Exported under the original names so the
 // lazy() imports in AdminDashboard are unchanged.
@@ -416,4 +354,3 @@ export const DailyHoursChart   = React.memo(DailyHoursChartBase);
 export const DeptDonut         = React.memo(DeptDonutBase);
 export const TopEmployeesChart = React.memo(TopEmployeesChartBase);
 export const AttendanceDonut   = React.memo(AttendanceDonutBase);
-export const TopAppsDonut      = React.memo(TopAppsDonutBase);

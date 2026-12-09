@@ -3,7 +3,7 @@
 Covers the four targeted fixes (READ-PATH only; no writes to
 activity_windows / activity_daily_scores / activity_minute_scores):
 
-  Fix 1 — single-user `_engine_summary` returns None for productivity/hourly
+  Fix 1 — single-user `_engine_summary` returns None for hourly
           (not zeros) when the engine has no ActivityWindow rows, so the caller
           keeps the legacy raw-Activity aggregation; Active/Idle still come from
           the engine/day-summary.
@@ -50,14 +50,14 @@ def _mk_user(db, org_id=1):
     return u
 
 
-def _add_window(db, uid, start, app_name, credit, interval=1800):
+def _add_window(db, uid, start, credit, interval=1800):
     db.add(models.ActivityWindow(
         user_id=uid, window_start=start, window_end=start + timedelta(seconds=interval),
         interval_seconds=interval, key_presses=0, mouse_clicks=0, mouse_moves=0,
         mouse_scrolls=0, mouse_events=0, active_seconds=credit,
-        idle_seconds=max(0, interval - credit), app_name=app_name, has_screenshot=True,
+        idle_seconds=max(0, interval - credit), has_screenshot=True,
         hook_active=True, on_break=False, keyboard_score=0, mouse_score=0, focus_score=0,
-        continuity_score=0, screenshot_score=0, app_engagement_score=0, score=50.0,
+        continuity_score=0, screenshot_score=0, score=50.0,
         label="moderate", fully_active=False, active_credit_seconds=credit,
     ))
     db.commit()
@@ -77,71 +77,38 @@ def _patch_daysummary(monkeypatch, active, worked):
 
 
 # ── Fix 1 ─────────────────────────────────────────────────────────────────
-def test_engine_no_windows_returns_none_buckets_keeps_active_idle(db, monkeypatch):
-    """No ActivityWindow rows → productivity/hourly None (caller keeps legacy),
+def test_engine_no_windows_returns_none_hourly_keeps_active_idle(db, monkeypatch):
+    """No ActivityWindow rows → hourly None (caller keeps legacy),
     but Active/Idle still returned from day-summary. (Tests 2,3,5,6.)"""
     u = _mk_user(db)
     _patch_daysummary(monkeypatch, active=120, worked=300)
-    res = al._engine_summary(db, u.organization_id, u.id, _START, _END, {})
+    res = al._engine_summary(db, u.organization_id, u.id, _START, _END)
     assert res is not None
     assert res["active_seconds"] == 120
     assert res["idle_seconds"] == 180          # worked - active, not regressed to 0
-    assert res["bucket_seconds"] is None       # → legacy productivity preserved
     assert res["hourly"] is None               # → legacy hourly preserved
 
 
-def test_engine_with_windows_populates_buckets(db, monkeypatch):
-    """ActivityWindow rows exist → engine productivity/hourly used (unchanged). (Test 1.)"""
+def test_engine_with_windows_populates_hourly(db, monkeypatch):
+    """ActivityWindow rows exist → engine hourly used. (Test 1.)"""
     u = _mk_user(db)
     _patch_daysummary(monkeypatch, active=600, worked=600)
-    _add_window(db, u.id, _WIN_TS, "Code", credit=900)   # 'Code' → productive
-    res = al._engine_summary(db, u.organization_id, u.id, _START, _END, {})
+    _add_window(db, u.id, _WIN_TS, credit=900)
+    res = al._engine_summary(db, u.organization_id, u.id, _START, _END)
     assert res is not None
-    assert res["bucket_seconds"] is not None
-    assert res["bucket_seconds"]["productive"] == 900
     assert res["hourly"] is not None
-    assert sum(h["productive"] for h in res["hourly"].values()) == 900
+    assert sum(h["active"] for h in res["hourly"].values()) == 900
+    assert sum(h["idle"] for h in res["hourly"].values()) == 900   # 1800 interval - 900 credit
 
 
 def test_engine_no_windows_no_activity_valid_empty(db, monkeypatch):
-    """No windows and a genuinely empty day → active 0, buckets None (valid empty). (Test 4.)"""
+    """No windows and a genuinely empty day → active 0, hourly None (valid empty). (Test 4.)"""
     u = _mk_user(db)
     _patch_daysummary(monkeypatch, active=0, worked=0)
-    res = al._engine_summary(db, u.organization_id, u.id, _START, _END, {})
+    res = al._engine_summary(db, u.organization_id, u.id, _START, _END)
     assert res["active_seconds"] == 0
     assert res["idle_seconds"] == 0
-    assert res["bucket_seconds"] is None
-
-
-def test_caller_merge_prefers_legacy_when_engine_buckets_none():
-    """Mirror of the get_activity_summary merge: engine None-buckets → keep legacy
-    productivity/hourly; engine present → use engine. No double counting. (Test 7.)"""
-    legacy_buckets = {"productive": 100, "neutral": 50, "distracting": 0}
-    legacy_hourly = {0: {"productive": 100, "neutral": 0, "distracting": 0, "idle": 0}}
-
-    def merge(engine, active0=0, idle0=0):
-        active_seconds, idle_seconds = active0, idle0
-        bucket_seconds = dict(legacy_buckets)
-        hourly = {k: dict(v) for k, v in legacy_hourly.items()}
-        if engine is not None:
-            active_seconds = engine["active_seconds"]
-            idle_seconds = engine["idle_seconds"]
-            if engine.get("bucket_seconds") is not None:
-                bucket_seconds = engine["bucket_seconds"]
-            if engine.get("hourly") is not None:
-                hourly = engine["hourly"]
-        return active_seconds, idle_seconds, bucket_seconds, hourly
-
-    # engine has no windows → legacy productivity/hourly preserved, engine active/idle used
-    a, i, b, h = merge({"active_seconds": 120, "idle_seconds": 180, "bucket_seconds": None, "hourly": None})
-    assert (a, i) == (120, 180)
-    assert b == legacy_buckets and h == legacy_hourly
-
-    # engine has windows → engine productivity used
-    a, i, b, h = merge({"active_seconds": 600, "idle_seconds": 0,
-                        "bucket_seconds": {"productive": 900, "neutral": 0, "distracting": 0},
-                        "hourly": {1: {"productive": 900}}})
-    assert b["productive"] == 900 and 1 in h
+    assert res["hourly"] is None
 
 
 # ── Fix 4 ─────────────────────────────────────────────────────────────────

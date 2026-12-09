@@ -29,15 +29,13 @@ FRONTEND_SRC = pathlib.Path(__file__).resolve().parents[2] / "frontend" / "src"
 SHADOW_LOGGER = "temveris.entitlement.shadow"
 
 #: Every capability the hooks are expected to observe after this phase.
+#: The global-DENY productivity keys and dashboard.overview.view lost their
+#: only hook sites when the app/URL routes were removed (task 2.1).
 EXPECTED_COVERAGE = {
-    # global DENY
-    "productivity.apps_history",
-    "productivity.website_categories",
     # essential
     "billing.portal",
     "identity.mfa",
     # historical
-    "dashboard.overview.view",
     "reports.standard",
     "activity.log.view",
     "time.playback.basic",
@@ -192,15 +190,15 @@ def test_every_hooked_capability_is_a_real_key():
 
 
 def test_the_original_pilot_observation_survives():
-    """The two Phase 3.3 pilots proved the mechanism is safe. website_categories
-    is a privacy route that is not wired, so it keeps its manual hook. The
-    payroll.calculator pilot is now a WIRED capability observed by the
+    """The two Phase 3.3 pilots proved the mechanism is safe. The
+    website_categories pilot's route was removed with the browsing data (task
+    2.1), so no hook may observe it now. The payroll.calculator pilot is now a WIRED capability observed by the
     self-observing rollout gate (Phase 4.3) — so its observation survives via the
     gate rather than a manual hook."""
     import pathlib
     import re
     sites = {(f, cap) for f, _, cap, _ in _shadow_calls()}
-    assert ("browser/router.py", "productivity.website_categories") in sites
+    assert not {cap for _, cap in sites} & manifests.GLOBALLY_DENIED
     root = pathlib.Path(__file__).resolve().parents[1] / "app"
     pat = re.compile(r'require(?:_writable)?_capability\("([a-z0-9_.]+)"\)')
     wired = set()
@@ -214,7 +212,8 @@ def test_the_original_pilot_observation_survives():
 
 def test_each_family_has_at_least_one_hook():
     hooked = {cap for _, _, cap, _ in _shadow_calls() if cap}
-    assert hooked & manifests.GLOBALLY_DENIED
+    # Excluded capabilities have no route left to observe (task 2.1).
+    assert not hooked & manifests.GLOBALLY_DENIED
     assert hooked & manifests.ESSENTIAL_CAPABILITIES
     assert hooked & manifests.HISTORICAL_CAPABILITIES
     # a genuinely Sovereign+ key

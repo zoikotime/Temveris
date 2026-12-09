@@ -6,10 +6,10 @@ import AuthImage from "./AuthImage";
 // `employees` are passed read-only (used to label a worker's status on a
 // screenshot card) — the shared status engine itself is unchanged.
 export default function ScreenshotsTab({
-  C, T, isDark, Icon, AppIcon, initials, fmtTimeIST, getAppMeta, effectiveStatus, employees,
+  C, T, isDark, Icon, initials, fmtTimeIST, effectiveStatus, employees,
   token, showToast, fetchScreenshots, screenshotData, ssLoading, ssBlurImages,
   ssShowIdle, setSsShowIdle, ssSort, setSsSort, ssActivityFilter, setSsActivityFilter,
-  ssDateFilter, setSsDateFilter, ssEmpSearch, setSsEmpSearch, ssAppSearch, setSsAppSearch,
+  ssDateFilter, setSsDateFilter, ssEmpSearch, setSsEmpSearch,
   ssSelectedUser, setSsSelectedUser, ssSelectedIds, setSsSelectedIds, setLightboxUrl,
 }) {
               // Memoized so the per-keystroke member search (ssEmpSearch updates
@@ -88,11 +88,6 @@ export default function ScreenshotsTab({
                       {T.inactiveScreenshotNote || "Note: If the user is inactive, screenshots taken during that time will have a red border."}
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 16px", borderBottom: `1px solid ${C.border}`, background: C.surface, flexWrap: "wrap" }}>
-                      <div style={{ position: "relative", flex: 1, minWidth: 160, maxWidth: 280 }}>
-                        <div style={{ position: "absolute", left: 9, top: "50%", transform: "translateY(-50%)" }}><Icon n="search" s={12} c={C.textLight} /></div>
-                        <input placeholder={T.searchByApp||"Search by app or site name"} value={ssAppSearch} onChange={e => setSsAppSearch(e.target.value)}
-                          style={{ width: "100%", padding: "7px 10px 7px 28px", borderRadius: C.rSm, border: `1px solid ${C.border}`, background: C.bg, color: C.text, fontSize: 12, fontFamily: "inherit", outline: "none", boxSizing: "border-box" }} />
-                      </div>
                       <div style={{ flex: 1 }} />
                       <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: C.textSub, cursor: "pointer", userSelect: "none" }}>
                         <input type="checkbox" checked={allSelected} onChange={() => setSsSelectedIds(allSelected ? new Set() : new Set(visible.map(s => s.id)))} />
@@ -220,7 +215,7 @@ export default function ScreenshotsTab({
                                           style={{ background: C.surface, borderRadius: 10, border: `2px solid ${inactive ? "#EF4444" : sel ? C.brand : C.border}`, overflow: "hidden", cursor: "pointer", transition: "border .15s, box-shadow .15s", boxShadow: sel ? `0 0 0 3px ${C.brand}33` : "none" }}
                                           onMouseEnter={e => { if (!sel) e.currentTarget.style.boxShadow = "0 4px 14px rgba(0,0,0,.1)"; }}
                                           onMouseLeave={e => { if (!sel) e.currentTarget.style.boxShadow = "none"; }}>
-                                          <div onClick={e => { e.stopPropagation(); setLightboxUrl({ url: imgUrl, name: s.employee_name || "Employee", appName: s.app_name, timestamp: s.timestamp, mouseClicks: s.mouse_clicks, keyPresses: s.key_presses }); }}
+                                          <div onClick={e => { e.stopPropagation(); setLightboxUrl({ url: imgUrl, name: s.employee_name || "Employee", timestamp: s.timestamp, mouseClicks: s.mouse_clicks, keyPresses: s.key_presses }); }}
                                             style={{ position: "relative", height: 118, background: C.bg, overflow: "hidden", cursor: "zoom-in" }}>
                                             {imgUrl ? <AuthImage url={imgUrl} token={token} alt="screenshot" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", filter: ssBlurImages ? "blur(6px)" : "none" }} /> : <div style={{ height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}><Icon n="camera" s={24} c={C.textLight} /></div>}
                                             {inactive && <div style={{ position: "absolute", inset: 0, background: "rgba(239,68,68,0.12)", pointerEvents: "none" }} />}
@@ -228,7 +223,6 @@ export default function ScreenshotsTab({
                                             <div title={sel ? (T.deselect || "Deselect") : (T.select || "Select")}
                                               onClick={e => { e.stopPropagation(); handleToggleId(s.id); }}
                                               style={{ position: "absolute", top: 6, left: 6, width: 16, height: 16, borderRadius: 4, border: `2px solid ${sel ? C.brand : "rgba(255,255,255,.85)"}`, background: sel ? C.brand : "rgba(0,0,0,.25)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", zIndex: 2 }}>{sel && <Icon n="check" s={9} c="#fff" />}</div>
-                                            {s.app_name && (() => { const ssApp = getAppMeta(s.app_name); return <div style={{ position: "absolute", bottom: 6, left: 6, display: "flex", alignItems: "center", gap: 4, background: "rgba(0,0,0,.55)", backdropFilter: "blur(4px)", padding: "2px 7px", borderRadius: 5 }}><AppIcon app={ssApp} size={13} /><span style={{ fontSize: 9, color: "#fff", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 90 }}>{ssApp.label}</span></div>; })()}
                                           </div>
                                           <div style={{ padding: "8px 10px 9px" }}>
                                             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 3 }}>
@@ -240,7 +234,7 @@ export default function ScreenshotsTab({
                                                 <span style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 10, color: C.textSub }}><span>🖱</span>{s.mouse_clicks}</span>
                                                 <span style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 10, color: C.textSub }}><span>⌨</span>{s.key_presses}</span>
                                               </div>
-                                              <button onClick={e => { e.stopPropagation(); setLightboxUrl({ url: imgUrl, name: s.employee_name || "Employee", appName: s.app_name, timestamp: s.timestamp, mouseClicks: s.mouse_clicks, keyPresses: s.key_presses }); }} style={{ fontSize: 9, color: C.brand, background: "none", border: `1px solid ${C.brandBdr}`, borderRadius: 4, padding: "2px 6px", cursor: "pointer", fontFamily: "inherit", fontWeight: 600 }}>Open</button>
+                                              <button onClick={e => { e.stopPropagation(); setLightboxUrl({ url: imgUrl, name: s.employee_name || "Employee", timestamp: s.timestamp, mouseClicks: s.mouse_clicks, keyPresses: s.key_presses }); }} style={{ fontSize: 9, color: C.brand, background: "none", border: `1px solid ${C.brandBdr}`, borderRadius: 4, padding: "2px 6px", cursor: "pointer", fontFamily: "inherit", fontWeight: 600 }}>Open</button>
                                             </div>
                                           </div>
                                         </div>
@@ -266,7 +260,7 @@ export default function ScreenshotsTab({
                                 style={{ background: C.surface, borderRadius: 10, border: `2px solid ${inactive ? "#EF4444" : sel ? C.brand : C.border}`, overflow: "hidden", cursor: "pointer", transition: "border .15s, box-shadow .15s", boxShadow: sel ? `0 0 0 3px ${C.brand}33` : "none" }}
                                 onMouseEnter={e => { if (!sel) e.currentTarget.style.boxShadow = "0 4px 14px rgba(0,0,0,.1)"; }}
                                 onMouseLeave={e => { if (!sel) e.currentTarget.style.boxShadow = "none"; }}>
-                                <div onClick={e => { e.stopPropagation(); setLightboxUrl({ url: imgUrl, name: s.employee_name || "Employee", appName: s.app_name, timestamp: s.timestamp, mouseClicks: s.mouse_clicks, keyPresses: s.key_presses }); }}
+                                <div onClick={e => { e.stopPropagation(); setLightboxUrl({ url: imgUrl, name: s.employee_name || "Employee", timestamp: s.timestamp, mouseClicks: s.mouse_clicks, keyPresses: s.key_presses }); }}
                                   style={{ position: "relative", height: 128, background: C.bg, overflow: "hidden", cursor: "zoom-in" }}>
                                   {imgUrl ? <AuthImage url={imgUrl} token={token} alt="screenshot" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", filter: ssBlurImages ? "blur(6px)" : "none" }} /> : <div style={{ height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}><Icon n="camera" s={26} c={C.textLight} /></div>}
                                   {inactive && <div style={{ position: "absolute", inset: 0, background: "rgba(239,68,68,0.12)", pointerEvents: "none" }} />}
@@ -274,7 +268,6 @@ export default function ScreenshotsTab({
                                   <div title={sel ? (T.deselect || "Deselect") : (T.select || "Select")}
                                     onClick={e => { e.stopPropagation(); handleToggleId(s.id); }}
                                     style={{ position: "absolute", top: 7, left: 7, width: 17, height: 17, borderRadius: 4, border: `2px solid ${sel ? C.brand : "rgba(255,255,255,.85)"}`, background: sel ? C.brand : "rgba(0,0,0,.25)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", zIndex: 2 }}>{sel && <Icon n="check" s={10} c="#fff" />}</div>
-                                  {s.app_name && (() => { const ssApp = getAppMeta(s.app_name); return <div style={{ position: "absolute", bottom: 7, left: 7, display: "flex", alignItems: "center", gap: 5, background: "rgba(0,0,0,.55)", backdropFilter: "blur(4px)", padding: "3px 8px", borderRadius: 5 }}><AppIcon app={ssApp} size={14} /><span style={{ fontSize: 10, color: "#fff", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 100 }}>{ssApp.label}</span></div>; })()}
                                 </div>
                                 <div style={{ padding: "9px 11px 10px" }}>
                                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
@@ -286,7 +279,7 @@ export default function ScreenshotsTab({
                                       <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, color: C.textSub }}><span style={{ fontSize: 12 }}>🖱</span>{s.mouse_clicks}</span>
                                       <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, color: C.textSub }}><span style={{ fontSize: 12 }}>⌨</span>{s.key_presses}</span>
                                     </div>
-                                    <button onClick={e => { e.stopPropagation(); setLightboxUrl({ url: imgUrl, name: s.employee_name || "Employee", appName: s.app_name, timestamp: s.timestamp, mouseClicks: s.mouse_clicks, keyPresses: s.key_presses }); }} style={{ fontSize: 10, color: C.brand, background: "none", border: `1px solid ${C.brandBdr}`, borderRadius: 4, padding: "2px 8px", cursor: "pointer", fontFamily: "inherit", fontWeight: 600 }}>Open</button>
+                                    <button onClick={e => { e.stopPropagation(); setLightboxUrl({ url: imgUrl, name: s.employee_name || "Employee", timestamp: s.timestamp, mouseClicks: s.mouse_clicks, keyPresses: s.key_presses }); }} style={{ fontSize: 10, color: C.brand, background: "none", border: `1px solid ${C.brandBdr}`, borderRadius: 4, padding: "2px 8px", cursor: "pointer", fontFamily: "inherit", fontWeight: 600 }}>Open</button>
                                   </div>
                                 </div>
                               </div>

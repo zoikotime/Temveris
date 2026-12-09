@@ -10,14 +10,16 @@ Pipeline:
     expand_minutes([WindowScore])    →  [MinuteScore]    (per minute, classified)
     aggregate_day(...)               →  DailyScore       (capped Active Time %)
 
-Scoring of one window combines SIX sub-scores with configurable weights:
+Scoring of one window combines FIVE sub-scores with configurable weights
+(normalised to sum to 1):
     keyboard   30% : key_presses        vs a per-minute-rate minimum (scaled by interval)
     mouse      20% : clicks+scrolls+moves vs a per-minute-rate minimum
     focus      20% : OS active_seconds / interval (within-window engagement)
     continuity 15% : neighbourhood engagement (penalises burst-then-idle)
     screenshot 10% : correlation — credit only when a screenshot exists AND at
                      least one input channel is strong (OR), not both (AND)
-    app        5%  : real foreground app + interaction (idle-app < active-app)
+Only aggregate input counts are used. The former app-engagement and browser
+sub-scores were removed with app and browsing history (scope X1-X3).
 
 FULLY ACTIVE = combined score >= fully_active_threshold AND (keyboard >= min OR
 mouse >= min) — the OR gate, so keyboard-heavy (dev/writer) and mouse-heavy
@@ -50,21 +52,8 @@ CLASS_LOW = "LOW_ACTIVITY"
 CLASS_IDLE = "IDLE"
 CLASS_BREAK = "BREAK"
 
-# Foreground-app names that represent NO engagement (no real app in focus).
-_NON_ENGAGEMENT_APPS = {
-    "", "desktop", "lockapp", "lockapp.exe", "lockscreen", "loginwindow",
-    "screensaver", "screensaverengine", "idle", "unknown",
-}
-
-
 def _clamp(x: float, lo: float = 0.0, hi: float = 1.0) -> float:
     return max(lo, min(hi, x))
-
-
-def _is_real_app(app_name: Optional[str]) -> bool:
-    if not app_name:
-        return False
-    return app_name.strip().lower() not in _NON_ENGAGEMENT_APPS
 
 
 def classify_score(score: float) -> Tuple[str, str, float]:
@@ -95,9 +84,7 @@ class WindowInput:
     has_screenshot: bool = False
     hook_active: bool = True   # native global input hook loaded on the client?
     on_break: bool = False
-    app_name: Optional[str] = None
     window_start: Optional[datetime] = None  # used by expand_minutes
-    browser_active_ratio: Optional[float] = None  # 0..1 active/duration from BrowserActivity (if any)
 
     @property
     def mouse_events(self) -> int:
@@ -116,7 +103,6 @@ class WindowScore:
     focus_score: float           # 0..1
     continuity_score: float      # 0..1
     screenshot_score: float      # 0..1
-    app_engagement_score: float  # 0..1
     fully_active: bool
     on_break: bool
     flags: List[str] = field(default_factory=list)
@@ -154,20 +140,11 @@ class DailyScore:
 # ──────────────────────────────────────────────────────────────────────────
 # Per-window sub-scores (everything except continuity, which spans the sequence)
 # ──────────────────────────────────────────────────────────────────────────
-def _app_engagement(w: WindowInput) -> float:
-    """Real foreground app + interaction. An open-but-idle app scores well below
-    an actively-used one (Chrome idle 30 min != Chrome with typing/scrolling)."""
-    if not _is_real_app(w.app_name):
-        return 0.0
-    has_activity = (w.key_presses > 0 or w.mouse_events > 0 or w.active_seconds > 0)
-    return 1.0 if has_activity else 0.4
-
-
 def display_score(key_presses: int, mouse_events: int, interval_seconds: int,
                   config: ScoringConfig) -> float:
     """Per-window DISPLAYED Active Time score in [display_floor, 100].
 
-    Keyboard + mouse ONLY (per product spec) — no focus/app/screenshot/browser.
+    Keyboard + mouse ONLY (per product spec) — no focus or screenshot.
     Each channel is mapped through a two-segment curve:
         below the per-window ``activity_knee``  → ramps 0 → knee-fraction
         at/above the knee                       → ramps knee-fraction → 1.0,
@@ -200,10 +177,6 @@ def _subscores(w: WindowInput, config: ScoringConfig):
     interval = max(1, int(w.interval_seconds))
     interval_min = interval / 60.0
     flags: List[str] = []
-    app = _app_engagement(w)
-
-    # Browser sub-score — only when the service supplied a per-window ratio.
-    browser = _clamp(w.browser_active_ratio) if w.browser_active_ratio is not None else None
 
     # ── Degraded mode: native hook down — keystrokes/clicks/scrolls unreliable ──
     if not w.hook_active:
@@ -212,8 +185,8 @@ def _subscores(w: WindowInput, config: ScoringConfig):
         movement_rate = _clamp(w.mouse_moves / interval)   # max 1 move-tick/sec
         base = 0.6 * active_density + 0.4 * movement_rate
         return dict(
-            kb=0.0, mouse=movement_rate, focus=active_density, screenshot=0.0, app=app,
-            browser=browser, base=base, meets_min=False, both_min=False, degraded=True, flags=flags,
+            kb=0.0, mouse=movement_rate, focus=active_density, screenshot=0.0,
+            base=base, meets_min=False, both_min=False, degraded=True, flags=flags,
         )
 
     required_keys = config.min_keystrokes_per_min * interval_min
@@ -238,22 +211,17 @@ def _subscores(w: WindowInput, config: ScoringConfig):
         if kb >= 1.0 or mouse >= 1.0:
             flags.append("MISSING_SCREENSHOT_HIGH_ACTIVITY")
 
-    # Base engagement (continuity neighbourhood input) — excludes continuity
-    # itself. Browser joins the normalisation only when present, so a window
-    # with no browser data scores exactly as before.
-    nw = config.normalized_weights(include_browser=browser is not None)
-    sub_total = nw["keyboard"] + nw["mouse"] + nw["focus"] + nw["screenshot"] + nw["app"]
+    # Base engagement (continuity neighbourhood input) — excludes continuity itself.
+    nw = config.normalized_weights()
+    sub_total = nw["keyboard"] + nw["mouse"] + nw["focus"] + nw["screenshot"]
     weighted = (
         nw["keyboard"] * kb + nw["mouse"] * mouse + nw["focus"] * focus
-        + nw["screenshot"] * screenshot + nw["app"] * app
+        + nw["screenshot"] * screenshot
     )
-    if browser is not None:
-        sub_total += nw["browser"]
-        weighted += nw["browser"] * browser
     base = 0.0 if sub_total <= 0 else weighted / sub_total
 
     return dict(
-        kb=kb, mouse=mouse, focus=focus, screenshot=screenshot, app=app, browser=browser,
+        kb=kb, mouse=mouse, focus=focus, screenshot=screenshot,
         base=base, meets_min=meets_min, both_min=both_min, degraded=False, flags=flags,
     )
 
@@ -269,21 +237,19 @@ def score_windows(windows: List[WindowInput], config: Optional[ScoringConfig] = 
     base_eng = [s["base"] for s in subs]
 
     nw = config.normalized_weights()
-    nwb = config.normalized_weights(include_browser=True)  # used per-window when browser data exists
     r = max(0, int(config.continuity_neighbors))
     results: List[WindowScore] = []
 
     for i, w in enumerate(windows):
         s = subs[i]
-        kb, mouse, focus, screenshot, app = s["kb"], s["mouse"], s["focus"], s["screenshot"], s["app"]
-        browser = s.get("browser")
+        kb, mouse, focus, screenshot = s["kb"], s["mouse"], s["focus"], s["screenshot"]
 
         if w.on_break:
             results.append(WindowScore(
                 interval_seconds=int(w.interval_seconds), score=0.0, label=LABEL_BREAK,
                 classification=CLASS_BREAK, weight=0.0, keyboard_score=kb, mouse_score=mouse,
                 focus_score=focus, continuity_score=0.0, screenshot_score=screenshot,
-                app_engagement_score=app, fully_active=False, on_break=True, flags=list(s["flags"]),
+                fully_active=False, on_break=True, flags=list(s["flags"]),
                 active_credit_seconds=0, window_start=w.window_start, display_score=0.0,
             ))
             continue
@@ -298,21 +264,10 @@ def score_windows(windows: List[WindowInput], config: Optional[ScoringConfig] = 
             score = 100.0 * (0.7 * s["base"] + 0.3 * continuity)
             score = min(score, config.degraded_cap)
             fully_active = False
-        elif browser is not None:
-            # Browser-aware combination (weights renormalised to include browser).
-            score = 100.0 * (
-                nwb["keyboard"] * kb + nwb["mouse"] * mouse + nwb["focus"] * focus
-                + nwb["continuity"] * continuity + nwb["screenshot"] * screenshot
-                + nwb["app"] * app + nwb["browser"] * browser
-            )
-            if s["both_min"]:
-                score *= (1.0 + config.dual_input_bonus)
-            score = _clamp(score, 0.0, 100.0)
-            fully_active = (score >= config.fully_active_threshold) and s["meets_min"]
         else:
             score = 100.0 * (
                 nw["keyboard"] * kb + nw["mouse"] * mouse + nw["focus"] * focus
-                + nw["continuity"] * continuity + nw["screenshot"] * screenshot + nw["app"] * app
+                + nw["continuity"] * continuity + nw["screenshot"] * screenshot
             )
             # Dual-input bonus — rewards (but does not require) keyboard AND mouse.
             if s["both_min"]:
@@ -337,7 +292,7 @@ def score_windows(windows: List[WindowInput], config: Optional[ScoringConfig] = 
             classification=classification, weight=weight,
             keyboard_score=round(kb, 4), mouse_score=round(mouse, 4), focus_score=round(focus, 4),
             continuity_score=round(continuity, 4), screenshot_score=round(screenshot, 4),
-            app_engagement_score=round(app, 4), fully_active=fully_active, on_break=False,
+            fully_active=fully_active, on_break=False,
             flags=list(s["flags"]), active_credit_seconds=active_credit, window_start=w.window_start,
             display_score=round(disp, 2),
         ))

@@ -119,7 +119,6 @@ def seed(db):
                                    clock_in_time=day,
                                    clock_out_time=day + timedelta(hours=8)))
         db.add(models.Activity(user_id=uid, organization_id=oid,
-                               app_name=f"{label}App",
                                timestamp=day + timedelta(hours=1), is_active=True))
         db.add(models.LeaveRequest(user_id=uid, organization_id=oid,
                                    leave_type="Sick Leave", from_date=day,

@@ -101,7 +101,7 @@ def tenants(app_and_db, engine):
             reason=f"CANARY-ADJ-{tag}", is_active=True, created_by=admin.id))
         s.add(models.Activity(
             user_id=emp.id, organization_id=oid, timestamp=now - timedelta(hours=1),
-            app_name=f"CANARY-APP-{tag}", is_active=True))
+            is_active=True))
         s.add(models.Holiday(
             organization_id=oid, name=f"CANARY-HOLIDAY-{tag}",
             date=(now + timedelta(days=30)).date(), holiday_type="Public"))

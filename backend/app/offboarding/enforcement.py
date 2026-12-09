@@ -230,11 +230,11 @@ def record_quarantine(
 
 
 # Metadata keys we keep on a quarantine row (everything else is dropped — no
-# image bytes, no tokens). Counts + app/window context are enough to prove what
-# the agent tried to send without becoming a data sink.
+# image bytes, no tokens, no app/window/URL context). Counts are enough to
+# prove what the agent tried to send without becoming a data sink.
 _META_ALLOW = frozenset({
-    "app_name", "window_title", "mouse_clicks", "key_presses", "idle_seconds",
-    "is_active", "url", "domain", "productivity_score", "source", "client_ts",
+    "mouse_clicks", "key_presses", "idle_seconds",
+    "is_active", "productivity_score", "source", "client_ts",
 })
 
 

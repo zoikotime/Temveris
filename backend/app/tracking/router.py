@@ -49,7 +49,6 @@ except ImportError:
 from database.database import get_db
 from database import models
 from app.auth.service import get_current_user
-from app._app_classify import is_desktop_tool, normalize_proc
 from app._time_utils import iso_z
 
 router = APIRouter(prefix="/tracking", tags=["Desktop Tracking"])
@@ -242,9 +241,10 @@ def tracking_ping(
 # ══════════════════════════════════════════════
 # POST /tracking/sync  — combined heartbeat + status
 # ══════════════════════════════════════════════
+# App names, window titles and URLs are excluded from the product (scope X1-X3).
+# The payload models declare no such fields, so an old client that still sends
+# them has them dropped by pydantic before any handler sees them.
 class SyncPayload(BaseModel):
-    app_name: str = "Desktop"
-    window_title: Optional[str] = None
     timestamp: Optional[str] = None
     # Desktop tracker build (e.g. "1.0.11"). Optional so legacy clients that
     # don't send it keep working — those rows will show app_version=NULL.
@@ -285,8 +285,7 @@ def tracking_sync(
     current clock state. Desktop app uses this instead of two separate calls."""
     _enforce_tracking_stop(
         db, user, _tracking_constants.TelemetryKind.HEARTBEAT.value,
-        meta={"app_name": payload.app_name, "window_title": payload.window_title,
-              "client_ts": payload.timestamp, "app_version": payload.app_version},
+        meta={"client_ts": payload.timestamp, "app_version": payload.app_version},
         client_ts=payload.timestamp,
     )
     # Off the clock: answer the status poll, store nothing (R11).
@@ -307,12 +306,7 @@ def tracking_sync(
     live = (
         db.query(models.LiveStatus).filter(models.LiveStatus.user_id == user.id).first()
     )
-    # Capture the previously-seen foreground app BEFORE we overwrite it, so we
-    # can detect a switch to a new desktop tool below.
-    prev_app = live.app_name if live else None
     if live:
-        live.app_name = payload.app_name or "Desktop"
-        live.window_title = payload.window_title
         if _ver:
             live.app_version = _ver
         live.updated_at = ts
@@ -323,51 +317,11 @@ def tracking_sync(
             models.LiveStatus(
                 user_id=user.id,
                 organization_id=user.organization_id,
-                app_name=payload.app_name or "Desktop",
-                window_title=payload.window_title,
                 app_version=_ver,
                 updated_at=ts,
             )
         )
     db.commit()
-
-    # ── Log desktop-tool usage into the activity timeline ────────────────────
-    # The browser extension records every website visit, but desktop apps were
-    # only captured per-screenshot (~once every several minutes), so a tester
-    # who lives in Eclipse barely showed up. Here we record a point-event in the
-    # dedicated app_sessions table whenever the foreground app SWITCHES to a new
-    # desktop tool (browsers are skipped — already covered by website visits).
-    # app_sessions is a DISPLAY-ONLY source for the timeline and is never read by
-    # any productivity/idle/active-time calculation, so it cannot skew metrics.
-    # Throttled to actual app changes to keep write volume low, and fully
-    # defensive so it can never break the heartbeat response.
-    if is_desktop_tool(payload.app_name) and normalize_proc(prev_app) != normalize_proc(payload.app_name):
-        try:
-            sess_id = (
-                db.query(models.ClockSession.id)
-                .filter(
-                    models.ClockSession.user_id == user.id,
-                    models.ClockSession.clock_out_time == None,
-                )
-                .scalar()
-            )
-            if sess_id is not None:
-                db.add(
-                    models.AppSession(
-                        user_id=user.id,
-                        organization_id=user.organization_id,
-                        session_id=sess_id,
-                        app_name=payload.app_name,
-                        window_title=payload.window_title,
-                        started_at=ts,
-                    )
-                )
-                db.commit()
-        except Exception:
-            try:
-                db.rollback()
-            except Exception:
-                pass
 
     # Return cached status — no extra DB query if cache is warm
     cached = _cache_get(user.id)
@@ -473,13 +427,10 @@ def tracking_status(
 # ══════════════════════════════════════════════
 # POST /tracking/heartbeat
 # Lightweight activity ping with NO screenshot.
-# Reports the current foreground app so admin "My Team" cards show live
-# app usage even between screenshot intervals. Upserts a single row per
-# user in live_statuses — table stays bounded.
+# Marks the worker online between screenshot intervals (no app or window
+# data). Upserts a single row per user in live_statuses — table stays bounded.
 # ══════════════════════════════════════════════
 class HeartbeatPayload(BaseModel):
-    app_name: str = "Desktop"
-    window_title: Optional[str] = None
     timestamp: Optional[str] = None
     app_version: Optional[str] = None
 
@@ -494,8 +445,7 @@ def tracking_heartbeat(
     can combine its heartbeat + status poll into a single request."""
     _enforce_tracking_stop(
         db, user, _tracking_constants.TelemetryKind.HEARTBEAT.value,
-        meta={"app_name": payload.app_name, "window_title": payload.window_title,
-              "client_ts": payload.timestamp, "app_version": payload.app_version},
+        meta={"client_ts": payload.timestamp, "app_version": payload.app_version},
         client_ts=payload.timestamp,
     )
     # Off the clock: answer the status poll, store nothing (R11).
@@ -514,8 +464,6 @@ def tracking_heartbeat(
         db.query(models.LiveStatus).filter(models.LiveStatus.user_id == user.id).first()
     )
     if live:
-        live.app_name = payload.app_name or "Desktop"
-        live.window_title = payload.window_title
         if _ver:
             live.app_version = _ver
         live.updated_at = ts
@@ -526,8 +474,6 @@ def tracking_heartbeat(
             models.LiveStatus(
                 user_id=user.id,
                 organization_id=user.organization_id,
-                app_name=payload.app_name or "Desktop",
-                window_title=payload.window_title,
                 app_version=_ver,
                 updated_at=ts,
             )
@@ -582,8 +528,6 @@ def tracking_heartbeat(
 class ScreenshotPayload(BaseModel):
     image: Optional[str] = ""  # base64-encoded PNG; empty when capture failed
     timestamp: str  # ISO 8601
-    app_name: str = "Desktop"
-    window_title: Optional[str] = None
     # Raw input counters for this interval — all default to 0 so older
     # trackers that only knew mouse_clicks / key_presses / idle_seconds
     # keep working unchanged.
@@ -930,7 +874,6 @@ def _stage_active_time_window(db, *, user, session_id, activity, payload, has_im
             active_seconds=_real_active_seconds(
                 payload.active_seconds or 0, interval_for_window, db, user.organization_id
             ),
-            app_name=payload.app_name,
             has_screenshot=bool(has_image),
             hook_active=hook_active,
             on_break=on_break,
@@ -1025,7 +968,6 @@ def upload_screenshot(
     _enforce_tracking_stop(
         db, user, _tracking_constants.TelemetryKind.SCREENSHOT.value,
         meta={
-            "app_name": payload.app_name, "window_title": payload.window_title,
             "mouse_clicks": payload.mouse_clicks, "key_presses": payload.key_presses,
             "idle_seconds": payload.idle_seconds, "client_ts": payload.timestamp,
         },
@@ -1123,7 +1065,7 @@ def upload_screenshot(
     # employee is showing 40% but they were working" — grep the logs for
     # their user_id and you can see every component.
     print(
-        f"[activity] user={user.id} app={payload.app_name!r} "
+        f"[activity] user={user.id} "
         f"clicks={payload.mouse_clicks} moves={payload.mouse_moves} "
         f"scrolls={payload.mouse_scrolls} keys={payload.key_presses} "
         f"active_sec={payload.active_seconds}/{payload.interval_seconds} "
@@ -1213,8 +1155,6 @@ def upload_screenshot(
         organization_id=user.organization_id,
         session_id=session_id,
         timestamp=ts,
-        app_name=payload.app_name,
-        window_title=payload.window_title,
         file_path=file_url or None,
         mouse_clicks=payload.mouse_clicks,
         key_presses=payload.key_presses,
@@ -1304,7 +1244,6 @@ def upload_screenshot(
                         "organization_id": user.organization_id,
                         "activity_id":     _activity_id,
                         "user_id":         user.id,
-                        "app_name":        payload.app_name,
                         "is_active":       is_active,
                         "timestamp":       payload.timestamp,
                         "has_image":       bool(file_url),
@@ -1321,7 +1260,6 @@ def upload_screenshot(
                             "user_id":         user.id,
                             "user_name":       user.name,
                             "idle_seconds":    payload.idle_seconds,
-                            "app_name":        payload.app_name,
                             "timestamp":       payload.timestamp,
                         }
                     ),

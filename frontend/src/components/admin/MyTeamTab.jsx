@@ -1,5 +1,5 @@
 import React from "react";
-import { effectiveStatus, fmtTimeIST, getAppMeta, initials, parseUTC, AppIcon } from "./adminShared";
+import { effectiveStatus, fmtTimeIST, initials, parseUTC } from "./adminShared";
 // Extracted from AdminDashboard.jsx ("myteam" tab) for lazy-loading.
 // C-free helpers/components come from adminShared; the mutable theme `C`, the
 // `Icon` component, and all component state arrive as props (no Context yet).
@@ -192,7 +192,6 @@ export default function MyTeamTab({
                 // Progress fills against the employee's OWN required hours
                 // (part-time 4h, full-time 8h45m) via the shared policy helper.
                 const progressPct = pctOf(workSecs, emp);
-                const appName     = emp.current_app || emp.active_app || "";
                 // Break duration — surface how long the current break has
                 // been running. Backend supplies `current_break_seconds`; we
                 // format compactly so the chip stays a single line.
@@ -246,7 +245,7 @@ export default function MyTeamTab({
                     : emp.half_day_leave === "second_half" ? (T.halfDayLeavePm || "½ Day Leave (PM)")
                     : (T.halfDayLeave || "½ Day Leave"))
                   : null;
-                return { st, isWorking, isBreak, isStopped, isAbsent, isOnLeave, isYet, theme, stateKey, cin, workSecs, progressPct, appName, statusText, activePct, displayPct, limitedTracking, showActive, halfDayLabel };
+                return { st, isWorking, isBreak, isStopped, isAbsent, isOnLeave, isYet, theme, stateKey, cin, workSecs, progressPct, statusText, activePct, displayPct, limitedTracking, showActive, halfDayLabel };
               };
 
               const activeFilterLabel = ({
@@ -288,7 +287,7 @@ export default function MyTeamTab({
                   {myTeamView === "grid" && (
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 16 }}>
                       {empsToRender.map(emp => {
-                        const { theme, cin, workSecs, progressPct, appName, statusText, isAbsent, isOnLeave, isYet, displayPct, limitedTracking, showActive, halfDayLabel } = renderEmpData(emp);
+                        const { theme, cin, workSecs, progressPct, statusText, isAbsent, isOnLeave, isYet, displayPct, limitedTracking, showActive, halfDayLabel } = renderEmpData(emp);
                         return (
                           <div key={emp.id} onClick={() => setViewEmp(emp)}
                             style={{ background: theme.bg, borderRadius: 12, padding: "16px 18px", cursor: "pointer", transition: "all .15s", border: `1px solid ${theme.border}`, position: "relative" }}
@@ -343,7 +342,6 @@ export default function MyTeamTab({
                             <div style={{ display: "flex", justifyContent: "center", gap: 8, flexWrap: "wrap", marginBottom: 14, minHeight: 28 }}>
                               {halfDayLabel && <span style={{ display: "inline-flex", alignItems: "center", padding: "5px 12px", borderRadius: 20, fontSize: 12, fontWeight: 700, background: "#F3E8FF", border: "1px solid #D8B4FE", color: "#6B21A8", whiteSpace: "nowrap" }}>{halfDayLabel}</span>}
                               {emp.leave_status && <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 12px", borderRadius: 20, fontSize: 12, fontWeight: 600, background: "#FFEDD5", border: "1px solid #FDBA74", color: "#C2410C" }}>{emp.leave_status}</span>}
-                              {appName && !isYet && !isAbsent && !isOnLeave && (() => { const meta = getAppMeta(appName); return <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 12px", borderRadius: 20, fontSize: 12, fontWeight: 600, background: "#FFFFFF", border: "1px solid #E5E7EB", color: "#111827", maxWidth: "100%" }}><AppIcon app={meta} size={16} /><span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{meta.label}</span></span>; })()}
                               {isAbsent && <span style={{ display: "inline-flex", alignItems: "center", padding: "5px 14px", borderRadius: 20, fontSize: 12, fontWeight: 700, background: "#FEE2E2", border: "1px solid #FCA5A5", color: "#991B1B" }}>{T.absent || "Absent"}</span>}
                               {isOnLeave && !emp.leave_status && <span style={{ display: "inline-flex", alignItems: "center", padding: "5px 14px", borderRadius: 20, fontSize: 12, fontWeight: 700, background: "#F3E8FF", border: "1px solid #D8B4FE", color: "#6B21A8" }}>{T.onLeaveStatus || "On Leave"}</span>}
                               {isYet && !emp.leave_status && <span style={{ display: "inline-flex", alignItems: "center", padding: "5px 14px", borderRadius: 20, fontSize: 12, fontWeight: 700, background: "#DBEAFE", border: "1px solid #93C5FD", color: "#1D4ED8" }}>{T.notStarted || "Awaiting Clock-In"}</span>}
@@ -370,18 +368,17 @@ export default function MyTeamTab({
                       <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                         <thead>
                           <tr style={{ background: C.bg }}>
-                            {[T.employee || "Employee", T.status || "Status", T.clockInCol || "Clock In", T.hoursWorked || "Hours Worked", T.active_time || "Active Time", T.appCol || "App"].map(h => (
+                            {[T.employee || "Employee", T.status || "Status", T.clockInCol || "Clock In", T.hoursWorked || "Hours Worked", T.active_time || "Active Time"].map(h => (
                               <th key={h} style={{ padding: "12px 16px", textAlign: "left", fontSize: 11, fontWeight: 700, color: C.textLight, textTransform: "uppercase", letterSpacing: ".6px", borderBottom: `2px solid ${C.border}` }}>{h}</th>
                             ))}
                           </tr>
                         </thead>
                         <tbody>
                           {empsToRender.map((emp, i) => {
-                            const { theme, stateKey, cin, workSecs, appName, statusText, isAbsent, isOnLeave, isYet, displayPct, limitedTracking, showActive, halfDayLabel } = renderEmpData(emp);
+                            const { theme, stateKey, cin, workSecs, statusText, isAbsent, isOnLeave, isYet, displayPct, limitedTracking, showActive, halfDayLabel } = renderEmpData(emp);
                             // Canonical labels per Workforce Status System §4.
                             const breakTypeLabel = emp.current_break_type === "lunch" ? (T.lunchBreak || "Lunch Break") : (T.shortBreak || "Short Break");
                             const statusLabel = isAbsent ? (T.absent || "Absent") : isOnLeave ? (T.onLeaveStatus || "On Leave") : isYet ? (T.notStarted || "Awaiting Clock-In") : stateKey === "break" ? breakTypeLabel : stateKey === "stopped" ? (T.stoppedWorking || "Stopped Working") : (T.working || "Working");
-                            const meta = appName ? getAppMeta(appName) : null;
                             const hoverBg = isDark ? "#243042" : theme.bg;
                             return (
                               <tr key={emp.id} onClick={() => setViewEmp(emp)} style={{ borderBottom: `1px solid ${C.borderLight}`, cursor: "pointer", transition: "background .15s", background: i % 2 === 0 ? "transparent" : C.bg }}
@@ -427,14 +424,6 @@ export default function MyTeamTab({
                                     <span style={{ fontWeight: 800, color: C.text, fontSize: 13 }}
                                       title={limitedTracking ? "Limited tracking — native input hook unavailable; activity is estimated." : undefined}>
                                       {displayPct}%{limitedTracking ? " ⚠" : ""}
-                                    </span>
-                                  ) : <span style={{ color: C.textLight }}>—</span>}
-                                </td>
-                                {/* App */}
-                                <td style={{ padding: "12px 16px" }}>
-                                  {meta ? (
-                                    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 10px", borderRadius: 20, fontSize: 12, fontWeight: 600, background: C.bg, border: `1px solid ${C.border}`, color: C.text }}>
-                                      <AppIcon app={meta} size={14} />{meta.label}
                                     </span>
                                   ) : <span style={{ color: C.textLight }}>—</span>}
                                 </td>

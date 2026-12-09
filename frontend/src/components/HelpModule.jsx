@@ -417,9 +417,9 @@ const ARTICLES = [
   {
     slug: "whats-recorded", category: "data_privacy",
     title: `What ${BRAND.name} records about your work`,
-    snippet: "Your workspace decides what's captured: time, app usage, screenshots, location, keyboard, and mouse activity.",
+    snippet: "Your workspace decides what's captured: time, screenshots, location, keyboard, and mouse activity.",
     read_min: 4, last_reviewed: "2026-04-12",
-    body: "Capture is workspace-controlled, not platform-controlled. Open My Data → What's Recorded to see exactly what's on for your account: time tracking, app/website usage, screenshots, location (if applicable), keyboard activity (presence only — never content), and mouse activity (presence only).",
+    body: "Capture is workspace-controlled, not platform-controlled. Open My Data → What's Recorded to see exactly what's on for your account: time tracking, screenshots, location (if applicable), keyboard activity (presence only — never content), and mouse activity (presence only).",
     related_action: { label: "What's Recorded", tab: "whats-recorded" },
     related_policy_id: "workforce_monitoring",
   },
@@ -436,7 +436,7 @@ const ARTICLES = [
     title: "How correction requests are reviewed",
     snippet: "Submit a correction from My Data → Corrections & Disputes. Time goes to your manager. Screenshots go to HR/privacy.",
     read_min: 3, last_reviewed: "2026-04-15",
-    body: "Different correction types route to different reviewers: time entries → your manager; idle time → manager or ops; screenshots → HR/privacy; app classification → workspace admin. Status updates are immediate. Rejections always include a reason. You can escalate any rejection.",
+    body: "Different correction types route to different reviewers: time entries → your manager; idle time → manager or ops; screenshots → HR/privacy. Status updates are immediate. Rejections always include a reason. You can escalate any rejection.",
     related_action: { label: "Open Corrections", tab: "corrections" },
   },
   {

@@ -253,13 +253,13 @@ FEATURES: Dict[str, Feature] = {f.key: f for f in (
     _f("integrations.webhooks", "Outbound webhooks", "integrations",
        "Push workspace events to a customer endpoint.", implementation=ABSENT),
 
-    # ── Productivity (globally denied — see GLOBALLY_DENIED) ────────────────
+    # ── Productivity (excluded — see GLOBALLY_DENIED) ───────────────────────
     _f("productivity.apps_history", "Apps History", "productivity",
        "Per-worker history of applications used.",
-       implementation=IMPLEMENTED, privacy="critical", configuration_required=True),
+       implementation=ABSENT, privacy="critical", configuration_required=True),
     _f("productivity.website_categories", "Website Categories", "productivity",
        "Categorised history of websites visited.",
-       implementation=IMPLEMENTED, privacy="critical", configuration_required=True),
+       implementation=ABSENT, privacy="critical", configuration_required=True),
 
 )}
 
@@ -275,9 +275,8 @@ FEATURES: Dict[str, Feature] = {f.key: f for f in (
 #: This is enforced structurally: ``_validate`` rejects any manifest that grants
 #: one, so the denial cannot be lost to a careless edit.
 #:
-#: NOTE: this governs ENTITLEMENT only. The /browser/* endpoints and the
-#: collection path remain exactly as they are; switching them off is enforcement
-#: work for a later phase, not a manifest change.
+#: The collection path, storage and endpoints are gone too (handoff X1-X3, X5,
+#: task 2.1): there is nothing left for an entitlement to switch on.
 GLOBALLY_DENIED = frozenset({
     "productivity.apps_history",
     "productivity.website_categories",

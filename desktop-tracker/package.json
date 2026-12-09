@@ -43,7 +43,6 @@
     "files": [
       "main.js",
       "preload.js",
-      "browser-tracker.js",
       "assets/**/*",
       "node_modules/**/*"
     ],

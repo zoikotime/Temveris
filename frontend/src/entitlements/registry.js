@@ -46,8 +46,6 @@ export const NAV_CAPABILITY = Object.freeze({
   reports:           "reports.standard",
   offboarding:       "offboarding.standard",
   activitylog:       "activity.log.view",
-  appshistory:       "productivity.apps_history",
-  browsercategories: "productivity.website_categories",
   manageleave:       "leave.manage",
   leavesummary:      "leave.manage",
   manageholiday:     "holidays.primary",

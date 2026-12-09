@@ -1,15 +1,9 @@
 /**
- * IntelligencePanel.jsx — Workforce Intelligence cinematic view.
+ * IntelligencePanel.jsx — Workforce Intelligence view.
  *
  * Mounts inside the admin EmpDetailPanel as the "Intelligence" tab and
- * consumes /api/intelligence/* endpoints to render:
- *
- *   • AISummaryCard       — Claude-generated daily narrative + headline
- *   • LiveActivityCard    — current live browser tab (glass card)
- *   • WorkflowRibbon      — reconstructed workflow sequences
- *   • FocusTimeline       — deep-focus blocks + idle gaps along a 24h axis
- *   • BurnoutMeter        — explainable burnout signals + 0..1 gauge
- *   • ContextSwitchPulse  — hourly tab-switch heatmap
+ * consumes /api/intelligence/burnout to render the BurnoutMeter
+ * (explainable burnout signals + 0..1 gauge).
  *
  * All visuals are theme-aware — they read `C` + `isDark` from useTheme()
  * so navy/emerald + DM Sans match the rest of the dashboard. Glassmorphism
@@ -53,99 +47,15 @@ function useGlassStyle() {
       color: isDark ? "rgba(255,255,255,0.55)" : "rgba(79,70,184,0.7)",
       fontWeight: 700,
     },
-    gradientText: {
-      backgroundImage: "linear-gradient(135deg,#4F46B8 0%,#3B3494 100%)",
-      WebkitBackgroundClip: "text",
-      backgroundClip: "text",
-      color: "transparent",
-    },
   }), [C, isDark]);
 }
 
-const fmtHM = (totalMin) => {
-  totalMin = Math.max(0, Math.round(totalMin || 0));
-  const h = Math.floor(totalMin / 60);
-  const m = totalMin % 60;
-  return h ? `${h}h ${m}m` : `${m}m`;
-};
-const fmtSecs = (s) => fmtHM(Math.round((s || 0) / 60));
-const fmtTime = (iso) => {
-  if (!iso) return "—";
-  try {
-    return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  } catch { return "—"; }
-};
-const catColor = (cat, C) => {
-  if (cat === "work")        return { fg: "#1f8a4c", bg: "rgba(42,157,111,0.14)", glow: "rgba(42,157,111,0.35)" };
-  if (cat === "neutral")     return { fg: "#7c5cd6", bg: "rgba(124,92,214,0.12)", glow: "rgba(124,92,214,0.30)" };
-  if (cat === "distraction") return { fg: "#d6675c", bg: "rgba(214,103,92,0.14)",  glow: "rgba(214,103,92,0.30)" };
-  return                          { fg: C.textSub, bg: C.bg, glow: "rgba(0,0,0,0.10)" };
-};
 const burnoutColor = (band) => {
   if (band === "high")     return { fg: "#d6675c", bg: "rgba(214,103,92,0.14)", glow: "rgba(214,103,92,0.4)", label: "High" };
   if (band === "moderate") return { fg: "#d6a55c", bg: "rgba(214,165,92,0.14)", glow: "rgba(214,165,92,0.4)", label: "Moderate" };
   return                          { fg: "#2A9D6F", bg: "rgba(42,157,111,0.14)", glow: "rgba(42,157,111,0.4)", label: "Low" };
 };
 
-// ─── AI Summary ──────────────────────────────────────────────────────
-function AISummaryCard({ data, loading, onRefresh, isDark }) {
-  const glass = useGlassStyle();
-  const { C } = useTheme();
-  if (loading) {
-    return (
-      <div style={glass.base}>
-        <div style={glass.headerLabel}>AI Daily Summary</div>
-        <div style={{ marginTop: 10, fontSize: 13, color: C.textSub }}>Composing the day's narrative…</div>
-      </div>
-    );
-  }
-  if (!data || !data.narrative) {
-    return (
-      <div style={glass.base}>
-        <div style={glass.headerLabel}>AI Daily Summary</div>
-        <div style={{ marginTop: 10, fontSize: 13, color: C.textSub }}>
-          No activity recorded for this date yet.
-        </div>
-      </div>
-    );
-  }
-  return (
-    <div style={glass.base}>
-      <div style={{ position: "absolute", inset: 0, opacity: 0.5, background:
-        "radial-gradient(80% 60% at 100% 0%, rgba(42,157,111,0.16) 0%, rgba(42,157,111,0) 60%)" }} />
-      <div style={{ position: "relative" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-          <div>
-            <div style={glass.headerLabel}>AI Daily Summary</div>
-            <div style={{ ...glass.gradientText, fontWeight: 800, fontSize: 22, marginTop: 6, lineHeight: 1.2 }}>
-              {data.headline || "Today's work shape"}
-            </div>
-          </div>
-          <button onClick={onRefresh} title="Recompute"
-            style={{
-              border: "1px solid rgba(42,157,111,0.4)",
-              background: "rgba(42,157,111,0.08)",
-              color: "#2A9D6F", padding: "5px 10px", borderRadius: 8,
-              fontSize: 10, fontWeight: 800, letterSpacing: "0.6px",
-              cursor: "pointer", textTransform: "uppercase",
-            }}>{data.generator === "claude" ? "AI · Claude" : "AI · Rules"}</button>
-        </div>
-        <p style={{
-          marginTop: 14, fontSize: 14, lineHeight: 1.55,
-          color: isDark ? "rgba(255,255,255,0.88)" : "rgba(79,70,184,0.92)",
-        }}>{data.narrative}</p>
-
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 10, marginTop: 16 }}>
-          <Metric label="Productive" value={`${Math.round(data.productivity_pct || 0)}%`} />
-          <Metric label="Deep focus" value={fmtHM(data.deep_work_min || 0)} />
-          <Metric label="Switches"  value={(data.context_switches || 0).toLocaleString()} />
-          <Metric label="Burnout"   value={burnoutColor(data.burnout_risk).label}
-                  color={burnoutColor(data.burnout_risk).fg} />
-        </div>
-      </div>
-    </div>
-  );
-}
 function Metric({ label, value, color }) {
   const { C, isDark } = useTheme();
   return (
@@ -157,216 +67,6 @@ function Metric({ label, value, color }) {
       <div style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.8px",
                     color: isDark ? "rgba(255,255,255,0.50)" : "rgba(79,70,184,0.55)", textTransform: "uppercase" }}>{label}</div>
       <div style={{ marginTop: 4, fontSize: 18, fontWeight: 800, color: color || C.text, fontVariantNumeric: "tabular-nums" }}>{value}</div>
-    </div>
-  );
-}
-
-// ─── Live Activity Card ──────────────────────────────────────────────
-function LiveActivityCard({ live, isDark }) {
-  const glass = useGlassStyle();
-  const { C } = useTheme();
-  if (!live) {
-    return (
-      <div style={glass.base}>
-        <div style={glass.headerLabel}>Live Activity</div>
-        <div style={{ marginTop: 10, fontSize: 13, color: C.textSub }}>
-          No active browser tab right now.
-        </div>
-      </div>
-    );
-  }
-  const cc = catColor(live.category, C);
-  return (
-    <div style={{ ...glass.base, boxShadow: `${glass.base.boxShadow}, 0 0 0 1px ${cc.glow}` }}>
-      <div style={glass.headerLabel}>
-        <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%",
-          background: cc.fg, boxShadow: `0 0 10px ${cc.glow}`, marginRight: 8,
-          animation: "tvPulse 1.6s ease-in-out infinite" }} />
-        Live · on tab for {fmtSecs(live.on_tab_sec || 0)}
-      </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 10 }}>
-        {live.favicon_url
-          ? <img src={live.favicon_url} alt="" width={28} height={28}
-                 style={{ borderRadius: 6, background: isDark ? "rgba(255,255,255,0.06)" : "rgba(79,70,184,0.04)" }}
-                 onError={(e) => { e.currentTarget.style.display = "none"; }} />
-          : <div style={{ width: 28, height: 28, borderRadius: 6, background: cc.bg }} />}
-        <div style={{ minWidth: 0, flex: 1 }}>
-          <div style={{ fontSize: 14, fontWeight: 700, color: C.text, overflow: "hidden",
-                        textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-            {live.tab_title || live.domain || "Unknown tab"}
-          </div>
-          <div style={{ fontSize: 11, color: C.textSub, marginTop: 2 }}>
-            {live.domain || "—"} · {live.browser || "browser"}
-          </div>
-        </div>
-        <span style={{
-          fontSize: 9, fontWeight: 800, letterSpacing: "0.6px", textTransform: "uppercase",
-          padding: "4px 9px", borderRadius: 99, color: cc.fg, background: cc.bg,
-          boxShadow: `0 0 12px ${cc.glow}`,
-        }}>{(live.category || "neutral")}</span>
-      </div>
-    </div>
-  );
-}
-
-// ─── Workflow Ribbon ─────────────────────────────────────────────────
-function WorkflowRibbon({ data, isDark }) {
-  const glass = useGlassStyle();
-  const { C } = useTheme();
-  const workflows = data?.workflows || [];
-  return (
-    <div style={glass.base}>
-      <div style={glass.headerLabel}>Reconstructed Workflows · {workflows.length}</div>
-      {workflows.length === 0 && (
-        <div style={{ marginTop: 10, fontSize: 13, color: C.textSub }}>
-          No multi-tab workflows detected for this date — either light activity, or all single-domain.
-        </div>
-      )}
-      <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 12 }}>
-        {workflows.slice(0, 5).map((w, i) => (
-          <WorkflowItem key={i} w={w} isDark={isDark} />
-        ))}
-        {workflows.length > 5 && (
-          <div style={{ fontSize: 11, color: C.textSub, textAlign: "center" }}>
-            +{workflows.length - 5} more workflow{workflows.length - 5 === 1 ? "" : "s"}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-function WorkflowItem({ w, isDark }) {
-  const { C } = useTheme();
-  const total = w.duration_sec || 1;
-  return (
-    <div style={{
-      borderRadius: 12, padding: "12px 14px",
-      background: isDark ? "rgba(255,255,255,0.025)" : "rgba(79,70,184,0.03)",
-      border: isDark ? "1px solid rgba(255,255,255,0.06)" : "1px solid rgba(79,70,184,0.07)",
-    }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{
-            fontSize: 10, fontWeight: 800, letterSpacing: "0.5px", textTransform: "uppercase",
-            padding: "3px 8px", borderRadius: 99,
-            backgroundImage: "linear-gradient(135deg,#4F46B8,#3B3494)",
-            color: "#fff",
-          }}>{w.label}</span>
-          <span style={{ fontSize: 11, color: C.textSub }}>{w.hops} hops · {fmtHM(total / 60)}</span>
-        </div>
-        <span style={{ fontSize: 10, color: C.textSub, fontVariantNumeric: "tabular-nums" }}>
-          {fmtTime(w.started_at)} → {fmtTime(w.ended_at)}
-        </span>
-      </div>
-      <div style={{ display: "flex", height: 10, borderRadius: 6, overflow: "hidden", marginBottom: 8 }}>
-        {w.segments.map((s, i) => {
-          const cc = catColor(s.category, C);
-          const pct = Math.max(2, ((s.duration_sec || 0) / total) * 100);
-          return <div key={i} title={`${s.domain} · ${fmtSecs(s.duration_sec)}`}
-            style={{ width: `${pct}%`, background: cc.fg, opacity: 0.85,
-                     borderRight: i < w.segments.length - 1
-                       ? "2px solid rgba(255,255,255,0.18)" : "none" }} />;
-        })}
-      </div>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center", fontSize: 11, color: C.text }}>
-        {w.segments.slice(0, 8).map((s, i) => (
-          <span key={i} style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-            {s.favicon_url && <img src={s.favicon_url} width={12} height={12} alt="" onError={(e) => { e.currentTarget.style.display = "none"; }} />}
-            <span style={{ fontWeight: 600 }}>{s.domain}</span>
-            {i < Math.min(w.segments.length, 8) - 1 && (
-              <span style={{ color: C.textSub, margin: "0 4px" }}>→</span>
-            )}
-          </span>
-        ))}
-        {w.segments.length > 8 && (
-          <span style={{ color: C.textSub }}>+{w.segments.length - 8}</span>
-        )}
-      </div>
-    </div>
-  );
-}
-
-// ─── Focus Timeline (24-hour band) ───────────────────────────────────
-function FocusTimeline({ data, switches, isDark }) {
-  const glass = useGlassStyle();
-  const { C } = useTheme();
-  const blocks = data?.blocks || [];
-
-  // Build a 24h band: each minute → category color of any block covering it.
-  const minutesInDay = 24 * 60;
-  const lane = useMemo(() => {
-    const arr = new Array(minutesInDay).fill(null);
-    blocks.forEach((b) => {
-      const start = new Date(b.started_at);
-      const end = new Date(b.ended_at);
-      const sm = start.getHours() * 60 + start.getMinutes();
-      const em = Math.min(minutesInDay, end.getHours() * 60 + end.getMinutes());
-      for (let m = sm; m < em; m++) {
-        arr[m] = { category: b.category, depth: b.depth_score, is_deep: b.is_deep };
-      }
-    });
-    return arr;
-  }, [blocks]);
-
-  const hourly = switches?.hourly || new Array(24).fill(0);
-  const maxHourly = Math.max(1, ...hourly);
-
-  return (
-    <div style={glass.base}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-        <div style={glass.headerLabel}>Focus Timeline</div>
-        <div style={{ display: "flex", gap: 12, fontSize: 11, color: C.textSub }}>
-          <span>Deep · {fmtHM(data?.deep_focus_min || 0)}</span>
-          <span>Total · {fmtHM(data?.total_focus_min || 0)}</span>
-        </div>
-      </div>
-
-      {/* Focus band */}
-      <div style={{ position: "relative", height: 22, borderRadius: 6, overflow: "hidden",
-                    background: isDark ? "rgba(255,255,255,0.04)" : "rgba(79,70,184,0.05)" }}>
-        {lane.map((cell, m) => {
-          if (!cell) return null;
-          const cc = catColor(cell.category, C);
-          const left = (m / minutesInDay) * 100;
-          const w = (1 / minutesInDay) * 100;
-          const opacity = cell.is_deep ? 1 : 0.55;
-          return <div key={m} title={cell.category}
-            style={{ position: "absolute", left: `${left}%`, top: 0, bottom: 0,
-                     width: `${w + 0.05}%`, background: cc.fg, opacity }} />;
-        })}
-      </div>
-
-      {/* Context-switch pulse beneath */}
-      <div style={{ marginTop: 10 }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 4 }}>
-          <span style={glass.headerLabel}>Context-switch pulse</span>
-          {switches?.overload && (
-            <span style={{
-              fontSize: 9, fontWeight: 800, letterSpacing: "0.6px", textTransform: "uppercase",
-              padding: "2px 7px", borderRadius: 99, color: "#d6675c",
-              background: "rgba(214,103,92,0.14)",
-              boxShadow: "0 0 10px rgba(214,103,92,0.30)",
-            }}>Overload</span>
-          )}
-        </div>
-        <div style={{ display: "flex", alignItems: "flex-end", height: 36, gap: 1 }}>
-          {hourly.map((v, h) => (
-            <div key={h} title={`${h}:00 — ${v} switches`}
-              style={{
-                flex: 1,
-                height: `${Math.max(4, (v / maxHourly) * 100)}%`,
-                background: v > 0
-                  ? "linear-gradient(to top, #4F46B8, #3B3494)"
-                  : (isDark ? "rgba(255,255,255,0.04)" : "rgba(79,70,184,0.05)"),
-                borderRadius: "3px 3px 0 0",
-                opacity: v > 0 ? 0.9 : 1,
-              }} />
-          ))}
-        </div>
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 9, color: C.textSub, marginTop: 4 }}>
-          <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:59</span>
-        </div>
-      </div>
     </div>
   );
 }
@@ -453,63 +153,20 @@ function BurnoutMeter({ data, isDark }) {
 }
 
 // ─── Main Panel ──────────────────────────────────────────────────────
-export default function IntelligencePanel({ emp, date }) {
-  const { C, isDark } = useTheme();
-  const [summary,  setSummary]  = useState(null);
-  const [workflows, setWorkflows] = useState(null);
-  const [focus,    setFocus]    = useState(null);
-  const [burnout,  setBurnout]  = useState(null);
-  const [switches, setSwitches] = useState(null);
-  const [live,     setLive]     = useState(null);
-  const [loading,  setLoading]  = useState(false);
-
+export default function IntelligencePanel({ emp }) {
+  const { isDark } = useTheme();
+  const [burnout, setBurnout] = useState(null);
   const userId = emp?.id;
-  const dateStr = date;
 
-  async function fetchAll(force = false) {
+  useEffect(() => {
     if (!userId) return;
     const tok = localStorage.getItem("token") || localStorage.getItem("tv_token");
     if (!tok) return;
-    const headers = { Authorization: `Bearer ${tok}` };
-    const qs = `user_id=${userId}&date=${encodeURIComponent(dateStr)}`;
-    setLoading(true);
-    try {
-      const [s, w, f, b, sw, lv] = await Promise.all([
-        fetch(`${API_BASE}/api/intelligence/daily-summary?${qs}${force ? "&force=true" : ""}`, { headers }).then(r => r.ok ? r.json() : null),
-        fetch(`${API_BASE}/api/intelligence/workflows?${qs}`, { headers }).then(r => r.ok ? r.json() : null),
-        fetch(`${API_BASE}/api/intelligence/focus-sessions?${qs}`, { headers }).then(r => r.ok ? r.json() : null),
-        fetch(`${API_BASE}/api/intelligence/burnout?user_id=${userId}&period_days=7`, { headers }).then(r => r.ok ? r.json() : null),
-        fetch(`${API_BASE}/api/intelligence/context-switches?${qs}`, { headers }).then(r => r.ok ? r.json() : null),
-        fetch(`${API_BASE}/browser/live`, { headers }).then(r => r.ok ? r.json() : []),
-      ]);
-      setSummary(s);
-      setWorkflows(w);
-      setFocus(f);
-      setBurnout(b);
-      setSwitches(sw);
-      setLive(Array.isArray(lv) ? lv.find(x => x.user_id === userId) || null : null);
-    } finally {
-      setLoading(false);
-    }
-  }
+    fetch(`${API_BASE}/api/intelligence/burnout?user_id=${userId}&period_days=7`, { headers: { Authorization: `Bearer ${tok}` } })
+      .then(r => r.ok ? r.json() : null)
+      .then(setBurnout)
+      .catch(() => {});
+  }, [userId]);
 
-  useEffect(() => { fetchAll(false); /* eslint-disable-next-line */ }, [userId, dateStr]);
-
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      {/* keyframes for the live pulse dot */}
-      <style>{`
-        @keyframes tvPulse {
-          0%, 100% { transform: scale(1);   box-shadow: 0 0 0 0 rgba(42,157,111,0.55); }
-          50%      { transform: scale(1.4); box-shadow: 0 0 0 6px rgba(42,157,111,0); }
-        }
-      `}</style>
-
-      <LiveActivityCard live={live} isDark={isDark} />
-
-      <WorkflowRibbon data={workflows} isDark={isDark} />
-
-      <BurnoutMeter data={burnout} isDark={isDark} />
-    </div>
-  );
+  return <BurnoutMeter data={burnout} isDark={isDark} />;
 }

@@ -156,7 +156,6 @@ def _materialize_from_activity(db, a, *, org_intervals, open_breaks, config) -> 
         mouse_moves=0,          # not persisted on activities
         mouse_scrolls=0,        # not persisted on activities
         active_seconds=active_seconds,
-        app_name=a.app_name,
         has_screenshot=bool(a.file_path or a.thumbnail),
         hook_active=True,       # not persisted; matches inline legacy default
         on_break=ob,
@@ -182,7 +181,7 @@ def backfill_windows(db, *, batch_size: int, dry_run: bool):
     # Keyset by id so we always make forward progress.
     sql = text("""
         SELECT a.id, a.user_id, a.organization_id, a.session_id, a.timestamp,
-               a.app_name, a.mouse_clicks, a.key_presses, a.idle_seconds,
+               a.mouse_clicks, a.key_presses, a.idle_seconds,
                a.interval_seconds, a.file_path, a.thumbnail
         FROM activities a
         WHERE a.id > :last_id

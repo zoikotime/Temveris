@@ -60,12 +60,8 @@ INGEST = [
     ("/tracking/sync", {"app_name": "x", "window_title": SECRET}),
     ("/tracking/heartbeat", {"app_name": "x", "window_title": SECRET}),
     ("/tracking/screenshot", {"image": "", "timestamp": NOW.isoformat()}),
-    ("/browser/heartbeat", {"url": "https://example.test/secret", "tab_title": SECRET}),
-    ("/browser/event", {"url": "https://example.test/secret", "tab_title": SECRET,
-                        "started_at": (NOW - timedelta(minutes=5)).isoformat(),
-                        "ended_at": NOW.isoformat()}),
 ]
-TABLES = ("live_statuses", "app_sessions", "activities", "browser_activities")
+TABLES = ("live_statuses", "activities")
 
 
 def test_api_track_is_gone(client, u, engine):
@@ -95,13 +91,7 @@ def test_off_clock_ingest_stores_nothing(client, u, engine, path, body):
     else:
         assert r.status_code == 403, r.text
     assert {t: _count(engine, t, u["off"]["id"]) for t in TABLES} == before
-    # An upsert would keep the row count; the payload must not land either.
-    with engine.connect() as c:
-        for table, col in (("live_statuses", "window_title"), ("app_sessions", "window_title"),
-                           ("activities", "window_title"), ("browser_activities", "tab_title")):
-            hit = c.execute(sa.text(f"SELECT COUNT(*) FROM {table} WHERE user_id = :u AND {col} = :s"),
-                            {"u": u["off"]["id"], "s": SECRET}).scalar()
-            assert hit == 0, (table, path)
+    # The window title has no column to land in any more (task 2.1, AT02).
 
 
 def test_on_clock_heartbeat_and_screenshot_are_stored(client, u, engine):

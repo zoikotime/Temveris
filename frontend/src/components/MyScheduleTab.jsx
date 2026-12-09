@@ -753,7 +753,7 @@ export default function MyScheduleTab() {
     );
     if (!insights) return null;
 
-    const { session, activity, top_apps, hourly } = insights;
+    const { session, activity, hourly } = insights;
     const activeH = Math.round((activity?.active_ticks || 0) / 60 * 10) / 10; // ~approx hours
     const idleH   = Math.round((activity?.total_idle_seconds || 0) / 3600 * 10) / 10;
     const totalH  = session ? Math.round((session.total_seconds || 0) / 3600 * 10) / 10 : 0;
@@ -823,33 +823,6 @@ export default function MyScheduleTab() {
               <span>{hourly[0]?.hour}:00</span>
               <span>{hourly[hourly.length - 1]?.hour}:00</span>
             </div>
-          </div>
-        )}
-
-        {/* Top apps */}
-        {top_apps && top_apps.length > 0 && (
-          <div>
-            <p style={{ fontSize: 11, fontWeight: 600, color: C.textSub, marginBottom: 6 }}>
-              Top Apps
-            </p>
-            {top_apps.slice(0, 4).map(a => {
-              const maxCnt = top_apps[0]?.count || 1;
-              const pct = Math.round((a.count / maxCnt) * 100);
-              return (
-                <div key={a.app} style={{ marginBottom: 5 }}>
-                  <div style={{ display: "flex", justifyContent: "space-between",
-                    fontSize: 11, color: C.text, marginBottom: 2 }}>
-                    <span style={{ fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis",
-                      whiteSpace: "nowrap", maxWidth: "70%" }}>{a.app}</span>
-                    <span style={{ color: C.textSub }}>{a.count}</span>
-                  </div>
-                  <div style={{ height: 4, borderRadius: 2, background: C.border }}>
-                    <div style={{ height: "100%", width: `${pct}%`, background: C.brand,
-                      borderRadius: 2, transition: "width .4s" }} />
-                  </div>
-                </div>
-              );
-            })}
           </div>
         )}
       </div>

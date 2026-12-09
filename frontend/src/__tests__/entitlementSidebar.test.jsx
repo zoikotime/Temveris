@@ -45,8 +45,6 @@ const full = (over = {}) => ({
   "reports.standard": "show",
   "offboarding.standard": "show",
   "activity.log.view": "show",
-  "productivity.apps_history": "hide",
-  "productivity.website_categories": "hide",
   "leave.manage": "show",
   "holidays.primary": "show",
   "payroll.calculator": "show",
@@ -60,18 +58,18 @@ describe("AdminSidebar — projection presentation", () => {
     projectionValue = null;
     render(<AdminSidebar />);
     expect(screen.getByText("Reporting")).toBeInTheDocument();
-    // Privacy items render in the fallback (no server enforcement), because the
-    // frontend never invents visibility — only an explicit HIDE removes them.
-    expect(screen.getByText("Apps History")).toBeInTheDocument();
-  });
-
-  it("HIDE removes privacy items", () => {
-    projectionValue = full();
-    render(<AdminSidebar />);
+    expect(screen.getByText("Activity Log")).toBeInTheDocument();
+    // The removed app/website items never come back, even in the fallback.
     expect(screen.queryByText("Apps History")).not.toBeInTheDocument();
     expect(screen.queryByText("Website Categories")).not.toBeInTheDocument();
+  });
+
+  it("HIDE removes the item", () => {
+    projectionValue = full({ "reports.standard": "hide" });
+    render(<AdminSidebar />);
+    expect(screen.queryByText("Reporting")).not.toBeInTheDocument();
     // ...while SHOW items remain.
-    expect(screen.getByText("Reporting")).toBeInTheDocument();
+    expect(screen.getByText("Activity Log")).toBeInTheDocument();
     expect(screen.getByText("Payroll Calculator")).toBeInTheDocument();
   });
 

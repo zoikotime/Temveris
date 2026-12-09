@@ -80,9 +80,8 @@ def world(app, engine):
         s.add(models.TimeAdjustment(user_id=emp.id, adjustment_date=date.today(), seconds_added=600,
                                     reason=f"{c}-ADJ", is_active=True, created_by=users["admin"].id))
         s.add(models.Activity(user_id=emp.id, organization_id=oid, timestamp=NOW - timedelta(hours=2),
-                              app_name=f"{c}-APP", window_title=f"{c}-WINDOW", is_active=True))
-        s.add(models.LiveStatus(user_id=emp.id, organization_id=oid, app_name=f"{c}-APP",
-                                window_title=f"{c}-WINDOW", updated_at=NOW))
+                              is_active=True))
+        s.add(models.LiveStatus(user_id=emp.id, organization_id=oid, updated_at=NOW))
         s.add(models.AuditLog(organization_id=oid, actor_id=users["admin"].id, target_id=emp.id,
                               entity="User", action="Seeded", payload={"note": f"{c}-AUDIT"}))
         corg = f"org_sw19{tag.lower()}{uuid.uuid4().hex[:10]}"
@@ -133,7 +132,7 @@ def _url(route, path_ids, query_ids, b):
 
 
 def test_the_sweep_finds_the_routes(app):
-    assert len(list(_id_routes(app, "GET"))) >= 60
+    assert len(list(_id_routes(app, "GET"))) >= 50   # 51 after task 2.1 removed the app/URL routes
 
 
 def test_no_get_route_returns_another_tenants_data(app, client, world):
@@ -150,7 +149,7 @@ def test_no_get_route_returns_another_tenants_data(app, client, world):
         probed += 1
         if "SW19-B" in r.text or b["email"] in r.text:
             leaks.append((route.path, r.status_code, r.text[:160]))
-    assert probed >= 50, (probed, skipped)
+    assert probed >= 40, (probed, skipped)   # 44 after task 2.1
     assert leaks == [], leaks
     # ponytail: a route that fails on SQLite (e.g. Postgres-only SQL) answers
     # 5xx and is not really probed here; such routes are listed in the Gate 1
@@ -173,7 +172,7 @@ def test_platform_routes_refuse_a_tenant_admin(app, client, world):
     assert opened == [], opened
 
 
-PRIVATE = ("SW19-A-BREAK", "SW19-A-LEAVE", "SW19-A-ADJ", "SW19-A-APP", "SW19-A-WINDOW", "SW19-A-AUDIT")
+PRIVATE = ("SW19-A-BREAK", "SW19-A-LEAVE", "SW19-A-ADJ", "SW19-A-AUDIT")
 
 
 def test_a_worker_cannot_read_a_colleagues_records(app, client, world, engine):

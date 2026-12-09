@@ -1,12 +1,12 @@
 """
-Burnout & context-switch overload detection.
+Burnout detection.
 
-Computes risk signals from clock sessions, break sessions, and browser
-activity over a configurable rolling window. Output drives:
+Computes risk signals from clock sessions and break sessions over a
+configurable rolling window. (The tab-switch signal went with browsing
+history, which is excluded from the product.) Output drives:
 
-    • BurnoutMeter on the cinematic admin view (per employee)
+    • BurnoutMeter on the admin employee view
     • Team-pulse aggregate ("3 of 12 engineers at elevated risk")
-    • The `burnout_risk` field on DailyIntelligenceSummary
 
 Risk is intentionally explainable — each signal carries a reason and a
 contribution weight so an admin can drill in and see *why* someone is
@@ -43,15 +43,14 @@ LONG_DAY_HOURS               = 10        # above this → "overwork" signal
 NO_BREAK_HOURS               = 4         # uninterrupted clocked time
 LATE_NIGHT_HOUR_LOCAL        = 22        # fallback night window start
 EARLY_MORNING_HOUR_LOCAL     = 6         # fallback night window end
-SWITCH_OVERLOAD_PER_HOUR     = 30        # tab switches/hr above this = overload
 WEEKEND_WORK_HOURS_THRESHOLD = 2         # non-working-day hours above this signal
 
-# Weight contributions (sum ~1.0). Risk score is the weighted sum,
-# bucketed into low / moderate / high.
+# Weight contributions. Risk score is the weighted sum, bucketed into
+# low / moderate / high. They summed to 1.0 with the removed tab-switch signal
+# (0.15); the other weights were kept so existing bands don't shift.
 W_LONG_DAYS        = 0.30
 W_NO_BREAKS        = 0.20
 W_LATE_NIGHT       = 0.20
-W_SWITCH_OVERLOAD  = 0.15
 W_WEEKEND          = 0.15
 
 
@@ -173,15 +172,6 @@ def compute_burnout(
         .all()
     )
 
-    tab_events = (
-        db.query(models.BrowserActivity.started_at, models.BrowserActivity.duration_sec)
-        .filter(
-            models.BrowserActivity.user_id == user_id,
-            models.BrowserActivity.started_at >= period_start,
-        )
-        .all()
-    )
-
     # ─── derive daily totals ──────────────────────────────────────────
     daily_hours: dict = {}
     weekend_hours: float = 0.0
@@ -242,12 +232,6 @@ def compute_burnout(
         if hours >= LONG_DAY_HOURS:
             long_days += 1
 
-    # ─── switch overload ─────────────────────────────────────────────
-    # Tab switches/hour averaged across days with activity.
-    total_switches = max(0, len(tab_events) - 1)
-    total_active_sec = sum(int(d or 0) for _, d in tab_events)
-    switch_rate_per_hr = (total_switches / total_active_sec * 3600) if total_active_sec else 0
-
     # ─── build signals ───────────────────────────────────────────────
     signals: List[Signal] = []
 
@@ -282,16 +266,6 @@ def compute_burnout(
             contribution=sev * W_LATE_NIGHT,
         ))
 
-    if switch_rate_per_hr >= SWITCH_OVERLOAD_PER_HOUR:
-        sev = min(1.0, (switch_rate_per_hr - SWITCH_OVERLOAD_PER_HOUR) / SWITCH_OVERLOAD_PER_HOUR + 1.0)
-        signals.append(Signal(
-            kind="context_switch_overload",
-            severity=sev,
-            reason=f"{int(switch_rate_per_hr)} tab switches/hr — high multitasking",
-            weight=W_SWITCH_OVERLOAD,
-            contribution=sev * W_SWITCH_OVERLOAD,
-        ))
-
     if weekend_hours >= WEEKEND_WORK_HOURS_THRESHOLD:
         sev = min(1.0, weekend_hours / (WEEKEND_WORK_HOURS_THRESHOLD * 3))
         signals.append(Signal(
@@ -322,52 +296,7 @@ def compute_burnout(
             "no_break_hits":        no_break_hits,
             "late_night_minutes":   late_night_minutes,
             "weekend_hours":        round(weekend_hours, 1),
-            "switch_rate_per_hr":   round(switch_rate_per_hr, 1),
             "total_clocked_hours":  round(sum(daily_hours.values()), 1),
             "days_active":          len(daily_hours),
         },
     )
-
-
-def context_switch_pulse(
-    db: Session,
-    user_id: int,
-    day_start: datetime,
-    day_end: datetime,
-) -> dict:
-    """Hourly tab-switch counts for the FocusTimeline pulse overlay.
-
-    Buckets are in the ORGANIZATION's local hours so the graph lines up with
-    the employee's actual clock times, not UTC. The incoming day_start marks
-    the target date; we read that full local day.
-    """
-    from app import _tz as _tzmod
-    _org_id = db.query(models.User.organization_id).filter(
-        models.User.id == user_id).scalar()
-    _zone = _tzmod.org_timezone(db, _org_id)
-    win_start, win_end = _tzmod.local_day_bounds(db, _org_id, day_start.date())
-    rows = (
-        db.query(models.BrowserActivity.started_at)
-        .filter(
-            models.BrowserActivity.user_id == user_id,
-            models.BrowserActivity.started_at >= win_start,
-            models.BrowserActivity.started_at < win_end,
-        )
-        .order_by(models.BrowserActivity.started_at.asc())
-        .all()
-    )
-    hourly = [0] * 24
-    for (ts,) in rows:
-        if ts.tzinfo is None:
-            ts = ts.replace(tzinfo=timezone.utc)
-        hourly[ts.astimezone(_zone).hour] += 1
-    total = sum(hourly)
-    peak = max(hourly) if hourly else 0
-    peak_hour = hourly.index(peak) if peak else None
-    return {
-        "hourly":     hourly,
-        "total":      total,
-        "peak_count": peak,
-        "peak_hour":  peak_hour,
-        "overload":   total > SWITCH_OVERLOAD_PER_HOUR * 8,
-    }
