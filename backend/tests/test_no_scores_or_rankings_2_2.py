@@ -21,12 +21,20 @@ from database.database import Base
 
 _ids = itertools.count(959000)
 NOW = datetime.now(timezone.utc)
-GONE_ROUTES = re.compile(r"risk-users|/reports/input-activity")
+GONE_ROUTES = re.compile(r"risk-users|/reports/input-activity|integrity-scores|compute-integrity")
 RATING_WORDS = re.compile(r"productiv|distraction|excellent|reviewing workflow", re.I)
 
 
 def test_no_score_column():
     assert "productivity_score" not in Base.metadata.tables["activities"].columns.keys()
+
+
+def test_no_fraud_score_table():
+    # The work-evidence integrity score rated sessions for "idle spoofing"
+    # (active with zero input), break counts and gaps: an input-based fraud flag.
+    assert "integrity_scores" not in Base.metadata.tables
+    from app.wec import service
+    assert not hasattr(service, "compute_integrity_score")
 
 
 def test_the_routes_are_gone():

@@ -102,7 +102,6 @@ OPERATIONAL_TABLES: Sequence[str] = (
     # ── Work evidence / risk ─────────────────────────────────────────────────
     "work_evidence_chain",
     "work_events",
-    # `integrity_scores` is NOT here — user-scoped in the real schema.
     "risk_alerts",
     # ── Security centre ──────────────────────────────────────────────────────
     "security_break_glass_accounts",
@@ -225,7 +224,6 @@ USER_SCOPED_TABLES: Sequence[str] = (
     "memberships",
     # ── Moved from OPERATIONAL_TABLES: no organization_id in the real schema ──
     "payroll_items",
-    "integrity_scores",
 )
 
 #: Column used to reach users in USER_SCOPED_TABLES when it is not ``user_id``.

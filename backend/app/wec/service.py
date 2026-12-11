@@ -4,7 +4,6 @@ Temveris – Work Evidence Chain (WEC) Service
 Handles:
   * Hash-chained immutable audit records (WorkEvidenceChain)
   * Versioned, idempotent event emission (WorkEvent)
-  * Per-session integrity scoring + fraud detection (IntegrityScore)
 """
 
 import hashlib
@@ -14,7 +13,6 @@ from datetime import datetime, timezone
 from typing import Optional, Dict, Any, List
 
 from sqlalchemy.orm import Session
-from sqlalchemy import and_
 
 from database import models
 
@@ -138,132 +136,6 @@ def emit_work_event(
     )
     db.add(event)
     return event
-
-
-# ──────────────────────────────────────────────
-# INTEGRITY ENGINE  (Fraud Detection)
-# ──────────────────────────────────────────────
-
-def compute_integrity_score(
-    db: Session,
-    user_id: int,
-    session_id: int,
-) -> Dict[str, Any]:
-    """
-    Analyse a clock session for fraud patterns and return an integrity score dict.
-    Score: 1.0 = clean, 0.0 = high fraud risk.
-
-    Checks:
-      1. Break pattern anomalies (excessive or suspiciously short breaks)
-      2. Activity gap detection (> 2 h silence while clocked in)
-      3. Idle spoofing (active=True with zero input events)
-      4. Time inflation (logged work time > wall-clock time)
-    """
-    anomalies: List[str] = []
-    score          = 1.0
-    idle_risk      = 0.0
-    break_risk     = 0.0
-    inflation_risk = 0.0
-    gap_risk       = 0.0
-
-    session = db.query(models.ClockSession).filter(
-        models.ClockSession.id == session_id
-    ).first()
-
-    if not session:
-        return {
-            "score": 0.5,
-            "anomaly_flags": ["Session not found"],
-            "idle_spoofing_risk":  0.0,
-            "fake_break_risk":    0.0,
-            "time_inflation_risk": 0.0,
-            "unusual_gaps_risk":  0.0,
-        }
-
-    # ── 1. Break pattern analysis ──────────────
-    breaks = db.query(models.BreakSession).filter(
-        and_(
-            models.BreakSession.user_id    == user_id,
-            models.BreakSession.session_id == session_id,
-        )
-    ).all()
-
-    if len(breaks) > 6:
-        anomalies.append(f"Excessive breaks: {len(breaks)} in one session (threshold: 6)")
-        break_risk += 0.30
-        score      -= 0.10
-
-    for b in breaks:
-        if b.break_end and b.break_start:
-            dur_s = (b.break_end - b.break_start).total_seconds()
-            if dur_s < 60:
-                anomalies.append(f"Suspiciously short break detected ({int(dur_s)}s < 60s threshold)")
-                break_risk += 0.20
-                score      -= 0.05
-
-    # ── 2. Activity gap + idle spoofing detection ──
-    activities = (
-        db.query(models.Activity)
-        .filter(models.Activity.session_id == session_id)
-        .order_by(models.Activity.timestamp.asc())
-        .all()
-    )
-
-    if activities:
-        prev_ts = None
-        active_count      = 0
-        zero_input_active = 0
-
-        for act in activities:
-            # Gap check
-            if prev_ts is not None:
-                gap_s = (act.timestamp - prev_ts).total_seconds()
-                if gap_s > 7200:  # > 2 hours with no screenshot
-                    anomalies.append(
-                        f"Unusual activity gap: {int(gap_s / 60)} min with no activity recorded"
-                    )
-                    gap_risk += 0.30
-                    score    -= 0.10
-            prev_ts = act.timestamp
-
-            # Idle spoofing check: marked active but zero clicks + keys
-            if act.is_active:
-                active_count += 1
-                if (act.mouse_clicks or 0) == 0 and (act.key_presses or 0) == 0:
-                    zero_input_active += 1
-
-        if active_count > 0:
-            spoof_ratio = zero_input_active / active_count
-            if spoof_ratio > 0.50:
-                anomalies.append(
-                    f"Possible idle spoofing: {int(spoof_ratio*100)}% of 'active' records have zero input"
-                )
-                idle_risk += 0.40
-                score     -= 0.15
-
-    # ── 3. Time inflation check ─────────────────
-    if session.clock_out_time and session.clock_in_time:
-        wall_time_s  = (session.clock_out_time - session.clock_in_time).total_seconds()
-        logged_work  = session.total_seconds or 0
-        # total_seconds = wall_time - break_time, so it should never exceed wall_time
-        if wall_time_s > 0 and logged_work > wall_time_s * 1.05:
-            anomalies.append(
-                f"Time inflation: logged {int(logged_work)}s > wall-clock {int(wall_time_s)}s"
-            )
-            inflation_risk += 0.50
-            score          -= 0.20
-
-    # ── Clamp score ─────────────────────────────
-    score = max(0.0, min(1.0, round(score, 4)))
-
-    return {
-        "score":               score,
-        "anomaly_flags":       anomalies,
-        "idle_spoofing_risk":  min(1.0, round(idle_risk,      4)),
-        "fake_break_risk":     min(1.0, round(break_risk,     4)),
-        "time_inflation_risk": min(1.0, round(inflation_risk, 4)),
-        "unusual_gaps_risk":   min(1.0, round(gap_risk,       4)),
-    }
 
 
 # ──────────────────────────────────────────────

@@ -80,7 +80,7 @@ def lc_engine():
         # The tables whose ORM models declare an organization_id that the
         # real database does not have. They are purged through the tenant's
         # users; these tests prove the rows actually go.
-        models.PayrollRun, models.PayrollItem, models.IntegrityScore,
+        models.PayrollRun, models.PayrollItem,
         cm.CommercialOrganization, cm.CommercialSubscription, cm.CommercialEvent,
         cm.EntitlementsCache,
     ):
@@ -194,8 +194,6 @@ def make_tenant(db, name: str, *, state: str = "active", users: int = 2):
     db.flush()
     db.add(models.PayrollItem(payroll_run_id=run.id, user_id=created[0].id,
                               worked_hours=8.0, net_pay=100.0))
-    db.add(models.IntegrityScore(user_id=created[0].id,
-                                 date=datetime.now(timezone.utc), score=90.0))
 
     comm = cm.CommercialOrganization(
         id=f"org_test_{n}", name=name, commercial_state=state,
@@ -562,10 +560,6 @@ class TestDeletionBehaviour:
         schema, so it must be reached through the tenant's users."""
         self._assert_user_scoped_table_purged(db, super_admin, "payroll_items")
 
-    def test_user_scoped_integrity_scores_are_removed(self, db, super_admin):
-        """P0 regression — see test_user_scoped_payroll_items_are_removed."""
-        self._assert_user_scoped_table_purged(db, super_admin, "integrity_scores")
-
     @staticmethod
     def _assert_user_scoped_table_purged(db, super_admin, table):
         from app.super_admin.router import delete_organization, OrgDeleteRequest
@@ -802,7 +796,7 @@ class TestManifestCoverage:
     def test_no_manifest_table_is_missing_its_scope_column(self, db):
         """The P0 in one assertion.
 
-        `payroll_items` and `integrity_scores` (and the since-dropped
+        `payroll_items` (and the since-dropped `integrity_scores` and
         `daily_intelligence_summaries`) were listed as organization_id-scoped because their ORM models declare
         that column, but no migration ever added it — so every delete raised
         UndefinedColumn and rolled back. This asserts no manifest entry is
@@ -821,7 +815,7 @@ class TestManifestCoverage:
         `organization_id`, so a column-existence check cannot catch a
         re-introduction here. This asserts the classification itself.
         """
-        for table in ("payroll_items", "integrity_scores"):
+        for table in ("payroll_items",):
             assert table in deletion_service.USER_SCOPED_TABLES, (
                 f"{table} must be purged through the tenant's users — the real "
                 "schema has no organization_id on it"

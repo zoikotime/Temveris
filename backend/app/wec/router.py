@@ -5,8 +5,6 @@ Endpoints:
   POST /break-log              – Record a break with activity description into WEC
   GET  /evidence               – Query the immutable Work Evidence Chain
   GET  /wec/audit-trail        – WEC + AuditLog combined view
-  GET  /wec/integrity-scores   – View computed per-session integrity scores
-  POST /wec/compute-integrity  – Trigger integrity computation for a session
   GET  /wec/verify-chain       – Verify hash chain integrity for a user
 """
 
@@ -14,8 +12,8 @@ from fastapi import APIRouter, Depends, Query, Request, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import and_, func
 from pydantic import BaseModel
-from typing import Optional, List
-from datetime import date, datetime, timezone
+from typing import Optional
+from datetime import date
 
 from database.database import get_db
 from database import models
@@ -228,100 +226,6 @@ def get_wec_audit_trail(
             for l in audit_entries
         ],
     }
-
-
-# ══════════════════════════════════════════════
-# GET /wec/integrity-scores
-# ══════════════════════════════════════════════
-@router.get("/wec/integrity-scores")
-def list_integrity_scores(
-    user_id:    Optional[int] = Query(None),
-    session_id: Optional[int] = Query(None),
-    limit:      int           = Query(50, ge=1, le=200),
-    db:         Session       = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
-):
-    """View stored integrity scores. High idle_spoofing_risk or fake_break_risk signals fraud."""
-    org_id = current_user.organization_id
-
-    if user_id is not None:
-        target = db.query(models.User).filter(
-            models.User.id == user_id,
-            models.User.organization_id == org_id,
-        ).first()
-        if not target:
-            raise HTTPException(status_code=404, detail="User not found")
-
-    q = db.query(models.IntegrityScore).filter(
-        models.IntegrityScore.organization_id == org_id
-    ).order_by(models.IntegrityScore.computed_at.desc())
-    if user_id is not None:
-        q = q.filter(models.IntegrityScore.user_id == user_id)
-    if session_id is not None:
-        q = q.filter(models.IntegrityScore.session_id == session_id)
-
-    rows = q.limit(limit).all()
-    return [
-        {
-            "user_id":             r.user_id,
-            "session_id":          r.session_id,
-            "date":                r.date.isoformat() if r.date else None,
-            "score":               r.score,
-            "anomaly_flags":       r.anomaly_flags,
-            "idle_spoofing_risk":  r.idle_spoofing_risk,
-            "fake_break_risk":     r.fake_break_risk,
-            "time_inflation_risk": r.time_inflation_risk,
-            "unusual_gaps_risk":   r.unusual_gaps_risk,
-            "computed_at":         r.computed_at.isoformat(),
-        }
-        for r in rows
-    ]
-
-
-# ══════════════════════════════════════════════
-# POST /wec/compute-integrity/{session_id}
-# ══════════════════════════════════════════════
-@router.post("/wec/compute-integrity/{session_id}")
-def compute_and_store_integrity(
-    session_id: int,
-    db:   Session     = Depends(get_db),
-    user: models.User = Depends(get_current_user),
-):
-    """Compute and persist an IntegrityScore for a given session."""
-    result = service.compute_integrity_score(db, user.id, session_id)
-
-    existing = db.query(models.IntegrityScore).filter(
-        and_(
-            models.IntegrityScore.user_id    == user.id,
-            models.IntegrityScore.session_id == session_id,
-        )
-    ).first()
-
-    now = datetime.now(timezone.utc)
-    if existing:
-        existing.score               = result["score"]
-        existing.anomaly_flags       = result["anomaly_flags"]
-        existing.idle_spoofing_risk  = result["idle_spoofing_risk"]
-        existing.fake_break_risk     = result["fake_break_risk"]
-        existing.time_inflation_risk = result["time_inflation_risk"]
-        existing.unusual_gaps_risk   = result["unusual_gaps_risk"]
-        existing.computed_at         = now
-    else:
-        db.add(models.IntegrityScore(
-            user_id              = user.id,
-            organization_id      = user.organization_id,
-            session_id           = session_id,
-            date                 = now,
-            score                = result["score"],
-            anomaly_flags        = result["anomaly_flags"],
-            idle_spoofing_risk   = result["idle_spoofing_risk"],
-            fake_break_risk      = result["fake_break_risk"],
-            time_inflation_risk  = result["time_inflation_risk"],
-            unusual_gaps_risk    = result["unusual_gaps_risk"],
-        ))
-
-    db.commit()
-    return result
 
 
 # ══════════════════════════════════════════════

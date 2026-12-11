@@ -683,35 +683,6 @@ class WorkEvent(Base):
         return f"<WorkEvent {self.event_type} event_id={self.event_id}>"
 
 
-# ──────────────────────────────────────────────
-# INTEGRITY SCORE  (Per-session fraud detection)
-# ──────────────────────────────────────────────
-class IntegrityScore(Base):
-    __tablename__ = "integrity_scores"
-
-    id              = Column(Integer, primary_key=True, index=True)
-    user_id         = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    organization_id = Column(Integer, ForeignKey("organizations.id", ondelete="SET NULL"), nullable=True, index=True)
-    session_id      = Column(Integer, ForeignKey("clock_sessions.id", ondelete="SET NULL"), nullable=True)
-    date            = Column(DateTime, nullable=False, index=True)
-
-    score                = Column(Float, default=1.0)   # 0.0 = fraud risk, 1.0 = clean
-    anomaly_flags        = Column(JSON,  default=list)  # list of anomaly description strings
-    idle_spoofing_risk   = Column(Float, default=0.0)
-    fake_break_risk      = Column(Float, default=0.0)
-    time_inflation_risk  = Column(Float, default=0.0)
-    unusual_gaps_risk    = Column(Float, default=0.0)
-
-    computed_at = Column(DateTime(timezone=True), default=datetime.utcnow)
-
-    __table_args__ = (
-        Index("ix_integrity_user_date", "user_id", "date"),
-    )
-
-    def __repr__(self):
-        return f"<IntegrityScore user={self.user_id} score={self.score}>"
-
-
 # ══════════════════════════════════════════════════════════════════════════
 # ACTIVE TIME ENGINE  (redesigned, screenshot-correlated activity scoring)
 #
