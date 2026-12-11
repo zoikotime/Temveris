@@ -132,7 +132,7 @@ def _url(route, path_ids, query_ids, b):
 
 
 def test_the_sweep_finds_the_routes(app):
-    assert len(list(_id_routes(app, "GET"))) >= 50   # 51 after task 2.1 removed the app/URL routes
+    assert len(list(_id_routes(app, "GET"))) >= 49   # 49 after task 2.2 removed the risk routes
 
 
 def test_no_get_route_returns_another_tenants_data(app, client, world):

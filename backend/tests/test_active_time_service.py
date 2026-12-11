@@ -217,13 +217,12 @@ def test_active_pct_ordering(db):
     moderate = service.recompute_daily(db, _mixed(db, [MODERATE] * 16).id, service.ist_today()).active_pct
     light = service.recompute_daily(db, _mixed(db, [LIGHT] * 16).id, service.ist_today()).active_pct
     idle = service.recompute_daily(db, _mixed(db, [IDLE] * 16).id, service.ist_today()).active_pct
-    assert heavy > moderate > light > idle, (heavy, moderate, light, idle)
+    # heavy and moderate can both reach the daily cap
+    assert heavy >= moderate > light > idle, (heavy, moderate, light, idle)
 
 
 def test_tracker_gap_reduces_raw_pct(db):
-    # The DISPLAYED band (keyboard+mouse) is coverage-agnostic, but the REAL
-    # ratio (raw_active_pct, used by duration reports) still halves when the
-    # tracker covers only half the clocked time.
+    # The real ratio halves when the tracker covers only half the clocked time.
     full = service.recompute_daily(db, _mixed(db, [HEAVY] * 12).id, service.ist_today()).raw_active_pct
     half = service.recompute_daily(
         db, _mixed(db, [HEAVY] * 12, worked_span=12 * 30 * 2).id, service.ist_today()

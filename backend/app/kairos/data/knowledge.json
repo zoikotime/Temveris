@@ -81,7 +81,7 @@
       ]
     },
     "canonical_product_positioning": {
-      "one_sentence": "Temveris is a workforce assurance and performance intelligence platform that helps organizations verify work, govern accountability, support distributed teams, and maintain audit-ready workforce records.",
+      "one_sentence": "Temveris is a workforce assurance and time platform that helps organizations verify work, govern accountability, support distributed teams, and maintain audit-ready workforce records.",
       "short_description": "Temveris goes beyond traditional time tracking by combining verified work records, policy-aware accountability, performance intelligence, audit trails, and transparent worker-facing controls for modern distributed, hybrid, contractor-heavy, and regulated teams.",
       "category": "Workforce Assurance & Performance Intelligence",
       "not_category": [
@@ -476,7 +476,7 @@
         "employee tracking app", "workforce intelligence", "productivity platform",
         "ai workforce platform", "workforce management app"
       ],
-      "response": "Temveris is a workforce assurance and performance intelligence platform — not a surveillance tool.\n\nIt helps organisations:\n\n✅ Verify work — verified records and session confidence scores\n✅ Govern accountability — policy-aware, role-aware, jurisdiction-aware rules\n✅ Support distributed teams — for hybrid, remote, contractor-heavy, and client-billable work\n✅ Stay audit-ready — exportable logs, evidence packs, and access trails\n✅ Keep workers in the loop — transparent worker-facing controls and dispute routes\n\nTemveris is best fit for distributed, hybrid, contractor-heavy, BPO, client-billable services, and regulated or audit-sensitive teams.\n\nAs an employee, Temveris gives you full visibility into what is recorded about you and why — with correction and dispute routes always available.",
+      "response": "Temveris is a workforce assurance and time platform — not a surveillance tool.\n\nIt helps organisations:\n\n✅ Verify work — clocked time, breaks and a record of every change\n✅ Govern accountability — policy-aware, role-aware, jurisdiction-aware rules\n✅ Support distributed teams — for hybrid, remote, contractor-heavy, and client-billable work\n✅ Stay audit-ready — exportable logs, evidence packs, and access trails\n✅ Keep workers in the loop — transparent worker-facing controls and dispute routes\n\nTemveris is best fit for distributed, hybrid, contractor-heavy, BPO, client-billable services, and regulated or audit-sensitive teams.\n\nAs an employee, Temveris gives you full visibility into what is recorded about you and why — with correction and dispute routes always available.",
       "suggestions": [
         "What gets recorded about me?",
         "How do I clock in?",
@@ -499,7 +499,7 @@
         "check my status", "where do i see my work", "floating badge",
         "work timer screen", "today panel", "live work view"
       ],
-      "response": "🏠 Today — Your Live Dashboard\n\nThe Today screen is your main home view. Here's what you'll see:\n\nTop section:\n- ⏱️ Live Work Timer — counts up from your clock-in time\n- 🟡 Take a Break button\n- 🔴 Clock Out button\n\nStats cards:\n- Total Worked Hours\n- Active Time\n- Idle Time %\n\nClock-in and Clock-out times — your session start and end\n\nWork Authenticity — your session confidence score with Verified or Flagged status\n\nActivities chart — bar chart of your activity across the day\n\nToday's Summary — final totals for Work Hours, Active Time, Break Time and Status\nUse this screen first when you want to confirm whether your current session is active.",
+      "response": "🏠 Today — Your Live Dashboard\n\nThe Today screen is your main home view. Here's what you'll see:\n\nTop section:\n- ⏱️ Live Work Timer — counts up from your clock-in time\n- 🟡 Take a Break button\n- 🔴 Clock Out button\n\nStats cards:\n- Total Worked Hours\n- Active Time\n- Idle Time %\n\nClock-in and Clock-out times — your session start and end\n\nActivities chart — bar chart of your activity across the day\n\nToday's Summary — final totals for Work Hours, Active Time, Break Time and Status\nUse this screen first when you want to confirm whether your current session is active.",
       "route": "/today",
       "suggestions": [
         "What is the Live Work Timer?",
@@ -655,7 +655,7 @@
         "my score is low", "my score is flagged", "how to improve score",
         "session pending", "pending session", "verified session"
       ],
-      "response": "🛡️ Work Authenticity — Proof-of-Work Confidence\n\nEvery work session receives a Work Authenticity Score from 0 to 100%.\n\nHow it's calculated:\n- 📸 Screenshot integrity (if screenshots are enabled)\n- ⌨️ Keyboard and mouse activity patterns\n- 🖥️ Device verification signals\n- 🔍 Tamper detection checks\n\nWhat the statuses mean:\n✅ Validated — Session passed all checks with high confidence\n⚠️ Warning — Minor signals detected, reviewed in context\n🚨 Flagged — Session failed one or more integrity checks\n⏳ Pending — Session is still being processed\n\nA flagged session does not mean punishment. It means the system flagged something for human review. All decisions are made by authorised people — not an automated system.\n\nView all your sessions under My Data → What's Recorded.",
+      "response": "🛡️ Scores and Flags\n\nTemveris does not score your work sessions and does not flag you from keyboard, mouse or screenshot activity. It does not rank workers against each other.\n\nYour work record is your clocked time, breaks and any corrections, each with who made it and when. If your organisation enables activity evidence, it is supporting detail only, never a rating of your work.\n\nSee what is recorded about you under My Data → What's Recorded.",
       "route": "/whats-recorded",
       "suggestions": [
         "Why was my session flagged?",
@@ -680,7 +680,7 @@
         "warning on session", "session warning", "low authenticity",
         "session problem", "something wrong with my session"
       ],
-      "response": "🚨 Why Was My Session Flagged?\n\nA flagged session does not automatically mean wrongdoing. Common reasons:\n\n- Very low keyboard or mouse activity during a long session\n- Screenshot data was missing or incomplete (if screenshots are enabled)\n- Unusual activity pattern compared to your baseline\n- Device verification signal was not received\n\nWhat happens next:\n1. A human reviewer — your manager or HR — reviews the session\n2. No automated disciplinary action is taken by Kairos\n3. You will be informed if action is required by your organisation\n\nYou can dispute it:\nGo to My Data → What's Recorded → select the session → Raise a Dispute\n\nKairos cannot change session scores or remove flags — that requires human review.",
+      "response": "🚨 Flagged Sessions\n\nTemveris does not flag sessions automatically from activity levels, and Kairos takes no action on your record.\n\nIf something in your time record looks wrong, ask your manager or HR to correct it. Corrections are made by people and recorded with who made them and when.",
       "route": "/whats-recorded",
       "suggestions": [
         "How do I raise a dispute?",
@@ -876,7 +876,7 @@
         "can my manager see my apps", "can manager see idle time",
         "does manager see break time", "manager can see my screen"
       ],
-      "response": "👥 Manager Visibility\n\nYour manager may see work records based on your organisation's permissions. This may include:\n\n- Worked hours and clock-in/out times\n- Active time, break time and idle time\n- Work Authenticity status\n- Screenshots (if enabled by your organisation)\n\nYou can review your own records under My Data → What's Recorded and review exactly who accessed your data under My Data → Access History.",
+      "response": "👥 Manager Visibility\n\nYour manager may see work records based on your organisation's permissions. This may include:\n\n- Worked hours and clock-in/out times\n- Active time, break time and idle time\n- Screenshots (if enabled by your organisation)\n\nYou can review your own records under My Data → What's Recorded and review exactly who accessed your data under My Data → Access History.",
       "route": "/whats-recorded",
       "suggestions": [
         "What's recorded about me?",
@@ -1851,7 +1851,7 @@
         "no more questions", "nothing else", "that's everything",
         "i'm good now", "got what i need", "all set", "signing off"
       ],
-      "response": "Take care! 👋 It was great helping you today.\n\nI'm here 24/7 whenever you need me. Have a productive day!",
+      "response": "Take care! 👋 It was great helping you today.\n\nI'm here 24/7 whenever you need me. Have a good day!",
       "suggestions": []
     }
 

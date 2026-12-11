@@ -257,7 +257,7 @@ def test_alerts_legacy_constants_are_gone(db):
 def test_intelligence_expected_hours_resolves_for_a_part_timer(db):
     """`EXPECTED_HOURS_PER_DAY = 8.0` was a fifth copy of "how long is a work
     day", and it measured part-timers against a full-timer's."""
-    from app.intelligence.risk_engine import _expected_hours_per_day
+    from app._expected_hours import _expected_hours_per_day
     org = _new_org(db)
     _set(db, org, K.SETTING_EXPECTED_WORK_HOURS, "4:00")
     u = _mk_user(db, org, employment_type="part_time")
@@ -267,7 +267,7 @@ def test_intelligence_expected_hours_resolves_for_a_part_timer(db):
 
 
 def test_intelligence_expected_hours_resolves_per_employee(db):
-    from app.intelligence.risk_engine import _expected_hours_per_day
+    from app._expected_hours import _expected_hours_per_day
     org = _new_org(db)
     u = _mk_user(db, org, employment_type="full_time")
     _set(db, org, K.SETTING_EXPECTED_WORK_HOURS, "6:00", user_id=u.id)
@@ -275,7 +275,7 @@ def test_intelligence_expected_hours_resolves_per_employee(db):
 
 
 def test_intelligence_expected_hours_never_raises(db):
-    from app.intelligence.risk_engine import (
+    from app._expected_hours import (
         _expected_hours_per_day,
         _FALLBACK_EXPECTED_HOURS as EXPECTED_HOURS_PER_DAY,
     )
@@ -411,7 +411,7 @@ def test_legacy_constants_are_all_gone(db):
     import app.risk.router as risk
     import app.reports.router as reports
     import app.employees.router as employees
-    import app.intelligence.risk_engine as intel
+    import app._expected_hours as intel
     import app.intelligence.burnout as burnout
     from app import attendance_alerts as alerts
 

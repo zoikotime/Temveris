@@ -16,7 +16,6 @@ class ScreenshotOut(BaseModel):
     mouse_clicks: int
     key_presses: int
     idle_seconds: Optional[int] = 0
-    productivity_score: Optional[float] = 0.0
     is_active: bool
 
     class Config:

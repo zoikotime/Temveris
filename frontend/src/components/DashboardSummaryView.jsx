@@ -27,8 +27,8 @@ function DailySummaryView({
   // Donut hover index drives the "active shape" — the focused segment expands
   // a few pixels and the centre overlay swaps to that segment's value/label.
   const [donutHover, setDonutHover] = useState(-1);
-  // Area chart series visibility — clickable legend toggles Hours / Productivity.
-  const [seriesOn, setSeriesOn] = useState({ hours: true, productivity: true });
+  // Area chart series visibility — clickable legend toggles Hours / Active %.
+  const [seriesOn, setSeriesOn] = useState({ hours: true, active: true });
   // Which stat card is expanded inline (one at a time). null = none.
   const [expandedCard, setExpandedCard] = useState(null);
 
@@ -100,28 +100,22 @@ function DailySummaryView({
 
   // ── Derived numbers ─────────────────────────────────────────────────────
   const hoursWorked   = Number(summary.hours_worked || 0);
-  const productiveHrs = Number(summary.productive_hours || 0);
+  const activeHrs     = Number(summary.active_hours || 0);
   const idleHrs       = Number(summary.idle_hours || 0);
   const breakMins     = Number(summary.break_minutes || 0);
   const breakHrs      = breakMins / 60;
-  const prodPct       = Number(summary.productivity_percentage || 0);
+  const activePct     = Number(summary.active_percentage || 0);
   const idlePct       = Number(summary.idle_percentage || 0);
   const sessions      = Number(summary.sessions_count || 0);
   const screenshots   = Number(summary.activity_count || 0);
   const mouseClicks   = Number(summary.total_mouse_clicks || 0);
   const keyPresses    = Number(summary.total_key_presses || 0);
-  const distraction   = summary.distraction_level || "Low";
 
   // Daily target. 8h is the universal full-time default; surface it as a
   // single constant so a future /worker/settings field can override it.
   const DAILY_TARGET_HOURS = 8;
   const hoursRemaining = Math.max(0, DAILY_TARGET_HOURS - hoursWorked);
   const goalPct        = Math.min(100, Math.max(0, (hoursWorked / DAILY_TARGET_HOURS) * 100));
-
-  const distractionTone = distraction === "Low" ? "green" : distraction === "Medium" ? "amber" : "red";
-  const distractionColor = distractionTone === "green" ? C.green : distractionTone === "amber" ? C.amber : C.red;
-  const distractionBg    = distractionTone === "green" ? C.greenBg : distractionTone === "amber" ? C.amberBg : C.redBg;
-  const distractionBdr   = distractionTone === "green" ? C.greenBdr : distractionTone === "amber" ? C.amberBdr : C.redBdr;
 
   // Time-composition palette — kept distinct so the three segments are
   // immediately readable even at small sizes. Each segment also paints a
@@ -130,12 +124,12 @@ function DailySummaryView({
   const COL_IDLE  = "#F59E0B";    // amber
   const COL_BREAK = "#3B82F6";    // brand-blue mate
 
-  // Productivity donut: split work time into productive + idle + break.
+  // Time donut: split work time into active + idle + break.
   // NOTE: we no longer filter zero values — every category renders in the
   // legend even when its slice is 0h, so users can see "Break: 0m" at a
   // glance and the donut never looks half-empty.
   const donutData = [
-    { name: T.productive    || "Productive", value: Math.max(0, productiveHrs), color: COL_PROD,  gid: "tvDonutProd"  },
+    { name: "Active", value: Math.max(0, activeHrs), color: COL_PROD,  gid: "tvDonutProd"  },
     { name: T.idleHoursLabel|| "Idle",       value: Math.max(0, idleHrs),       color: COL_IDLE,  gid: "tvDonutIdle"  },
     { name: T.breakMinutes  || "Break",      value: Math.max(0, breakHrs),      color: COL_BREAK, gid: "tvDonutBreak" },
   ];
@@ -143,12 +137,12 @@ function DailySummaryView({
 
   // Weekly area data — fall back to a 7-empty-day placeholder if backend
   // didn't return weekly. Each entry needs `day` (label) + `hours` (number)
-  // + `productivity` (0-100). aiWeekly returns: [{date, day, hours_worked, productivity_percentage, break_minutes}, ...]
+  // + `active` (0-100). aiWeekly returns: [{date, day, hours_worked, active_percentage, break_minutes}, ...]
   const weeklyData = (weekly?.days || []).map(d => ({
     day:          d.day,
     date:         d.date,
     hours:        Number(d.hours_worked || 0),
-    productivity: Number(d.productivity_percentage || 0),
+    active:       Number(d.active_percentage || 0),
     breakMin:     Number(d.break_minutes || 0),
   }));
   const weeklyTotal = weeklyData.reduce((a, b) => a + b.hours, 0);
@@ -159,8 +153,6 @@ function DailySummaryView({
   // missing. weeklyAvg falls back to 0 when there's no history so the first
   // day after onboarding still shows a meaningful "+X.Xh" vs. zero.
   const hoursVsAvgDelta = hoursWorked - weeklyAvg;
-  const yesterdayHours  = weeklyData.length >= 2 ? weeklyData[weeklyData.length - 2].hours : null;
-  const hoursVsYesterday = yesterdayHours != null ? hoursWorked - yesterdayHours : null;
 
   // ── Tooltip styling (used by all charts) ────────────────────────────────
   const tooltipStyle = {
@@ -355,34 +347,34 @@ function DailySummaryView({
         />
 
         <StatCard C={C} card={card}
-          label={T.productivityPct || "Productivity"}
-          value={`${prodPct}%`}
+          label="Active time"
+          value={`${activePct}%`}
           icon="check" tone={{ color: C.green, bg: C.greenBg, bdr: C.greenBdr }}
-          progress={prodPct}
+          progress={activePct}
           footer={
             <div style={{ fontSize: 11, color: C.textSub, fontWeight: 600, marginTop: 6 }}>
-              <span style={{ color: C.textLight }}>{T.productive || "Productive"}: </span>
-              <strong style={{ color: C.green }}>{fmtH(productiveHrs)}</strong>
+              <span style={{ color: C.textLight }}>{"Active"}: </span>
+              <strong style={{ color: C.green }}>{fmtH(activeHrs)}</strong>
               <span style={{ color: C.textLight, marginLeft: 8 }}>{T.dashboardOf || "of"} {fmtH(hoursWorked)}</span>
             </div>
           }
-          expanded={expandedCard === "productivity"}
-          onClick={() => setExpandedCard(c => c === "productivity" ? null : "productivity")}
+          expanded={expandedCard === "active"}
+          onClick={() => setExpandedCard(c => c === "active" ? null : "active")}
           expandedContent={(
             <>
               <p style={{ fontSize: 11, color: C.textSub, fontWeight: 700, margin: "0 0 8px", textTransform: "uppercase", letterSpacing: ".5px" }}>
                 {T.todayBreakdown || "Today's breakdown"}
               </p>
-              {/* Stacked horizontal bar: productive | idle | break, scaled to hoursWorked. */}
+              {/* Stacked horizontal bar: active | idle | break, scaled to hoursWorked. */}
               {hoursWorked > 0 ? (
                 <>
                   <div style={{ display: "flex", height: 14, borderRadius: 6, overflow: "hidden", background: C.borderLight }}>
-                    <div title={`Productive ${productiveHrs.toFixed(1)}h`} style={{ width: `${(productiveHrs/hoursWorked)*100}%`, background: "linear-gradient(90deg,#34D399,#0F9F5C)", transition: "width .5s" }} />
+                    <div title={`Active ${activeHrs.toFixed(1)}h`} style={{ width: `${(activeHrs/hoursWorked)*100}%`, background: "linear-gradient(90deg,#34D399,#0F9F5C)", transition: "width .5s" }} />
                     <div title={`Idle ${idleHrs.toFixed(1)}h`} style={{ width: `${(idleHrs/hoursWorked)*100}%`, background: "linear-gradient(90deg,#FBBF24,#D97706)", transition: "width .5s" }} />
                     <div title={`Break ${(breakMins/60).toFixed(1)}h`} style={{ width: `${(breakHrs/hoursWorked)*100}%`, background: "linear-gradient(90deg,#60A5FA,#1D4ED8)", transition: "width .5s" }} />
                   </div>
                   <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: C.textSub, marginTop: 6, fontWeight: 600 }}>
-                    <span><span style={{ display: "inline-block", width: 6, height: 6, borderRadius: 2, background: "#22C55E", marginRight: 4 }} />{T.productive || "Productive"} <strong style={{ color: C.text }}>{Math.round((productiveHrs/hoursWorked)*100)}%</strong></span>
+                    <span><span style={{ display: "inline-block", width: 6, height: 6, borderRadius: 2, background: "#22C55E", marginRight: 4 }} />{"Active"} <strong style={{ color: C.text }}>{Math.round((activeHrs/hoursWorked)*100)}%</strong></span>
                     <span><span style={{ display: "inline-block", width: 6, height: 6, borderRadius: 2, background: "#F59E0B", marginRight: 4 }} />{T.idle || "Idle"} <strong style={{ color: C.text }}>{Math.round((idleHrs/hoursWorked)*100)}%</strong></span>
                     <span><span style={{ display: "inline-block", width: 6, height: 6, borderRadius: 2, background: "#3B82F6", marginRight: 4 }} />{T.breakLabel || "Break"} <strong style={{ color: C.text }}>{Math.round((breakHrs/hoursWorked)*100)}%</strong></span>
                   </div>
@@ -428,72 +420,12 @@ function DailySummaryView({
                   <p style={{ fontSize: 16, fontWeight: 800, color: C.brand, margin: "2px 0 0" }}>{breakMins}m</p>
                 </div>
               </div>
-              <p style={{ fontSize: 10, color: C.textLight, marginTop: 8, lineHeight: 1.5 }}>
-                {idlePct < 15
-                  ? (T.idleHintLow  || "Great focus — idle time is well within the healthy range.")
-                  : idlePct < 30
-                  ? (T.idleHintMid  || "Some idle time is normal. Short breaks help sustain focus.")
-                  : (T.idleHintHigh || "High idle time. Consider Pomodoro-style sprints to lift focus.")}
-              </p>
-            </>
-          )}
-        />
-
-        <StatCard C={C} card={card}
-          label={T.distractionLevel || "Distraction"}
-          value={distraction}
-          icon="info" tone={{ color: distractionColor, bg: distractionBg, bdr: distractionBdr }}
-          footer={
-            hoursVsYesterday != null && (
-              <div style={{ fontSize: 11, fontWeight: 700, marginTop: 6, color: hoursVsYesterday >= 0 ? C.green : C.amber }}>
-                {hoursVsYesterday >= 0 ? "▲" : "▼"} {Math.abs(hoursVsYesterday).toFixed(1)}h
-                <span style={{ color: C.textLight, fontWeight: 500, marginLeft: 4 }}>{T.vsYesterday || "vs yesterday"}</span>
-              </div>
-            )
-          }
-          expanded={expandedCard === "distraction"}
-          onClick={() => setExpandedCard(c => c === "distraction" ? null : "distraction")}
-          expandedContent={(
-            <>
-              <p style={{ fontSize: 11, color: C.textSub, fontWeight: 700, margin: "0 0 8px", textTransform: "uppercase", letterSpacing: ".5px" }}>
-                {T.focusContext || "Focus context"}
-              </p>
-              <div style={{ display: "flex", gap: 6, marginBottom: 8 }}>
-                {["Low", "Medium", "High"].map(level => {
-                  const active = level === distraction;
-                  const col = level === "Low" ? C.green : level === "Medium" ? C.amber : C.red;
-                  return (
-                    <div key={level} style={{
-                      flex: 1,
-                      padding: "5px 8px",
-                      borderRadius: 6,
-                      background: active ? `${col}22` : C.borderLight,
-                      border: `1px solid ${active ? col : C.border}`,
-                      textAlign: "center",
-                      fontSize: 10,
-                      fontWeight: active ? 800 : 600,
-                      color: active ? col : C.textLight,
-                    }}>{level}</div>
-                  );
-                })}
-              </div>
-              <p style={{ fontSize: 10, color: C.textLight, lineHeight: 1.55, margin: 0 }}>
-                {distraction === "Low"
-                  ? (T.distractTipLow  || "You're in a strong focus zone. Keep momentum on deep work.")
-                  : distraction === "Medium"
-                  ? (T.distractTipMid  || "Moderate context switching. Try a 25-min focus sprint to reset.")
-                  : (T.distractTipHigh || "Heavy context switching. Block notifications & batch similar tasks.")}
-              </p>
-              <p style={{ fontSize: 10, color: C.textSub, marginTop: 8, fontWeight: 700 }}>
-                📷 {screenshots.toLocaleString()} {T.captures || "captures"}
-                <span style={{ marginLeft: 10 }}>▶ {sessions} {T.sessionsCount || "sessions"}</span>
-              </p>
             </>
           )}
         />
       </div>
 
-      {/* ── Productivity Donut + Weekly Area Trend ── */}
+      {/* ── Time Donut + Weekly Area Trend ── */}
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1.6fr)", gap: 14 }}>
 
         {/* Donut */}
@@ -614,9 +546,9 @@ function DailySummaryView({
                   </>
                 ) : (
                   <>
-                    <p style={{ fontSize: 28, fontWeight: 800, color: C.text, margin: 0, lineHeight: 1, letterSpacing: "-.5px" }}>{prodPct}%</p>
+                    <p style={{ fontSize: 28, fontWeight: 800, color: C.text, margin: 0, lineHeight: 1, letterSpacing: "-.5px" }}>{activePct}%</p>
                     <p style={{ fontSize: 11, color: C.textSub, margin: "2px 0 0", textTransform: "uppercase", letterSpacing: ".6px", fontWeight: 600 }}>
-                      {T.productive || "Productive"}
+                      {"Active"}
                     </p>
                     <p style={{ fontSize: 10, color: C.textLight, margin: "4px 0 0", fontWeight: 600 }}>
                       {fmtH(hoursWorked)} / {fmtH(DAILY_TARGET_HOURS)} {T.goal || "goal"}
@@ -704,7 +636,7 @@ function DailySummaryView({
           <div style={{ display: "flex", gap: 8, marginBottom: 6, flexWrap: "wrap" }}>
             {[
               { key: "hours",        label: T.hours      || "Hours",        color: C.brand },
-              { key: "productivity", label: T.productive || "Productivity", color: C.green },
+              { key: "active", label: "Active %", color: C.green },
             ].map(s => {
               const on = seriesOn[s.key];
               return (
@@ -748,7 +680,7 @@ function DailySummaryView({
                 >
                   <defs>
                     {/* Vibrant gradient fills — brand-blue for hours,
-                        green for productivity %. */}
+                        green for active %. */}
                     <linearGradient id="tvHoursGrad" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%"   stopColor="#3B82F6" stopOpacity={0.65} />
                       <stop offset="100%" stopColor="#3B82F6" stopOpacity={0.0}  />
@@ -783,7 +715,7 @@ function DailySummaryView({
                       );
                     }}
                   />
-                  {/* Left axis: hours (0–10 typical). Right axis: productivity %. */}
+                  {/* Left axis: hours (0–10 typical). Right axis: active %. */}
                   <YAxis
                     yAxisId="hours"
                     stroke={C.textLight} fontSize={11}
@@ -804,7 +736,7 @@ function DailySummaryView({
                     labelStyle={{ color: C.textSub, fontWeight: 700 }}
                     formatter={(v, name) => name === "hours"
                       ? [`${Number(v).toFixed(1)}h`, T.hours || "Hours"]
-                      : [`${Number(v).toFixed(0)}%`, T.productive || "Productive"]
+                      : [`${Number(v).toFixed(0)}%`, "Active"]
                     }
                     cursor={{ stroke: "#3B82F6", strokeWidth: 1, strokeDasharray: "3 3" }}
                   />
@@ -853,10 +785,10 @@ function DailySummaryView({
                       isAnimationActive={true} animationDuration={520}
                     />
                   )}
-                  {seriesOn.productivity && (
+                  {seriesOn.active && (
                     <Area
                       yAxisId="prod"
-                      type="monotone" dataKey="productivity"
+                      type="monotone" dataKey="active"
                       stroke="#22C55E" strokeWidth={2}
                       fill="url(#tvProdGrad)"
                       dot={{ r: 2, fill: "#22C55E", stroke: C.surface, strokeWidth: 1 }}
@@ -891,7 +823,7 @@ function DailySummaryView({
             <p style={{ fontSize: 11, fontWeight: 700, color: C.textSub, margin: "0 0 6px", textTransform: "uppercase", letterSpacing: ".5px" }}>
               {T.activityBreakdown || "Activity breakdown"}
             </p>
-            <BreakdownRow C={C} label={T.productiveHours || "Productive hours"} value={fmtH(productiveHrs)} color={C.green} />
+            <BreakdownRow C={C} label={"Active hours"} value={fmtH(activeHrs)} color={C.green} />
             <BreakdownRow C={C} label={T.idleHoursLabel || "Idle hours"}        value={fmtH(idleHrs)}       color={C.amber} />
             <BreakdownRow C={C} label={T.breakMinutes || "Break time"}          value={`${breakMins}m`}     color={C.brand} />
           </div>

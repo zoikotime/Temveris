@@ -93,7 +93,7 @@ def _report_routes(app):
     routes = sorted({r.path for r in app.routes
                      if getattr(r, "path", "").startswith("/reports/")
                      and "GET" in getattr(r, "methods", set())})
-    assert len(routes) >= 17, routes              # the scan really found the router
+    assert len(routes) >= 16, routes              # the scan really found the router (16 after task 2.2)
     return routes
 
 

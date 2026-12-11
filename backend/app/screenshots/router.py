@@ -121,7 +121,6 @@ def list_screenshots(
             mouse_clicks=act.mouse_clicks or 0,
             key_presses=act.key_presses or 0,
             idle_seconds=act.idle_seconds or 0,
-            productivity_score=act.productivity_score or 0.0,
             is_active=bool(act.is_active),
         )
         for act, emp_name in rows

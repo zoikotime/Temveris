@@ -16,6 +16,14 @@ from app.commercial.bootstrap import ensure_internal_identity
 from app.commercial.models import CommercialOrganization, CommercialSubscription
 from database import models
 
+
+@pytest.fixture(autouse=True)
+def _shadow_logger_reaches_caplog(monkeypatch):
+    # main.py gives this logger its own stdout handler with propagate=False, so
+    # once any test imports main, caplog (on the root logger) sees nothing and
+    # these tests passed or failed by test order.
+    monkeypatch.setattr(logging.getLogger("temveris.entitlement.shadow"), "propagate", True)
+
 PRIVACY = sorted(manifests.GLOBALLY_DENIED)
 
 #: The capabilities queued for enforcement, per the Phase 3.3 scope.

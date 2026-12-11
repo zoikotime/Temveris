@@ -1316,7 +1316,7 @@ def workload_analysis(
         # calendar days: multiplying by `days` measured a Mon-Fri worker
         # against a seven-day week, so a full 40h read as 71% utilised and got
         # bucketed "low".
-        from app.intelligence.risk_engine import _expected_seconds_over
+        from app._expected_hours import _expected_seconds_over
         # Pass the prefetched rows only when the batch actually covered THIS
         # employee; otherwise None, so _expected_seconds_over resolves for
         # itself exactly as before. Handing it a map of all-None would make it
@@ -1601,90 +1601,8 @@ def summary_report(
     }
 
 
-# ──────────────────────────────────────────────────────────────────────
-# 12. INPUT ACTIVITY REPORT
-# ──────────────────────────────────────────────────────────────────────
-@router.get("/input-activity")
-def input_activity(
-    date: Optional[str] = Query(None),
-    user_id: Optional[int] = Query(None),
-    db: Session = Depends(get_db),
-    current_org: models.Organization = Depends(get_current_organization),
-):
-    target = _parse_date(date, db, current_org.id)
-    start, end = _day_window(db, current_org.id, target)
-
-    # Pull rows ordered by (user, timestamp) so we can compute idle time from
-    # per-user timestamp deltas. We do NOT sum Activity.idle_seconds — that
-    # column carries the OS watchdog "consecutive idle seconds" counter,
-    # which grows monotonically while the user is idle. Summing it across
-    # rows wildly over-counts. See /api/app-analytics for the same fix.
-    SAMPLE_GAP_MAX      = 60 * 60   # 1h — anything larger is a session gap
-    SAMPLE_GAP_FALLBACK = 30        # used for the first sample of the day
-    CLICKS_CAP = 600
-    KEYS_CAP   = 1500
-
-    q = db.query(models.Activity).filter(
-        models.Activity.organization_id == current_org.id,
-        models.Activity.timestamp       >= start,
-        models.Activity.timestamp       <  end,
-    )
-    if user_id:
-        q = q.filter(models.Activity.user_id == user_id)
-    acts = q.order_by(
-        models.Activity.user_id.asc(),
-        models.Activity.timestamp.asc(),
-    ).all()
-
-    per_user = {}        # uid → {clicks, keys, idle, active, samples}
-    prev_ts  = {}        # uid → last timestamp seen for that user
-    for a in acts:
-        uid = a.user_id
-        if uid is None:
-            continue
-        bucket = per_user.setdefault(uid, {
-            "clicks":  0, "keys":    0,
-            "idle":    0, "active":  0,
-            "samples": 0,
-        })
-        prev = prev_ts.get(uid)
-        if prev is None:
-            delta = SAMPLE_GAP_FALLBACK
-        else:
-            diff = int((a.timestamp - prev).total_seconds())
-            delta = diff if 0 < diff <= SAMPLE_GAP_MAX else 0
-        prev_ts[uid] = a.timestamp
-
-        bucket["clicks"]  += max(0, min(int(a.mouse_clicks or 0), CLICKS_CAP))
-        bucket["keys"]    += max(0, min(int(a.key_presses  or 0), KEYS_CAP))
-        bucket["samples"] += 1
-        if a.is_active:
-            bucket["active"] += delta
-        else:
-            bucket["idle"]   += delta
-
-    users = {
-        u.id: u for u in
-        db.query(models.User).filter(models.User.organization_id == current_org.id).all()
-    }
-
-    rows = []
-    for uid, b in per_user.items():
-        u = users.get(uid)
-        if not u:
-            continue
-        rows.append({
-            **_user_dict(u),
-            "date":          target.isoformat(),
-            "key_presses":   b["keys"],
-            "mouse_clicks":  b["clicks"],
-            "idle_seconds":  b["idle"],
-            "idle_duration": _fmt_duration(b["idle"]),
-            "samples":       b["samples"],
-            "total_inputs":  b["keys"] + b["clicks"],
-        })
-    rows.sort(key=lambda r: -r["total_inputs"])
-    return {"date": target.isoformat(), "rows": rows}
+# 12. The input activity report (per-worker key and click counts, ranked)
+# was removed: rankings by input are excluded from the product (scope X4).
 
 
 # ──────────────────────────────────────────────────────────────────────

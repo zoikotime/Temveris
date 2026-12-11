@@ -250,7 +250,7 @@ def test_risk_engine_uses_each_orgs_expected_hours(db, org_a, org_b):
 
 
 def test_intelligence_uses_each_orgs_expected_hours(db, org_a, org_b):
-    from app.intelligence.risk_engine import _expected_hours_per_day
+    from app._expected_hours import _expected_hours_per_day
     ua, ub = _mk_user(db, org_a), _mk_user(db, org_b)
     assert _expected_hours_per_day(db, ua) == 8.0
     assert _expected_hours_per_day(db, ub) == 7.5
@@ -356,18 +356,6 @@ def test_non_working_account_names_are_per_organization(db, org_a, org_b):
     assert is_system_admin(admin_b, db) is False, "org B cleared the list"
     assert exclude_system_admin([admin_a], db) == []
     assert exclude_system_admin([admin_b], db) == [admin_b]
-
-
-def test_risk_deficit_thresholds_are_per_organization(db, org_a, org_b):
-    """The 0.75 / 0.5 ratios behind the admin risk list were literals."""
-    from app.attendance_policy import (
-        policy_int, SETTING_RISK_DEFICIT_PCT, SETTING_RISK_HIGH_PCT,
-    )
-    ua, ub = _mk_user(db, org_a), _mk_user(db, org_b)
-    _set(db, org_b, SETTING_RISK_DEFICIT_PCT, "90")
-    assert policy_int(db, ua, SETTING_RISK_DEFICIT_PCT) == 75
-    assert policy_int(db, ub, SETTING_RISK_DEFICIT_PCT) == 90
-    assert policy_int(db, ub, SETTING_RISK_HIGH_PCT) == 50
 
 
 def test_worked_seconds_has_one_definition(db, org_a):

@@ -196,7 +196,7 @@ describe("worker rows", () => {
     expect(v.activePct).toBe(89);
     expect(v.progress).toBe(87);
     expect(v.typeLabel).toBe("Part Time");
-    expect(rowView(lowActive).activePct).toBe(65);   // EmpCard's floor
+    expect(rowView(lowActive).activePct).toBe(40);   // shown as is, no floor (task 2.2)
   });
 
   it("leaves time columns empty for someone who has not clocked in", () => {

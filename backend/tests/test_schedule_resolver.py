@@ -688,10 +688,10 @@ def test_resolver_is_only_called_from_approved_sites():
                "risk/router.py", "payroll/policy.py",
                "profile/router.py", "leave/policy.py", "payroll/router.py",
                "schedule/router.py",
-               # Phase 4: the intelligence risk rollup sums expected hours over
-               # the days an employee is SCHEDULED to work, so it now asks the
-               # resolver instead of multiplying by calendar days.
-               "intelligence/risk_engine.py",
+               # Phase 4: expected hours summed over
+               # the days an employee is SCHEDULED to work (moved out of the
+               # removed risk engine in task 2.2) ask the resolver.
+               "_expected_hours.py",
                # The forward-only Work Ledger producer (D-18D/D-21): it
                # resolves the working-day result at seal and freezes it, and
                # REFUSES to seal when the resolver fell through to its system

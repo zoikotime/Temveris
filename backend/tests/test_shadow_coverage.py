@@ -28,6 +28,14 @@ APP = pathlib.Path(__file__).resolve().parents[1] / "app"
 FRONTEND_SRC = pathlib.Path(__file__).resolve().parents[2] / "frontend" / "src"
 SHADOW_LOGGER = "temveris.entitlement.shadow"
 
+
+@pytest.fixture(autouse=True)
+def _shadow_logger_reaches_caplog(monkeypatch):
+    # main.py gives this logger its own stdout handler with propagate=False, so
+    # once any test imports main, caplog (on the root logger) sees nothing and
+    # these tests passed or failed by test order.
+    monkeypatch.setattr(logging.getLogger("temveris.entitlement.shadow"), "propagate", True)
+
 #: Every capability the hooks are expected to observe after this phase.
 #: The global-DENY productivity keys and dashboard.overview.view lost their
 #: only hook sites when the app/URL routes were removed (task 2.1).

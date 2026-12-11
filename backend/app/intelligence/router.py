@@ -1,13 +1,11 @@
 """
 Temveris – Intelligence Engine Router
-Risk Users + burnout + team pulse. Workflows, focus sessions, context
-switches and the AI daily summary were built on browsing and app history,
-which are excluded from the product (scope X1-X5), and were removed.
+Burnout + team pulse, from clocked hours and breaks. Workflows, focus
+sessions, context switches and the AI daily summary were built on browsing
+and app history (scope X1-X5); the input-based Risk Users flags were an
+activity score (scope X4). All were removed.
 
-Multitenancy isolation
-----------------------
-All risk computations are scoped to the caller's organization_id.
-Org A employees are never included in org B's risk report.
+Every query is scoped to the caller's organization_id.
 """
 
 from datetime import datetime, timezone
@@ -20,7 +18,6 @@ from sqlalchemy.orm import Session
 from database.database import get_db
 from app.auth.service import get_current_user
 from database import models
-from .risk_engine import compute_risk_users
 from .burnout import compute_burnout
 from app.commercial.enforcement import require_capability
 
@@ -43,50 +40,6 @@ def _get_user_in_org(db: Session, user_id: int, org_id: int) -> models.User:
     if not user:
         raise HTTPException(404, "User not found")
     return user
-
-
-# ─── Existing risk endpoints (unchanged) ──────────────────────────────
-@router.get("/risk-users",
-            dependencies=[Depends(require_capability("activity.anomaly"))])
-def risk_users(
-    period_days: int = Query(default=7, ge=1, le=90, description="Analysis window in days"),
-    db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
-):
-    """
-    Intelligence Engine: returns employees flagged as at-risk.
-    Includes confidence score, reason codes, and explainability payload.
-    Only employees from the caller's organization are included.
-    """
-    # Observation is provided by the rollout-gated require_capability dependency
-    # (Phase 4.3 self-observing gate), so the manual activity.anomaly shadow hook
-    # that used to sit here has been consolidated away to avoid double-logging.
-    results = compute_risk_users(db, period_days=period_days, organization_id=current_user.organization_id)
-    return {
-        "status":       "success",
-        "count":        len(results),
-        "period_days":  period_days,
-        "risk_users":   results,
-    }
-
-
-@router.get("/risk-users/{user_id}",
-            dependencies=[Depends(require_capability("activity.anomaly"))])
-def risk_user_detail(
-    user_id: int,
-    period_days: int = Query(default=7, ge=1, le=90),
-    db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
-):
-    """
-    Risk detail for a single user. Returns 404 if the user does not belong
-    to the caller's organization (avoids leaking cross-org existence).
-    """
-    results = compute_risk_users(db, period_days=period_days, organization_id=current_user.organization_id)
-    user_result = next((r for r in results if r["user_id"] == user_id), None)
-    if not user_result:
-        return {"status": "ok", "message": "No risk signals detected for this user in the period"}
-    return {"status": "success", "data": user_result}
 
 
 # ─── Workforce Intelligence ───────────────────────────────────────────

@@ -36,7 +36,7 @@ Working register for Phase 7, built from `docs/AUDIT_PHASE6.md` (the Phase 6 aud
 | F08 | Projects and cost centers | ABSENT: no allocation-code model | none | BUILD (minimum), per the audit | **none assigned** (question for the owner) | S | Codes on records and in the export | open |
 | F09 | Approvals and exceptions | PARTIAL: leave only; no timesheet approvals, return, reopen, revisions or self-approval guard | `leave/router.py:2742-2745` | BUILD | 4.5 | L | AT07 | open |
 | F10 | Evidence history | PARTIAL: Spec E fields missing; `audit_logs` unprotected | `database/models.py:790`; 12 append-only packages | ADAPT | 5.1, 5.2 | M | AT08 | open |
-| F11 | Reports | PARTIAL: no role checks; one cross-tenant report; input reports (X) | `reports/router.py:1672, 2132-2209`; `ReportsSection.jsx` | ADAPT + REMOVE (X) | 1.1, 2.2 | M | Tenant- and role-scoped spec reports | in progress: tenant and role scope done (1.1); input reports open (2.2) |
+| F11 | Reports | PARTIAL: no role checks; one cross-tenant report; input reports (X) | `reports/router.py:1672, 2132-2209`; `ReportsSection.jsx` | ADAPT + REMOVE (X) | 1.1, 2.2 | M | Tenant- and role-scoped spec reports | done (1.1, 2.2): tenant and role scope (1.1); keystroke-ranked `/reports/input-activity` removed (2.2) |
 | F12 | External handoff | ABSENT (HRIS import fit UNVERIFIED) | `commercial/routers/admin.py:924-937` | BUILD | 5.3 | L | AT09 | open |
 | F13 | Administration and billing | PARTIAL: hosted checkout is fine; inherited plans; trial conflict; `mark-paid-stub`; shadow-only entitlements | `billing/router.py:584, 1056`; `checkout.py:196, 225`; `commercial/enforcement.py:548-555` | ADAPT | 1.6, 2.4, 6.2 | M | AT13 | in progress: 1.6 done |
 | F14 | Screenshot capture | PARTIAL, release **blocked** (R5, R7, R8, R14–R17) | `desktop-tracker/main.js:2300-2380`; `tracking/router.py:966-1209`; `storage/service.py:34-42`; `settings/router.py:39-41` | ADAPT | 1.4, 1.8, 3.1–3.4, 3.7 | L | AT14, AT17, AT18 | open |
@@ -52,7 +52,7 @@ Exit for every row: the collector, route, job and permission are removed, the se
 | X1 | Window titles | `main.js:2147-2243`; `tracking/router.py:254, 286-338, 1192-1193` | REMOVE | 2.1 | M | done (2.1): collector, columns and routes removed; migration `be1e3ea752ce` drops the columns |
 | X2 | App names, app history, app sessions; WebSocket broadcast to the org | same, plus `activity_windows`, `app_sessions` | REMOVE | 2.1 | M | done (2.1): app names, `app_sessions`, `activity_windows.app_name` and the WebSocket app broadcasts removed |
 | X3 | URL and tab history | `browser-tracker.js:124-196`; `browser-extension/`; `browser/router.py:121, 188-193, 232-262` | REMOVE | 2.1 | S | done (2.1): `browser-tracker.js`, `browser-extension/`, `/browser/*` and `browser_activities` removed |
-| X4 | Productivity scores, rankings, input-based risk and fraud flags | `employees/router.py:4495-4512`; `intelligence/risk_engine.py:230-254`; `intelligence/router.py:75`; `tracking/router.py:1149-1209`; `reports/router.py:1672`; `AdminDashboard.jsx:1309-1319, 4146-4149, 4365` | REMOVE | 2.2 | M | open |
+| X4 | Productivity scores, rankings, input-based risk and fraud flags | `employees/router.py:4495-4512`; `intelligence/risk_engine.py:230-254`; `intelligence/router.py:75`; `tracking/router.py:1149-1209`; `reports/router.py:1672`; `AdminDashboard.jsx:1309-1319, 4146-4149, 4365` | REMOVE | 2.2 | M | done (2.2): risk engine and `/risk-users` routes, `/reports/input-activity`, `activities.productivity_score`, the keyboard+mouse display band (65% floor, jitter, rank spread) and the `/ai` productivity/distraction ratings removed; Active % is active / worked; test `test_no_scores_or_rankings_2_2.py` |
 | X5 | App productivity classification (`app_review`) | `app/app_review/` (793 lines) | REMOVE | 2.1, 2.2 | S | done (2.1): `app/app_review/`, `app_categories`, `domain_categories` and the productivity buckets removed |
 | X6 | Video (timelapse MP4) | `screenshots/service.py:152-253`; `screenshots/router.py:227-257`; `TimelapseTab.jsx` | REMOVE | 1.3 | M | done (1.3): service, 3 routes, Time Playback tab, imageio/imageio-ffmpeg/numpy; `test_timelapse_removed.py` |
 | X7 | GPS (POW `work_records` latitude/longitude) | `proof_of_work/wec_routes.py:33, 49` | REMOVE (whole POW module) | 1.2 | M | done (1.2) |
@@ -85,7 +85,7 @@ Exit for every row: the collector, route, job and permission are removed, the se
 |---|---|---|---|---|---|
 | R1 | crit | Window titles and app names collected and exposed | `main.js:2147-2243`; `tracking/router.py:254, 286-338, 1192` | 2.1 | done (2.1) |
 | R2 | crit | URL history: tracker, extension, `/browser/*`, org-wide visibility | `browser-tracker.js:124-196`; `browser/router.py:121, 232-262` | 2.1 | done (2.1) |
-| R3 | crit | Scores, rank-based Active %, input-based risk/fraud flags | `employees/router.py:4495-4512`; `risk_engine.py:230-254`; `intelligence/router.py:75` | 2.2 | open |
+| R3 | crit | Scores, rank-based Active %, input-based risk/fraud flags | `employees/router.py:4495-4512`; `risk_engine.py:230-254`; `intelligence/router.py:75` | 2.2 | done (2.2) |
 | R4 | crit | Timelapse video plus cross-tenant read/delete | `screenshots/service.py:152-253`; `router.py:227-257` | 1.3 | done (1.3) |
 | R5 | crit | Public screenshot bucket and unauthenticated `/uploads` | `storage/service.py:34-42`; `backend/main.py:2680-2693` | 1.4 | done (1.4) |
 | R6 | crit | Any member can list, view and delete all screenshots; unaudited | `screenshots/router.py:48-175` | 1.5 | done (1.5): reviewer scope, admin-only delete, every list/view/delete audited, worker dashboard uses `/api/screenshots/mine` |
@@ -136,7 +136,7 @@ Exit for every row: the collector, route, job and permission are removed, the se
 | GPS | `work_records` latitude/longitude | `proof_of_work/wec_routes.py:33, 49` | Yes, for any authenticated user | 1.2 | done (1.2): table dropped; `/pow/*` unrouted |
 | IP geolocation | none (lookup only) | `backend/main.py:1386` | Yes: `/detect-language` (no login, cleartext `http://ip-api.com`); `/reports/login-ip` (`ip-api.com/batch`) | 2.3 | open |
 | Webcam / microphone | none | none | No, but no Electron permission handler denies them (`main.js:1146-1148`) | 1.8 | done (1.8) |
-| Scores / rankings | `activity_windows` scores; `activities.productivity_score` | `employees/router.py:4495-4512`; `risk_engine.py:230-254`; `tracking/router.py:1149-1209` | Yes: `/api/intelligence/risk-users` for any employee (`intelligence/router.py:75`); input report open to any org member (`reports/router.py:1672`) | 2.2 | open |
+| Scores / rankings | `activity_windows` scores; `activities.productivity_score` | `employees/router.py:4495-4512`; `risk_engine.py:230-254`; `tracking/router.py:1149-1209` | Yes: `/api/intelligence/risk-users` for any employee (`intelligence/router.py:75`); input report open to any org member (`reports/router.py:1672`) | 2.2 | done (2.2): no score column or route left; Active % is the plain ratio |
 
 ## 6. Caller-controlled IDs and skipped tenant checks (AT10 checklist)
 

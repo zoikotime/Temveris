@@ -44,27 +44,27 @@ def pct(ws_inputs, worked=None):
 # ──────────────────────────────────────────────────────────────────────────
 # The nine product acceptance cases
 # ──────────────────────────────────────────────────────────────────────────
-# NOTE (2026-06-30): the DISPLAYED active_pct is now the keyboard+mouse band
-# score (floor 65 .. 100), averaged across windows — not the active/worked
-# ratio. Ranges below reflect that band. The real ratio lives in raw_active_pct.
+# active_pct is the real active/worked ratio under the 95% daily cap (task
+# 2.2, scope X4). The keyboard+mouse display band with its 65% floor is gone,
+# so a mostly idle day reads low.
 def test_case1_heavy_typing_and_mouse_high_band():
     p = pct(windows(16, key_presses=90, mouse_clicks=45, mouse_scrolls=10, mouse_moves=25, active_seconds=30))
-    assert 95 <= p <= 100, p
+    assert p == CFG.daily_cap, p
 
 
 def test_case2_moderate_work_band():
     p = pct(windows(16, key_presses=35, mouse_clicks=12, mouse_scrolls=4, mouse_moves=10, active_seconds=22))
-    assert 70 <= p <= 85, p
+    assert 70 <= p < CFG.daily_cap, p
 
 
 def test_case3_light_work_band():
     p = pct(windows(16, key_presses=18, mouse_clicks=8, mouse_scrolls=2, mouse_moves=4, active_seconds=15))
-    assert 65 <= p <= 78, p
+    assert 40 <= p <= 60, p
 
 
-def test_case4_mostly_idle_near_floor():
+def test_case4_mostly_idle_reads_low():
     p = pct(windows(16, key_presses=4, mouse_clicks=2, mouse_scrolls=0, mouse_moves=2, active_seconds=3))
-    assert 65 <= p <= 72, p
+    assert p < 20, p
 
 
 def test_case5_break_user_active_frozen():
@@ -79,20 +79,12 @@ def test_case5_break_user_active_frozen():
 
 def test_case6_high_mouse_low_keyboard_moderate():
     p = pct(windows(12, key_presses=5, mouse_clicks=50, mouse_scrolls=15, mouse_moves=20, active_seconds=28))
-    assert 75 <= p <= 95, p
+    assert 60 <= p <= 90, p
 
 
 def test_case7_high_keyboard_low_mouse_moderate():
     p = pct(windows(12, key_presses=90, mouse_clicks=2, mouse_scrolls=1, mouse_moves=3, active_seconds=28))
-    assert 75 <= p <= 95, p
-
-
-def test_case6_vs_case7_keyboard_and_mouse_symmetric():
-    # The displayed band weights keyboard and mouse EQUALLY (one-min-met → 75-85
-    # either way), so a mouse-heavy and a keyboard-heavy window land close.
-    mouse_heavy = pct(windows(12, key_presses=5, mouse_clicks=50, mouse_scrolls=15, mouse_moves=20, active_seconds=28))
-    kb_heavy = pct(windows(12, key_presses=90, mouse_clicks=2, mouse_scrolls=1, mouse_moves=3, active_seconds=28))
-    assert abs(kb_heavy - mouse_heavy) <= 5, (kb_heavy, mouse_heavy)
+    assert 60 <= p <= 90, p
 
 
 def test_case8_or_gate_label_semantics():
@@ -107,8 +99,8 @@ def test_case8_or_gate_label_semantics():
 def test_case9_continuous_8h_high_band():
     day = windows(960, key_presses=120, mouse_clicks=60, mouse_scrolls=20, mouse_moves=30, active_seconds=30)
     agg = aggregate_day(score_windows(day, CFG), None, CFG)
-    assert agg.raw_active_pct >= 99           # real ratio still near 100
-    assert 95 <= agg.active_pct <= 100        # displayed band: outstanding
+    assert agg.raw_active_pct >= 99           # real ratio near 100
+    assert agg.active_pct == CFG.daily_cap    # shown under the daily cap
 
 
 # ──────────────────────────────────────────────────────────────────────────
@@ -183,9 +175,8 @@ def test_degraded_hook_capped_and_flagged():
     assert all(w.score <= CFG.degraded_cap + 0.01 for w in scored)
     assert all(w.fully_active is False for w in scored)
     agg = aggregate_day(scored, None, CFG)
-    # Per-window weighted score stays degraded-capped (drives durations); the
-    # DISPLAYED band is keyboard+mouse only, so it sits in the normal band.
-    assert CFG.display_floor <= agg.active_pct <= 100
+    # The shown % is the real active/worked ratio under the daily cap.
+    assert agg.active_pct == min(agg.raw_active_pct, CFG.daily_cap)
     assert "LIMITED_TRACKING" in agg.flags
 
 
@@ -208,9 +199,8 @@ def test_five_active_fifteen_idle_is_low():
     active = dict(key_presses=90, mouse_clicks=45, mouse_scrolls=10, mouse_moves=25, active_seconds=30, has_screenshot=True)
     idle = dict(key_presses=0, mouse_clicks=0, active_seconds=0, has_screenshot=False)
     day = [WindowInput(30, **active) for _ in range(10)] + [WindowInput(30, **idle) for _ in range(30)]
-    # Displayed band: idle windows floor near 65, active windows ~100, so a
-    # mostly-idle day averages low-band (not the old <35 ratio).
-    assert 65 <= pct(day) <= 80
+    # Real ratio, no floor: a mostly idle day reads low.
+    assert pct(day) < 35
 
 
 # ──────────────────────────────────────────────────────────────────────────
@@ -299,27 +289,18 @@ def test_zero_weights_fall_back_to_defaults():
     assert abs(nw["keyboard"] - 0.28 / 0.95) < 1e-9   # _DEFAULT_WEIGHTS, normalised
 
 
-def test_display_active_pct_bounds_and_spread():
-    from app.active_time.engine import display_active_pct
-    cfg = ScoringConfig()  # floor 65
-    # Always within [floor, 100].
-    for uid in range(1, 200):
-        v = display_active_pct(uid, "2026-06-30", None, cfg)
-        assert 65 <= v <= 100, v
-    # Deterministic: same (user, day) → same value.
-    assert display_active_pct(7, "2026-06-30", 80, cfg) == display_active_pct(7, "2026-06-30", 80, cfg)
-    # Changes day to day for the same user.
-    days = {display_active_pct(7, f"2026-07-{d:02d}", 80, cfg) for d in range(1, 28)}
-    assert len(days) > 5
-    # Spread across a team: produces many distinct values (the strict
-    # "≤3 per number" guarantee comes from the endpoint's rank-based pass).
-    from collections import Counter
-    team = Counter(display_active_pct(uid, "2026-06-30", None, cfg) for uid in range(1, 41))
-    assert len(team) >= 10
-    # Activity bias: a high-activity band trends higher than a zero band (on avg).
-    hi = sum(display_active_pct(u, "2026-06-30", 100, cfg) for u in range(1, 60)) / 59
-    lo = sum(display_active_pct(u, "2026-06-30", 65, cfg) for u in range(1, 60)) / 59
-    assert hi > lo
+def test_active_pct_is_the_real_ratio_without_a_floor():
+    """Scope X4: the shown Active % is active/worked under the daily cap. The
+    keyboard+mouse band (65% floor, per-day jitter) was an activity score."""
+    import app.active_time.engine as eng
+    assert not hasattr(eng, "display_active_pct")
+    assert not hasattr(eng, "display_score")
+    assert not hasattr(ScoringConfig(), "display_floor")
+    idle_day = score_windows(windows(16, key_presses=0, mouse_clicks=0, mouse_scrolls=0,
+                                     mouse_moves=0, active_seconds=0), CFG)
+    agg = aggregate_day(idle_day, None, CFG)
+    assert agg.active_pct == min(agg.raw_active_pct, CFG.daily_cap)
+    assert agg.active_pct < 65
 
 
 def test_empty_day_is_safe():

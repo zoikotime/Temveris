@@ -7,7 +7,7 @@
  * the filtered, paged worker list. Nothing in this file fetches.
  *
  * Active Time in the worker table is the same figure the grid cards show
- * (EmpCard / MyTeamTab: the server's `active_pct`, floored at 65), so the List
+ * (EmpCard / MyTeamTab: the server's `active_pct`, active / worked), so the List
  * and Grid views of one worker always agree.
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";

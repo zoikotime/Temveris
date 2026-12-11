@@ -502,7 +502,7 @@ def test_every_consumer_reads_the_same_seven_and_a_half_hours(db, org_a):
 
     from app.attendance_policy import resolve_expected_work_seconds
     from app.risk.router import _threshold_secs
-    from app.intelligence.risk_engine import _expected_hours_per_day
+    from app._expected_hours import _expected_hours_per_day
     from app.schedule_policy.annotate import annotate
 
     assert resolve_work_schedule(db, u, MONDAY).expected_work_seconds == EXPECT
@@ -1044,7 +1044,7 @@ def test_no_module_level_cache_holds_tenant_data_without_an_org_key(db):
     # These are the caches that hold tenant-derived payloads. Each entry is
     # (module attr, why it is safe).
     inventory = {
-        "employees._CACHE": "keys embed org_id (risk_users:{org}:{date}, analytics:{org}:...)",
+        "employees._CACHE": "keys embed org_id (analytics:{org}:...)",
         "employees._TEAM_CACHE": "dict keyed by org_id",
         "employees._DAY_SUMMARY_TICK_CACHE": "dict keyed by org_id",
         "reports._RPT_CACHE": "keys built by _rpt_key(org_id, key)",

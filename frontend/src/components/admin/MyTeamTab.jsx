@@ -219,8 +219,8 @@ export default function MyTeamTab({
                   : isYet      ? (T.yetToStartWork || "Yet to start work")
                   : emp.status || "";
                 // ── Active Time % (authoritative, server-computed) ──
-                // Backend now sends `active_pct` (capped, continuity-aware,
-                // break-aware). Fall back to active/worked only for trackers/
+                // Backend sends `active_pct` = active / worked under the
+                // daily cap. Fall back to active/worked only for trackers/
                 // rows that pre-date the engine. Only meaningful while the
                 // worker is actually at the machine — hidden for absent/leave/
                 // not-started cards.
@@ -230,10 +230,8 @@ export default function MyTeamTab({
                       ? (100 * (emp.active_today_seconds || 0) / emp.worked_today_seconds)
                       : 0);
                 const activePct = Math.max(0, Math.min(100, Math.round(rawPct)));
-                // Active Time band: keyboard+mouse engine score, never below the
-                // 65 floor (mirrors backend active_time.display_floor). Safety net
-                // in case a stale/cached value slips through before re-score.
-                const displayPct = Math.max(65, activePct);
+                // Shown as is: active / worked. No floor (task 2.2, scope X4).
+                const displayPct = activePct;
                 const activeFlags = Array.isArray(emp.activity_flags) ? emp.activity_flags : null;
                 const limitedTracking = !!activeFlags && activeFlags.includes("LIMITED_TRACKING");
                 const showActive = !isAbsent && !isOnLeave && !isYet;

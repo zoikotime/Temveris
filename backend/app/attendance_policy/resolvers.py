@@ -100,11 +100,6 @@ SETTING_DISCONNECT_AUTOCLOSE     = "disconnect_detection_enabled"
 SETTING_DISCONNECT_GRACE_MINUTES = "disconnect_grace_minutes"
 SETTING_IDLE_ALERT_MINUTES       = "attendance.idle_alert_minutes"
 SETTING_DESKTOP_ONLY_CLOCK_IN    = "attendance.desktop_only_clock_in"
-# The weekly-deficit ratios behind the admin "at risk" list. They were the
-# literals 0.75 / 0.5 in employees/router.py, so an organization with a
-# stricter or looser tolerance could not change who appeared on it.
-SETTING_RISK_DEFICIT_PCT         = "attendance.risk_deficit_percent"
-SETTING_RISK_HIGH_PCT            = "attendance.risk_high_percent"
 
 SETTING_DEFAULTS: Dict[str, str] = {
     SETTING_EXPECTED_WORK_DURATIONS: json.dumps(DEFAULT_EXPECTED_WORK_DURATIONS),
@@ -120,17 +115,9 @@ SETTING_DEFAULTS: Dict[str, str] = {
     SETTING_DISCONNECT_GRACE_MINUTES: "15",
     SETTING_IDLE_ALERT_MINUTES: "15",
     SETTING_DESKTOP_ONLY_CLOCK_IN: "false",
-    SETTING_RISK_DEFICIT_PCT: "75",
-    SETTING_RISK_HIGH_PCT: "50",
 }
 
 SETTING_DESCRIPTIONS: Dict[str, str] = {
-    SETTING_RISK_DEFICIT_PCT:
-        "An employee appears on the attendance risk list when their worked "
-        "hours this week fall below this percentage of their expected hours.",
-    SETTING_RISK_HIGH_PCT:
-        "Below this percentage of expected hours the risk level is reported as "
-        "high rather than medium.",
     SETTING_EXPECTED_WORK_DURATIONS:
         'Expected daily work duration per employment type as JSON, e.g. '
         '{"full_time": "8:00", "part_time": "4:00"} (HH:MM). Legacy fallback '

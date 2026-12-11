@@ -234,7 +234,7 @@ def record_quarantine(
 # prove what the agent tried to send without becoming a data sink.
 _META_ALLOW = frozenset({
     "mouse_clicks", "key_presses", "idle_seconds",
-    "is_active", "productivity_score", "source", "client_ts",
+    "is_active", "source", "client_ts",
 })
 
 

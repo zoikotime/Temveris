@@ -98,7 +98,7 @@ import { useAuth } from "../context/AuthContext";
 import { useWorkspace } from "../context/WorkspaceContext";
 // Phase 4a: C-free presentational/utility layer relocated to a shared module.
 // (Icon / EmpCard / TimelineView stay here — they use the module-level theme C.)
-import { parseUTC, fmtTimeIST, istDateKey, effectiveStatus, computeShiftInfo, initials, spawnRipple, getStatusCfg, normEmpType, STATUS_CONFIG, KpiSparkline, Badge, TV_ACCENT, ProductivityRing, PulseBar } from "../components/admin/adminShared";
+import { parseUTC, fmtTimeIST, istDateKey, effectiveStatus, computeShiftInfo, initials, spawnRipple, getStatusCfg, normEmpType, STATUS_CONFIG, KpiSparkline, Badge, TV_ACCENT, ActiveRing, PulseBar } from "../components/admin/adminShared";
 import AuthImage from "../components/admin/AuthImage";
 import Gate, { useCapability } from "../entitlements/Gate";
 import { useEntitlements } from "../context/EntitlementsContext";
@@ -442,11 +442,8 @@ const EmpCard = React.memo(({ emp, onView, onEdit, onDelete, onToggleType }) => 
       : (emp.worked_today_seconds > 0
           ? (100 * (emp.active_today_seconds || 0) / emp.worked_today_seconds)
           : 0);
-    const activePct = Math.max(0, Math.min(100, Math.round(rawPct)));
-    // Active Time band: keyboard+mouse engine score, never below the 65 floor
-    // (mirrors backend active_time.display_floor). Safety net against any stale
-    // value before the reconcile worker re-scores.
-    const displayPct = Math.max(65, activePct);
+    // Shown as is: active / worked. No floor (task 2.2, scope X4).
+    const displayPct = Math.max(0, Math.min(100, Math.round(rawPct)));
     const showActive = ["working", "on_break", "stopped"].includes(accentKey);
     const limitedTracking = Array.isArray(emp.activity_flags) && emp.activity_flags.includes("LIMITED_TRACKING");
 
@@ -522,7 +519,7 @@ const EmpCard = React.memo(({ emp, onView, onEdit, onDelete, onToggleType }) => 
         pointerEvents: "none",
       }} />
 
-      {/* ── HEADER ── avatar + name/role + productivity ring ── */}
+      {/* ── HEADER ── avatar + name/role + active-time ring ── */}
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
         <div style={{
           position: "relative",
@@ -563,7 +560,7 @@ const EmpCard = React.memo(({ emp, onView, onEdit, onDelete, onToggleType }) => 
                title={limitedTracking
                  ? "Limited tracking — native input hook unavailable on this machine; activity is estimated."
                  : (T.active_time || "Active Time")}>
-            <ProductivityRing value={displayPct} color={acc.color} size={46} stroke={4} isDark={isDark} />
+            <ActiveRing value={displayPct} color={acc.color} size={46} stroke={4} isDark={isDark} />
             <span style={{ fontSize: 8, fontWeight: 700, color: textLo, letterSpacing: "0.3px", textTransform: "uppercase", whiteSpace: "nowrap" }}>
               {(T.active_time || "Active Time")}{limitedTracking ? " ⚠" : ""}
             </span>

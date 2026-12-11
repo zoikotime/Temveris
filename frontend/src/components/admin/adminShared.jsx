@@ -218,7 +218,7 @@ export const TV_ACCENT = {
   yet:       { color: "#4DA3FF", textLight: "#1D4ED8", glow: "77, 163, 255",  label: "Awaiting" },
 };
 
-export const ProductivityRing = ({ value = 0, color = "#00E5A8", size = 52, stroke = 4, isDark = true }) => {
+export const ActiveRing = ({ value = 0, color = "#00E5A8", size = 52, stroke = 4, isDark = true }) => {
   const v = Math.max(0, Math.min(100, value));
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;

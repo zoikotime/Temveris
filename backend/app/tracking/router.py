@@ -904,15 +904,11 @@ def _recompute_and_broadcast_active_time(user_id: int, organization_id):
         if daily is None or not organization_id:
             return
         from websocket_manager import manager
-        from app.active_time.engine import display_active_pct as _display_active_pct
-        from app.active_time.config import load_config as _load_cfg
 
         worked = int(daily.worked_seconds or 0)
         active = int(daily.active_seconds or 0)
         if worked:
             active = min(active, worked)
-        # Same individual, never-below-floor display value the dashboard card uses.
-        disp = float(_display_active_pct(user_id, str(today), daily.active_pct, _load_cfg(db, organization_id)))
         manager.broadcast_to_org_sync(
             organization_id,
             json.dumps(
@@ -920,7 +916,7 @@ def _recompute_and_broadcast_active_time(user_id: int, organization_id):
                     "type":                 "active_time_update",
                     "organization_id":      organization_id,
                     "user_id":              user_id,
-                    "active_pct":           disp,
+                    "active_pct":           float(daily.active_pct or 0.0),
                     "active_today_seconds": active,
                     "worked_today_seconds": worked,
                     "activity_flags":       daily.flags or None,
@@ -1126,21 +1122,6 @@ def upload_screenshot(
     except Exception:
         ts = datetime.now(timezone.utc)
 
-    # ── 5. Productivity score ──
-    # Folds in every input signal — clicks, keys, movement, scroll — so a
-    # reading-heavy interval (lots of scrolling, no typing) still scores
-    # above zero. The denominator floor (300) keeps the score bounded for
-    # short bursts.
-    prod_score = 0.0
-    activity_proxy = (
-        (payload.mouse_clicks or 0) * 2
-        + (payload.key_presses or 0) * 1
-        + (payload.mouse_moves or 0) * 1
-        + (payload.mouse_scrolls or 0) * 1
-    )
-    if activity_proxy > 0:
-        prod_score = round(min(1.0, activity_proxy / max(300, activity_proxy)), 4)
-
     # ── 6. The open clock session (checked before any work, above) ──
     session_id = session.id
 
@@ -1167,7 +1148,6 @@ def upload_screenshot(
         # that don't report it). The Active Time Engine + aggregators use this
         # instead of inferring the tick from the gap to the next row.
         interval_seconds=(payload.interval_seconds or None),
-        productivity_score=prod_score,
         is_active=is_active,
         thumbnail=file_url or None,
     )

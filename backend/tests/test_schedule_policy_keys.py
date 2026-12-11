@@ -186,7 +186,7 @@ def test_only_approved_call_sites_read_the_schedule_keys():
     # P10 added the write-path consumers, each gated on schedule.engine_enabled.
     approved = {"settings/router.py", "attendance_policy/resolvers.py",
                 "employees/router.py", "attendance_alerts.py",
-                "risk/router.py", "intelligence/risk_engine.py",
+                "risk/router.py", "_expected_hours.py",
                 "intelligence/burnout.py", "reports/router.py",
                 "payroll/policy.py",
                 # The employee Profile page REPORTS the resolved schedule

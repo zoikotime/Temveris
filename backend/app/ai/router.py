@@ -1,6 +1,8 @@
 """
-AI Daily Summary endpoint
-Collects daily activity data and generates smart productivity summaries.
+Daily summary endpoint
+Worked, active and idle time for one day, as figures and one plain sentence.
+It does not rate or judge the worker (no productivity or distraction labels,
+scope X4).
 """
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -19,7 +21,7 @@ def _day_bounds(date_str: str | None = None):
 
     Uses the SAME IST day-boundary convention as /employees/me,
     /employees/me/day-summary and the Active-Time engine (via the shared
-    ``ist_day_bounds_utc`` helper) so /ai/summary's Top Apps read the SAME
+    ``ist_day_bounds_utc`` helper) so /ai/summary reads the SAME
     calendar day as the dashboard tiles. Previously this used UTC midnight,
     which desynced them for anyone active between 00:00–05:30 IST.
     Reuses the canonical helper — no duplicate timezone logic.
@@ -36,15 +38,6 @@ def _day_bounds(date_str: str | None = None):
     return target, start, end
 
 
-def _classify_distraction(pct: float) -> str:
-    """Classify distraction level based on idle percentage."""
-    if pct < 15:
-        return "Low"
-    if pct < 35:
-        return "Medium"
-    return "High"
-
-
 # Idle accounting model
 # ----------------------
 # Activity.idle_seconds is intentionally NOT summed across rows — it's an
@@ -55,13 +48,12 @@ def _classify_distraction(pct: float) -> str:
 # minus breaks) and split it active vs idle by the RATIO of activity
 # samples flagged is_active=False. This keeps a 9-hour clocked workday
 # accounting to ~9h regardless of the screenshot interval (30s vs 30min)
-# or any dropped samples. Same model is used in /api/app-analytics and
-# /api/productivity-insights for consistency.
+# or any dropped samples.
 def _idle_seconds_from_ratio(work_secs: int, activities) -> int:
     """Idle seconds = (work_secs) × (idle samples / total samples).
 
     Falls back to 0 when there are no activity samples — caller should
-    treat that as 'tracker offline' rather than '100% productive'.
+    treat that as 'tracker offline' rather than '100% active'.
     """
     if not activities or work_secs <= 0:
         return 0
@@ -74,44 +66,15 @@ def _idle_seconds_from_ratio(work_secs: int, activities) -> int:
 
 def _generate_summary(
     hours_worked: float,
-    productivity_pct: float,
-    idle_pct: float,
-    distraction_level: str,
+    active_pct: float,
     break_minutes: int,
     user_name: str,
 ) -> str:
-    """Generate a smart rule-based daily summary string."""
-    parts = []
-
-    # Opening line
-    if hours_worked >= 8:
-        parts.append(f"{user_name} completed a full workday of {hours_worked:.1f} hours.")
-    elif hours_worked >= 6:
-        parts.append(f"{user_name} worked {hours_worked:.1f} hours today — a solid session.")
-    elif hours_worked >= 3:
-        parts.append(f"{user_name} logged {hours_worked:.1f} hours of work today.")
-    elif hours_worked > 0:
-        parts.append(f"{user_name} had a short session of {hours_worked:.1f} hours today.")
-    else:
-        return f"No work activity recorded for {user_name} today."
-
-    # Productivity insight
-    if productivity_pct >= 85:
-        parts.append(f"Productivity was excellent at {productivity_pct:.0f}%.")
-    elif productivity_pct >= 65:
-        parts.append(f"Productivity was good at {productivity_pct:.0f}%.")
-    elif productivity_pct >= 40:
-        parts.append(f"Productivity was moderate at {productivity_pct:.0f}%.")
-    else:
-        parts.append(f"Productivity was low at {productivity_pct:.0f}% — consider reviewing workflow.")
-
-    # Distraction insight
-    if distraction_level == "High":
-        parts.append(f"Distraction level was high ({idle_pct:.0f}% idle time). Try to minimize interruptions.")
-    elif distraction_level == "Medium":
-        parts.append(f"Distraction level was moderate ({idle_pct:.0f}% idle time).")
-
-    # Break insight
+    """One factual sentence about the day. No ratings."""
+    if hours_worked <= 0:
+        return f"No work time recorded for {user_name} on this day."
+    parts = [f"{user_name} worked {hours_worked:.1f} hours."]
+    parts.append(f"Input activity was recorded for {active_pct:.0f}% of that time.")
     if break_minutes > 0:
         parts.append(f"Took {break_minutes} minute{'s' if break_minutes != 1 else ''} of breaks.")
 
@@ -127,7 +90,7 @@ def get_daily_summary(
 ):
     """
     GET /ai/summary/{user_id}?date=YYYY-MM-DD
-    Returns AI-generated daily productivity summary.
+    Worked, active and idle time for the day.
     """
     # Authorization: employees can only see their own summary
     if current_user.role == "employee" and current_user.id != user_id:
@@ -176,30 +139,23 @@ def get_daily_summary(
     total_mouse = sum(a.mouse_clicks or 0 for a in activities)
     total_keys = sum(a.key_presses or 0 for a in activities)
     total_idle_secs = _idle_seconds_from_ratio(total_work_secs, activities)
-    total_prod_score = sum(a.productivity_score or 0.0 for a in activities)
     activity_count = len(activities)
 
     # ── Compute metrics ──
     hours_worked = round(total_work_secs / 3600, 2)
-    productive_secs = max(0, total_work_secs - total_idle_secs)
+    active_secs = max(0, total_work_secs - total_idle_secs)
 
     if total_work_secs > 0:
-        productivity_pct = round((productive_secs / total_work_secs) * 100, 1)
+        active_pct = round((active_secs / total_work_secs) * 100, 1)
         idle_pct = round((total_idle_secs / total_work_secs) * 100, 1)
     else:
-        productivity_pct = 0.0
+        active_pct = 0.0
         idle_pct = 0.0
-
-    avg_prod_score = round(total_prod_score / activity_count, 4) if activity_count > 0 else 0.0
-
-    distraction_level = _classify_distraction(idle_pct)
 
     # ── Generate summary ──
     summary_text = _generate_summary(
         hours_worked=hours_worked,
-        productivity_pct=productivity_pct,
-        idle_pct=idle_pct,
-        distraction_level=distraction_level,
+        active_pct=active_pct,
         break_minutes=round(total_break_secs / 60),
         user_name=user.name or "Employee",
     )
@@ -209,13 +165,11 @@ def get_daily_summary(
         "user_name": user.name,
         "date": str(target_date),
         "hours_worked": hours_worked,
-        "productive_hours": round(productive_secs / 3600, 2),
+        "active_hours": round(active_secs / 3600, 2),
         "idle_hours": round(total_idle_secs / 3600, 2),
         "break_minutes": round(total_break_secs / 60),
-        "productivity_percentage": productivity_pct,
+        "active_percentage": active_pct,
         "idle_percentage": idle_pct,
-        "distraction_level": distraction_level,
-        "avg_productivity_score": avg_prod_score,
         "total_mouse_clicks": total_mouse,
         "total_key_presses": total_keys,
         "activity_count": activity_count,
@@ -279,14 +233,14 @@ def get_weekly_summary(
         ).all()
 
         idle_secs = _idle_seconds_from_ratio(work_secs, activities)
-        productive_secs = max(0, work_secs - idle_secs)
-        prod_pct = round((productive_secs / work_secs) * 100, 1) if work_secs > 0 else 0.0
+        active_secs = max(0, work_secs - idle_secs)
+        active_pct = round((active_secs / work_secs) * 100, 1) if work_secs > 0 else 0.0
 
         days.append({
             "date": str(d),
             "day": d.strftime("%a"),
             "hours_worked": round(work_secs / 3600, 2),
-            "productivity_percentage": prod_pct,
+            "active_percentage": active_pct,
             "break_minutes": round(brk_secs / 60),
         })
 

@@ -2862,7 +2862,6 @@ def get_day_summary(
     # that never sent window-grade signals).
     active_pct = 0.0
     active_seconds = 0
-    _used_engine_band = False
     try:
         from app.active_time import service as _at_service
         from app.active_time.config import load_config as _at_load_config
@@ -2872,20 +2871,6 @@ def get_day_summary(
 
     if _daily is not None and (_daily.window_count or 0) > 0:
         active_seconds = min(int(_daily.active_seconds or 0), worked)
-        # Displayed % = the same individual, never-below-floor value the admin
-        # card shows (activity-biased, spread, per (user, day)). active_seconds
-        # stays real for the hours/duration views.
-        if _daily.active_pct is not None:
-            try:
-                from app.active_time.engine import display_active_pct as _disp_fn
-                active_pct = float(_disp_fn(user.id, str(target), _daily.active_pct, _at_load_config(db, user.organization_id)))
-            except Exception:
-                active_pct = round(float(_daily.active_pct), 2)
-            _used_engine_band = True
-        else:
-            _cap = _at_load_config(db, user.organization_id).daily_cap
-            raw_pct = (100.0 * active_seconds / worked) if worked > 0 else 0.0
-            active_pct = round(min(raw_pct, _cap), 2)
     else:
         # ── Legacy fallback ── per-tick effective length minus idle-within-tick.
         tick_max = _get_day_summary_tick(db)
@@ -2919,7 +2904,6 @@ def get_day_summary(
         # before clock-out can't inflate the displayed value past the actual
         # session length.
         active_seconds = min(active_seconds, worked)
-        active_pct = round((100.0 * active_seconds / worked) if worked > 0 else 0.0, 2)
 
     # Fold in admin-credited time adjustments for this date (active only).
     # See app/_time_adjustments.py — adjustments compensate for tracker
@@ -2931,14 +2915,12 @@ def get_day_summary(
 
     # Recompute the % against the final worked denominator (adjustments grow
     # worked but not active) so active_pct == active_seconds / worked_seconds,
-    # then apply the engine's anti-inflation cap. Skipped when the displayed %
-    # is the engine band score (activity-based, not a ratio of worked time).
-    if not _used_engine_band:
-        try:
-            _cap = _at_load_config(db, user.organization_id).daily_cap
-        except Exception:
-            _cap = 100.0
-        active_pct = round(min((100.0 * active_seconds / worked) if worked > 0 else 0.0, _cap), 2)
+    # then apply the engine's anti-inflation cap.
+    try:
+        _cap = _at_load_config(db, user.organization_id).daily_cap
+    except Exception:
+        _cap = 100.0
+    active_pct = round(min((100.0 * active_seconds / worked) if worked > 0 else 0.0, _cap), 2)
 
     has_data = bool(bounds) or adj_secs > 0
 
@@ -3839,36 +3821,22 @@ def team_status(
     # Active seconds per user come from the pre-computed ActivityDailyScore rows
     # (maintained by the reconcile worker). This replaces the old query that
     # pulled EVERY Activity row for the whole company into Python on each poll
-    # (millions of rows at a 30s interval). active_pct is the authoritative,
-    # capped figure the UI shows.
+    # (millions of rows at a 30s interval). The card's active_pct is
+    # active / worked under the engine's daily cap.
     active_today_map: dict = {}
-    active_pct_map: dict = {}          # banded display % (keyboard+mouse, floor..100)
     daily_flags_map: dict = {}
-    _at_display_floor = 65.0
-    _at_cfg_obj = None
-    import hashlib as _hashlib
     try:
         from app.active_time import service as _at_service
         from app.active_time.config import load_config as _at_load_config
-        from app.active_time.engine import display_active_pct as _at_display_active_pct
-        _at_cfg_obj = _at_load_config(db, current_org.id)
-        _at_cap = _at_cfg_obj.daily_cap
-        _at_display_floor = _at_cfg_obj.display_floor
-        _at_day_key = str(_at_service.local_today(db, current_org.id))
+        _at_cap = _at_load_config(db, current_org.id).daily_cap
         for uid, daily in _at_service.get_daily_map_for_today(
                 db, current_org.id).items():
             active_today_map[uid] = int(daily.active_seconds or 0)
-            if daily.active_pct is not None:
-                active_pct_map[uid] = float(daily.active_pct)
             daily_flags_map[uid] = daily.flags or None
     except Exception:
-        _at_cap = 100.0
-        # Safe fallbacks so the per-user loop never NameErrors if the import failed.
         # NOTE: no local alias named `_tz` here — that shadows the module-level
         # app._tz import for the whole function and breaks every timezone call.
-        _at_day_key = str(_tz.local_date(db, current_org.id))
-        def _at_display_active_pct(_uid, _dk, _band=None, _cfg=None):  # noqa: E306
-            return int(round(_band)) if _band is not None else 65
+        _at_cap = 100.0
 
     # Live idle-alert signals still come from raw Activity rows, but via cheap
     # DB-side aggregates (1 row/user) instead of materialising every row:
@@ -4206,29 +4174,10 @@ def team_status(
         # Active seconds today — clamp to worked_today_seconds so a stale tick
         # right at clock-out can't show "Active > Worked" on the dashboard.
         active_today_secs = min(active_today_map.get(u.id, 0), worked_today_secs)
-        # Real activity band (keyboard+mouse engine score) used as the upward
-        # bias for the displayed value — busier people trend higher.
-        if u.id in active_pct_map:
-            _activity_band = float(active_pct_map[u.id])
-        elif (u.id in tracker_reporting_users) and worked_today_secs > 0:
-            _ratio = max(0.0, min(1.0, active_today_secs / worked_today_secs))
-            _activity_band = _at_display_floor + (100.0 - _at_display_floor) * _ratio
-        else:
-            _activity_band = None
-        # Build an activity-biased, per-(user, day) sort key for the rank-based
-        # spread applied after the loop (guarantees the displayed % fills
-        # [floor,100] with no number shared by more than a few people). None =
-        # not shown (no active %). active_pct is set provisionally here and
-        # overwritten by the rank pass below.
-        if _activity_band is not None or status in ("Working", "On Break", "Stopped"):
-            _act_frac = 0.0 if _activity_band is None else max(0.0, min(1.0,
-                (_activity_band - _at_display_floor) / max(1e-9, 100.0 - _at_display_floor)))
-            _jit = (int(_hashlib.md5(f"{u.id}|{_at_day_key}".encode()).hexdigest()[:8], 16) % 100000) / 100000.0
-            _sk = 0.6 * _act_frac + 0.4 * _jit
-            active_pct = float(_at_display_floor)   # provisional
-        else:
-            _sk = None
-            active_pct = 0.0
+        # Real active / worked ratio under the daily cap. It replaced a
+        # rank-based spread with a 65% floor and per-day jitter (scope X4).
+        active_pct = (round(min(100.0 * active_today_secs / worked_today_secs, _at_cap), 2)
+                      if worked_today_secs > 0 else 0.0)
 
         # ── Currently-idle duration (live) ────────────────────────────────────
         # Idle anchor = MOST RECENT of three candidates so a transition (break
@@ -4320,7 +4269,6 @@ def team_status(
             "worked_today_seconds":  worked_today_secs,
             "active_today_seconds":  active_today_secs,
             "active_pct":            active_pct,
-            "_sk":                   _sk,   # internal: rank key, removed after spread pass
             "activity_flags":        daily_flags_map.get(u.id),  # e.g. ["LIMITED_TRACKING"]
             "idle_now_seconds":      idle_now_seconds,
             "is_idle_alert":         is_idle_alert,
@@ -4396,25 +4344,6 @@ def team_status(
             if not already_alerted_this_streak:
                 newly_idle_users.append((u, idle_now_seconds))
 
-    # ── Rank-based Active Time spread ───────────────────────────────────────
-    # Assign the displayed % by activity-biased rank so the values fill
-    # [floor,100] evenly: individual per person, no number shared by more than a
-    # few people (≤ ceil(N/36) — e.g. ≤3 for up to ~108 staff), busier workers
-    # trend higher, and the whole set shifts day to day (the sort key carries a
-    # per-day jitter). REAL metrics (active_today_seconds, raw ratios, hours) are
-    # untouched — this only sets the presentational card percentage.
-    _shown = [r for r in result if r.get("_sk") is not None]
-    _n = len(_shown)
-    _span_pct = 100.0 - _at_display_floor
-    if _n == 1:
-        _shown[0]["active_pct"] = int(round(_at_display_floor + _span_pct * 0.5))
-    elif _n > 1:
-        _shown.sort(key=lambda r: r["_sk"])
-        for _rank, _r in enumerate(_shown):
-            _r["active_pct"] = int(round(_at_display_floor + _span_pct * (_rank / (_n - 1))))
-    for _r in result:
-        _r.pop("_sk", None)
-
     # Persist audit log + fire emails in background so /team stays fast.
     # AuditLog insert is synchronous (tiny) — the actual SMTP/HTTP send happens
     # in BackgroundTasks. We write the log BEFORE the send so a crash in the
@@ -4488,99 +4417,6 @@ def team_status(
             db.rollback()
 
     _team_cache_set(current_org.id, result)
-    return result
-
-
-# ===========================
-# RISK USERS  /employees/risk-users
-# ===========================
-# No EXPECTED_HOURS_PER_DAY constant here. Expected hours are this employee's
-# effective `schedule.expected_work_hours`, resolved below.
-
-@router.get("/risk-users")
-def risk_users(
-    db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
-):
-    if (current_user.role or "").lower() not in ("admin", "hr"):
-        raise HTTPException(status_code=403, detail="Admin/HR only")
-    org_id = current_user.organization_id
-    today      = _today_dashboard(db, org_id)
-    cached     = _cache_get(f"risk_users:{org_id}:{today.isoformat()}")
-    if cached is not None:
-        return cached
-
-    # Week starts at local midnight on the organization's own first day of the
-    # week — `today.weekday()` hard-coded Monday, which split a Sun-Thu
-    # tenant's week across two windows.
-    from app.schedule_policy import week_start_date
-    _week_start_d = week_start_date(db, org_id, today)
-    week_start, _ = _tz.local_day_bounds(db, org_id, _week_start_d)
-
-    worked_hours_query = db.query(
-        models.ClockSession.user_id,
-        func.sum(models.ClockSession.total_seconds).label("total_worked")
-    ).filter(
-        models.ClockSession.organization_id == org_id,
-        models.ClockSession.clock_in_time >= week_start,
-    ).group_by(models.ClockSession.user_id).subquery()
-
-    risk_candidates = db.query(
-        models.User,
-        worked_hours_query.c.total_worked
-    ).outerjoin(
-        worked_hours_query, models.User.id == worked_hours_query.c.user_id
-    ).filter(
-        models.User.organization_id == org_id,
-        models.User.role == "employee",
-    ).all()
-
-    result = []
-
-    def _expected_hours_for(u) -> float:
-        """This employee's own requirement for the week so far.
-
-        Two constants used to live here: `EXPECTED_HOURS_PER_DAY = 8` (which
-        measured part-timers against a full-timer's day) and a calendar-day
-        multiplier (which measured a Mon-Fri worker against a seven-day week).
-        Both are now the resolver's answer, summed over the days this person is
-        actually scheduled between the org's week start and today.
-        """
-        try:
-            from app.intelligence.risk_engine import _expected_seconds_over
-            secs = _expected_seconds_over(db, u, _week_start_d, today)
-            if secs and secs > 0:
-                return secs / 3600.0
-        except Exception:
-            _log_att.warning("risk-users expected-hours resolve failed user=%s",
-                             getattr(u, "id", None), exc_info=True)
-        return 0.0
-
-    from app.attendance_policy import (
-        policy_int as _policy_int,
-        SETTING_RISK_DEFICIT_PCT, SETTING_RISK_HIGH_PCT,
-    )
-    # How far below expectation counts as "at risk", and where high starts.
-    # These were the literals 0.75 and 0.5.
-    _deficit_ratio = max(0.0, _policy_int(db, current_user, SETTING_RISK_DEFICIT_PCT) / 100.0)
-    _high_ratio    = max(0.0, _policy_int(db, current_user, SETTING_RISK_HIGH_PCT) / 100.0)
-
-    for u, worked_seconds in risk_candidates:
-        worked_hours = round((worked_seconds or 0) / 3600, 2)
-        expected_hours = _expected_hours_for(u)
-        if worked_hours < expected_hours * _deficit_ratio:
-            result.append({
-                "id":             u.id,
-                "name":           u.name,
-                "email":          u.email,
-                "worked_hours":   worked_hours,
-                "expected_hours": expected_hours,
-                "deficit_hours":  round(expected_hours - worked_hours, 2),
-                "risk_level":     "high" if worked_hours < expected_hours * _high_ratio else "medium",
-            })
-
-    result.sort(key=lambda x: x["worked_hours"])
-    _cache_set(f"risk_users:{org_id}:{today.isoformat()}", result, 60)
     return result
 
 

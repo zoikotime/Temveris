@@ -35,7 +35,6 @@ const REPORT_NAV = [
   { k: "joiners",   icon: "user_plus",   label: "New Joiners" },
   { k: "directory", icon: "users",       label: "Employee Directory" },
   { k: "activity",  icon: "activity",    label: "Work Activity Log" },
-  { k: "input",     icon: "edit",        label: "Input Activity Report" },
   { k: "loginip",   icon: "shield",      label: "Access Location Report" },
 ];
 
@@ -203,7 +202,6 @@ export default function ReportsSection({ API_BASE, token, C, Icon, employees = [
   const [joinersData, setJoinersData] = useState(null);
   const [dirData, setDirData]         = useState(null);
   const [activityData, setActivityData] = useState(null);
-  const [inputData, setInputData]     = useState(null);
   const [loginIpData, setLoginIpData] = useState(null);
   const [loginIpEmp, setLoginIpEmp]   = useState("all");   // local filter for Access Location Report
 
@@ -270,9 +268,6 @@ export default function ReportsSection({ API_BASE, token, C, Icon, employees = [
         } else if (section === "activity") {
           const d = await fetchJSON(`/reports/work-activity?date=${date}${userParam}`);
           setActivityData(d);
-        } else if (section === "input") {
-          const d = await fetchJSON(`/reports/input-activity?date=${date}${userParam}`);
-          setInputData(d);
         } else if (section === "loginip") {
           const d = await fetchJSON(`/reports/login-ip${userParamStandalone}`);
           setLoginIpData(d);
@@ -1258,41 +1253,6 @@ export default function ReportsSection({ API_BASE, token, C, Icon, employees = [
     );
   };
 
-  // ── INPUT ACTIVITY ────────────────────────────────────────────────────
-  const renderInput = () => {
-    const rows = sortByName(inputData?.rows || []);
-    const handleExport = () => {
-      const headers = ["Employee", "Date", "Key Presses", "Mouse Clicks", "Idle"];
-      const csv = rows.map(r => [r.name, fmtDate(r.date), r.key_presses, r.mouse_clicks, r.idle_duration]);
-      exportCSV(`input_activity_${date}.csv`, headers, csv);
-    };
-    return (
-      <>
-        <FilterBar onExport={handleExport}>{empFilterSelect()}<DateInput value={date} onChange={setDate} /></FilterBar>
-        <div style={{ ...card(), padding: 0, overflow: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse" }}>
-            <thead><tr style={{ background: C.bg }}>
-              <Th>Employee</Th><Th>Date</Th><Th>Key Presses</Th><Th>Mouse Clicks</Th><Th>Idle Time</Th><Th>Samples</Th>
-            </tr></thead>
-            <tbody>
-              {rows.length === 0 ? <Empty /> : rows.map(r => (
-                <tr key={r.id}>
-                  <Td><div style={{ display: "flex", alignItems: "center", gap: 10 }}><Avatar name={r.name} /><span style={{ fontWeight: 600 }}>{r.name}</span></div></Td>
-                  <Td style={{ color: C.textSub }}>{fmtDate(r.date)}</Td>
-                  <Td style={{ fontWeight: 700, color: C.brand }}>{r.key_presses.toLocaleString()}</Td>
-                  <Td style={{ fontWeight: 700, color: "#7C3AED" }}>{r.mouse_clicks.toLocaleString()}</Td>
-                  <Td style={{ color: "#F59E0B", fontWeight: 600 }}>{r.idle_duration}</Td>
-                  <Td style={{ color: C.textSub }}>{r.samples}</Td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </>
-    );
-  };
-
-  // ── ACCESS LOCATION REPORT ───────────────────────────────────────────
   const renderLoginIp = () => {
     const allRows = sortByName(loginIpData?.rows || []);
 
@@ -1424,7 +1384,6 @@ export default function ReportsSection({ API_BASE, token, C, Icon, employees = [
       case "joiners":  return renderJoiners();
       case "directory": return renderDirectory();
       case "activity": return renderActivity();
-      case "input":    return renderInput();
       case "loginip":  return renderLoginIp();
       default: return null;
     }

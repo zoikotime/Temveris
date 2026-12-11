@@ -64,17 +64,6 @@ SETTING_DEFAULTS: Dict[str, str] = {
     # interval) to recover true active seconds. Set to 1 for any tracker build
     # that already reports real seconds (disables scaling). Tracker unchanged.
     "active_time.active_poll_period_seconds": "3",
-    # ── Displayed Active Time band (2026-06-30) ───────────────────────────────
-    # The number on the dashboard cards is a per-window score built ONLY from
-    # keyboard + mouse activity and averaged across the day, mapped into a
-    # [floor..100] band so it never reads a discouraging 0–10%. It is NOT the
-    # raw active/worked ratio (that stays in raw_active_pct + active_seconds for
-    # duration reports). knee = the per-window activity that earns the "both
-    # minimums met" anchor (85); full_per_min = the per-minute activity rate
-    # that saturates a channel to 100. All configurable.
-    "active_time.display_floor":             "65",   # lowest % a card can show (band floor)
-    "active_time.activity_knee":             "50",   # per-window keyboard / mouse minimum
-    "active_time.activity_full_per_min":     "100",  # per-minute rate that saturates a channel
 }
 
 SETTING_DESCRIPTIONS: Dict[str, str] = {
@@ -93,9 +82,6 @@ SETTING_DESCRIPTIONS: Dict[str, str] = {
     "active_time.idle_threshold_seconds":    "Seconds of no input before a stretch is considered idle.",
     "active_time.continuity_neighbors":      "How many neighbouring windows on each side feed the continuity smoothing.",
     "active_time.active_poll_period_seconds": "Seconds between the tracker's idle-sampling polls; the reported active_seconds (a count of active polls) is multiplied by this to recover real active seconds. Set 1 if the tracker already reports real seconds.",
-    "active_time.display_floor":             "Lowest Active Time % a dashboard card can display (the band floor). The displayed % spans floor..100.",
-    "active_time.activity_knee":             "Per-window keyboard / mouse count that earns the 'both minimums met' anchor on the displayed band.",
-    "active_time.activity_full_per_min":     "Per-minute keyboard / mouse rate at which a channel saturates the displayed band to 100%.",
 }
 
 
@@ -131,9 +117,6 @@ class ScoringConfig:
     idle_threshold_seconds: int = 180
     continuity_neighbors: int = 1
     active_poll_period_seconds: int = 3
-    display_floor: float = 65.0
-    activity_knee: float = 50.0
-    activity_full_per_min: float = 100.0
 
     # Weights in canonical order (keyboard, mouse, focus, continuity, screenshot)
     _DEFAULT_WEIGHTS = {
@@ -176,9 +159,6 @@ class ScoringConfig:
             idle_threshold_seconds=max(1, _to_int(g("active_time.idle_threshold_seconds"), 180)),
             continuity_neighbors=max(0, _to_int(g("active_time.continuity_neighbors"), 1)),
             active_poll_period_seconds=max(1, _to_int(g("active_time.active_poll_period_seconds"), 3)),
-            display_floor=min(99.0, max(0.0, _to_float(g("active_time.display_floor"), 65.0))),
-            activity_knee=max(1.0, _to_float(g("active_time.activity_knee"), 50.0)),
-            activity_full_per_min=max(1.0, _to_float(g("active_time.activity_full_per_min"), 100.0)),
         )
 
 

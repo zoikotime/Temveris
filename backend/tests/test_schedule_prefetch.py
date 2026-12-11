@@ -607,7 +607,7 @@ def test_workload_query_count_does_not_grow_with_days(db, engine):
 def test_expected_seconds_over_prefetched_matches_unprefetched(db):
     """The new sched_by_date argument must be a pure optimisation: same answer,
     at every precedence level, as letting the helper resolve for itself."""
-    from app.intelligence.risk_engine import _expected_seconds_over
+    from app._expected_hours import _expected_seconds_over
     from app.schedule_policy.resolver import resolve_work_schedules_over
     org = _new_org(db)
     _set(db, org, K.SETTING_WORKING_DAYS, json.dumps(_ALL_DAYS[:6]))   # Mon-Sat

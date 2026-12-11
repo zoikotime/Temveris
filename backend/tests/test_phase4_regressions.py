@@ -198,37 +198,14 @@ def test_administrator_is_a_system_seat_in_one_org_and_an_employee_in_another(db
 
 
 # ══════════════════════════════════════════════════════════════════════════
-# STEP 9 — RISK THRESHOLDS ARE ONE POLICY, READ THE SAME WAY EVERYWHERE
+# STEP 9 — EXPECTED HOURS OVER A PERIOD
+# (The risk-threshold test went with the input-based risk lists, scope X4.)
 # ══════════════════════════════════════════════════════════════════════════
-
-def test_both_risk_surfaces_read_the_same_threshold(db):
-    """`/employees/risk-users` honoured attendance.risk_deficit_percent while
-    the Intelligence risk list hard-coded 0.75, so the same employee appeared
-    at risk on one screen and healthy on the other."""
-    from app.attendance_policy import (
-        policy_float, SETTING_RISK_DEFICIT_PCT, SETTING_RISK_HIGH_PCT,
-    )
-    from app.intelligence import risk_engine
-
-    org = _mk_org(db)
-    u = _mk_user(db, org)
-    _set(db, org, SETTING_RISK_DEFICIT_PCT, "90")
-    _set(db, org, SETTING_RISK_HIGH_PCT, "60")
-
-    assert policy_float(db, u, SETTING_RISK_DEFICIT_PCT) == 90.0
-    assert risk_engine._deficit_ratio(db, u) == 0.90
-    assert risk_engine._high_ratio(db, u) == 0.60
-
-    other = _mk_org(db)
-    u2 = _mk_user(db, other)
-    assert risk_engine._deficit_ratio(db, u2) == 0.75      # system default
-    assert risk_engine._high_ratio(db, u2) == 0.50
-
 
 def test_expected_hours_for_a_period_counts_working_days_not_calendar_days(db):
     """A Mon-Fri employee measured over 7 calendar days was billed 7 x 8h
     instead of 5 x 8h, so a fully-compliant worker read as 71% utilised."""
-    from app.intelligence import risk_engine
+    from app import _expected_hours as risk_engine
     org = _mk_org(db, **{K.SETTING_WORKING_DAYS: json.dumps(MON_FRI),
                          K.SETTING_EXPECTED_WORK_HOURS: "8:00"})
     u = _mk_user(db, org)
@@ -513,15 +490,12 @@ def test_worked_seconds_has_exactly_one_implementation():
 
 def test_expected_hours_over_a_period_has_one_implementation(db):
     """The three surfaces that answer "what did this employee owe over a
-    range" must agree: /employees/risk-users, /reports/workload and the
-    Intelligence rollup all route through _expected_seconds_over."""
-    from app.intelligence.risk_engine import _expected_seconds_over
+    range" routes through _expected_seconds_over (/reports/workload)."""
+    from app._expected_hours import _expected_seconds_over
     import inspect
     from app.reports import router as rr
-    from app.employees import router as er
 
     assert "_expected_seconds_over" in inspect.getsource(rr.workload_analysis)
-    assert "_expected_seconds_over" in inspect.getsource(er.risk_users)
 
     org = _mk_org(db, **{K.SETTING_WORKING_DAYS: json.dumps(MON_FRI),
                          K.SETTING_EXPECTED_WORK_HOURS: "7:30"})

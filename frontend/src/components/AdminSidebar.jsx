@@ -95,7 +95,7 @@ function AdminSidebar({ activeKey }) {
     OVERVIEW:          T.sectionOverview        || "Overview",
     "TEAM MANAGEMENT": T.sectionTeamManagement  || "Team Management",
     SECURITY:          T.sectionSecurity        || "Security",
-    PRODUCTIVITY:      T.sectionProductivity    || "Productivity",
+    PRODUCTIVITY:      T.sectionProductivity    || "Activity",
     LEAVE:             T.sectionLeave           || "Leave",
     FINANCE:           T.sectionFinance         || "Finance",
     SYSTEM:            T.sectionSystem          || "System",

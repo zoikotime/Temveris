@@ -30,7 +30,6 @@ active-seconds only, flagged LIMITED_TRACKING, and capped at degraded_cap.
 """
 from __future__ import annotations
 
-import hashlib
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import List, Optional, Tuple
@@ -108,7 +107,6 @@ class WindowScore:
     flags: List[str] = field(default_factory=list)
     active_credit_seconds: int = 0
     window_start: Optional[datetime] = None
-    display_score: float = 0.0   # keyboard+mouse band score [floor..100] — what the UI shows
 
 
 @dataclass
@@ -126,7 +124,7 @@ class DailyScore:
     active_seconds: int
     idle_seconds: int
     break_seconds: int
-    active_pct: float            # capped (what the UI shows)
+    active_pct: float            # active/worked ratio, capped (what the UI shows)
     raw_active_pct: float        # before the daily cap
     coverage_ratio: float        # tracked_seconds / worked_seconds (0..1)
     minutes_active: int = 0
@@ -140,38 +138,6 @@ class DailyScore:
 # ──────────────────────────────────────────────────────────────────────────
 # Per-window sub-scores (everything except continuity, which spans the sequence)
 # ──────────────────────────────────────────────────────────────────────────
-def display_score(key_presses: int, mouse_events: int, interval_seconds: int,
-                  config: ScoringConfig) -> float:
-    """Per-window DISPLAYED Active Time score in [display_floor, 100].
-
-    Keyboard + mouse ONLY (per product spec) — no focus or screenshot.
-    Each channel is mapped through a two-segment curve:
-        below the per-window ``activity_knee``  → ramps 0 → knee-fraction
-        at/above the knee                       → ramps knee-fraction → 1.0,
-                                                   saturating at the per-minute
-                                                   ``activity_full_per_min`` rate
-    The knee-fraction is set so meeting BOTH minimums anchors the score at 85
-    (with the default 65 floor). The two channel scores are averaged onto
-    [floor, 100], so the result moves smoothly with activity and never drops
-    below the floor. This is the number the dashboard shows; the real
-    active/worked ratio stays in ``raw_active_pct`` for duration reports.
-    """
-    floor = float(config.display_floor)
-    span = max(1e-9, 100.0 - floor)
-    knee = max(1.0, float(config.activity_knee))
-    interval_min = max(1, int(interval_seconds)) / 60.0
-    top = max(knee + 1.0, float(config.activity_full_per_min) * interval_min)
-    knee_frac = _clamp((85.0 - floor) / span)   # both-minimums-met anchor → 85
-
-    def _chan(v: float) -> float:
-        v = max(0.0, float(v or 0))
-        if v < knee:
-            return knee_frac * (v / knee)
-        return knee_frac + (1.0 - knee_frac) * _clamp((v - knee) / (top - knee))
-
-    return floor + span * (_chan(key_presses) + _chan(mouse_events)) / 2.0
-
-
 def _subscores(w: WindowInput, config: ScoringConfig):
     """Return a dict of sub-scores + gate booleans + flags for one window."""
     interval = max(1, int(w.interval_seconds))
@@ -250,7 +216,7 @@ def score_windows(windows: List[WindowInput], config: Optional[ScoringConfig] = 
                 classification=CLASS_BREAK, weight=0.0, keyboard_score=kb, mouse_score=mouse,
                 focus_score=focus, continuity_score=0.0, screenshot_score=screenshot,
                 fully_active=False, on_break=True, flags=list(s["flags"]),
-                active_credit_seconds=0, window_start=w.window_start, display_score=0.0,
+                active_credit_seconds=0, window_start=w.window_start,
             ))
             continue
 
@@ -283,9 +249,6 @@ def score_windows(windows: List[WindowInput], config: Optional[ScoringConfig] = 
         score = _clamp(score, 0.0, 100.0)
         label, classification, weight = classify_score(score)
         active_credit = int(round((score / 100.0) * int(w.interval_seconds)))
-        # DISPLAYED band score — keyboard + mouse only (independent of the
-        # weighted score above, which still drives active_credit / durations).
-        disp = display_score(w.key_presses, w.mouse_events, w.interval_seconds, config)
 
         results.append(WindowScore(
             interval_seconds=int(w.interval_seconds), score=round(score, 2), label=label,
@@ -294,7 +257,6 @@ def score_windows(windows: List[WindowInput], config: Optional[ScoringConfig] = 
             continuity_score=round(continuity, 4), screenshot_score=round(screenshot, 4),
             fully_active=fully_active, on_break=False,
             flags=list(s["flags"]), active_credit_seconds=active_credit, window_start=w.window_start,
-            display_score=round(disp, 2),
         ))
 
     return results
@@ -303,35 +265,6 @@ def score_windows(windows: List[WindowInput], config: Optional[ScoringConfig] = 
 def score_window(w: WindowInput, config: Optional[ScoringConfig] = None) -> WindowScore:
     """Convenience: score a single window in isolation (no neighbours)."""
     return score_windows([w], config)[0]
-
-
-def display_active_pct(
-    user_id, day_key: str, activity_band: Optional[float] = None,
-    config: Optional[ScoringConfig] = None,
-) -> int:
-    """DISPLAYED Active Time the dashboard shows, in [display_floor, 100].
-
-    Spec (product, presentation): the number must (a) never drop below the
-    floor, (b) be individual — not the same value repeated across many cards,
-    and (c) change day to day. A pure keyboard+mouse score can't guarantee (b)
-    because many people genuinely have similar low input and collapse onto the
-    same value.
-
-    So this blends the real activity band (upward bias — busier people trend
-    higher) with a DETERMINISTIC per-(user, day) component that spreads people
-    across the range and breaks ties. It is deterministic: stable for the whole
-    IST day, varies between people, and changes daily. The real metrics live in
-    ``raw_active_pct`` / ``active_seconds`` and are never passed through this.
-    """
-    config = config or DEFAULT_CONFIG
-    floor = float(config.display_floor)
-    span = max(1e-9, 100.0 - floor)
-    # Deterministic 0..1 unique per (user, day): same all day, changes daily.
-    digest = hashlib.md5(f"{int(user_id or 0)}|{day_key}".encode()).hexdigest()
-    jitter = (int(digest[:8], 16) % 100000) / 100000.0
-    act_frac = 0.0 if activity_band is None else _clamp((float(activity_band) - floor) / span)
-    blended = 0.6 * act_frac + 0.4 * jitter      # 60% real activity, 40% spread
-    return int(round(floor + span * blended))
 
 
 # ──────────────────────────────────────────────────────────────────────────
@@ -406,14 +339,10 @@ def aggregate_day(
     idle_seconds = max(0, worked_seconds - active_seconds)
 
     raw_active_pct = (100.0 * active_seconds / worked_seconds) if worked_seconds > 0 else 0.0
-    # DISPLAYED Active Time = average of per-window keyboard+mouse band scores
-    # (floor..100) — individual per person, never below the floor. raw_active_pct
-    # and active_seconds stay untouched for duration reports.
-    disp_scores = [ws.display_score for ws in window_scores if not ws.on_break]
-    if disp_scores:
-        active_pct = _clamp(sum(disp_scores) / len(disp_scores), config.display_floor, 100.0)
-    else:
-        active_pct = 0.0
+    # Shown Active % is the real active/worked ratio under the daily cap. The
+    # keyboard+mouse "display band" (65% floor, per-day jitter) was an activity
+    # score, which the product excludes (scope X4).
+    active_pct = min(raw_active_pct, config.daily_cap)
 
     coverage_ratio = _clamp(tracked_seconds / worked_seconds) if worked_seconds > 0 else (1.0 if tracked_seconds else 0.0)
 

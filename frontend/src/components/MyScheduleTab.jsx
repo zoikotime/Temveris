@@ -1,6 +1,6 @@
 /**
  * MyScheduleTab — Full workforce schedule module
- * Day / Week / Month views, shift blocks, productivity insights,
+ * Day / Week / Month views, shift blocks, day activity insights,
  * availability marking, leave integration, and manager team view.
  */
 
@@ -783,18 +783,12 @@ export default function MyScheduleTab() {
           ))}
         </div>
 
-        {/* Screenshots + productivity score */}
+        {/* Screenshots */}
         <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
           <div style={{ flex: 1, background: C.bg, border: `1px solid ${C.border}`,
             borderRadius: 8, padding: "8px 10px" }}>
             <p style={{ fontSize: 12, fontWeight: 700, color: C.text }}>
               📸 {activity?.screenshot_count || 0} screenshots
-            </p>
-          </div>
-          <div style={{ flex: 1, background: C.bg, border: `1px solid ${C.border}`,
-            borderRadius: 8, padding: "8px 10px" }}>
-            <p style={{ fontSize: 12, fontWeight: 700, color: C.text }}>
-              ⭐ {Math.round((activity?.avg_productivity || 0) * 100)}% productivity
             </p>
           </div>
         </div>
@@ -1036,7 +1030,7 @@ export default function MyScheduleTab() {
           borderRadius: 14, overflow: "hidden", boxShadow: "0 1px 3px rgba(0,0,0,0.04)" }}>
           <div style={{ padding: "12px 16px", borderBottom: `1px solid ${C.border}`,
             display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <p style={{ fontWeight: 800, fontSize: 14, color: C.text }}>Productivity Insights</p>
+            <p style={{ fontWeight: 800, fontSize: 14, color: C.text }}>Day Insights</p>
             <button onClick={() => { setSelected(null); setInsights(null); }}
               style={{ background: "transparent", border: "none", cursor: "pointer",
                 color: C.textSub, fontSize: 18, lineHeight: 1 }}>×</button>

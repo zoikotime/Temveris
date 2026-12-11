@@ -120,13 +120,13 @@ const REALTIME_ALERTS = [
 
 const REPORTS = [
   { key: "weekly_performance",  label: "Weekly Performance",     timing: "Monday, 09:00",
-    contents: "Previous week's metrics, trend movements, team comparisons, productivity variances." },
+    contents: "Previous week's metrics, trend movements, hours variances." },
   { key: "compliance_snapshot", label: "Compliance Snapshot",    timing: "Monday, 09:00",
     contents: "Policy adherence, audit-relevant events, retention status, unresolved compliance exceptions." },
   { key: "payroll_readiness",   label: "Payroll Readiness",      timing: "Last day of pay period, 16:00",
     contents: "Missing timesheets, unapproved hours, overtime exceptions, payroll export blockers." },
   { key: "monthly_executive",   label: "Monthly Executive Summary", timing: "1st day of month, 09:00",
-    contents: "Workforce trends, cost analysis, productivity movement, exception themes, executive metrics." },
+    contents: "Workforce trends, cost analysis, hours movement, exception themes, executive metrics." },
   { key: "billing_usage",       label: "Billing & Usage",        timing: "Invoice generation date",
     contents: "Invoice ready, seat usage, plan utilization, payment status, billing action required." },
 ];

@@ -22,8 +22,6 @@ from .resolvers import (
     SETTING_DISCONNECT_GRACE_MINUTES,
     SETTING_IDLE_ALERT_MINUTES,
     SETTING_DESKTOP_ONLY_CLOCK_IN,
-    SETTING_RISK_DEFICIT_PCT,
-    SETTING_RISK_HIGH_PCT,
     # Parsing helpers (exposed for reuse/tests)
     parse_hhmm_to_seconds,
     normalize_employment_type,
@@ -53,8 +51,6 @@ __all__ = [
     "SETTING_DISCONNECT_GRACE_MINUTES",
     "SETTING_IDLE_ALERT_MINUTES",
     "SETTING_DESKTOP_ONLY_CLOCK_IN",
-    "SETTING_RISK_DEFICIT_PCT",
-    "SETTING_RISK_HIGH_PCT",
     "parse_hhmm_to_seconds",
     "normalize_employment_type",
     "default_expected_seconds_for_type",

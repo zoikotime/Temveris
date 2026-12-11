@@ -325,7 +325,6 @@ class Activity(Base):
     # existed — aggregators fall back to the configured-interval/gap heuristic
     # for those.
     interval_seconds = Column(Integer, nullable=True)
-    productivity_score = Column(Float, default=0.0)
 
     # Compressed JPEG thumbnail stored as base64 text (survives container restarts)
     thumbnail = Column(Text, nullable=True)

@@ -201,7 +201,7 @@ export function rowView(emp, now = new Date()) {
   const rawPct = emp.active_pct != null
     ? Number(emp.active_pct)
     : (worked > 0 ? (100 * (Number(emp.active_today_seconds) || 0)) / worked : 0);
-  const activePct = Math.max(65, Math.max(0, Math.min(100, Math.round(rawPct))));
+  const activePct = Math.max(0, Math.min(100, Math.round(rawPct)));
   const showActive = ["working", "on_break", "idle"].includes(key);
 
   const type = normEmpType(emp.employment_type);

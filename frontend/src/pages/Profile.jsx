@@ -6,7 +6,7 @@ import { BRAND } from "../brand";
  *   1. Personal Info        – name, phone, designation, profile picture
  *   2. Work Preferences     – timezone, working hours, working days, availability
  *   3. Account Security     – change password + active sessions
- *   4. Productivity Summary – today's working / active / idle time + top apps
+ *   4. Time Summary – today's working / active / idle time
  *   5. Notification Prefs   – per-channel toggles for schedules, summaries, etc.
  *   6. Access History       – recent logins + security events
  *
@@ -1022,7 +1022,7 @@ export function ProfileContent({ embedded = false, maxWidth = 980, userId = null
       {/* Productivity Insights are owner-only — exposes screen-time / idle
           patterns that are not part of the public directory contract. */}
       {!readOnly && (
-      <Card title={T.profileProductivityInsights || "Productivity Insights"} icon="trending">
+      <Card title={T.profileProductivityInsights || "Today's Time"} icon="trending">
         {!productivity ? (
           <p style={{ fontSize: 13, color: C.textSub, margin: 0 }}>{T.profileNoActivityToday || "No activity captured yet today."}</p>
         ) : (

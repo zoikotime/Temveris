@@ -1,6 +1,6 @@
 """
 Temveris – Schedule Router
-Shift templates, assignments, employee availability, and productivity insights.
+Shift templates, assignments, employee availability, and day activity insights.
 
 Multitenancy isolation
 ----------------------
@@ -352,7 +352,6 @@ def my_schedule(
             func.count(models.Activity.id).label("screenshot_count"),
             func.coalesce(func.sum(models.Activity.idle_seconds), 0).label("total_idle"),
             func.count(models.Activity.id).filter(models.Activity.is_active == True).label("active_ticks"),
-            func.coalesce(func.avg(models.Activity.productivity_score), 0).label("avg_score"),
         )
         .filter(
             models.Activity.user_id == user_id,
@@ -436,7 +435,6 @@ def my_schedule(
             "screenshot_count": int(a.screenshot_count),
             "total_idle":       int(a.total_idle),
             "active_ticks":     int(a.active_ticks),
-            "avg_score":        round(float(a.avg_score), 2),
         }
         for a in act_rows
     }
@@ -514,7 +512,6 @@ def my_schedule(
                 "active_ticks":     act.get("active_ticks", 0),
                 "idle_seconds":     act.get("total_idle",  0),
                 "screenshot_count": act.get("screenshot_count", 0),
-                "avg_score":        act.get("avg_score",   0),
                 "late_minutes":     late_min,
                 "early_minutes":    early_min,
             },
@@ -626,7 +623,6 @@ def day_insights(
             func.count(models.Activity.id).label("screenshot_count"),
             func.coalesce(func.sum(models.Activity.idle_seconds), 0).label("total_idle"),
             func.count(models.Activity.id).filter(models.Activity.is_active == True).label("active_ticks"),
-            func.coalesce(func.avg(models.Activity.productivity_score), 0).label("avg_score"),
         )
         .filter(
             models.Activity.user_id == user_id,
@@ -664,7 +660,6 @@ def day_insights(
             "screenshot_count":   int(acts.screenshot_count or 0),
             "total_idle_seconds": int(acts.total_idle       or 0),
             "active_ticks":       int(acts.active_ticks     or 0),
-            "avg_productivity":   round(float(acts.avg_score or 0), 2),
         },
         "hourly":   [{"hour": r.hr, "active": int(r.active_ticks), "idle": int(r.idle_secs)} for r in hourly],
     }
