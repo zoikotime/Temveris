@@ -82,86 +82,90 @@ def _audit(
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 1. CAPTURE CONFIG  (What's Recorded)
-# Reads workspace settings and projects them into the capture-row shape the
-# frontend expects. The frontend already has a sensible default if the
-# workspace hasn't configured one — this endpoint refines that default.
+# The notice a worker reads. Every row is the worker's EFFECTIVE setting
+# (org -> team -> employee) and the workspace's real retention window; nothing
+# here is a hard-coded claim (R15, task 3.2). Location is not a row because
+# Temveris never collects it.
 # ─────────────────────────────────────────────────────────────────────────────
+_CAPTURE_KEYS = ("screenshot_enabled", "screenshot_interval", "screenshot_blur",
+                 "track_keyboard", "track_mouse")
+
+
+def _every(seconds: str) -> str:
+    try:
+        n = int(seconds)
+    except (TypeError, ValueError):
+        return "workspace interval"
+    if n % 3600 == 0:
+        return "hour" if n == 3600 else f"{n // 3600} hours"
+    return "minute" if n == 60 else f"{max(1, n // 60)} minutes"
+
+
 @router.get("/capture-config")
 def get_capture_config(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
-    # AppSettings has no boolean columns matching capture keys — always use defaults.
-    settings = None
+    from app.settings import scope as _scope                   # noqa: PLC0415
+    from app.settings.router import DEFAULTS                    # noqa: PLC0415
+    from app.storage.retention import retention_days            # noqa: PLC0415
 
-    def _bool(attr: str, default: bool) -> bool:
-        if settings is None:
-            return default
-        return bool(getattr(settings, attr, default))
+    s = _scope.resolve_effective(db, current_user, {k: DEFAULTS[k] for k in _CAPTURE_KEYS})
+    on = {k: str(s[k]).strip().lower() == "true" for k in _CAPTURE_KEYS}
+    days = retention_days(db, current_user.organization_id)
+    kept = f"{days} days" if days else "Until your workspace deletes them"
+    reviewers = ["You", "Workspace admins and authorised reviewers"]
 
+    def _input_row(key, icon, label, what):
+        return {
+            "key": key, "icon": icon, "label": label,
+            "state": "activity_only" if on[f"track_{key}"] else "off",
+            "detail": what if on[f"track_{key}"] else "Off: not measured for you.",
+            "why": "Shows your active and idle time.",
+            "retention_days": days, "retention_label": kept,
+            "who_can_view": reviewers,
+        }
+
+    shots = on["screenshot_enabled"]
     captures = [
         {
             "key": "time_tracking", "icon": "clock",
             "label": "Time tracking",
             "state": "on",
-            "detail": "Captures clock-in, clock-out, breaks, work sessions, and idle periods where enabled.",
-            "why": "Required to compute pay, attendance, and compliance with working-time rules.",
-            "retention_days": 2555,
-            "retention_label": "7 years",
-            "who_can_view": ["Direct manager", "HR Admin", "Payroll", "You"],
+            "detail": "Clock-in and clock-out times, breaks and work sessions.",
+            "why": "Your timesheets and attendance.",
+            "retention_days": None,
+            "retention_label": "Kept with your work records",
+            "who_can_view": ["You", "Your managers and workspace admins"],
         },
         {
             "key": "screenshots", "icon": "camera",
             "label": "Screenshots",
-            "state": "on" if _bool("perm_emp_see_screenshot", True) else "off",
-            "detail": "Periodic screenshots taken while you're clocked in. Capture frequency and blur rules follow workspace policy.",
-            "why": "Proof-of-work for client billing, audit, and dispute resolution.",
-            "retention_days": 90,
-            "retention_label": "90 days",
-            "who_can_view": ["Direct manager", "HR Admin", "You"],
-            "meta": [
-                "Frequency: every 10 min",
-                "Sensitive-app blur: enabled",
-                "Worker preview: available",
-            ],
+            "state": "on" if shots else "off",
+            "detail": (f"A still image of your screen every {_every(s['screenshot_interval'])} "
+                       "while you are clocked in. Nothing is captured while your screen is locked."
+                       if shots else "Off: no screenshots are taken."),
+            "why": "Lets you and authorised reviewers see your screen during work sessions.",
+            "retention_days": days,
+            "retention_label": kept,
+            "who_can_view": reviewers,
+            "meta": ([f"Frequency: every {_every(s['screenshot_interval'])}",
+                      f"Blur: {'on' if on['screenshot_blur'] else 'off'}",
+                      "You can see your own screenshots under Screenshots"]
+                     if shots else []),
         },
-        {
-            "key": "location", "icon": "map",
-            "label": "Location",
-            "state": "off",
-            "detail": "Captured only where configured and legally permitted, while clocked in.",
-            "why": "Field-work attendance and safety compliance.",
-            "retention_days": 30,
-            "retention_label": "30 days",
-            "who_can_view": ["Direct manager", "You"],
-        },
-        {
-            "key": "keyboard", "icon": "keyboard",
-            "label": "Keyboard activity",
-            "state": "activity_only",
-            "detail": "Records typing presence only. No keystroke content is stored.",
-            "why": "Distinguishing active work from idle time.",
-            "retention_days": 90,
-            "retention_label": "90 days",
-            "who_can_view": ["Direct manager", "You"],
-        },
-        {
-            "key": "mouse", "icon": "mouse",
-            "label": "Mouse activity",
-            "state": "on",
-            "detail": "Records movement presence. Cursor position and clicks are not stored as content.",
-            "why": "Distinguishing active work from idle time.",
-            "retention_days": 90,
-            "retention_label": "90 days",
-            "who_can_view": ["Direct manager", "You"],
-        },
+        _input_row("keyboard", "keyboard", "Keyboard activity",
+                   "A count of keystrokes per interval. Which keys you press is never recorded."),
+        _input_row("mouse", "mouse", "Mouse activity",
+                   "A count of clicks, scrolls and movements per interval. "
+                   "Cursor position is never recorded."),
     ]
 
     return {
         "policy": {
             "name": "Workforce Monitoring Policy",
             "version": "1.0",
-            "last_updated": settings.updated_at.isoformat() if settings and getattr(settings, "updated_at", None) else None,
+            "last_updated": None,
             "updated_by": None,
             "summary": (
                 "This policy defines how your workspace records work activity, how long records are kept, "

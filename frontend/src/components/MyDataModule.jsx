@@ -5,12 +5,11 @@ import { BRAND } from "../brand";
  * Five panes, one component, swappable via the `pane` prop:
  *   1. whats-recorded     — capture types + retention + workspace policy refs
  *   2. who-viewed         — human access log with filters, anomaly notice, CSV export
- *   3. privacy-controls   — worker-controllable settings only (locked rows show policy reason)
+ *   3. privacy-controls   — what the worker can change (no capture switches: policy decides)
  *   4. corrections        — request a correction + status table + escalation
  *   5. data-export        — standard export (PDF/JSON/CSV), DSAR, deletion request
  *
  * Backend endpoints used:
- *   GET  /profile/preferences          (existing — privacy controls live under preferences)
  *   PUT  /profile/preferences          (existing)
  *   GET  /my-data/capture-config       (new — falls back to a sensible default if 404)
  *   GET  /my-data/who-viewed           (new — falls back to /profile/access-history shape)
@@ -468,70 +467,6 @@ const ModuleHeader = ({ activePane, policyMeta, onViewPolicy }) => {
 // PANE 1 — WHAT'S RECORDED
 // ═════════════════════════════════════════════════════════════════════════════
 
-// Default capture config — used when /my-data/capture-config returns 404
-// or the workspace hasn't configured one yet.
-const DEFAULT_CAPTURE = {
-  policy: {
-    name: "Workforce Monitoring Policy",
-    version: "1.0",
-    last_updated: null,
-    updated_by: null,
-  },
-  captures: [
-    {
-      key: "time_tracking", icon: "clock",
-      label: "Time tracking",
-      state: "on",
-      detail: "Captures clock-in, clock-out, breaks, work sessions, and idle periods where enabled.",
-      why: "Required to compute pay, attendance, and compliance with working-time rules.",
-      retention_days: 2555,
-      retention_label: "7 years",
-      who_can_view: ["Direct manager", "HR Admin", "Payroll", "You"],
-    },
-    {
-      key: "screenshots", icon: "camera",
-      label: "Screenshots",
-      state: "on",
-      detail: "Periodic screenshots taken while you're clocked in. Capture frequency and blur rules follow workspace policy.",
-      why: "Proof-of-work for client billing, audit, and dispute resolution.",
-      retention_days: 90,
-      retention_label: "90 days",
-      who_can_view: ["Direct manager", "HR Admin", "You"],
-      meta: ["Frequency: every 10 min", "Sensitive-app blur: enabled", "Worker preview: available"],
-    },
-    {
-      key: "location", icon: "map",
-      label: "Location",
-      state: "off",
-      detail: "Captured only where configured and legally permitted, while clocked in.",
-      why: "Field-work attendance and safety compliance.",
-      retention_days: 30,
-      retention_label: "30 days",
-      who_can_view: ["Direct manager", "You"],
-    },
-    {
-      key: "keyboard", icon: "keyboard",
-      label: "Keyboard activity",
-      state: "activity_only",
-      detail: "Records typing presence only. No keystroke content is stored.",
-      why: "Distinguishing active work from idle time.",
-      retention_days: 90,
-      retention_label: "90 days",
-      who_can_view: ["Direct manager", "You"],
-    },
-    {
-      key: "mouse", icon: "mouse",
-      label: "Mouse activity",
-      state: "on",
-      detail: "Records movement presence. Cursor position and clicks are not stored as content.",
-      why: "Distinguishing active work from idle time.",
-      retention_days: 90,
-      retention_label: "90 days",
-      who_can_view: ["Direct manager", "You"],
-    },
-  ],
-};
-
 const stateToPill = (state) => {
   if (state === "on")             return <Pill tone="on" icon="check">On</Pill>;
   if (state === "off")            return <Pill tone="off">Off</Pill>;
@@ -619,11 +554,20 @@ const CaptureRow = ({ row, defaultOpen = false }) => {
   );
 };
 
-const WhatsRecordedPane = ({ config, loading, onViewPolicy }) => {
+const WhatsRecordedPane = ({ config, loading, failed, onViewPolicy }) => {
   const C = useC();
-  if (loading) return <Card><Spinner /></Card>;
-  const captures = config?.captures || DEFAULT_CAPTURE.captures;
-  const policy   = config?.policy   || DEFAULT_CAPTURE.policy;
+  // Never a made-up notice: without the server's answer, say so (task 3.2).
+  if (failed && !loading) {
+    return (
+      <Card>
+        <EmptyState icon="warning"
+          title="Couldn't load what is recorded about you."
+          body="Open this page again to retry. Nothing here is shown until your workspace's real settings load." />
+      </Card>
+    );
+  }
+  if (loading || !config) return <Card><Spinner /></Card>;
+  const { captures, policy } = config;
   return (
     <>
       <Card
@@ -810,101 +754,24 @@ const WhoViewedPane = ({ rows, loading, range, onRangeChange, onRefresh }) => {
 // PANE 3 — PRIVACY CONTROLS
 // ═════════════════════════════════════════════════════════════════════════════
 
-const PRIVACY_CONTROLS = [
-  {
-    key: "blur_screenshots",
-    title: "Blur screenshots when sensitive apps are detected",
-    sub:   "Automatically blurs windows for password managers, banking, and health apps before storage.",
-    default: true, lockable: false,
-  },
-  {
-    key: "screenshot_notification",
-    title: "Show notification when a screenshot is captured",
-    sub:   "A small overlay appears for 1.5 seconds at the moment of capture.",
-    default: false, lockable: true,
-  },
-  {
-    key: "tracking_indicator",
-    title: 'Show "tracking active" indicator while clocked in',
-    sub:   "A persistent badge in your menu bar / system tray confirms tracking is on.",
-    default: true, lockable: false,
-  },
-  {
-    key: "weekly_summary_email",
-    title: "Email me a weekly summary of what was recorded about me",
-    sub:   "A Friday digest covering hours, capture counts, and any access events on your data.",
-    default: false, lockable: false,
-  },
-];
-
-const PrivacyControlsPane = ({ values, locks, loading, onChange }) => {
+// None of the old toggles did anything: the server ignored them and nothing
+// implemented them (R15, task 3.2). What is recorded is workspace policy, shown
+// in What's Recorded; this pane says so instead of offering fake switches.
+const PrivacyControlsPane = () => {
   const C = useC();
-  if (loading) return <Card><Spinner /></Card>;
   return (
-    <>
-      <Card
-        title="Worker-controllable settings"
-        subtitle="These are settings you control. Workspace-mandated capture remains policy-driven and cannot be disabled here. Changes save immediately and are written to the audit trail."
-        icon="lock"
-        padding={0}
-      >
-        {PRIVACY_CONTROLS.map((ctrl, i) => {
-          const lock = locks?.[ctrl.key];
-          const isLocked = !!lock?.locked;
-          const value = values?.[ctrl.key] ?? ctrl.default;
-          return (
-            <div key={ctrl.key} style={{
-              padding: "18px 24px",
-              borderBottom: i < PRIVACY_CONTROLS.length - 1 ? `1px solid ${C.borderLight}` : "none",
-              display: "flex", alignItems: "flex-start", gap: 16,
-            }}>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ fontSize: 14, fontWeight: 700, color: C.text, margin: 0,
-                            display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                  {ctrl.title}
-                  {isLocked && <Pill tone="locked" icon="lock">Workspace-locked</Pill>}
-                </p>
-                <p style={{ fontSize: 12, color: C.textSub, margin: "4px 0 0", lineHeight: 1.5 }}>
-                  {ctrl.sub}
-                </p>
-                {isLocked && (
-                  <div style={{
-                    marginTop: 10, padding: "10px 12px", borderRadius: 6,
-                    background: C.amberBg, border: `1px solid ${C.amberBg}`,
-                    fontSize: 12, color: C.amber, lineHeight: 1.5,
-                  }}>
-                    <strong>This setting is managed by your workspace policy.</strong>
-                    <br />
-                    Required state: <strong>{lock.required_value ? "On" : "Off"}</strong>
-                    {lock.reason && <> · Reason: {lock.reason}</>}
-                    {lock.policy_name && <> · {lock.policy_name}</>}
-                    <div style={{ marginTop: 6 }}>
-                      <Button variant="ghost" style={{ padding: "4px 0", fontSize: 12 }}
-                              onClick={() => toast.success("Change request sent to your manager")}>
-                        Request a change from your manager →
-                      </Button>
-                    </div>
-                  </div>
-                )}
-              </div>
-              <Toggle on={value} disabled={isLocked} onChange={(v) => onChange(ctrl.key, v)} />
-            </div>
-          );
-        })}
-      </Card>
-
-      <Card icon="info" title="What's not here, and why" padding={20}>
-        <ul style={{ margin: 0, paddingLeft: 20, fontSize: 13, color: C.textSub, lineHeight: 1.8 }}>
-          <li><strong style={{ color: C.text }}>Pause tracking during break</strong> — handled by the workforce state model, not by a privacy toggle.</li>
-          <li><strong style={{ color: C.text }}>Disable workspace time tracking</strong> — governed by workspace policy and your contract.</li>
-          <li><strong style={{ color: C.text }}>Hide all activity from managers</strong> — access is role- and policy-governed, not worker-discretionary.</li>
-        </ul>
-      </Card>
-    </>
+    <Card icon="info" title="What you can change" padding={20}>
+      <ul style={{ margin: 0, paddingLeft: 20, fontSize: 13, color: C.textSub, lineHeight: 1.8 }}>
+        <li><strong style={{ color: C.text }}>What is recorded</strong> is set by your workspace. What's Recorded shows its current settings for you.</li>
+        <li><strong style={{ color: C.text }}>If a record looks wrong</strong>, raise it under Corrections &amp; Disputes.</li>
+        <li><strong style={{ color: C.text }}>A copy of your data</strong> can be requested under My Data Export.</li>
+      </ul>
+    </Card>
   );
 };
 
 // ═════════════════════════════════════════════════════════════════════════════
+// PANE 4 — CORRECTIONS & DISPUTES// ═════════════════════════════════════════════════════════════════════════════
 // PANE 4 — CORRECTIONS & DISPUTES
 // ═════════════════════════════════════════════════════════════════════════════
 
@@ -1597,16 +1464,12 @@ export default function MyDataModule({ pane = "whats-recorded" }) {
   // Capture config (pane 1)
   const [captureConfig, setCaptureConfig] = useState(null);
   const [captureLoading, setCaptureLoading] = useState(false);
+  const [captureFailed, setCaptureFailed] = useState(false);
 
   // Access log (pane 2)
   const [accessRows,   setAccessRows]   = useState([]);
   const [accessLoading, setAccessLoading] = useState(false);
   const [accessRange,  setAccessRange]  = useState("30");
-
-  // Privacy controls (pane 3)
-  const [privacyValues, setPrivacyValues] = useState({});
-  const [privacyLocks,  setPrivacyLocks]  = useState({});
-  const [privacyLoading, setPrivacyLoading] = useState(false);
 
   // Corrections (pane 4)
   const [corrections, setCorrections] = useState([]);
@@ -1626,10 +1489,10 @@ export default function MyDataModule({ pane = "whats-recorded" }) {
     try {
       const { data } = await API.get("/my-data/capture-config");
       setCaptureConfig(data);
+      setCaptureFailed(false);
       if (data?.policy) setPolicyMeta(data.policy);
     } catch {
-      setCaptureConfig(DEFAULT_CAPTURE);
-      setPolicyMeta(DEFAULT_CAPTURE.policy);
+      setCaptureFailed(true);
     } finally {
       setCaptureLoading(false);
     }
@@ -1661,26 +1524,6 @@ export default function MyDataModule({ pane = "whats-recorded" }) {
       }
     } finally {
       setAccessLoading(false);
-    }
-  };
-
-  const loadPrivacy = async () => {
-    setPrivacyLoading(true);
-    try {
-      const { data } = await API.get("/profile/preferences");
-      const prefs = data?.preferences || data || {};
-      setPrivacyValues({
-        blur_screenshots:        prefs.blur_screenshots        ?? true,
-        screenshot_notification: prefs.screenshot_notification ?? false,
-        tracking_indicator:      prefs.tracking_indicator      ?? true,
-        weekly_summary_email:    prefs.weekly_summary_email    ?? false,
-      });
-      setPrivacyLocks(prefs.locks || {});
-    } catch {
-      setPrivacyValues(Object.fromEntries(PRIVACY_CONTROLS.map((c) => [c.key, c.default])));
-      setPrivacyLocks({});
-    } finally {
-      setPrivacyLoading(false);
     }
   };
 
@@ -1723,25 +1566,12 @@ export default function MyDataModule({ pane = "whats-recorded" }) {
     if (!acks.length) loadAcks();
     if (pane === "whats-recorded"   && !captureConfig)   loadCaptureConfig();
     if (pane === "who-viewed")                            loadAccessLog(accessRange);
-    if (pane === "privacy-controls" && !Object.keys(privacyValues).length) loadPrivacy();
     if (pane === "corrections")                           loadCorrections();
     if (pane === "data-export")                           loadExports();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pane]);
 
   // ── Action handlers ──────────────────────────────────────────────────────
-  const handlePrivacyChange = async (key, value) => {
-    const prev = privacyValues[key];
-    setPrivacyValues((v) => ({ ...v, [key]: value }));
-    try {
-      await API.put("/profile/preferences", { [key]: value });
-      toast.success("Setting updated.");
-    } catch (err) {
-      setPrivacyValues((v) => ({ ...v, [key]: prev }));
-      toast.error(err?.response?.data?.detail || "Couldn't save — try again");
-    }
-  };
-
   const handleAccessRange = (next) => {
     setAccessRange(next);
     loadAccessLog(next);
@@ -1829,6 +1659,7 @@ export default function MyDataModule({ pane = "whats-recorded" }) {
         <WhatsRecordedPane
           config={captureConfig}
           loading={captureLoading}
+          failed={captureFailed}
           onViewPolicy={() => setPolicyDrawerOpen(true)}
         />
       )}
@@ -1844,12 +1675,7 @@ export default function MyDataModule({ pane = "whats-recorded" }) {
       )}
 
       {pane === "privacy-controls" && (
-        <PrivacyControlsPane
-          values={privacyValues}
-          locks={privacyLocks}
-          loading={privacyLoading}
-          onChange={handlePrivacyChange}
-        />
+        <PrivacyControlsPane />
       )}
 
       {pane === "corrections" && (
