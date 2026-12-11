@@ -26,8 +26,8 @@
         "presentation": "show"
       },
       "evidence.screenshots.capture": {
-        "decision": "allow",
-        "presentation": "show"
+        "decision": "configuration_required",
+        "presentation": "configuration_required"
       },
       "evidence.screenshots.jurisdiction": {
         "decision": "deny",
@@ -184,8 +184,8 @@
         "presentation": "show"
       },
       "evidence.screenshots.capture": {
-        "decision": "allow",
-        "presentation": "show"
+        "decision": "configuration_required",
+        "presentation": "configuration_required"
       },
       "evidence.screenshots.jurisdiction": {
         "decision": "deny",
@@ -980,8 +980,8 @@
         "presentation": "show"
       },
       "evidence.screenshots.capture": {
-        "decision": "allow",
-        "presentation": "show"
+        "decision": "configuration_required",
+        "presentation": "configuration_required"
       },
       "evidence.screenshots.jurisdiction": {
         "decision": "deny",
@@ -1138,8 +1138,8 @@
         "presentation": "show"
       },
       "evidence.screenshots.capture": {
-        "decision": "allow",
-        "presentation": "show"
+        "decision": "configuration_required",
+        "presentation": "configuration_required"
       },
       "evidence.screenshots.jurisdiction": {
         "decision": "deny",
@@ -1616,8 +1616,8 @@
         "presentation": "show"
       },
       "evidence.screenshots.capture": {
-        "decision": "allow",
-        "presentation": "show"
+        "decision": "configuration_required",
+        "presentation": "configuration_required"
       },
       "evidence.screenshots.jurisdiction": {
         "decision": "deny",
@@ -1774,8 +1774,8 @@
         "presentation": "show"
       },
       "evidence.screenshots.capture": {
-        "decision": "allow",
-        "presentation": "show"
+        "decision": "configuration_required",
+        "presentation": "configuration_required"
       },
       "evidence.screenshots.jurisdiction": {
         "decision": "deny",
@@ -1934,8 +1934,8 @@
         "presentation": "lock"
       },
       "evidence.screenshots.capture": {
-        "decision": "allow",
-        "presentation": "show"
+        "decision": "configuration_required",
+        "presentation": "configuration_required"
       },
       "evidence.screenshots.jurisdiction": {
         "decision": "deny",
@@ -2092,8 +2092,8 @@
         "presentation": "hide"
       },
       "evidence.screenshots.capture": {
-        "decision": "allow",
-        "presentation": "show"
+        "decision": "configuration_required",
+        "presentation": "configuration_required"
       },
       "evidence.screenshots.jurisdiction": {
         "decision": "deny",
@@ -2888,8 +2888,8 @@
         "presentation": "lock"
       },
       "evidence.screenshots.capture": {
-        "decision": "allow",
-        "presentation": "show"
+        "decision": "configuration_required",
+        "presentation": "configuration_required"
       },
       "evidence.screenshots.jurisdiction": {
         "decision": "deny",
@@ -3046,8 +3046,8 @@
         "presentation": "hide"
       },
       "evidence.screenshots.capture": {
-        "decision": "allow",
-        "presentation": "show"
+        "decision": "configuration_required",
+        "presentation": "configuration_required"
       },
       "evidence.screenshots.jurisdiction": {
         "decision": "deny",
@@ -3524,8 +3524,8 @@
         "presentation": "lock"
       },
       "evidence.screenshots.capture": {
-        "decision": "allow",
-        "presentation": "show"
+        "decision": "configuration_required",
+        "presentation": "configuration_required"
       },
       "evidence.screenshots.jurisdiction": {
         "decision": "deny",
@@ -3682,8 +3682,8 @@
         "presentation": "hide"
       },
       "evidence.screenshots.capture": {
-        "decision": "allow",
-        "presentation": "show"
+        "decision": "configuration_required",
+        "presentation": "configuration_required"
       },
       "evidence.screenshots.jurisdiction": {
         "decision": "deny",
@@ -3842,8 +3842,8 @@
         "presentation": "show"
       },
       "evidence.screenshots.capture": {
-        "decision": "allow",
-        "presentation": "show"
+        "decision": "configuration_required",
+        "presentation": "configuration_required"
       },
       "evidence.screenshots.jurisdiction": {
         "decision": "deny",
@@ -4000,8 +4000,8 @@
         "presentation": "show"
       },
       "evidence.screenshots.capture": {
-        "decision": "allow",
-        "presentation": "show"
+        "decision": "configuration_required",
+        "presentation": "configuration_required"
       },
       "evidence.screenshots.jurisdiction": {
         "decision": "deny",
@@ -4160,8 +4160,8 @@
         "presentation": "show"
       },
       "evidence.screenshots.capture": {
-        "decision": "allow",
-        "presentation": "show"
+        "decision": "configuration_required",
+        "presentation": "configuration_required"
       },
       "evidence.screenshots.jurisdiction": {
         "decision": "deny",
@@ -4318,8 +4318,8 @@
         "presentation": "show"
       },
       "evidence.screenshots.capture": {
-        "decision": "allow",
-        "presentation": "show"
+        "decision": "configuration_required",
+        "presentation": "configuration_required"
       },
       "evidence.screenshots.jurisdiction": {
         "decision": "deny",
@@ -5114,8 +5114,8 @@
         "presentation": "show"
       },
       "evidence.screenshots.capture": {
-        "decision": "allow",
-        "presentation": "show"
+        "decision": "configuration_required",
+        "presentation": "configuration_required"
       },
       "evidence.screenshots.jurisdiction": {
         "decision": "deny",
@@ -5272,8 +5272,8 @@
         "presentation": "show"
       },
       "evidence.screenshots.capture": {
-        "decision": "allow",
-        "presentation": "show"
+        "decision": "configuration_required",
+        "presentation": "configuration_required"
       },
       "evidence.screenshots.jurisdiction": {
         "decision": "deny",
@@ -5750,8 +5750,8 @@
         "presentation": "show"
       },
       "evidence.screenshots.capture": {
-        "decision": "allow",
-        "presentation": "show"
+        "decision": "configuration_required",
+        "presentation": "configuration_required"
       },
       "evidence.screenshots.jurisdiction": {
         "decision": "deny",
@@ -5908,8 +5908,8 @@
         "presentation": "show"
       },
       "evidence.screenshots.capture": {
-        "decision": "allow",
-        "presentation": "show"
+        "decision": "configuration_required",
+        "presentation": "configuration_required"
       },
       "evidence.screenshots.jurisdiction": {
         "decision": "deny",
@@ -6386,8 +6386,8 @@
         "presentation": "lock"
       },
       "evidence.screenshots.capture": {
-        "decision": "allow",
-        "presentation": "show"
+        "decision": "configuration_required",
+        "presentation": "configuration_required"
       },
       "evidence.screenshots.jurisdiction": {
         "decision": "deny",
@@ -6544,8 +6544,8 @@
         "presentation": "hide"
       },
       "evidence.screenshots.capture": {
-        "decision": "allow",
-        "presentation": "show"
+        "decision": "configuration_required",
+        "presentation": "configuration_required"
       },
       "evidence.screenshots.jurisdiction": {
         "decision": "deny",
@@ -7340,8 +7340,8 @@
         "presentation": "lock"
       },
       "evidence.screenshots.capture": {
-        "decision": "allow",
-        "presentation": "show"
+        "decision": "configuration_required",
+        "presentation": "configuration_required"
       },
       "evidence.screenshots.jurisdiction": {
         "decision": "deny",
@@ -7498,8 +7498,8 @@
         "presentation": "hide"
       },
       "evidence.screenshots.capture": {
-        "decision": "allow",
-        "presentation": "show"
+        "decision": "configuration_required",
+        "presentation": "configuration_required"
       },
       "evidence.screenshots.jurisdiction": {
         "decision": "deny",
@@ -7976,8 +7976,8 @@
         "presentation": "lock"
       },
       "evidence.screenshots.capture": {
-        "decision": "allow",
-        "presentation": "show"
+        "decision": "configuration_required",
+        "presentation": "configuration_required"
       },
       "evidence.screenshots.jurisdiction": {
         "decision": "deny",
@@ -8134,8 +8134,8 @@
         "presentation": "hide"
       },
       "evidence.screenshots.capture": {
-        "decision": "allow",
-        "presentation": "show"
+        "decision": "configuration_required",
+        "presentation": "configuration_required"
       },
       "evidence.screenshots.jurisdiction": {
         "decision": "deny",

@@ -2921,6 +2921,14 @@ def get_day_summary(
     except Exception:
         _cap = 100.0
     active_pct = round(min((100.0 * active_seconds / worked) if worked > 0 else 0.0, _cap), 2)
+    # F16 off: there is no Active % to show, only "not measured".
+    # ponytail: judged by the current setting; per-day policy history arrives
+    # with the monitoring policy model (P2.1).
+    from app.settings import scope as _scope                   # noqa: PLC0415
+    from app.settings.router import INPUT_DEFAULTS, input_measured  # noqa: PLC0415
+    measured = input_measured(_scope.resolve_effective(db, user, INPUT_DEFAULTS))
+    if not measured:
+        active_pct = None
 
     has_data = bool(bounds) or adj_secs > 0
 
@@ -2939,6 +2947,7 @@ def get_day_summary(
         "elapsed_seconds":   worked + break_total + offline_total,
         "active_seconds":    int(active_seconds),
         "active_pct":        active_pct,
+        "input_measured":    measured,
         "adjustment_seconds": adj_secs,
         "tracker_seconds":   max(0, worked - adj_secs),
         "worked_days":       1 if has_data else 0,
@@ -4087,11 +4096,19 @@ def team_status(
         """
         return (_sched_map.get(user_id) or {}).get("arrival_status") == "absent"
 
+    # F16: whose input activity is measured at all (one query for the team).
+    from app.settings import scope as _scope                   # noqa: PLC0415
+    from app.settings.router import INPUT_DEFAULTS, input_measured  # noqa: PLC0415
+    measured_map = {uid: input_measured(s) for uid, s in
+                    _scope.resolve_effective_for_users(db, current_org.id, users,
+                                                       INPUT_DEFAULTS).items()}
+
     result = []
     newly_idle_users: list = []  # collected for HR email + audit log after the loop
     newly_absent_users: list = []  # collected for background notification after the loop
     for u in users:
         session   = session_map.get(u.id)
+        measured  = measured_map.get(u.id, False)
         raw_break = break_map.get(u.id)
 
         active_break = None
@@ -4178,6 +4195,8 @@ def team_status(
         # rank-based spread with a 65% floor and per-day jitter (scope X4).
         active_pct = (round(min(100.0 * active_today_secs / worked_today_secs, _at_cap), 2)
                       if worked_today_secs > 0 else 0.0)
+        if not measured:
+            active_pct = None
 
         # ── Currently-idle duration (live) ────────────────────────────────────
         # Idle anchor = MOST RECENT of three candidates so a transition (break
@@ -4201,8 +4220,8 @@ def team_status(
             candidates.append(_utc_aware(latest_brk))
         idle_anchor = max(candidates) if candidates else None
         idle_now_seconds = int((now - idle_anchor).total_seconds()) if idle_anchor else 0
-        if idle_now_seconds < 0:
-            idle_now_seconds = 0
+        if idle_now_seconds < 0 or not measured:
+            idle_now_seconds = 0   # idle is an input measurement (F16)
 
         # ── Idle alert requires POSITIVE EVIDENCE of tracker activity ──
         # The 15-min idle counter is meaningful only when we know the desktop
@@ -4223,6 +4242,7 @@ def team_status(
         _idle_secs = _idle_threshold_secs(u)
         is_idle_alert = (
             status == "Working"
+            and measured
             and tracker_reporting
             and idle_now_seconds >= _idle_secs
         )
@@ -4269,6 +4289,7 @@ def team_status(
             "worked_today_seconds":  worked_today_secs,
             "active_today_seconds":  active_today_secs,
             "active_pct":            active_pct,
+            "input_measured":        measured,
             "activity_flags":        daily_flags_map.get(u.id),  # e.g. ["LIMITED_TRACKING"]
             "idle_now_seconds":      idle_now_seconds,
             "is_idle_alert":         is_idle_alert,

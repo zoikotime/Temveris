@@ -83,8 +83,8 @@ def test_malformed_marker_cannot_grant_arbitrary_capabilities(db):
     # the seven by using a marker with NO capabilities dict:
     org2 = _tenant(db, state="trial_active", override={entitlements.GRANDFATHER_MARKER: True})
     caps2 = _caps(db, org2)
-    # evidence.screenshots.capture is ALLOW under DEFAULT settings via Layer 6,
-    # not the marker — exclude it from the "granted by the marker" check.
+    # evidence.screenshots.capture is granted by Layer 6 once a workspace turns
+    # capture on, never by the marker — exclude it from this check.
     granted_beyond_seven = [k for k in manifests.FEATURES
                             if k not in SEVEN and k != "evidence.screenshots.capture"
                             and caps2[k] == manifests.ALLOW
@@ -125,7 +125,7 @@ def test_internal_tenant_unaffected_by_marker(db):
                   .filter_by(operational_org_id=op.id).one())
     # Internal has no subscription/override; the marker cannot reach it.
     caps = entitlements.compute(db, identity.id)["capabilities"]
-    assert caps == {**manifests.capabilities_for("sovereign"), "evidence.screenshots.capture": manifests.ALLOW}
+    assert caps == manifests.capabilities_for("sovereign")
 
 
 # ══════════════════════════════════════════════════════════════════════════════

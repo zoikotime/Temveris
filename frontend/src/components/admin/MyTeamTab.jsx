@@ -234,7 +234,9 @@ export default function MyTeamTab({
                 const displayPct = activePct;
                 const activeFlags = Array.isArray(emp.activity_flags) ? emp.activity_flags : null;
                 const limitedTracking = !!activeFlags && activeFlags.includes("LIMITED_TRACKING");
-                const showActive = !isAbsent && !isOnLeave && !isYet;
+                // F16 off for this worker: no Active % exists, only "not measured".
+                const notMeasured = emp.input_measured === false;
+                const showActive = !isAbsent && !isOnLeave && !isYet && !notMeasured;
                 // Approved half-day leave today. The worker clocks in for the
                 // other half, so status stays Working / Stopped and this badge
                 // explains the short day. Full "On Leave" cards already say so.
@@ -243,7 +245,7 @@ export default function MyTeamTab({
                     : emp.half_day_leave === "second_half" ? (T.halfDayLeavePm || "½ Day Leave (PM)")
                     : (T.halfDayLeave || "½ Day Leave"))
                   : null;
-                return { st, isWorking, isBreak, isStopped, isAbsent, isOnLeave, isYet, theme, stateKey, cin, workSecs, progressPct, statusText, activePct, displayPct, limitedTracking, showActive, halfDayLabel };
+                return { st, isWorking, isBreak, isStopped, isAbsent, isOnLeave, isYet, theme, stateKey, cin, workSecs, progressPct, statusText, activePct, displayPct, limitedTracking, showActive, notMeasured, halfDayLabel };
               };
 
               const activeFilterLabel = ({
@@ -373,7 +375,7 @@ export default function MyTeamTab({
                         </thead>
                         <tbody>
                           {empsToRender.map((emp, i) => {
-                            const { theme, stateKey, cin, workSecs, statusText, isAbsent, isOnLeave, isYet, displayPct, limitedTracking, showActive, halfDayLabel } = renderEmpData(emp);
+                            const { theme, stateKey, cin, workSecs, statusText, isAbsent, isOnLeave, isYet, displayPct, limitedTracking, showActive, notMeasured, halfDayLabel } = renderEmpData(emp);
                             // Canonical labels per Workforce Status System §4.
                             const breakTypeLabel = emp.current_break_type === "lunch" ? (T.lunchBreak || "Lunch Break") : (T.shortBreak || "Short Break");
                             const statusLabel = isAbsent ? (T.absent || "Absent") : isOnLeave ? (T.onLeaveStatus || "On Leave") : isYet ? (T.notStarted || "Awaiting Clock-In") : stateKey === "break" ? breakTypeLabel : stateKey === "stopped" ? (T.stoppedWorking || "Stopped Working") : (T.working || "Working");
@@ -423,7 +425,7 @@ export default function MyTeamTab({
                                       title={limitedTracking ? "Limited tracking — native input hook unavailable; activity is estimated." : undefined}>
                                       {displayPct}%{limitedTracking ? " ⚠" : ""}
                                     </span>
-                                  ) : <span style={{ color: C.textLight }}>—</span>}
+                                  ) : <span style={{ color: C.textLight }}>{notMeasured ? (T.inputNotMeasured || "Not measured") : "—"}</span>}
                                 </td>
                               </tr>
                             );

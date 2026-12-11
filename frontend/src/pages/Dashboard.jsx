@@ -576,7 +576,9 @@ export default function EmployeeDashboard() {
   const [todayActivity, setTodayActivity] = useState({
     activeSecs: 0,
     idleSecs: 0,
+    measured: true, // false when input measurement (F16) is off for me
   });
+  const notMeasuredLabel = T.inputNotMeasured || "Not measured";
   const prevWorkedSecsRef = useRef(0);
   const clockInMsRef = useRef(null);
   const breakStartMsRef = useRef(null);
@@ -1311,7 +1313,7 @@ export default function EmployeeDashboard() {
   // tab; refresh every 30 s while visible so the tiles tick toward the
   // Activity Log's numbers.
   useEffect(() => {
-    if (tab !== "today") return;
+    if (tab !== "my-work") return;   // the Today page (its tab id is "my-work")
     const tok = getToken();
     if (!tok) return;
 
@@ -1344,6 +1346,7 @@ export default function EmployeeDashboard() {
         setTodayActivity({
           activeSecs: t.active_seconds || 0,
           idleSecs: t.idle_seconds || 0,
+          measured: data?.input_measured !== false,
         });
       } catch {
         /* best-effort — keep last known good values */
@@ -2199,6 +2202,7 @@ export default function EmployeeDashboard() {
           dailyWorkedSecs || tsHistory?.active_seconds || 0,
         ),
         workedDays: clockedIn || clockInTimeUTC ? 1 : 0,
+        measured: tsHistory?.input_measured !== false,
       }
     : {
         loading: tsHistoryLoading,
@@ -2209,7 +2213,9 @@ export default function EmployeeDashboard() {
         workedSecs: tsHistory?.worked_seconds || 0,
         activeSecs: tsHistory?.active_seconds || 0,
         workedDays: tsHistory?.worked_days || 0,
+        measured: tsHistory?.input_measured !== false,
       };
+  const tsActive = tsView.measured ? fmtHM(tsView.activeSecs || 0) : notMeasuredLabel;
   const tsClockInStr = fmtTimeIST(tsView.clockInUTC);
   const tsClockOutStr = fmtTimeIST(tsView.clockOutUTC);
 
@@ -3404,7 +3410,7 @@ export default function EmployeeDashboard() {
                       //   Idle %      = idle_seconds / (active + idle)
                       // Total Worked stays clock-derived (`dailyWorkedSecs`) because
                       // that's what the Live Work Timer is counting up to.
-                      const { activeSecs, idleSecs } = todayActivity;
+                      const { activeSecs, idleSecs, measured } = todayActivity;
                       const trackedSecs = activeSecs + idleSecs;
                       const idlePct =
                         trackedSecs > 0
@@ -3421,14 +3427,14 @@ export default function EmployeeDashboard() {
                         },
                         {
                           label: T.active_time || "Active Time",
-                          value: fmtHM(activeSecs),
+                          value: measured ? fmtHM(activeSecs) : notMeasuredLabel,
                           icon: "check",
                           from: "#22875F", to: "#125A3E", fg: "#FFFFFF",
                         },
                         {
                           label: T.idle_time || "Idle Time",
-                          value: `${idlePct}%`,
-                          pct: idlePct,
+                          value: measured ? `${idlePct}%` : notMeasuredLabel,
+                          pct: measured ? idlePct : undefined,
                           icon: "moon",
                           from: "#F2BE5E", to: "#D9922A", fg: "#1E1B3A",
                         },
@@ -3846,7 +3852,8 @@ export default function EmployeeDashboard() {
                           label: T.activeTimeSummary || "Active Time",
                           // Real active duration (from the existing /activity-log
                           // summary state) — NOT dailyWorkedSecs, which is Work Hours.
-                          value: fmtHM(todayActivity.activeSecs),
+                          value: todayActivity.measured
+                            ? fmtHM(todayActivity.activeSecs) : notMeasuredLabel,
                           color: "#22875F",
                         },
                         {
@@ -4588,7 +4595,7 @@ export default function EmployeeDashboard() {
                             tsClockInStr || "—",
                             tsClockOutStr || "—",
                             fmtHM(tsView.workedSecs || 0),
-                            fmtHM(tsView.activeSecs || 0),
+                            tsActive,
                             String(tsView.workedDays || 0),
                           ],
                         ];
@@ -4837,7 +4844,7 @@ export default function EmployeeDashboard() {
                               },
                               {
                                 label: T.activeLabel || "ACTIVE",
-                                value: fmtHM(tsView.activeSecs),
+                                value: tsActive,
                                 color: C.brand,
                                 bg: isDark ? "rgba(79,70,184,0.08)" : "#EEEDFB",
                                 bdr: "#B2DDFF",
@@ -4918,7 +4925,7 @@ export default function EmployeeDashboard() {
                               "#4F46B8",
                             ],
                             [
-                              fmtHM(tsView.activeSecs),
+                              tsActive,
                               T.activeDuration || "Active",
                               "#1F7A55",
                             ],

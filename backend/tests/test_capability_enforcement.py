@@ -75,7 +75,7 @@ def test_internal_tenant_resolves_through_the_resolver(db):
 def test_internal_tenant_gets_sovereign_equivalent_capabilities(db):
     _, org_id = _internal(db)
     caps = entitlements.compute(db, org_id)["capabilities"]
-    assert caps == {**manifests.capabilities_for("sovereign"), "evidence.screenshots.capture": manifests.ALLOW}
+    assert caps == manifests.capabilities_for("sovereign")
 
 
 def test_internal_tenant_gets_sovereign_equivalent_legacy_features(db):
@@ -152,7 +152,7 @@ def test_full_entitlements_are_retained(db, state):
     """Trial, active, grace and cancel-pending all keep the plan profile."""
     _, org_id = _customer(db, plan="sovereign", state=state)
     caps = entitlements.compute(db, org_id)["capabilities"]
-    assert caps == {**manifests.capabilities_for("sovereign"), "evidence.screenshots.capture": manifests.ALLOW}
+    assert caps == manifests.capabilities_for("sovereign")
 
 
 def test_past_due_no_longer_withdraws_api_access(db):

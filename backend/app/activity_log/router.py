@@ -264,6 +264,8 @@ class SummaryResponse(BaseModel):
     range: Dict[str, str]                       # { start, end }
     totals: Dict[str, int]                      # active_seconds, idle_seconds, ...
     hourly: List[Dict[str, Any]]                # [{ hour, active, idle }]
+    # F16 for the one worker summarised; None for an org-wide summary.
+    input_measured: Optional[bool] = None
 
 
 # ──────────────────────────────────────────────────────────────────────
@@ -900,4 +902,14 @@ def get_activity_summary(
             "breaks": break_count,
         },
         hourly=hourly_list,
+        input_measured=_input_measured(db, effective_user),
     )
+
+
+def _input_measured(db: Session, user_id: Optional[int]) -> Optional[bool]:
+    if user_id is None:
+        return None
+    from app.settings import scope as _scope                   # noqa: PLC0415
+    from app.settings.router import INPUT_DEFAULTS, input_measured  # noqa: PLC0415
+    u = db.get(models.User, user_id)
+    return input_measured(_scope.resolve_effective(db, u, INPUT_DEFAULTS)) if u else None

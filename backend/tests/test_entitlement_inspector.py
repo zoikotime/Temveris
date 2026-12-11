@@ -304,7 +304,7 @@ def test_internal_tenant_inspects_as_sovereign_equivalent(db):
     r = _inspect(db, identity.id)
     assert r["plan"] == manifests.INTERNAL_PLAN
     caps = {c["capability"]: c["decision"] for c in r["capabilities"]}
-    assert caps == {**manifests.capabilities_for("sovereign"), "evidence.screenshots.capture": manifests.ALLOW}
+    assert caps == manifests.capabilities_for("sovereign")
     assert billing_service.is_internal_tenant(db, op.id) is True
 
 

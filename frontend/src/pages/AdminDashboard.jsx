@@ -444,7 +444,9 @@ const EmpCard = React.memo(({ emp, onView, onEdit, onDelete, onToggleType }) => 
           : 0);
     // Shown as is: active / worked. No floor (task 2.2, scope X4).
     const displayPct = Math.max(0, Math.min(100, Math.round(rawPct)));
-    const showActive = ["working", "on_break", "stopped"].includes(accentKey);
+    // F16 off for this worker: no Active % ring (task 3.1).
+    const showActive = ["working", "on_break", "stopped"].includes(accentKey)
+      && emp.input_measured !== false;
     const limitedTracking = Array.isArray(emp.activity_flags) && emp.activity_flags.includes("LIMITED_TRACKING");
 
     return { accentKey, acc, clockInIST, empTypeLabel, workSecs, displayPct, showActive, limitedTracking };

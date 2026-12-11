@@ -204,6 +204,31 @@ def resolve_effective(db: Session, user: models.User, defaults: Dict[str, Any]) 
     return merged
 
 
+def resolve_effective_for_users(db: Session, org_id: int, users,
+                                defaults: Dict[str, Any]) -> Dict[int, Dict[str, str]]:
+    """``resolve_effective`` for many users of one org, in one query."""
+    org: Dict[str, str] = {}
+    teams: Dict[str, Dict[str, str]] = {}
+    emps: Dict[int, Dict[str, str]] = {}
+    rows = db.query(models.AppSettings).filter(
+        models.AppSettings.organization_id == org_id,
+        models.AppSettings.key.in_(list(defaults.keys())),
+    ).all()
+    for r in rows:   # same exact-scope rules as _rows_for_scope
+        if r.team_key is None and r.user_id is None:
+            org[r.key] = r.value
+        elif r.user_id is None:
+            teams.setdefault(r.team_key, {})[r.key] = r.value
+        elif r.team_key is None:
+            emps.setdefault(r.user_id, {})[r.key] = r.value
+    return {
+        u.id: merge_tiers(defaults, org=org,
+                          team=teams.get(team_key_for_user(db, u)),
+                          employee=emps.get(u.id))[0]
+        for u in users
+    }
+
+
 def parent_effective(db: Session, org_id: int, defaults: Dict[str, Any],
                      *, scope: str, team_key=None) -> Dict[str, str]:
     """The value each key would inherit if the given scope had no override.

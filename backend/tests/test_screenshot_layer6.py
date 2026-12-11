@@ -22,7 +22,9 @@ CR = manifests.CONFIGURATION_REQUIRED
 
 
 def _tenant(db, *, plan="verified", state="active",
-            enabled=None, interval=None, blur=None):
+            enabled="true", interval=None, blur=None):
+    # Capture is OFF by default (task 3.1), so the helper models a workspace that
+    # switched it on; pass enabled=None for the bare system default.
     op = models.Organization(name=f"l6 {ids.org_id()[:8]}", billing_type="customer")
     db.add(op)
     db.flush()
@@ -53,8 +55,13 @@ def _caps(db, org_id):
 # ══════════════════════════════════════════════════════════════════════════════
 # capture
 # ══════════════════════════════════════════════════════════════════════════════
-def test_default_settings_configure_capture(db):
-    # DEFAULTS: screenshot_enabled=true, interval=1800 → configured → ALLOW.
+def test_default_settings_leave_capture_unconfigured(db):
+    # DEFAULTS: screenshot_enabled=false (F14 default OFF) → CONFIGURATION_REQUIRED.
+    _, org_id = _tenant(db, enabled=None)
+    assert _caps(db, org_id)[CAPTURE] == CR
+
+
+def test_switching_capture_on_configures_it(db):
     _, org_id = _tenant(db)
     assert _caps(db, org_id)[CAPTURE] == manifests.ALLOW
 
@@ -166,6 +173,8 @@ def test_layer6_does_not_touch_the_grandfathered_seven(db):
         id=ids.subscription_id(), organization_id=org_id, plan_code="verified",
         billing_cycle="monthly", seat_count=5, state="trial_active", provider="stub",
         enterprise_override={entitlements.GRANDFATHER_MARKER: True}))
+    db.add(models.AppSettings(organization_id=op.id, key="screenshot_enabled",
+                              value="true", team_key=None, user_id=None))
     db.flush()
     caps = _caps(db, org_id)
     # Layer 6 grants capture; the grandfather grants the seven; neither bleeds.

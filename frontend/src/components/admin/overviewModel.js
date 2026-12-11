@@ -202,7 +202,10 @@ export function rowView(emp, now = new Date()) {
     ? Number(emp.active_pct)
     : (worked > 0 ? (100 * (Number(emp.active_today_seconds) || 0)) / worked : 0);
   const activePct = Math.max(0, Math.min(100, Math.round(rawPct)));
-  const showActive = ["working", "on_break", "idle"].includes(key);
+  const shownState = ["working", "on_break", "idle"].includes(key);
+  // F16 off for this worker: no Active % exists, only "not measured".
+  const notMeasured = shownState && emp.input_measured === false;
+  const showActive = shownState && !notMeasured;
 
   const type = normEmpType(emp.employment_type);
   return {
@@ -210,6 +213,7 @@ export function rowView(emp, now = new Date()) {
     clockIn: today ? fmtTimeIST(emp.clock_in_time) : null,
     worked: today && worked > 0 ? fmtHm(worked) : null,
     activePct: showActive ? activePct : null,
+    notMeasured,
     progress: today && Number.isFinite(expected) && expected > 0
       ? Math.min(100, Math.round((worked / expected) * 100)) : null,
     progressTitle: Number.isFinite(expected) && expected > 0 ? `${fmtHm(worked)} / ${fmtHm(expected)}` : "",

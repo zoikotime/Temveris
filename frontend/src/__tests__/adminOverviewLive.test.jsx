@@ -199,6 +199,13 @@ describe("worker rows", () => {
     expect(rowView(lowActive).activePct).toBe(40);   // shown as is, no floor (task 2.2)
   });
 
+  it("shows no Active % for a worker whose input is not measured (task 3.1)", () => {
+    const v = rowView({ ...working, input_measured: false, active_pct: null });
+    expect(v.activePct).toBeNull();
+    expect(v.notMeasured).toBe(true);
+    expect(rowView(leave).notMeasured).toBe(false);  // off-shift: a plain dash
+  });
+
   it("leaves time columns empty for someone who has not clocked in", () => {
     const v = rowView(leave);
     expect(v.cfg.label).toBe("On Leave");

@@ -65,6 +65,9 @@ def admin_and_worker(client, engine):
         s.add(models.Activity(user_id=w, organization_id=oid, is_active=active,
                               key_presses=0, mouse_clicks=0,
                               timestamp=NOW - timedelta(minutes=30 + i)))
+    # Input measurement is OFF by default (task 3.1); this workspace turned it on.
+    s.add(models.AppSettings(organization_id=oid, key="track_keyboard", value="true",
+                             team_key=None, user_id=None))
     s.commit()
     s.close()
     return users

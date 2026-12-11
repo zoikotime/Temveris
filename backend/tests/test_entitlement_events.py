@@ -181,7 +181,7 @@ def test_emission_failure_does_not_break_resolution(db, monkeypatch):
     org_id, _ = _org(db, plan="governed")
     profile = entitlements.compute(db, org_id)          # must not raise
     assert profile["plan"] == "governed"
-    assert profile["capabilities"] == {**manifests.capabilities_for("governed"), "evidence.screenshots.capture": manifests.ALLOW}
+    assert profile["capabilities"] == manifests.capabilities_for("governed")
 
 
 def test_emission_failure_preserves_privacy_deny(db, monkeypatch):
@@ -325,7 +325,7 @@ def test_persistence_failure_does_not_break_compute(db, monkeypatch):
     org_id, _ = _org(db, plan="governed")
     profile = entitlements.compute(db, org_id)          # must not raise
     assert profile["plan"] == "governed"
-    assert profile["capabilities"] == {**manifests.capabilities_for("governed"), "evidence.screenshots.capture": manifests.ALLOW}
+    assert profile["capabilities"] == manifests.capabilities_for("governed")
 
 
 def test_persistence_failure_preserves_cache_row(db, monkeypatch):

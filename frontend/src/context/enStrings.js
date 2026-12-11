@@ -10,7 +10,7 @@ export const EN_STRINGS = {
   not_clocked_in: "Not Clocked In", today_timeline: "Today's Timeline", clock_in_time: "Clock-in",
   clock_out_time: "Clock-out", usage_breakdown: "Usage breakdown",
   status: "Status", activities: "Activities", view_all: "View all", total_worked: "Total Worked Hours",
-  active_time: "Active Time", idle_time: "Idle Time %",
+  active_time: "Active Time", idle_time: "Idle Time %", inputNotMeasured: "Not measured",
   ready_start: "Ready to start your day?", click_clock: "Click Clock In to begin tracking",
   no_activity: "No activity yet. Start the desktop tracker.", leave_type: "Leave Type",
   from_date: "From", to_date: "To", reason: "Reason",

@@ -36,7 +36,9 @@ router = APIRouter(prefix="/settings", tags=["Settings"])
 #   → desktop tracker (main.js)
 # work_hours_threshold / risk_alert_enabled → backend risk router
 DEFAULTS: Dict[str, Any] = {
-    "screenshot_enabled":     "true",   # desktop tracker — enable screen capture
+    # F14 and F16 are off until the workspace turns them on (handoff: "Default
+    # OFF", separate tenant controls for capture and input measurement).
+    "screenshot_enabled":     "false",  # desktop tracker — enable screen capture
     "screenshot_interval":    "1800",   # desktop tracker — seconds between screenshots (1800 = 30 min)
     "screenshot_blur":        "false",  # desktop tracker — apply privacy blur to screenshots
     "idle_threshold_minutes": "15",     # desktop tracker — minutes idle before "Idle" status
@@ -44,9 +46,17 @@ DEFAULTS: Dict[str, Any] = {
     "risk_alert_enabled":     "true",   # risk router — send HR alert when below threshold
     # Activity-tracking flags → desktop tracker (main.js). Aggregate counts
     # only: the tracker never records which key, application, window or URL.
-    "track_mouse":            "true",   # count mouse clicks / moves / scrolls
-    "track_keyboard":         "true",   # count keystrokes
+    "track_mouse":            "false",  # count mouse clicks / moves / scrolls
+    "track_keyboard":         "false",  # count keystrokes
 }
+
+#: The two F16 switches. Input activity is "measured" for a worker only when one
+#: of them is effectively on; otherwise Active % is shown as not measured.
+INPUT_DEFAULTS: Dict[str, Any] = {k: DEFAULTS[k] for k in ("track_keyboard", "track_mouse")}
+
+
+def input_measured(settings: Dict[str, Any]) -> bool:
+    return any(str(settings.get(k, "")).strip().lower() == "true" for k in INPUT_DEFAULTS)
 
 DESCRIPTIONS: Dict[str, str] = {
     "screenshot_enabled":     "Enable screen capture on the desktop tracker (true/false).",

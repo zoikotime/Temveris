@@ -471,7 +471,8 @@ export function OverviewWorkerTable({ C, T, isDark, emps, onView, onEdit, onDele
                 </td>
                 <td style={td}>{v.clockIn || DASH}</td>
                 <td style={td}>{v.worked || DASH}</td>
-                <td style={td}>{v.activePct != null ? <strong>{v.activePct}%</strong> : DASH}</td>
+                <td style={td}>{v.activePct != null ? <strong>{v.activePct}%</strong>
+                  : v.notMeasured ? (T.inputNotMeasured || "Not measured") : DASH}</td>
                 <td style={td} title={v.progressTitle}>
                   {v.progress != null ? (
                     <span style={{ display: "inline-flex", flexDirection: "column", gap: 4, width: 84 }}>

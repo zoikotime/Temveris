@@ -174,16 +174,17 @@ const EMPTY_TOKEN_LOGOUT_THRESHOLD = 3; // consecutive empty reads required to l
 // token (a v1.0.7-format file, or a safeStorage decrypt failure). Drives the
 // one-time silent re-auth migration so the first 401 doesn't force a re-login.
 let _sessionNeedsRefreshTokenMigration = false;
-let screenshotEnabled = true; // respects admin "screenshot_enabled" setting
+let screenshotEnabled = false; // admin "screenshot_enabled"; OFF until the policy says so (F14)
 let screenshotBlur = false; // respects admin "screenshot_blur" setting
 let idleThresholdMins = 15; // system default; admin "idle_threshold_minutes" overrides
 // Activity-tracking flags — server-driven via GET /settings (effective per-user
-// through the org→team→employee cascade). Default ON to match legacy behaviour;
-// updated in fetchAndApplySettings and gated at each collection point.
+// through the org→team→employee cascade). Default OFF (F16: input measurement is
+// off until the workspace turns it on); updated in fetchAndApplySettings and
+// gated at each collection point.
 // The agent never reads which app or window is in front, or any URL: app and
 // URL history are excluded from the product (scope X1-X3), not just switched off.
-let trackMouse = true;
-let trackKeyboard = true;
+let trackMouse = false;
+let trackKeyboard = false;
 let captureFailCount = 0; // consecutive capture failures for user notification
 
 // ─── ACTIVITY INTEGRITY (anti-fake-activity) ──────────────────────────────────
@@ -551,11 +552,11 @@ function loadSavedSession() {
 // that fetch fails (offline, 401, backend down) it never lands at all.
 function resetResolvedPolicy() {
   SCREENSHOT_INTERVAL = 1800 * 1000;   // system defaults, per settings/router.py
-  screenshotEnabled = true;
+  screenshotEnabled = false;
   screenshotBlur = false;
   idleThresholdMins = 15;
-  trackMouse = true;
-  trackKeyboard = true;
+  trackMouse = false;
+  trackKeyboard = false;
   console.log("[session] Resolved policy reset to system defaults");
 }
 
@@ -2432,7 +2433,7 @@ async function fetchAndApplySettings() {
     }
 
     // Activity-tracking flags (org→team→employee effective value). All default
-    // ON; a flag absent from the payload leaves the current value untouched.
+    // OFF; a flag absent from the payload leaves the current value untouched.
     const flag = (v, cur) =>
       v === undefined ? cur : (v === "true" || v === true);
     trackMouse = flag(s?.track_mouse, trackMouse);
@@ -2484,11 +2485,13 @@ async function startTracking() {
   // Never silent: a notification and the tray status every time capture
   // starts, whether the worker clocked in here or the server reported an
   // open session.
+  // Says exactly what this session records: settings were fetched above.
+  const recorded = ["work time"];
+  if (trackMouse || trackKeyboard) recorded.push("keyboard and mouse activity counts");
+  if (screenshotEnabled) recorded.push("screenshots");
   showNotification(
     "Temveris: tracking started",
-    screenshotEnabled
-      ? "Recording work time, keyboard and mouse activity counts, and screenshots."
-      : "Recording work time and keyboard and mouse activity counts.",
+    `Recording ${new Intl.ListFormat("en", { type: "conjunction" }).format(recorded)}.`,
   );
   updateTray();
   // Defensive: clear any previous timer before creating a new one
@@ -2797,9 +2800,12 @@ function resumeTrackerAfterLock() {
 async function captureAndUpload() {
   if (!isTracking || !authToken) return;
 
-  // Respect admin screenshot_enabled setting
-  if (!screenshotEnabled) {
-    console.log("[capture] Skipped — screenshots disabled by admin");
+  // Capture (F14) and input measurement (F16) are separate tenant controls.
+  // With both off nothing is collected or sent; with only input on, the counts
+  // go up without an image.
+  const inputOn = trackMouse || trackKeyboard;
+  if (!screenshotEnabled && !inputOn) {
+    console.log("[capture] Skipped — screenshots and input measurement are off");
     return;
   }
 
@@ -2826,11 +2832,12 @@ async function captureAndUpload() {
   const mm = trackMouse ? mouseMoveCount : 0; // poll-based cursor movement
   const ms = (hookActive && trackMouse) ? mouseScrollGlobal : 0;
   const kc = trackKeyboard ? (hookActive ? keyCountGlobal : keyCountApp) : 0;
-  const as = activeSeconds;
+  // OS active/idle seconds are input measurement too: sent only when it is on.
+  const as = inputOn ? activeSeconds : 0;
   const iv = Math.max(1, Math.round((Date.now() - intervalStartTs) / 1000));
   let idleSecs = 0;
   try {
-    idleSecs = powerMonitor.getSystemIdleTime();
+    if (inputOn) idleSecs = powerMonitor.getSystemIdleTime();
   } catch {}
   resetActivityCounters();
 
@@ -2848,62 +2855,64 @@ async function captureAndUpload() {
 
   // Capture screenshot via Electron's native desktopCapturer
   let imageBase64 = "";
-  try {
-    let pngBuf = await captureScreenshotPng();
-    if (screenshotBlur) {
-      const blurred = applyPrivacyBlur(pngBuf);
-      if (blurred) {
-        pngBuf = blurred;
-        blurAppliedThisCapture = true;
-      } else {
-        // The org asked for blur and we could not deliver it. Uploading the
-        // RAW image would silently break the promise, so skip this capture.
-        console.warn("[capture] Skipped — screenshot_blur is on but blurring "
-                     + "failed; refusing to upload an unblurred image");
-        return;
+  if (screenshotEnabled) {
+    try {
+      let pngBuf = await captureScreenshotPng();
+      if (screenshotBlur) {
+        const blurred = applyPrivacyBlur(pngBuf);
+        if (blurred) {
+          pngBuf = blurred;
+          blurAppliedThisCapture = true;
+        } else {
+          // The org asked for blur and we could not deliver it. Uploading the
+          // RAW image would silently break the promise, so skip this capture.
+          console.warn("[capture] Skipped — screenshot_blur is on but blurring "
+                       + "failed; refusing to upload an unblurred image");
+          return;
+        }
       }
-    }
-    imageBase64 = pngBuf.toString("base64");
-    captureFailCount = 0; // reset on success
-    console.log(
-      `[capture] clicks=${mc} moves=${mm} scrolls=${ms} ` +
-        `keys=${kc} activeSec=${as}/${iv} idle=${idleSecs}s ` +
-        `pngBytes=${pngBuf.length}`,
-    );
-  } catch (err) {
-    captureFailCount++;
-    console.error("[capture] Failed:", err && err.message);
-    // On macOS, the most common cause is missing Screen Recording permission.
-    // Detect that explicitly and surface a useful prompt instead of a generic
-    // "screen capture failing" notification.
-    const macStatus = checkMacScreenRecordingPermission();
-    if (process.platform === "darwin" && macStatus !== "granted") {
-      if (captureFailCount === 1) {
+      imageBase64 = pngBuf.toString("base64");
+      captureFailCount = 0; // reset on success
+      console.log(
+        `[capture] clicks=${mc} moves=${mm} scrolls=${ms} ` +
+          `keys=${kc} activeSec=${as}/${iv} idle=${idleSecs}s ` +
+          `pngBytes=${pngBuf.length}`,
+      );
+    } catch (err) {
+      captureFailCount++;
+      console.error("[capture] Failed:", err && err.message);
+      // On macOS, the most common cause is missing Screen Recording permission.
+      // Detect that explicitly and surface a useful prompt instead of a generic
+      // "screen capture failing" notification.
+      const macStatus = checkMacScreenRecordingPermission();
+      if (process.platform === "darwin" && macStatus !== "granted") {
+        if (captureFailCount === 1) {
+          try {
+            new Notification({
+              title: "Temveris — Screen Recording permission needed",
+              body:
+                "macOS is blocking screenshot capture. " +
+                "Click to open System Settings and enable Temveris under Screen Recording.",
+            }).show();
+          } catch {}
+          promptMacScreenRecordingPermission();
+        }
+      } else if (captureFailCount === 3) {
+        // Notify user after 3 consecutive failures so they know something is wrong
         try {
           new Notification({
-            title: "Temveris — Screen Recording permission needed",
+            title: "Temveris — Screenshot Error",
             body:
-              "macOS is blocking screenshot capture. " +
-              "Click to open System Settings and enable Temveris under Screen Recording.",
+              "Screen capture is failing on this machine. " +
+              "Activity is still being recorded.",
           }).show();
         } catch {}
-        promptMacScreenRecordingPermission();
       }
-    } else if (captureFailCount === 3) {
-      // Notify user after 3 consecutive failures so they know something is wrong
-      try {
-        new Notification({
-          title: "Temveris — Screenshot Error",
-          body:
-            "Screen capture is failing on this machine. " +
-            "Activity is still being recorded.",
-        }).show();
-      } catch {}
+      // Do NOT return — still upload activity counts (clicks, keys) without
+      // the screenshot image so the admin can see the employee is working even
+      // when screen capture is unavailable on this machine.
+      imageBase64 = "";
     }
-    // Do NOT return — still upload activity counts (clicks, keys) without
-    // the screenshot image so the admin can see the employee is working even
-    // when screen capture is unavailable on this machine.
-    imageBase64 = "";
   }
 
   // Apply admin idle_threshold_minutes — flag this capture as "idle" if the

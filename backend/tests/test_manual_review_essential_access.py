@@ -138,12 +138,12 @@ def test_a_healthy_customer_is_unaffected(db):
     caps = _caps(db, org_id)
     assert caps["reports.advanced"] == manifests.ALLOW
     assert caps["payroll.calculator"] == manifests.ALLOW
-    assert caps == {**manifests.capabilities_for("governed"), "evidence.screenshots.capture": manifests.ALLOW}
+    assert caps == manifests.capabilities_for("governed")
 
 
 def test_a_healthy_verified_trial_is_unaffected(db):
     _, org_id = _identity(db, "Trial", state="trial_active", plan="verified")
-    assert _caps(db, org_id) == {**manifests.capabilities_for("verified"), "evidence.screenshots.capture": manifests.ALLOW}
+    assert _caps(db, org_id) == manifests.capabilities_for("verified")
 
 
 def test_internal_tenant_is_unaffected(db):
@@ -158,7 +158,7 @@ def test_internal_tenant_is_unaffected(db):
 
     profile = entitlements.compute(db, identity.id)
     assert profile["plan"] == manifests.INTERNAL_PLAN
-    assert profile["capabilities"] == {**manifests.capabilities_for("sovereign"), "evidence.screenshots.capture": manifests.ALLOW}
+    assert profile["capabilities"] == manifests.capabilities_for("sovereign")
     assert all(profile["capabilities"][k] == manifests.DENY for k in PRIVACY)
 
 

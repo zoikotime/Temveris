@@ -178,8 +178,7 @@ def test_internal_tenant_projects_sovereign_equivalent(db):
     identity = (db.query(CommercialOrganization)
                   .filter_by(operational_org_id=op.id).one())
     rows = _by_key(_project(db, identity.id, "admin"))
-    sovereign = {**manifests.capabilities_for("sovereign"),
-                 "evidence.screenshots.capture": manifests.ALLOW}  # Layer 6 default
+    sovereign = manifests.capabilities_for("sovereign")   # capture default OFF (3.1)
     for key, r in rows.items():
         assert r["decision"] == sovereign[key], key
     for key in PRIVACY:
