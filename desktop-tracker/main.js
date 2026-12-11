@@ -185,6 +185,9 @@ let idleThresholdMins = 15; // system default; admin "idle_threshold_minutes" ov
 // URL history are excluded from the product (scope X1-X3), not just switched off.
 let trackMouse = false;
 let trackKeyboard = false;
+// The worker's own pause (F14): while true no screenshot is taken and no input
+// count is sent; work time continues. Cleared on logout.
+let capturePaused = false;
 let captureFailCount = 0; // consecutive capture failures for user notification
 
 // ─── ACTIVITY INTEGRITY (anti-fake-activity) ──────────────────────────────────
@@ -268,13 +271,13 @@ try {
 // key/click/scroll was counted once PER accumulated listener — the v1.0.11
 // count-inflation bug. recordGlobalKeydown (defined below) is the keydown one.
 function _onGlobalMousedown() {
-  if (isTracking && trackMouse) mouseClickGlobal++;
+  if (isTracking && trackMouse && !capturePaused) mouseClickGlobal++;
 }
 // Wheel events count as "mouse activity" too — a worker scrolling through
 // docs/code/tickets is clearly working even with no clicks or keystrokes.
 // Without this, heavy reading/scrolling stretches were misclassified as idle.
 function _onGlobalWheel() {
-  if (isTracking && trackMouse) mouseScrollGlobal++;
+  if (isTracking && trackMouse && !capturePaused) mouseScrollGlobal++;
 }
 
 // Debug helper: how many of each listener uiohook currently holds. Lets us SEE
@@ -380,7 +383,7 @@ function allowKeyBurstCount() {
 
 function recordGlobalKeydown(e = {}) {
   if (!isTracking) return;
-  if (!trackKeyboard) return;
+  if (!trackKeyboard || capturePaused) return;
   if (isModifierOnlyKey(e.keycode)) return;
   if (!allowKeyBurstCount()) return;
   keyCountGlobal++;
@@ -565,6 +568,7 @@ function clearSession() {
   authToken = null;
   refreshToken = null;
   resetResolvedPolicy();
+  capturePaused = false;
   clearProactiveTimers(); // stop firing proactive/backoff refreshes after logout
   try {
     if (fs.existsSync(SESSION_FILE)) fs.unlinkSync(SESSION_FILE);
@@ -1783,7 +1787,13 @@ function updateTray() {
       { label: "Temveris  v" + app.getVersion(), enabled: false },
       { type: "separator" },
       { label: s.label, enabled: false },
-      { label: isTracking ? "Capture: ON" : "Capture: OFF", enabled: false },
+      { label: `Recording: ${recordingNow()}`, enabled: false },
+      ...(isTracking && (capturePaused || screenshotEnabled || trackMouse || trackKeyboard)
+        ? [{
+            label: capturePaused ? "Resume screenshots and activity" : "Pause screenshots and activity",
+            click: () => setCapturePaused(!capturePaused),
+          }]
+        : []),
       { type: "separator" },
       {
         label: "Open",
@@ -1817,7 +1827,31 @@ function updateTray() {
     ]),
   );
 
-  tray.setToolTip(isTracking ? `${s.tip} · Capture on` : s.tip);
+  tray.setToolTip(`${s.tip} · Recording ${recordingNow()}`);
+}
+
+// What this agent records right now, in words. The start notification and
+// the tray both use it, so the indicator never claims more or less (R16).
+function recordingNow() {
+  if (!isTracking) return "nothing";
+  const parts = ["work time"];
+  if (!capturePaused && (trackMouse || trackKeyboard)) parts.push("keyboard and mouse activity counts");
+  if (!capturePaused && screenshotEnabled) parts.push("screenshots");
+  const text = new Intl.ListFormat("en", { type: "conjunction" }).format(parts);
+  return capturePaused ? `${text} (screenshots and activity paused)` : text;
+}
+
+function setCapturePaused(paused) {
+  capturePaused = paused;
+  // Input counted before a pause is not sent after it, and the next upload's
+  // interval starts now, so pause time is not reported as idle.
+  resetActivityCounters();
+  console.log(`[capture] ${paused ? "Paused" : "Resumed"} by the worker`);
+  showNotification(
+    paused ? "Temveris: screenshots and activity paused" : "Temveris: screenshots and activity resumed",
+    `Recording ${recordingNow()}.`,
+  );
+  updateTray();
 }
 
 function showNotification(title, body) {
@@ -2145,21 +2179,22 @@ async function pollStatus() {
 // ─── ACTIVITY POLLING ─────────────────────────────────────────────────────────
 function startActivityPolling() {
   if (activityTimer) return;
-  try {
-    lastMousePos = electronScreen.getCursorScreenPoint();
-  } catch {}
+  lastMousePos = null;
   activityTimer = setInterval(() => {
     if (!isTracking) return;
+    // The cursor is read only while mouse measurement is on and not paused,
+    // and only to count moves; the position never leaves this function's
+    // comparison (X11).
     try {
-      const pos = electronScreen.getCursorScreenPoint();
-      if (
-        trackMouse &&
-        lastMousePos &&
-        (pos.x !== lastMousePos.x || pos.y !== lastMousePos.y)
-      ) {
-        mouseMoveCount++;
+      if (trackMouse && !capturePaused) {
+        const pos = electronScreen.getCursorScreenPoint();
+        if (lastMousePos && (pos.x !== lastMousePos.x || pos.y !== lastMousePos.y)) {
+          mouseMoveCount++;
+        }
+        lastMousePos = pos;
+      } else {
+        lastMousePos = null;
       }
-      lastMousePos = pos;
     } catch {}
     try {
       const idleSec = powerMonitor.getSystemIdleTime();
@@ -2456,6 +2491,8 @@ async function fetchAndApplySettings() {
     }
   } catch (e) {
     captureOffUntilSettings(e.message);
+  } finally {
+    updateTray();
   }
 }
 
@@ -2490,13 +2527,7 @@ async function startTracking() {
   // starts, whether the worker clocked in here or the server reported an
   // open session.
   // Says exactly what this session records: settings were fetched above.
-  const recorded = ["work time"];
-  if (trackMouse || trackKeyboard) recorded.push("keyboard and mouse activity counts");
-  if (screenshotEnabled) recorded.push("screenshots");
-  showNotification(
-    "Temveris: tracking started",
-    `Recording ${new Intl.ListFormat("en", { type: "conjunction" }).format(recorded)}.`,
-  );
+  showNotification("Temveris: tracking started", `Recording ${recordingNow()}.`);
   updateTray();
   // Defensive: clear any previous timer before creating a new one
   if (screenshotTimer) {
@@ -2810,6 +2841,10 @@ async function captureAndUpload() {
   const inputOn = trackMouse || trackKeyboard;
   if (!screenshotEnabled && !inputOn) {
     console.log("[capture] Skipped — screenshots and input measurement are off");
+    return;
+  }
+  if (capturePaused) {
+    console.log("[capture] Skipped — paused by the worker");
     return;
   }
 

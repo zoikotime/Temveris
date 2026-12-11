@@ -79,8 +79,9 @@ describe("capture is visible", () => {
     expect(MAIN.match(/isTracking = true/g)).toHaveLength(1);
   });
 
-  it("the tray shows capture on or off, and stopping updates it", () => {
-    expect(fnBody("updateTray")).toContain('isTracking ? "Capture: ON" : "Capture: OFF"');
+  it("the tray shows what is recorded, and stopping updates it", () => {
+    // Wording per state is checked in captureIndicator.test.js (3.4).
+    expect(fnBody("updateTray")).toContain("Recording: ${recordingNow()}");
     expect(fnBody("stopTracking")).toContain("updateTray();");
   });
 });
