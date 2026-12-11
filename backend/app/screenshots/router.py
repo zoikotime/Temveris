@@ -3,7 +3,7 @@ from fastapi.responses import Response
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 from typing import Optional, List
-from datetime import date
+from datetime import date, datetime, timezone
 import base64
 import os
 import requests
@@ -143,6 +143,41 @@ def list_my_screenshots(
         user_id=current_user.id, date_filter=date_filter, is_active=None,
         sort=sort, skip=0, limit=limit, request=request, db=db,
         current_user=current_user, current_org=current_org)
+
+
+@router.get("/screenshots/deleted")
+def list_deleted_screenshots(
+    user_id: int = Query(...),
+    date_filter: date = Query(..., alias="date"),
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+    current_org: models.Organization = Depends(get_current_organization),
+):
+    """When deleted stills of one worker's day were taken, so playback can
+    mark them (AT15). Read from the delete audit; no image is involved."""
+    scope = _reviewable_user_ids(db, current_user)
+    if scope is not None and user_id not in scope:
+        return []
+    from app._tz import local_day_bounds                        # noqa: PLC0415
+    start, end = local_day_bounds(db, current_org.id, date_filter)
+    rows = db.query(models.AuditLog).filter(
+        models.AuditLog.organization_id == current_org.id,
+        models.AuditLog.entity == "Screenshot",
+        models.AuditLog.action == "ScreenshotDeleted",
+        models.AuditLog.created_at >= start,   # a still is deleted after it is taken
+    ).all()
+    out = []
+    for a in rows:
+        p = a.payload or {}
+        try:
+            ts = datetime.fromisoformat(p["timestamp"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if ts.tzinfo is None:
+            ts = ts.replace(tzinfo=timezone.utc)
+        if p.get("user_id") == user_id and start <= ts < end:
+            out.append({"id": a.target_id, "timestamp": ts})
+    return sorted(out, key=lambda r: r["timestamp"])
 
 
 @router.get("/screenshots/{screenshot_id}/image")

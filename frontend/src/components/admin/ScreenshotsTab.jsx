@@ -1,6 +1,8 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { API_BASE } from "../../config";
 import AuthImage from "./AuthImage";
+import { orgToday, orgZoneLabel, getOrgTimeZone } from "../../lib/orgTime";
+import { playbackEntries, shiftDay } from "./playbackMarkers";
 // Extracted from AdminDashboard.jsx ("screenshots" tab) for lazy-loading.
 // Shared theme/helpers/state/callbacks passed as props. `effectiveStatus` and
 // `employees` are passed read-only (used to label a worker's status on a
@@ -34,6 +36,31 @@ export default function ScreenshotsTab({
               }, [visible]);
               const allSelected = visible.length > 0 && ssSelectedIds.size === visible.length;
 
+              // Deleted frames of one worker's day, so the playback can show
+              // where they were (AT15). Re-read after every delete.
+              const [deletedFrames, setDeletedFrames] = useState([]);
+              const [deletedTick, setDeletedTick] = useState(0);
+              useEffect(() => {
+                setDeletedFrames([]);
+                if (ssSelectedUser === null || !ssDateFilter) return undefined;
+                let live = true;
+                fetch(`${API_BASE}/api/screenshots/deleted?user_id=${ssSelectedUser}&date=${ssDateFilter}`, { headers: { Authorization: `Bearer ${token}` } })
+                  .then(r => (r.ok ? r.json() : []))
+                  .then(d => { if (live && Array.isArray(d)) setDeletedFrames(d); })
+                  .catch(() => {});
+                return () => { live = false; };
+              }, [token, ssSelectedUser, ssDateFilter, deletedTick]);
+              // Gap markers need the whole day: with the server-side activity
+              // filter on, missing stills are filtered out, not missing.
+              const entries = useMemo(
+                () => (ssActivityFilter === "all"
+                  ? playbackEntries(visible, screenshotData, deletedFrames, ssSort === "newest")
+                  : visible.map(s => ({ kind: "shot", s }))),
+                [visible, screenshotData, deletedFrames, ssActivityFilter, ssSort],
+              );
+              const markerStyle = { gridColumn: "1 / -1", padding: "7px 12px", borderRadius: 8, border: `1px dashed ${C.border}`, background: C.surface, color: C.textSub, fontSize: 12 };
+              const clock = (ms) => fmtTimeIST(new Date(ms).toISOString());
+
               const handleToggleId = (id) => setSsSelectedIds(prev => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n; });
               const handleDeleteSelected = async () => {
                 let deletedCount = 0;
@@ -46,6 +73,7 @@ export default function ScreenshotsTab({
                 // Background refresh: drops the deleted cards without wiping the
                 // grid, so the admin stays at their current scroll position.
                 fetchScreenshots({ background: true });
+                setDeletedTick(t => t + 1);
                 // Deleting evidence is admin-only on the server.
                 showToast(failed
                   ? `${deletedCount} deleted, ${failed} not deleted (only an admin can delete screenshots)`
@@ -102,14 +130,14 @@ export default function ScreenshotsTab({
                     <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 16px", borderBottom: `1px solid ${C.border}`, background: C.surface, flexWrap: "wrap" }}>
                       {/* ── Date navigator (‹ date ›) ── */}
                       {(() => {
-                        const today = new Date().toISOString().split("T")[0];
+                        // Days are the workspace's calendar days, not UTC ones (R30).
+                        const today = orgToday();
                         const isToday = ssDateFilter === today;
-                        const prevDay = () => { const d = new Date(ssDateFilter); d.setDate(d.getDate() - 1); setSsDateFilter(d.toISOString().split("T")[0]); };
-                        const nextDay = () => { const d = new Date(ssDateFilter); d.setDate(d.getDate() + 1); const nxt = d.toISOString().split("T")[0]; if (nxt <= today) setSsDateFilter(nxt); };
+                        const prevDay = () => setSsDateFilter(shiftDay(ssDateFilter, -1));
+                        const nextDay = () => { const nxt = shiftDay(ssDateFilter, 1); if (nxt <= today) setSsDateFilter(nxt); };
                         const label = (() => {
                           if (ssDateFilter === today) return T.today || "Today";
-                          const yest = new Date(); yest.setDate(yest.getDate() - 1);
-                          if (ssDateFilter === yest.toISOString().split("T")[0]) return T.yesterday || "Yesterday";
+                          if (ssDateFilter === shiftDay(today, -1)) return T.yesterday || "Yesterday";
                           return new Date(ssDateFilter + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
                         })();
                         return (
@@ -124,8 +152,9 @@ export default function ScreenshotsTab({
                           </div>
                         );
                       })()}
-                      {ssDateFilter !== new Date().toISOString().split("T")[0] && (
-                        <button onClick={() => setSsDateFilter(new Date().toISOString().split("T")[0])}
+                      <span title={getOrgTimeZone()} style={{ fontSize: 11, color: C.textLight }}>{orgZoneLabel()} time</span>
+                      {ssDateFilter !== orgToday() && (
+                        <button onClick={() => setSsDateFilter(orgToday())}
                           style={{ padding: "4px 10px", borderRadius: C.rSm, border: `1px solid ${C.brandBdr}`, background: C.brandBg, color: C.brand, fontSize: 11, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
                           {T.today || "Today"}
                         </button>
@@ -249,7 +278,14 @@ export default function ScreenshotsTab({
                       ) : (
                         /* ── Individual employee: flat grid ── */
                         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 14 }}>
-                          {visible.map(s => {
+                          {entries.map(e => {
+                            if (e.kind === "gap") return (
+                              <div key={`gap-${e.start}`} style={markerStyle}>No screenshots from {clock(e.start)} to {clock(e.end)}</div>
+                            );
+                            if (e.kind === "deleted") return (
+                              <div key={`deleted-${e.d.id}`} style={markerStyle}>Screenshot taken at {fmtTimeIST(e.d.timestamp)} was deleted by an admin</div>
+                            );
+                            const s = e.s;
                             const sel = ssSelectedIds.has(s.id);
                             const inactive = !s.is_active;
                             // Prefer DB thumbnail (base64, always accessible), then Supabase signed URL,

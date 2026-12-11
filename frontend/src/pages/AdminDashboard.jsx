@@ -1,6 +1,6 @@
 import { BRAND } from "../brand";
 import React, { useState, useEffect, useCallback, useMemo, useRef, lazy, Suspense } from "react";
-import { getOrgTimeZone, orgHourOf } from "../lib/orgTime";
+import { getOrgTimeZone, orgHourOf, orgToday } from "../lib/orgTime";
 import { useNavigate, useLocation } from "react-router-dom";
 import AdminSidebar from "../components/AdminSidebar";
 const TemverisLogo = BRAND.wordmark;
@@ -2729,7 +2729,7 @@ export default function AdminDashboard() {
   const [ssSort, setSsSort] = useState("newest");
   const [ssSelectedIds, setSsSelectedIds] = useState(new Set());
   const [ssShowIdle, setSsShowIdle] = useState(true);
-  const [ssDateFilter, setSsDateFilter] = useState(() => new Date().toISOString().split("T")[0]); // always a specific date
+  const [ssDateFilter, setSsDateFilter] = useState(() => orgToday()); // always a specific date, on the workspace clock
   const [ssBlurImages, setSsBlurImages] = useState(false);
 
   const [tsDate, setTsDate] = useState(new Date());

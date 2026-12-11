@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Session
-from sqlalchemy import desc, asc, func
+from sqlalchemy import desc, asc, or_
 from database import models
 from typing import Optional
 from datetime import date
@@ -52,8 +52,16 @@ def get_screenshots(
     if user_ids is not None:
         q = q.filter(models.Activity.user_id.in_(list(user_ids)))
 
+    # Stills only. A row without an image (input only, or a capture that
+    # failed) is a gap in playback, and the viewer marks gaps (R30).
+    q = q.filter(or_(models.Activity.file_path != None,   # noqa: E711
+                     models.Activity.thumbnail != None))  # noqa: E711
+
     if date_filter is not None:
-        q = q.filter(func.date(models.Activity.timestamp) == date_filter)
+        # The workspace's calendar day, not the UTC one (R30).
+        from app._tz import local_day_bounds                    # noqa: PLC0415
+        start, end = local_day_bounds(db, organization_id, date_filter)
+        q = q.filter(models.Activity.timestamp >= start, models.Activity.timestamp < end)
 
     if is_active is not None:
         q = q.filter(models.Activity.is_active == is_active)

@@ -8,7 +8,8 @@ import React, {
   lazy,
   Suspense,
 } from "react";
-import { getOrgTimeZone } from "../lib/orgTime";
+import { getOrgTimeZone, orgToday } from "../lib/orgTime";
+import { shiftDay } from "../components/admin/playbackMarkers";
 import { useNavigate } from "react-router-dom";
 const TemverisLogo = BRAND.wordmark;
 import { useWorkspace } from "../context/WorkspaceContext";
@@ -695,9 +696,8 @@ export default function EmployeeDashboard() {
   const [empLightbox, setEmpLightbox] = useState(null);
   const [empSsFailed, setEmpSsFailed] = useState(() => new Set());
   const [lightboxImageFailed, setLightboxImageFailed] = useState(false);
-  const [empSsDate, setEmpSsDate] = useState(
-    () => new Date().toISOString().split("T")[0],
-  );
+  // The workspace's calendar day; the server reads ?date= the same way (R30).
+  const [empSsDate, setEmpSsDate] = useState(() => orgToday());
 
   // Holidays (fetched from API)
   const [holidays, setHolidays] = useState([]);
@@ -4048,11 +4048,7 @@ export default function EmployeeDashboard() {
                       }}
                     >
                       <button
-                        onClick={() => {
-                          const d = new Date(empSsDate);
-                          d.setDate(d.getDate() - 1);
-                          setEmpSsDate(d.toISOString().split("T")[0]);
-                        }}
+                        onClick={() => setEmpSsDate(shiftDay(empSsDate, -1))}
                         style={{
                           background: "none",
                           border: "none",
@@ -4086,11 +4082,8 @@ export default function EmployeeDashboard() {
                       />
                       <button
                         onClick={() => {
-                          const d = new Date(empSsDate);
-                          d.setDate(d.getDate() + 1);
-                          const today = new Date().toISOString().split("T")[0];
-                          const next = d.toISOString().split("T")[0];
-                          if (next <= today) setEmpSsDate(next);
+                          const next = shiftDay(empSsDate, 1);
+                          if (next <= orgToday()) setEmpSsDate(next);
                         }}
                         style={{
                           background: "none",
@@ -4099,7 +4092,7 @@ export default function EmployeeDashboard() {
                           padding: "2px 5px",
                           borderRadius: 4,
                           color:
-                            empSsDate >= new Date().toISOString().split("T")[0]
+                            empSsDate >= orgToday()
                               ? C.textLight
                               : C.brand,
                           fontWeight: 700,
@@ -4112,11 +4105,9 @@ export default function EmployeeDashboard() {
                         ›
                       </button>
                     </div>
-                    {empSsDate !== new Date().toISOString().split("T")[0] && (
+                    {empSsDate !== orgToday() && (
                       <button
-                        onClick={() =>
-                          setEmpSsDate(new Date().toISOString().split("T")[0])
-                        }
+                        onClick={() => setEmpSsDate(orgToday())}
                         style={{
                           padding: "5px 10px",
                           borderRadius: C.rSm,
@@ -4460,7 +4451,7 @@ export default function EmployeeDashboard() {
                         }}
                       >
                         {T.noScreenshotsForDate || "No screenshots for"}{" "}
-                        {empSsDate === new Date().toISOString().split("T")[0]
+                        {empSsDate === orgToday()
                           ? T.todayPeriod || "today"
                           : empSsDate}
                       </p>
