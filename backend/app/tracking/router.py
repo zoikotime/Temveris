@@ -33,7 +33,7 @@ from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
 from sqlalchemy.orm import Session
 from sqlalchemy import and_
 from pydantic import BaseModel
-from typing import Optional
+from typing import Dict, Optional
 from datetime import datetime, timezone, timedelta
 import base64
 import hashlib
@@ -268,6 +268,26 @@ def require_open_session(db: Session, user: models.User):
     if session is None:
         raise HTTPException(status_code=403, detail="Not clocked in — telemetry rejected")
     return session
+
+
+def _on_break(db: Session, user: models.User, session) -> bool:
+    """True while the worker has an open break in this clock session."""
+    return db.query(models.BreakSession.id).filter(
+        models.BreakSession.user_id == user.id,
+        models.BreakSession.break_end == None,  # noqa: E711
+        models.BreakSession.break_start >= session.clock_in_time,
+    ).first() is not None
+
+
+_POLICY_KEYS = ("screenshot_enabled", "track_keyboard", "track_mouse")
+
+
+def _capture_policy(db: Session, user: models.User) -> Dict[str, bool]:
+    """The worker's effective capture switches (org <- team <- employee)."""
+    from app.settings.router import DEFAULTS                    # noqa: PLC0415 — import cycle
+    from app.settings import scope as _scope                   # noqa: PLC0415
+    s = _scope.resolve_effective(db, user, {k: DEFAULTS[k] for k in _POLICY_KEYS})
+    return {k: str(s.get(k, "")).strip().lower() == "true" for k in _POLICY_KEYS}
 
 
 def _not_clocked_in(user: models.User) -> dict:
@@ -957,6 +977,21 @@ def upload_screenshot(
     if user.organization_id is None:
         raise HTTPException(status_code=403, detail="User is not associated with any organization")
 
+    # Policy at the API layer (R8): whatever the client sends, what the
+    # worker's settings switch off is dropped here, before anything is stored
+    # or quarantined, so an old or altered agent cannot record more.
+    policy = _capture_policy(db, user)
+    image_on = policy["screenshot_enabled"]
+    input_on = policy["track_mouse"] or policy["track_keyboard"]
+    if not image_on:
+        payload.image = ""
+    if not policy["track_mouse"]:
+        payload.mouse_clicks = payload.mouse_moves = payload.mouse_scrolls = 0
+    if not policy["track_keyboard"]:
+        payload.key_presses = 0
+    if not input_on:  # OS active/idle time is input-derived too
+        payload.active_seconds = payload.idle_seconds = 0
+
     # ── 0. Offboarding enforcement gate (§2 — server-side tracking stop) ──
     # Decided from server-side lifecycle state, NOT client logout: a worker
     # whose case has passed access closure (or the final-access cutover) has
@@ -972,6 +1007,12 @@ def upload_screenshot(
 
     # Off the clock: refuse before decoding, uploading or storing anything (R11).
     session = require_open_session(db, user)
+    # On a break: refuse like off the clock; the agent stops and resumes on
+    # its next status poll.
+    if _on_break(db, user, session):
+        raise HTTPException(status_code=403, detail="On break — telemetry rejected")
+    if not (image_on or input_on):
+        return {"status": "nothing_recorded"}
 
     count_window = _count_window_seconds(payload, db, user.organization_id)
     legacy_window = not (payload.active_seconds or payload.interval_seconds)
@@ -1055,6 +1096,9 @@ def upload_screenshot(
         stored_idle_seconds = max(0, interval - active_in_tick)
     else:
         stored_idle_seconds = payload.idle_seconds or 0
+    if not input_on:
+        # Not measured: the row is neither flagged idle nor scored (F16).
+        is_active, stored_idle_seconds = True, 0
 
     # Detailed activity-component log so we can see exactly why a given tick
     # was classified the way it was. Useful when an admin reports "this
@@ -1170,7 +1214,7 @@ def upload_screenshot(
     from sqlalchemy.exc import OperationalError
 
     _committed = False
-    _stage_window = _ACTIVE_TIME_ENGINE_ENABLED
+    _stage_window = _ACTIVE_TIME_ENGINE_ENABLED and input_on
     for _attempt in range(3):
         try:
             db.flush()  # assign activity.id within the OPEN transaction (no commit)
@@ -1250,7 +1294,7 @@ def upload_screenshot(
     # ── 11. Recompute authoritative Active Time + push it (background, non-blocking) ──
     # Runs AFTER the response is sent, so the upload stays a cheap single insert.
     # This is what makes the dashboard's Active Time move per uploaded window.
-    if _committed and _ACTIVE_TIME_ENGINE_ENABLED:
+    if _committed and _ACTIVE_TIME_ENGINE_ENABLED and input_on:
         try:
             background_tasks.add_task(
                 _recompute_and_broadcast_active_time, user.id, user.organization_id

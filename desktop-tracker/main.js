@@ -2396,22 +2396,19 @@ async function fetchAndApplySettings() {
       timeout: 8000,
     });
     if (!res.ok) {
-      console.warn(
-        `[settings] fetch failed: HTTP ${res.status} — keeping interval ${SCREENSHOT_INTERVAL / 1000}s`,
-      );
+      captureOffUntilSettings(`HTTP ${res.status}`);
       return;
     }
     const data = await res.json();
     const s = data?.settings;
 
-    // Respect admin screenshot_enabled toggle
-    if (s?.screenshot_enabled !== undefined) {
-      const enabled =
-        s.screenshot_enabled === "true" || s.screenshot_enabled === true;
-      if (enabled !== screenshotEnabled) {
-        screenshotEnabled = enabled;
-        console.log("[settings] screenshot_enabled →", enabled);
-      }
+    // Screenshots and input measurement are on only when the server says so
+    // now: a missing key means off, not "keep what we had" (R7, fail closed).
+    const on = (v) => v === "true" || v === true;
+    const enabled = on(s?.screenshot_enabled);
+    if (enabled !== screenshotEnabled) {
+      screenshotEnabled = enabled;
+      console.log("[settings] screenshot_enabled →", enabled);
     }
 
     // Respect admin screenshot_blur toggle (sent as a flag with each upload —
@@ -2432,12 +2429,9 @@ async function fetchAndApplySettings() {
       console.log("[settings] idle_threshold_minutes →", idleMins);
     }
 
-    // Activity-tracking flags (org→team→employee effective value). All default
-    // OFF; a flag absent from the payload leaves the current value untouched.
-    const flag = (v, cur) =>
-      v === undefined ? cur : (v === "true" || v === true);
-    trackMouse = flag(s?.track_mouse, trackMouse);
-    trackKeyboard = flag(s?.track_keyboard, trackKeyboard);
+    // Activity-tracking flags (org→team→employee effective value).
+    trackMouse = on(s?.track_mouse);
+    trackKeyboard = on(s?.track_keyboard);
 
     const secs = parseInt(s?.screenshot_interval);
     console.log(
@@ -2461,8 +2455,18 @@ async function fetchAndApplySettings() {
       }
     }
   } catch (e) {
-    console.warn("[settings] fetch failed:", e.message);
+    captureOffUntilSettings(e.message);
   }
+}
+
+// Fail closed (R7): when the settings cannot be read, record only work time
+// until they can. The next fetch (every 60 s while tracking) turns back on
+// whatever the server allows.
+function captureOffUntilSettings(reason) {
+  console.warn(`[settings] fetch failed: ${reason} — screenshots and input measurement off until settings load`);
+  screenshotEnabled = false;
+  trackMouse = false;
+  trackKeyboard = false;
 }
 
 // ─── SCREENSHOT TRACKING ──────────────────────────────────────────────────────
@@ -2982,7 +2986,7 @@ async function captureAndUpload() {
         return;
       }
       if (res.status === 403) {
-        console.warn("[upload] Not clocked in (403) — stopping tracker");
+        console.warn("[upload] Refused (403: not clocked in or on break) — stopping tracker");
         stopTracking();
         return;
       }

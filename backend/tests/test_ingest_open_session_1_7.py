@@ -38,6 +38,8 @@ def u(client, engine):
     s = sessionmaker(bind=engine)()
     oid = next(_ids)
     s.add(models.Organization(id=oid, name="IN17")); s.commit()
+    # Input measurement on, so an on-clock upload has something to store (R8).
+    s.add(models.AppSettings(organization_id=oid, key="track_keyboard", value="true")); s.commit()
     out = {}
     for key in ("off", "on"):
         w = models.User(name=f"in17 {key}", email=f"in17_{key}_{uuid.uuid4().hex}@x.com",

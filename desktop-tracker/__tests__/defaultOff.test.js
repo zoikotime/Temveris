@@ -58,3 +58,22 @@ describe("capture and input are separate", () => {
     expect(body).toContain("if (inputOn) idleSecs = powerMonitor.getSystemIdleTime();");
   });
 });
+
+describe("fail closed (3.3)", () => {
+  it("turns screenshots and input off when settings cannot be read", () => {
+    const off = fnBody("captureOffUntilSettings");
+    for (const flag of ["screenshotEnabled", "trackMouse", "trackKeyboard"]) {
+      expect(off).toContain(`${flag} = false;`);
+    }
+    const fetchBody = fnBody("fetchAndApplySettings");
+    // Both failure paths (HTTP error and network/parse error) go through it.
+    expect(fetchBody.match(/captureOffUntilSettings\(/g)).toHaveLength(2);
+  });
+
+  it("treats a missing setting as off, not as keep-what-we-had", () => {
+    const body = fnBody("fetchAndApplySettings");
+    expect(body).toContain("const enabled = on(s?.screenshot_enabled);");
+    expect(body).toContain("trackMouse = on(s?.track_mouse);");
+    expect(body).toContain("trackKeyboard = on(s?.track_keyboard);");
+  });
+});
