@@ -369,6 +369,8 @@ def require_capability(feature_key: str):
     :func:`_gate_capability`). The failure modes below apply ONLY when
     ``should_enforce()`` is True for this ``(capability, organization)``; while
     enforcement is OFF/shadow the dependency is non-blocking and simply returns.
+    The exception is the central deny (task 2.4): an excluded or unknown
+    capability is refused with 403 whatever the rollout says.
 
     Failure modes, all fail-closed except one:
 
@@ -447,7 +449,24 @@ def _gate_capability(db: Session, user: models.User, feature_key: str,
     cost (the default and current production state). (The per-org phase5 flag is
     deliberately NOT part of this fast path: an org enrolled via a per-org
     override must still be evaluated even when the flag's default is off.)
+
+    Central server-side deny (handoff P1.7, task 2.4) runs first, outside the
+    rollout: a capability that is excluded from the product (``GLOBALLY_DENIED``)
+    or is not in the capability dictionary at all gets a 403 on every request.
+    The master switch, the per-org flag and the kill-switch only govern plan
+    gating; none of them can reopen an excluded feature or admit a typo'd key.
     """
+    from app.commercial import manifests            # noqa: PLC0415 — import cycle
+    if feature_key in manifests.GLOBALLY_DENIED or feature_key not in manifests.FEATURES:
+        raise HTTPException(
+            status_code=403,
+            detail={
+                "code": constants.ERR_ENTITLEMENT_FAILED,
+                "message": "This feature is not available.",
+                "feature": feature_key,
+                "decision": manifests.DENY,
+            },
+        )
     if _KILL_SWITCH or not _master_enabled():
         return
     org = resolve_commercial_org(db, user)
