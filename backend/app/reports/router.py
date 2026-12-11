@@ -27,7 +27,6 @@ from sqlalchemy import and_, func
 from datetime import datetime, timezone, timedelta, timezone, date, time, timezone
 from collections import defaultdict
 from typing import Optional
-import requests as _requests
 
 from database.database import get_db
 from database import models
@@ -1618,7 +1617,8 @@ def login_ip_report(
     Aggregate distinct login IP addresses per user.
 
     Reads from the `audit_logs` table — every successful login writes a row
-    with entity='User' action='UserLogin' and the requesting client IP.
+    with entity='User' action='UserLogin' and the requesting client IP. The
+    IPs are not geolocated (task 2.3): no location lookup, no third party.
     """
     uq = db.query(models.User).filter(models.User.organization_id == current_org.id)
     if user_id:
@@ -1643,46 +1643,13 @@ def login_ip_report(
         if log.actor_id not in last_seen or log.created_at > last_seen[log.actor_id]:
             last_seen[log.actor_id] = log.created_at
 
-    # Collect all unique IPs across all users for batch geolocation
-    all_ips: set = set()
-    for ips_set in by_user.values():
-        all_ips.update(ips_set)
-
-    # Batch geolocate using ip-api.com (free, no key, up to 100/batch)
-    geo_cache: dict = {}
-    ip_list = [ip for ip in all_ips if ip and ip not in ("127.0.0.1", "::1")]
-    try:
-        for i in range(0, len(ip_list), 100):
-            batch = ip_list[i:i+100]
-            resp = _requests.post(
-                "http://ip-api.com/batch?fields=query,city,regionName,country,isp,status",
-                json=batch,
-                timeout=5,
-            )
-            if resp.status_code == 200:
-                for item in resp.json():
-                    if item.get("status") == "success":
-                        geo_cache[item["query"]] = {
-                            "city":    item.get("city", ""),
-                            "region":  item.get("regionName", ""),
-                            "country": item.get("country", ""),
-                            "isp":     item.get("isp", ""),
-                        }
-    except Exception:
-        pass  # Geolocation is best-effort; never block the report
-
     rows = []
     for u in users:
         ips = sorted(by_user.get(u.id, set()))
-        ip_details = [
-            {"ip": ip, **geo_cache.get(ip, {})}
-            for ip in ips
-        ]
         rows.append({
             **_user_dict(u),
             "number_of_ips": len(ips),
             "ip_addresses":  ips,
-            "ip_details":    ip_details,
             "last_login":    _iso(last_seen.get(u.id)),
         })
     rows.sort(key=lambda r: r["name"].lower())

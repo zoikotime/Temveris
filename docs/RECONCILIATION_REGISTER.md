@@ -56,7 +56,7 @@ Exit for every row: the collector, route, job and permission are removed, the se
 | X5 | App productivity classification (`app_review`) | `app/app_review/` (793 lines) | REMOVE | 2.1, 2.2 | S | done (2.1): `app/app_review/`, `app_categories`, `domain_categories` and the productivity buckets removed |
 | X6 | Video (timelapse MP4) | `screenshots/service.py:152-253`; `screenshots/router.py:227-257`; `TimelapseTab.jsx` | REMOVE | 1.3 | M | done (1.3): service, 3 routes, Time Playback tab, imageio/imageio-ffmpeg/numpy; `test_timelapse_removed.py` |
 | X7 | GPS (POW `work_records` latitude/longitude) | `proof_of_work/wec_routes.py:33, 49` | REMOVE (whole POW module) | 1.2 | M | done (1.2) |
-| X8 | IP geolocation (`/detect-language`, `/reports/login-ip`, `ip-api.com`) | `backend/main.py:1386`; `reports/router.py` | REMOVE | 2.3 | S | open |
+| X8 | IP geolocation (`/detect-language`, `/reports/login-ip`, `ip-api.com`) | `backend/main.py:1386`; `reports/router.py` | REMOVE | 2.3 | S | done (2.3): `/detect-language` removed (the frontend reads the browser language); `/reports/login-ip` lists sign-in IPs only, no lookup; test `test_no_ip_geolocation_2_3.py` |
 | X9 | Webcam and microphone | no collector; no deny handler in the agent (`main.js:1146-1148`) | BUILD deny handler | 1.8 | S | done (1.8): permission allowlist denies camera, microphone, location |
 | X10 | Raw keystroke content | not stored; key code read only to skip modifier keys (`main.js:382`) | confirm in the F16 grep | 3.6 | S | open |
 | X11 | Cursor coordinates | not stored; in memory only, to count moves (`main.js:2066-2094`) | confirm in the F16 grep | 3.6 | S | open |
@@ -95,7 +95,7 @@ Exit for every row: the collector, route, job and permission are removed, the se
 | R10 | crit | `/reports/break-governance` returns all tenants | `reports/router.py:2132-2209` | 1.1 | done (1.1): org filter on the user query |
 | R11 | high | Off-clock and anonymous telemetry accepted | `backend/main.py:1538-1552`; `tracking/router.py:279-305` | 1.7 | done (1.7): `/api/track` removed; every ingest route needs an open clock session |
 | R12 | high | Capability gates run in shadow mode only | `commercial/enforcement.py:548-555`; `AdminDashboard.jsx:7162` | 2.4 | open |
-| R13 | high | IP geolocation over HTTP | `backend/main.py:1386` | 2.3 | open |
+| R13 | high | IP geolocation over HTTP | `backend/main.py:1386` | 2.3 | done (2.3) |
 | R14 | high | Hidden auto-launch plus server-driven capture start | `main.js:723` | 1.8, 3.4 | in progress: 1.8 done (start-at-login toggle, off by default; visible start); indicator and pause are 3.4 |
 | R15 | high | Notice hard-coded and false; privacy toggles never saved | `my_data/router.py:89-137`; `MyDataModule.jsx:828-850` | 3.2 | open |
 | R16 | high | No capture indicator or pause control | `main.js:1628-1741` | 3.4 | open |
@@ -134,7 +134,7 @@ Exit for every row: the collector, route, job and permission are removed, the se
 | Raw key content | not stored | key code read only to skip modifiers (`main.js:382`) | No | 3.6 | open |
 | Clipboard | none found | — | UNVERIFIED (`OtpInput.jsx`) | 2.6 | open |
 | GPS | `work_records` latitude/longitude | `proof_of_work/wec_routes.py:33, 49` | Yes, for any authenticated user | 1.2 | done (1.2): table dropped; `/pow/*` unrouted |
-| IP geolocation | none (lookup only) | `backend/main.py:1386` | Yes: `/detect-language` (no login, cleartext `http://ip-api.com`); `/reports/login-ip` (`ip-api.com/batch`) | 2.3 | open |
+| IP geolocation | none (lookup only) | `backend/main.py:1386` | Yes: `/detect-language` (no login, cleartext `http://ip-api.com`); `/reports/login-ip` (`ip-api.com/batch`) | 2.3 | done (2.3): no geolocation call left |
 | Webcam / microphone | none | none | No, but no Electron permission handler denies them (`main.js:1146-1148`) | 1.8 | done (1.8) |
 | Scores / rankings | `activity_windows` scores; `activities.productivity_score` | `employees/router.py:4495-4512`; `risk_engine.py:230-254`; `tracking/router.py:1149-1209` | Yes: `/api/intelligence/risk-users` for any employee (`intelligence/router.py:75`); input report open to any org member (`reports/router.py:1672`) | 2.2 | done (2.2): no score column or route left; Active % is the plain ratio |
 

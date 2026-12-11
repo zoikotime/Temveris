@@ -1,5 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from "react";
-import { API_BASE } from "../config";
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from "react";
 
 // ── ALL GLOBAL LANGUAGES ────────────────────────────────────────────────────
 export const LANGUAGES = [
@@ -233,10 +232,18 @@ function LanguageProviderInner({ children }) {
   const [lang, setLangState] = useState(() => localStorage.getItem("tv_lang") || "en");
   const [T, setT] = useState(EN_STRINGS);
   const [translating, setTranslating] = useState(false);
-  const [showLangPopup, setShowLangPopup] = useState(false);
-  const [detectedLang, setDetectedLang] = useState(null);
-  const [detectedLangName, setDetectedLangName] = useState("");
-  const detectionDone = useRef(false);
+  // Browser-language suggestion, first visit only. The server-side IP lookup
+  // (/detect-language) was removed in task 2.3; the browser knows its language.
+  const [suggested] = useState(() => {
+    if (localStorage.getItem("tv_lang_chosen")) return null;
+    const code = (navigator.language || "en").split("-")[0];
+    const match = code !== "en" ? LANGUAGES.find(l => l.code === code) : null;
+    if (!match) localStorage.setItem("tv_lang_chosen", "true");
+    return match || null;
+  });
+  const [showLangPopup, setShowLangPopup] = useState(!!suggested);
+  const detectedLang = suggested?.code || null;
+  const detectedLangName = suggested?.name || "";
 
   // Load translations when language changes
   const loadTranslations = useCallback(async (code) => {
@@ -261,61 +268,16 @@ function LanguageProviderInner({ children }) {
     await loadTranslations(code);
   }, [loadTranslations]);
 
-  // On mount: apply saved language, then detect if needed
+  // On mount: apply the saved language
   useEffect(() => {
     const saved = localStorage.getItem("tv_lang") || "en";
     const langDef = LANGUAGES.find(l => l.code === saved);
     document.documentElement.dir = langDef?.dir || "ltr";
     if (!isEnglishBase(saved)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time load of the saved language's strings
       loadTranslations(saved);
     }
   }, [loadTranslations]);
-
-  // IP-based detection (only on first ever visit)
-  useEffect(() => {
-    if (detectionDone.current) return;
-    detectionDone.current = true;
-
-    const hasChosen = localStorage.getItem("tv_lang_chosen");
-    if (hasChosen) return; // User already picked a language before
-
-    // Try browser language first
-    const browserLang = (navigator.language || "en").split("-")[0];
-    const browserMatch = LANGUAGES.find(l => l.code === browserLang);
-
-    // Call backend IP detection
-    const detect = async () => {
-      try {
-        const res = await fetch(`${API_BASE}/detect-language`);
-        if (!res.ok) throw new Error();
-        const data = await res.json();
-        const ipLang = data.language || "en";
-
-        // Determine final suggestion: prefer IP result, fall back to browser
-        const suggestion = ipLang !== "en" ? ipLang : (browserLang !== "en" && browserMatch ? browserLang : null);
-
-        if (suggestion && suggestion !== "en") {
-          const langInfo = LANGUAGES.find(l => l.code === suggestion);
-          setDetectedLang(suggestion);
-          setDetectedLangName(langInfo?.name || suggestion);
-          setShowLangPopup(true);
-        } else {
-          // No suggestion needed, mark as chosen
-          localStorage.setItem("tv_lang_chosen", "true");
-        }
-      } catch {
-        // API failed - try browser language only
-        if (browserLang !== "en" && browserMatch) {
-          setDetectedLang(browserLang);
-          setDetectedLangName(browserMatch.name);
-          setShowLangPopup(true);
-        } else {
-          localStorage.setItem("tv_lang_chosen", "true");
-        }
-      }
-    };
-    detect();
-  }, []);
 
   // Accept detected language
   const acceptDetectedLang = useCallback(() => {

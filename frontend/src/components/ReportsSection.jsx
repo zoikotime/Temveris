@@ -35,7 +35,7 @@ const REPORT_NAV = [
   { k: "joiners",   icon: "user_plus",   label: "New Joiners" },
   { k: "directory", icon: "users",       label: "Employee Directory" },
   { k: "activity",  icon: "activity",    label: "Work Activity Log" },
-  { k: "loginip",   icon: "shield",      label: "Access Location Report" },
+  { k: "loginip",   icon: "shield",      label: "Sign-in IP Report" },
 ];
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
@@ -203,7 +203,7 @@ export default function ReportsSection({ API_BASE, token, C, Icon, employees = [
   const [dirData, setDirData]         = useState(null);
   const [activityData, setActivityData] = useState(null);
   const [loginIpData, setLoginIpData] = useState(null);
-  const [loginIpEmp, setLoginIpEmp]   = useState("all");   // local filter for Access Location Report
+  const [loginIpEmp, setLoginIpEmp]   = useState("all");   // local filter for Sign-in IP Report
 
   // Attendance Report state
   const [attDetail, setAttDetail]     = useState(null);
@@ -1276,32 +1276,29 @@ export default function ReportsSection({ API_BASE, token, C, Icon, employees = [
           </span>
           <div style={{ flex: 1 }} />
           <button onClick={() => {
-              const headers = ["Employee Name", "No. of IPs", "IP Address", "City", "Region", "Country", "ISP", "Last Login"];
+              const headers = ["Employee Name", "No. of IPs", "IP Address", "Last Login"];
               const csv = displayRows.flatMap(r =>
-                (r.ip_details || (r.ip_addresses || []).map(ip => ({ ip }))).map(d => [
-                  r.name, r.number_of_ips, d.ip || "", d.city || "", d.region || "", d.country || "", d.isp || "",
+                (r.ip_addresses || []).map(ip => [
+                  r.name, r.number_of_ips, ip,
                   r.last_login ? fmtIST(r.last_login) : "—",
                 ])
               );
-              exportCSV(`access_location_report.csv`, headers, csv);
+              exportCSV(`sign_in_ip_report.csv`, headers, csv);
             }}
             style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 18px", borderRadius: 8, border: `1px solid ${C.brand}`, background: C.brand, color: "#fff", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
             <Icon n="download" s={14} c="#fff" /> Export
           </button>
         </div>
         <div style={{ ...card(), padding: 0, overflow: "hidden" }}>
-          {/* Horizontal scroll wrapper — long IPv6 + ISP names can exceed the
-              card width; without this the last columns clipped under the border
-              and couldn't be scrolled into view. */}
+          {/* Horizontal scroll wrapper — long IPv6 addresses can exceed the
+              card width. */}
           <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 760 }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 520 }}>
             <thead>
               <tr style={{ background: C.bg }}>
                 <Th>Employee Name</Th>
                 <Th>No. of IPs</Th>
                 <Th>IP Address</Th>
-                <Th>Location</Th>
-                <Th>ISP / Network</Th>
                 <Th>Last Login</Th>
               </tr>
             </thead>
@@ -1309,7 +1306,7 @@ export default function ReportsSection({ API_BASE, token, C, Icon, employees = [
               {displayRows.length === 0 ? (
                 <Empty msg={allRows.length === 0 ? "No login records found" : "No records for selected employee"} />
               ) : displayRows.map(r => {
-                const details = r.ip_details || r.ip_addresses.map(ip => ({ ip }));
+                const details = (r.ip_addresses || []).map(ip => ({ ip }));
                 return details.map((d, idx) => (
                   <tr key={`${r.id}-${d.ip}-${idx}`} style={{ borderBottom: `1px solid ${C.borderLight}` }}>
                     {/* Show employee name + avatar only on the first IP row */}
@@ -1335,25 +1332,6 @@ export default function ReportsSection({ API_BASE, token, C, Icon, employees = [
                         {d.ip}
                       </span>
                     </Td>
-                    {/* Location */}
-                    <Td>
-                      {d.city || d.country ? (
-                        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                          <span style={{ fontSize: 16 }}>📍</span>
-                          <div>
-                            {/* Region+country is reliable; city on mobile/IPv6 carrier
-                                IPs is coarse across every geo provider, so lead with the
-                                dependable part and flag the city as approximate. */}
-                            <span style={{ fontWeight: 600, fontSize: 13, color: C.text }}>{[d.region, d.country].filter(Boolean).join(", ") || d.city}</span>
-                            {d.city && <span style={{ fontSize: 11, color: C.textSub, display: "block" }}>~{d.city} (approx.)</span>}
-                          </div>
-                        </div>
-                      ) : (
-                        <span style={{ color: C.textLight, fontSize: 12 }}>Private / Unknown</span>
-                      )}
-                    </Td>
-                    {/* ISP */}
-                    <Td style={{ fontSize: 12, color: C.textSub }}>{d.isp || "—"}</Td>
                     {/* Last Login — only on first row */}
                     {idx === 0 ? (
                       <Td rowSpan={details.length} style={{ color: C.textSub, fontSize: 12, verticalAlign: "top" }}>
