@@ -58,6 +58,11 @@ INPUT_DEFAULTS: Dict[str, Any] = {k: DEFAULTS[k] for k in ("track_keyboard", "tr
 def input_measured(settings: Dict[str, Any]) -> bool:
     return any(str(settings.get(k, "")).strip().lower() == "true" for k in INPUT_DEFAULTS)
 
+
+def user_input_measured(db: Session, user) -> bool:
+    """Whether keyboard or mouse activity is measured for this worker now (F16)."""
+    return input_measured(settings_scope.resolve_effective(db, user, INPUT_DEFAULTS))
+
 DESCRIPTIONS: Dict[str, str] = {
     "screenshot_enabled":     "Enable screen capture on the desktop tracker (true/false).",
     "screenshot_interval":    "Seconds between screenshots taken by the desktop tracker.",

@@ -507,6 +507,10 @@ export default function ActivityLog({
   const breaksCount      = summary?.totals?.breaks      || 0;
   const clicksCount      = summary?.totals?.mouse_clicks   || 0;
   const keysCount        = summary?.totals?.key_presses    || 0;
+  // One worker with keyboard and mouse measurement off: say so instead of
+  // showing zeros that read as "did nothing" (F16).
+  const notMeasured = summary?.input_measured === false;
+  const NOT_MEASURED = "Not measured";
 
   // ── Memoized chart data transform ──────────────────────────────────────
   // This ran on every render (including each 20s poll, even when the
@@ -651,7 +655,7 @@ export default function ActivityLog({
       >
         <KpiTile
           label="Active Time"
-          value={activeS}
+          value={notMeasured ? NOT_MEASURED : activeS}
           format={fmtSecs}
           sub="tracker ticks marked active"
           glyph="active"
@@ -659,7 +663,7 @@ export default function ActivityLog({
         />
         <KpiTile
           label="Idle Time"
-          value={idleS}
+          value={notMeasured ? NOT_MEASURED : idleS}
           format={fmtSecs}
           sub="tracker ticks marked idle"
           glyph="idle"
@@ -677,7 +681,7 @@ export default function ActivityLog({
         />
         <KpiTile
           label="Mouse Clicks"
-          value={clicksCount}
+          value={notMeasured ? NOT_MEASURED : clicksCount}
           format={fmtCount}
           sub="total clicks in window"
           glyph="click"
@@ -685,7 +689,7 @@ export default function ActivityLog({
         />
         <KpiTile
           label="Keystrokes"
-          value={keysCount}
+          value={notMeasured ? NOT_MEASURED : keysCount}
           format={fmtCount}
           sub="total keys in window"
           glyph="key"
@@ -700,6 +704,7 @@ export default function ActivityLog({
             <h4 style={{ margin: 0, fontSize: 12, fontWeight: 700, color: C.textSub, letterSpacing: 0.4, textTransform: "uppercase" }}>
               Hourly activity
             </h4>
+            {!notMeasured && (
             <div style={{ display: "inline-flex", alignItems: "center", gap: 10, fontSize: 10, color: C.textLight, fontWeight: 600 }}>
               {[
                 ["Active", CHART_GRADIENTS.active.to],
@@ -711,7 +716,13 @@ export default function ActivityLog({
                 </span>
               ))}
             </div>
+            )}
           </div>
+          {notMeasured ? (
+            <p style={{ margin: "60px 0", textAlign: "center", fontSize: 13, color: C.textLight }}>
+              Keyboard and mouse activity is not measured for this worker.
+            </p>
+          ) : (
           <div style={{ width: "100%", height: 200 }}>
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={hourlyData} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
@@ -735,6 +746,7 @@ export default function ActivityLog({
               </AreaChart>
             </ResponsiveContainer>
           </div>
+          )}
         </div>
 
       {/* ─── Timeline list ───────────────────────────────────────────── */}

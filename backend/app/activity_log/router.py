@@ -286,8 +286,11 @@ def _user_lookup(
     return {r.id: r.name for r in rows}
 
 
-def _activity_event(a: models.Activity, user_name: str) -> Dict[str, Any]:
+def _activity_event(a: models.Activity, user_name: str, measured: bool = True) -> Dict[str, Any]:
     has_image = bool(a.file_path or a.thumbnail)
+    # Input off for this worker: no count, idle time or active/idle state is
+    # shown, rather than zeros that read as "did nothing" (F16).
+    n = (lambda v: v) if measured else (lambda v: None)
     return {
         "id": f"act-{a.id}",
         "timestamp": _aware(a.timestamp),
@@ -295,10 +298,10 @@ def _activity_event(a: models.Activity, user_name: str) -> Dict[str, Any]:
         "user_id": a.user_id,
         "user_name": user_name,
         "duration_seconds": None,
-        "mouse_clicks": int(a.mouse_clicks or 0),
-        "key_presses": int(a.key_presses or 0),
-        "idle_seconds": int(a.idle_seconds or 0),
-        "is_active": bool(a.is_active),
+        "mouse_clicks": n(int(a.mouse_clicks or 0)),
+        "key_presses": n(int(a.key_presses or 0)),
+        "idle_seconds": n(int(a.idle_seconds or 0)),
+        "is_active": n(bool(a.is_active)),
         "thumbnail_url": (a.file_path or a.thumbnail) if has_image else None,
         "label": "Screenshot" if has_image else "Activity",
     }
@@ -458,9 +461,11 @@ def get_activity_timeline(
             except Exception: pass
             rows = []
             partial_result = True
-        user_names = _user_lookup(db, {r.user_id for r in rows if r.user_id})
+        row_users = {r.user_id for r in rows if r.user_id}
+        user_names = _user_lookup(db, row_users)
+        measured = _measured_by_user(db, user.organization_id, row_users)
         for r in rows:
-            ev = _activity_event(r, user_names.get(r.user_id, ""))
+            ev = _activity_event(r, user_names.get(r.user_id, ""), measured.get(r.user_id, False))
             # Post-fetch type filter (screenshot vs activity by file_path)
             if type_filter is not None and ev["type"] not in type_filter:
                 continue
@@ -909,7 +914,17 @@ def get_activity_summary(
 def _input_measured(db: Session, user_id: Optional[int]) -> Optional[bool]:
     if user_id is None:
         return None
+    from app.settings.router import user_input_measured          # noqa: PLC0415
+    u = db.get(models.User, user_id)
+    return user_input_measured(db, u) if u else None
+
+
+def _measured_by_user(db: Session, org_id, user_ids) -> Dict[int, bool]:
+    """``_input_measured`` for every worker in a page of rows, in one query."""
+    if not user_ids:
+        return {}
     from app.settings import scope as _scope                   # noqa: PLC0415
     from app.settings.router import INPUT_DEFAULTS, input_measured  # noqa: PLC0415
-    u = db.get(models.User, user_id)
-    return input_measured(_scope.resolve_effective(db, u, INPUT_DEFAULTS)) if u else None
+    users = db.query(models.User).filter(models.User.id.in_(list(user_ids))).all()
+    return {uid: input_measured(s) for uid, s in
+            _scope.resolve_effective_for_users(db, org_id, users, INPUT_DEFAULTS).items()}

@@ -757,6 +757,8 @@ export default function MyScheduleTab() {
     const activeH = Math.round((activity?.active_ticks || 0) / 60 * 10) / 10; // ~approx hours
     const idleH   = Math.round((activity?.total_idle_seconds || 0) / 3600 * 10) / 10;
     const totalH  = session ? Math.round((session.total_seconds || 0) / 3600 * 10) / 10 : 0;
+    // Input measurement off: no active/idle figures and no hourly bars (F16).
+    const notMeasured = insights.input_measured === false;
 
     // Simple hourly bar chart (max 13 bars from 7am–7pm)
     const maxActive = Math.max(...(hourly || []).map(h => h.active), 1);
@@ -772,8 +774,8 @@ export default function MyScheduleTab() {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 8, marginBottom: 12 }}>
           {[
             { label: "Total Time",  value: `${totalH}h`,  color: C.brand },
-            { label: "Active",      value: `${activeH}h`, color: "#16A34A" },
-            { label: "Idle",        value: `${idleH}h`,   color: "#B45309" },
+            { label: "Active",      value: notMeasured ? "Not measured" : `${activeH}h`, color: "#16A34A" },
+            { label: "Idle",        value: notMeasured ? "Not measured" : `${idleH}h`,   color: "#B45309" },
           ].map(({ label, value, color }) => (
             <div key={label} style={{ background: C.bg, border: `1px solid ${C.border}`,
               borderRadius: 8, padding: "8px 10px", textAlign: "center" }}>

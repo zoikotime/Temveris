@@ -896,8 +896,8 @@ export function ProfileContent({ embedded = false, maxWidth = 980, userId = null
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
             <Stat label="Today"      icon="clock"    value={fmtHM(today.working_seconds)}
                    sub={`${progressPct}% of ${Math.round((today.target_seconds || 0) / 3600)}h target`} />
-            <Stat label="Active"     icon="activity" value={fmtHM(today.active_seconds)} accent={C.green} />
-            <Stat label="Idle"       icon="pause"    value={fmtHM(today.idle_seconds)}   accent={C.amber} />
+            <Stat label="Active"     icon="activity" value={today.input_measured === false ? "Not measured" : fmtHM(today.active_seconds)} accent={C.green} />
+            <Stat label="Idle"       icon="pause"    value={today.input_measured === false ? "Not measured" : fmtHM(today.idle_seconds)}   accent={C.amber} />
             <Stat label="This Week"  icon="bar"      value={fmtHM(weekTotal)}            accent={C.brand} />
           </div>
         )}
@@ -1029,8 +1029,8 @@ export function ProfileContent({ embedded = false, maxWidth = 980, userId = null
           <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
             <Stat label="Working Hours" value={fmtHM(today?.working_seconds || 0)} />
             <Stat label="Break Time"    value={fmtHM(today?.break_seconds || 0)} accent={C.amber} />
-            <Stat label="Active Time"   value={fmtHM(today?.active_seconds || 0)} accent={C.green} />
-            <Stat label="Idle Time"     value={fmtHM(today?.idle_seconds || 0)}   accent={C.amber} />
+            <Stat label="Active Time"   value={today?.input_measured === false ? "Not measured" : fmtHM(today?.active_seconds || 0)} accent={C.green} />
+            <Stat label="Idle Time"     value={today?.input_measured === false ? "Not measured" : fmtHM(today?.idle_seconds || 0)}   accent={C.amber} />
           </div>
         )}
       </Card>

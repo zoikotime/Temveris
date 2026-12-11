@@ -648,8 +648,11 @@ def day_insights(
         .all()
     )
 
+    from app.settings.router import user_input_measured          # noqa: PLC0415
+    measured = user_input_measured(db, current_user)
     return {
         "date": date,
+        "input_measured": measured,
         "session": {
             "clock_in":      _local_hm(sess.clock_in_time, zone)  if sess and sess.clock_in_time  else None,
             "clock_out":     _local_hm(sess.clock_out_time, zone) if sess and sess.clock_out_time else None,
@@ -658,10 +661,12 @@ def day_insights(
         } if sess else None,
         "activity": {
             "screenshot_count":   int(acts.screenshot_count or 0),
-            "total_idle_seconds": int(acts.total_idle       or 0),
-            "active_ticks":       int(acts.active_ticks     or 0),
+            # Input off: not measured, rather than zero (F16).
+            "total_idle_seconds": int(acts.total_idle       or 0) if measured else None,
+            "active_ticks":       int(acts.active_ticks     or 0) if measured else None,
         },
-        "hourly":   [{"hour": r.hr, "active": int(r.active_ticks), "idle": int(r.idle_secs)} for r in hourly],
+        "hourly":   [{"hour": r.hr, "active": int(r.active_ticks), "idle": int(r.idle_secs)}
+                     for r in hourly] if measured else [],
     }
 
 

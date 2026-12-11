@@ -878,12 +878,16 @@ def productivity_summary(
     progress = (working_seconds / target_seconds) if target_seconds > 0 else 0.0
     progress = max(0.0, min(1.0, progress))
 
+    from app.settings.router import user_input_measured          # noqa: PLC0415
+    measured = user_input_measured(db, current_user)
     return {
         "today": {
             "working_seconds": int(working_seconds),
             "break_seconds":   int(break_seconds),
-            "active_seconds":  int(active_seconds),
-            "idle_seconds":    int(idle_seconds_total),
+            # Input off: not measured, rather than zero (F16).
+            "active_seconds":  int(active_seconds) if measured else None,
+            "idle_seconds":    int(idle_seconds_total) if measured else None,
+            "input_measured":  measured,
             "is_clocked_in":   is_clocked_in,
             "last_clock_in":   last_clock_in.isoformat() if last_clock_in else None,
             "target_seconds":  target_seconds,
