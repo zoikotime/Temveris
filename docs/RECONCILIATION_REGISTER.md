@@ -60,7 +60,7 @@ Exit for every row: the collector, route, job and permission are removed, the se
 | X9 | Webcam and microphone | no collector; no deny handler in the agent (`main.js:1146-1148`) | BUILD deny handler | 1.8 | S | done (1.8): permission allowlist denies camera, microphone, location |
 | X10 | Raw keystroke content | not stored; key code read only to skip modifier keys (`main.js:382`) | confirm in the F16 grep | 3.6 | S | open |
 | X11 | Cursor coordinates | not stored; in memory only, to count moves (`main.js:2066-2094`) | confirm in the F16 grep | 3.6 | S | open |
-| X12 | Clipboard | none found; one match in `OtpInput.jsx` UNVERIFIED | confirm | 2.6 | S | open |
+| X12 | Clipboard | none found; one match in `OtpInput.jsx` UNVERIFIED | confirm | 2.6 | S | done (2.6): confirmed nothing reads the clipboard. The agent has no Electron clipboard module and grants web content only `clipboard-sanitized-write`; the web app only writes (copy buttons); `OtpInput.jsx` reads only the text pasted into the code field, digits only, never stored or sent beyond the code. Test `test_no_clipboard_2_6.py` |
 | X13 | Covert capture (hidden auto-launch, server-driven capture start) | `main.js:723` | REMOVE or make visible | 1.8 | S | done (1.8): hidden auto-launch removed; every capture start notifies and shows in the tray |
 
 ## 3. Deferred (D) and module decisions
