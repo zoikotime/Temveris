@@ -211,7 +211,7 @@ def test_gate_wired_only_to_approved_caps_and_stays_off():
         for m in pat.finditer(p.read_text(encoding="utf-8")):
             wired.add(m.group(1))
     assert wired == {"activity.anomaly", "integrations.api",
-                     "payroll.calculator", "holidays.multicountry"}, wired
+                     "payroll.calculator", "holidays.multicountry", "ai.summary"}, wired
     from app.commercial import enforcement as _enf
     assert _enf.enforcement_mode() == _enf.MODE_OFF
 

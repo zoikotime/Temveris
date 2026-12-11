@@ -67,7 +67,7 @@ def test_existing_fields_are_preserved(db):
                 "billing_cycle", "snapshot", "restrictions", "capabilities",
                 "decision_trace", "notes"):
         assert key in r, key
-    assert len(r["capabilities"]) == 38
+    assert len(r["capabilities"]) == 39
 
 
 def test_new_sections_are_present(db):

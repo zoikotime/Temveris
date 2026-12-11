@@ -19,10 +19,10 @@ import {
   indexProjection,
 } from "../entitlements/registry";
 
-// The authoritative 38 keys the backend owns. Mirrored here only to assert the
+// The authoritative 39 keys the backend owns. Mirrored here only to assert the
 // registry never invents a key outside the set.
 const BACKEND_KEYS = new Set([
-  "activity.anomaly", "activity.log.view", "billing.portal", "dashboard.overview.view",
+  "activity.anomaly", "activity.log.view", "ai.summary", "billing.portal", "dashboard.overview.view",
   "evidence.legal_hold", "evidence.screenshots.capture", "evidence.screenshots.jurisdiction",
   "evidence.screenshots.masking", "evidence.screenshots.policy_controls",
   "evidence.screenshots.view", "governance.chain_of_custody", "governance.ediscovery",

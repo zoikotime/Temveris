@@ -230,7 +230,7 @@ def test_gate_wired_only_to_approved_caps_and_still_off():
         for m in pat.finditer(p.read_text(encoding="utf-8")):
             wired.add(m.group(1))
     approved = {"activity.anomaly", "integrations.api",
-                "payroll.calculator", "holidays.multicountry"}
+                "payroll.calculator", "holidays.multicountry", "ai.summary"}
     assert wired == approved, f"unexpected wired capabilities: {wired}"
     # Enforcement remains OFF by default: nothing is enrolled and the master env
     # is unset in this test environment.

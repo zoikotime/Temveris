@@ -442,7 +442,7 @@ def test_gate_wired_only_to_approved_caps_and_still_off():
         for m in pat.finditer(p.read_text(encoding="utf-8")):
             wired.add(m.group(1))
     assert wired == {"activity.anomaly", "integrations.api",
-                     "payroll.calculator", "holidays.multicountry"}, wired
+                     "payroll.calculator", "holidays.multicountry", "ai.summary"}, wired
     assert enforcement.enforcement_mode() == enforcement.MODE_OFF
 
 
@@ -467,7 +467,7 @@ def test_frontend_capability_gating_is_still_zero():
 
 def test_manifests_and_grants_reflect_the_3_18_retier():
     assert manifests.PLANS == ("verified", "governed", "sovereign", "enterprise")
-    assert len(manifests.FEATURES) == 38
+    assert len(manifests.FEATURES) == 39
     # SSO is an all-plan security baseline now.
     for plan in manifests.PLANS:
         assert manifests.capabilities_for(plan)["identity.sso"] == manifests.ALLOW

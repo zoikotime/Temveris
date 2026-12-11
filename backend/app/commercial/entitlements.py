@@ -441,11 +441,11 @@ def _apply_enterprise_overrides(profile: Dict[str, Any], override: Optional[dict
     # a malformed overlay cannot widen access or inject a state the manifest
     # validator would have rejected.
     c_over = override.get("capabilities") or {}
-    # Excluded capabilities are not negotiable either (task 2.4): a contract
-    # cannot reopen what the manifest validator denies for every plan.
+    # Excluded and dormant capabilities are not negotiable either (tasks 2.4,
+    # 2.5): a contract cannot reopen what the validator denies for every plan.
     accepted = {k: v for k, v in c_over.items()
                 if k in manifests.FEATURES and v in manifests.DECISIONS
-                and k not in manifests.GLOBALLY_DENIED}
+                and k not in manifests.SERVER_DENIED}
     profile["capabilities"].update(accepted)
 
     # Remember which keys the contract set explicitly. The overlay is layer 5 in
@@ -508,7 +508,7 @@ def _apply_trial_grandfather(profile: Dict[str, Any], override: Optional[dict],
 
     caps = profile["capabilities"]
     for key in GRANDFATHER_TRIAL_CAPS:
-        if key in caps and key not in manifests.GLOBALLY_DENIED:
+        if key in caps and key not in manifests.SERVER_DENIED:
             caps[key] = manifests.ALLOW
     profile.setdefault("_explicit_capabilities", set()).update(GRANDFATHER_TRIAL_CAPS)
     return profile

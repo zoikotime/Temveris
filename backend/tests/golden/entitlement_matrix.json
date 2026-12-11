@@ -9,6 +9,10 @@
         "decision": "allow",
         "presentation": "show"
       },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "billing.portal": {
         "decision": "allow",
         "presentation": "show"
@@ -162,6 +166,10 @@
       "activity.log.view": {
         "decision": "allow",
         "presentation": "show"
+      },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
       },
       "billing.portal": {
         "decision": "allow",
@@ -319,6 +327,10 @@
         "decision": "read_only",
         "presentation": "read_only"
       },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "billing.portal": {
         "decision": "allow",
         "presentation": "show"
@@ -472,6 +484,10 @@
       "activity.log.view": {
         "decision": "read_only",
         "presentation": "read_only"
+      },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
       },
       "billing.portal": {
         "decision": "allow",
@@ -629,6 +645,10 @@
         "decision": "deny",
         "presentation": "lock"
       },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "billing.portal": {
         "decision": "allow",
         "presentation": "show"
@@ -780,6 +800,10 @@
         "presentation": "hide"
       },
       "activity.log.view": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
+      "ai.summary": {
         "decision": "deny",
         "presentation": "hide"
       },
@@ -939,6 +963,10 @@
         "decision": "allow",
         "presentation": "show"
       },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "billing.portal": {
         "decision": "allow",
         "presentation": "show"
@@ -1092,6 +1120,10 @@
       "activity.log.view": {
         "decision": "allow",
         "presentation": "show"
+      },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
       },
       "billing.portal": {
         "decision": "allow",
@@ -1249,6 +1281,10 @@
         "decision": "read_only",
         "presentation": "read_only"
       },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "billing.portal": {
         "decision": "allow",
         "presentation": "show"
@@ -1402,6 +1438,10 @@
       "activity.log.view": {
         "decision": "read_only",
         "presentation": "read_only"
+      },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
       },
       "billing.portal": {
         "decision": "allow",
@@ -1559,6 +1599,10 @@
         "decision": "allow",
         "presentation": "show"
       },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "billing.portal": {
         "decision": "allow",
         "presentation": "show"
@@ -1712,6 +1756,10 @@
       "activity.log.view": {
         "decision": "allow",
         "presentation": "show"
+      },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
       },
       "billing.portal": {
         "decision": "allow",
@@ -1869,6 +1917,10 @@
         "decision": "allow",
         "presentation": "show"
       },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "billing.portal": {
         "decision": "allow",
         "presentation": "show"
@@ -2022,6 +2074,10 @@
       "activity.log.view": {
         "decision": "allow",
         "presentation": "show"
+      },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
       },
       "billing.portal": {
         "decision": "allow",
@@ -2179,6 +2235,10 @@
         "decision": "read_only",
         "presentation": "read_only"
       },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "billing.portal": {
         "decision": "allow",
         "presentation": "show"
@@ -2332,6 +2392,10 @@
       "activity.log.view": {
         "decision": "read_only",
         "presentation": "read_only"
+      },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
       },
       "billing.portal": {
         "decision": "allow",
@@ -2489,6 +2553,10 @@
         "decision": "deny",
         "presentation": "lock"
       },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "billing.portal": {
         "decision": "allow",
         "presentation": "show"
@@ -2640,6 +2708,10 @@
         "presentation": "hide"
       },
       "activity.log.view": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
+      "ai.summary": {
         "decision": "deny",
         "presentation": "hide"
       },
@@ -2799,6 +2871,10 @@
         "decision": "allow",
         "presentation": "show"
       },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "billing.portal": {
         "decision": "allow",
         "presentation": "show"
@@ -2952,6 +3028,10 @@
       "activity.log.view": {
         "decision": "allow",
         "presentation": "show"
+      },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
       },
       "billing.portal": {
         "decision": "allow",
@@ -3109,6 +3189,10 @@
         "decision": "read_only",
         "presentation": "read_only"
       },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "billing.portal": {
         "decision": "allow",
         "presentation": "show"
@@ -3262,6 +3346,10 @@
       "activity.log.view": {
         "decision": "read_only",
         "presentation": "read_only"
+      },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
       },
       "billing.portal": {
         "decision": "allow",
@@ -3419,6 +3507,10 @@
         "decision": "allow",
         "presentation": "show"
       },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "billing.portal": {
         "decision": "allow",
         "presentation": "show"
@@ -3572,6 +3664,10 @@
       "activity.log.view": {
         "decision": "allow",
         "presentation": "show"
+      },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
       },
       "billing.portal": {
         "decision": "allow",
@@ -3729,6 +3825,10 @@
         "decision": "allow",
         "presentation": "show"
       },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "billing.portal": {
         "decision": "allow",
         "presentation": "show"
@@ -3882,6 +3982,10 @@
       "activity.log.view": {
         "decision": "allow",
         "presentation": "show"
+      },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
       },
       "billing.portal": {
         "decision": "allow",
@@ -4039,6 +4143,10 @@
         "decision": "allow",
         "presentation": "show"
       },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "billing.portal": {
         "decision": "allow",
         "presentation": "show"
@@ -4192,6 +4300,10 @@
       "activity.log.view": {
         "decision": "allow",
         "presentation": "show"
+      },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
       },
       "billing.portal": {
         "decision": "allow",
@@ -4349,6 +4461,10 @@
         "decision": "read_only",
         "presentation": "read_only"
       },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "billing.portal": {
         "decision": "allow",
         "presentation": "show"
@@ -4502,6 +4618,10 @@
       "activity.log.view": {
         "decision": "read_only",
         "presentation": "read_only"
+      },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
       },
       "billing.portal": {
         "decision": "allow",
@@ -4659,6 +4779,10 @@
         "decision": "deny",
         "presentation": "lock"
       },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "billing.portal": {
         "decision": "allow",
         "presentation": "show"
@@ -4810,6 +4934,10 @@
         "presentation": "hide"
       },
       "activity.log.view": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
+      "ai.summary": {
         "decision": "deny",
         "presentation": "hide"
       },
@@ -4969,6 +5097,10 @@
         "decision": "allow",
         "presentation": "show"
       },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "billing.portal": {
         "decision": "allow",
         "presentation": "show"
@@ -5122,6 +5254,10 @@
       "activity.log.view": {
         "decision": "allow",
         "presentation": "show"
+      },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
       },
       "billing.portal": {
         "decision": "allow",
@@ -5279,6 +5415,10 @@
         "decision": "read_only",
         "presentation": "read_only"
       },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "billing.portal": {
         "decision": "allow",
         "presentation": "show"
@@ -5432,6 +5572,10 @@
       "activity.log.view": {
         "decision": "read_only",
         "presentation": "read_only"
+      },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
       },
       "billing.portal": {
         "decision": "allow",
@@ -5589,6 +5733,10 @@
         "decision": "allow",
         "presentation": "show"
       },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "billing.portal": {
         "decision": "allow",
         "presentation": "show"
@@ -5742,6 +5890,10 @@
       "activity.log.view": {
         "decision": "allow",
         "presentation": "show"
+      },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
       },
       "billing.portal": {
         "decision": "allow",
@@ -5899,6 +6051,10 @@
         "decision": "deny",
         "presentation": "lock"
       },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "billing.portal": {
         "decision": "allow",
         "presentation": "show"
@@ -6050,6 +6206,10 @@
         "presentation": "hide"
       },
       "activity.log.view": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
+      "ai.summary": {
         "decision": "deny",
         "presentation": "hide"
       },
@@ -6209,6 +6369,10 @@
         "decision": "allow",
         "presentation": "show"
       },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "billing.portal": {
         "decision": "allow",
         "presentation": "show"
@@ -6362,6 +6526,10 @@
       "activity.log.view": {
         "decision": "allow",
         "presentation": "show"
+      },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
       },
       "billing.portal": {
         "decision": "allow",
@@ -6519,6 +6687,10 @@
         "decision": "read_only",
         "presentation": "read_only"
       },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "billing.portal": {
         "decision": "allow",
         "presentation": "show"
@@ -6672,6 +6844,10 @@
       "activity.log.view": {
         "decision": "read_only",
         "presentation": "read_only"
+      },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
       },
       "billing.portal": {
         "decision": "allow",
@@ -6829,6 +7005,10 @@
         "decision": "deny",
         "presentation": "lock"
       },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "billing.portal": {
         "decision": "allow",
         "presentation": "show"
@@ -6980,6 +7160,10 @@
         "presentation": "hide"
       },
       "activity.log.view": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
+      "ai.summary": {
         "decision": "deny",
         "presentation": "hide"
       },
@@ -7139,6 +7323,10 @@
         "decision": "allow",
         "presentation": "show"
       },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "billing.portal": {
         "decision": "allow",
         "presentation": "show"
@@ -7292,6 +7480,10 @@
       "activity.log.view": {
         "decision": "allow",
         "presentation": "show"
+      },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
       },
       "billing.portal": {
         "decision": "allow",
@@ -7449,6 +7641,10 @@
         "decision": "read_only",
         "presentation": "read_only"
       },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "billing.portal": {
         "decision": "allow",
         "presentation": "show"
@@ -7602,6 +7798,10 @@
       "activity.log.view": {
         "decision": "read_only",
         "presentation": "read_only"
+      },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
       },
       "billing.portal": {
         "decision": "allow",
@@ -7759,6 +7959,10 @@
         "decision": "allow",
         "presentation": "show"
       },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "billing.portal": {
         "decision": "allow",
         "presentation": "show"
@@ -7912,6 +8116,10 @@
       "activity.log.view": {
         "decision": "allow",
         "presentation": "show"
+      },
+      "ai.summary": {
+        "decision": "deny",
+        "presentation": "hide"
       },
       "billing.portal": {
         "decision": "allow",

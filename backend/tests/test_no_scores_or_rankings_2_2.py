@@ -70,7 +70,10 @@ def admin_and_worker(client, engine):
     return users
 
 
-def test_day_summary_states_figures_without_rating(client, admin_and_worker):
+def test_day_summary_states_figures_without_rating(client, admin_and_worker, monkeypatch):
+    # The summary is dormant (task 2.5); switch it on the way Product would.
+    from app.commercial import manifests
+    monkeypatch.setattr(manifests, "SERVER_DENIED", manifests.GLOBALLY_DENIED)
     w = admin_and_worker["employee"]
     for path in (f"/ai/summary/{w['id']}", f"/ai/summary-weekly/{w['id']}"):
         r = client.get(path, headers=w["h"])

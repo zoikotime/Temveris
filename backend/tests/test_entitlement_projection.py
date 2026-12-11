@@ -56,7 +56,7 @@ def test_all_39_keys_present_for_every_plan(db, plan):
     _, org_id = _tenant(db, plan=plan)
     rows = _project(db, org_id, "admin")["capabilities"]
     assert {r["capability"] for r in rows} == set(manifests.FEATURES)
-    assert len(rows) == 38
+    assert len(rows) == 39
 
 
 @pytest.mark.parametrize("plan", ["verified", "governed", "sovereign", "enterprise"])
@@ -283,7 +283,7 @@ def test_missing_capability_in_profile_is_treated_as_deny(db):
     partial = {"tenant_id": "t", "plan": "verified", "commercial_state": "active",
                "capabilities": {"reports.standard": manifests.ALLOW}}   # only one key
     rows = _by_key(projection.build_actor_projection(partial, role="admin"))
-    assert len(rows) == 38
+    assert len(rows) == 39
     assert rows["reports.standard"]["presentation"] == manifests.SHOW
     assert rows["payroll.calculator"]["decision"] == manifests.DENY
 
@@ -317,7 +317,7 @@ def test_require_capability_wired_only_to_approved_caps_and_off():
         for m in pat.finditer(p.read_text(encoding="utf-8")):
             wired.add(m.group(1))
     assert wired == {"activity.anomaly", "integrations.api",
-                     "payroll.calculator", "holidays.multicountry"}, wired
+                     "payroll.calculator", "holidays.multicountry", "ai.summary"}, wired
     from app.commercial import enforcement
     assert enforcement.enforcement_mode() == enforcement.MODE_OFF
 
@@ -357,7 +357,7 @@ def test_shadow_hooks_remain_observation_only():
 
 def test_manifests_and_grants_reflect_the_3_18_retier():
     assert manifests.PLANS == ("verified", "governed", "sovereign", "enterprise")
-    assert len(manifests.FEATURES) == 38
+    assert len(manifests.FEATURES) == 39
     # SSO is an all-plan security baseline now.
     for plan in manifests.PLANS:
         assert manifests.capabilities_for(plan)["identity.sso"] == manifests.ALLOW
@@ -413,7 +413,7 @@ def test_projection_endpoint_returns_39_rows(db):
     db.add(user)
     db.flush()
     resp = ent_router.get_actor_projection(db=db, current_user=user)
-    assert len(resp["capabilities"]) == 38
+    assert len(resp["capabilities"]) == 39
     assert resp["actor_role"] == "admin"
     assert resp["actor_is_worker"] is False
 
@@ -440,7 +440,7 @@ def test_inspector_endpoint_returns_trace_and_caps(db):
     db.flush()
     resp = admin_router.entitlement_inspector(org_id, db=db, current_user=su)
     assert resp["plan"] == "sovereign"
-    assert len(resp["capabilities"]) == 38
+    assert len(resp["capabilities"]) == 39
     layers = {t["layer"]: t["status"] for t in resp["decision_trace"]}
     assert layers["workspace_configuration"] == "not_evaluated"
     assert resp["notes"]["read_only"] is True

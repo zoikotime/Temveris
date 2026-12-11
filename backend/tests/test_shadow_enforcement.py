@@ -314,7 +314,7 @@ def test_routes_stay_non_blocking_while_off():
         for m in pat.finditer(p.read_text(encoding="utf-8")):
             wired.add(m.group(1))
     assert wired == {"activity.anomaly", "integrations.api",
-                     "payroll.calculator", "holidays.multicountry"}, wired
+                     "payroll.calculator", "holidays.multicountry", "ai.summary"}, wired
     assert enforcement.enforcement_mode() == enforcement.MODE_OFF
 
 

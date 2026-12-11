@@ -253,6 +253,11 @@ FEATURES: Dict[str, Feature] = {f.key: f for f in (
     _f("integrations.webhooks", "Outbound webhooks", "integrations",
        "Push workspace events to a customer endpoint.", implementation=ABSENT),
 
+    # ── Insights (deferred — see DORMANT) ────────────────────────────────────
+    _f("ai.summary", "AI daily summary", "insights",
+       "Daily summary of a worker's hours, input activity and breaks.",
+       implementation=PARTIAL),
+
     # ── Productivity (excluded — see GLOBALLY_DENIED) ───────────────────────
     _f("productivity.apps_history", "Apps History", "productivity",
        "Per-worker history of applications used.",
@@ -281,6 +286,17 @@ GLOBALLY_DENIED = frozenset({
     "productivity.apps_history",
     "productivity.website_categories",
 })
+
+#: Deferred modules (handoff D-list, action DENY-DORMANT): the code stays, but no
+#: plan or contract grants them and the server refuses them
+#: (``enforcement._gate_capability``) until Product turns one on by taking it out
+#: of this set. Payroll, offboarding and SSO join in task 6.1.
+DORMANT = frozenset({
+    "ai.summary",
+})
+
+#: Everything the server refuses whatever the plan, contract or rollout.
+SERVER_DENIED = GLOBALLY_DENIED | DORMANT
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -421,7 +437,7 @@ _NOT_BUILT = (
     ("integrations.webhooks", DENY),
 )
 
-_PRIVACY_DENIED = tuple((k, DENY) for k in sorted(GLOBALLY_DENIED))
+_SERVER_DENIED = tuple((k, DENY) for k in sorted(SERVER_DENIED))
 
 
 def _plan_manifest(version: str, plan_code: str, *, tiered) -> Manifest:
@@ -433,7 +449,7 @@ def _plan_manifest(version: str, plan_code: str, *, tiered) -> Manifest:
     """
     grants = _grants(
         status_quo=tuple((k, ALLOW) for k in _UNGATED_TODAY),
-        policy=_CONFIG_REQUIRED_EVERYWHERE + _PRIVACY_DENIED,
+        policy=_CONFIG_REQUIRED_EVERYWHERE + _SERVER_DENIED,
         unbuilt=_NOT_BUILT,
     )
     grants.update(tiered)
@@ -722,9 +738,9 @@ def _validate() -> None:
                 raise ManifestError(f"{version}/{key}: unknown decision {grant.decision!r}")
             if grant.provenance not in PROVENANCES:
                 raise ManifestError(f"{version}/{key}: unknown provenance {grant.provenance!r}")
-            if key in GLOBALLY_DENIED and grant.decision != DENY:
+            if key in SERVER_DENIED and grant.decision != DENY:
                 raise ManifestError(
-                    f"{version}/{key}: globally denied capability may not be granted "
+                    f"{version}/{key}: globally denied or dormant capability may not be granted "
                     f"(got {grant.decision!r}). Changing this needs an explicit "
                     f"Product/Privacy decision, not a manifest edit.")
             if FEATURES[key].configuration_required and grant.decision == ALLOW:

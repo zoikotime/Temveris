@@ -253,7 +253,7 @@ def test_states_outside_the_approved_policy_are_left_alone(db):
 def test_every_capability_has_exactly_one_nature():
     natures = {k: manifests.capability_nature(k) for k in manifests.FEATURES}
     assert set(natures.values()) <= {"essential", "historical", "operational", "undecided"}
-    assert len(natures) == 38
+    assert len(natures) == 39
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -464,7 +464,7 @@ def test_shadow_mode_logs_instead_of_denying(db, monkeypatch):
 # capability has begun wiring.
 _APPROVED_WIRED_CAPS = {
     "activity.anomaly", "integrations.api", "payroll.calculator",
-    "holidays.multicountry",
+    "holidays.multicountry", "ai.summary",
 }
 
 

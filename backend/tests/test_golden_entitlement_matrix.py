@@ -1,7 +1,7 @@
 """Phase 3.9 — Golden entitlement matrix + drift baseline (SPEC.txt §20, §21.1 step 9).
 
 An exhaustive, committed snapshot of the resolver's observable output across every
-plan x lifecycle-state x role, for all 38 capabilities: the {decision, presentation}
+plan x lifecycle-state x role, for all 39 capabilities: the {decision, presentation}
 each combination produces today. The test regenerates the grid from the REAL
 resolver and projection and fails with a readable per-cell diff on any drift.
 
@@ -213,12 +213,12 @@ def test_matrix_shape_is_exhaustive(db):
 
 
 def test_matrix_cell_count(db):
-    """Documented cell count: Grid A (4x6x2x38) + Grid B (2x2x38)."""
+    """Documented cell count: Grid A (4x6x2x39) + Grid B (2x2x39)."""
     matrix = build_matrix(db)
     cells = sum(len(caps) for by_role in matrix.values() for caps in by_role.values())
     grid_a = len(SUBSCRIBED_PLANS) * len(SUBSCRIBED_STATES) * len(ROLES) * len(manifests.FEATURES)
     grid_b = len(SPECIAL_PROFILES) * len(ROLES) * len(manifests.FEATURES)
-    assert cells == grid_a + grid_b == 1976
+    assert cells == grid_a + grid_b == 2028
 
 
 def test_presentation_never_broader_than_decision_across_the_grid(db):

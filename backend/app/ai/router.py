@@ -11,9 +11,12 @@ from sqlalchemy import and_, func
 from database.database import get_db
 from database.models import User, ClockSession, BreakSession, Activity
 from app.auth.service import get_current_user
+from app.commercial.enforcement import require_capability
 from datetime import datetime, timezone, timedelta, timezone
 
-router = APIRouter(prefix="/ai", tags=["AI Summary"])
+# Deferred module (D7): dormant, so the server refuses every route here.
+router = APIRouter(prefix="/ai", tags=["AI Summary"],
+                   dependencies=[Depends(require_capability("ai.summary"))])
 
 
 def _day_bounds(date_str: str | None = None):

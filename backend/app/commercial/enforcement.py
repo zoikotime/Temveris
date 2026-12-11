@@ -451,13 +451,13 @@ def _gate_capability(db: Session, user: models.User, feature_key: str,
     override must still be evaluated even when the flag's default is off.)
 
     Central server-side deny (handoff P1.7, task 2.4) runs first, outside the
-    rollout: a capability that is excluded from the product (``GLOBALLY_DENIED``)
-    or is not in the capability dictionary at all gets a 403 on every request.
+    rollout: a capability that is excluded or dormant (``SERVER_DENIED``) or is
+    not in the capability dictionary at all gets a 403 on every request.
     The master switch, the per-org flag and the kill-switch only govern plan
     gating; none of them can reopen an excluded feature or admit a typo'd key.
     """
     from app.commercial import manifests            # noqa: PLC0415 — import cycle
-    if feature_key in manifests.GLOBALLY_DENIED or feature_key not in manifests.FEATURES:
+    if feature_key in manifests.SERVER_DENIED or feature_key not in manifests.FEATURES:
         raise HTTPException(
             status_code=403,
             detail={

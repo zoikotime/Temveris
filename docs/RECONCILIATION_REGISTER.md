@@ -73,7 +73,7 @@ Exit for every row: the collector, route, job and permission are removed, the se
 | D4 | SCIM | mentioned only; no routes | nothing to remove | 6.1 | — | open |
 | D5 | Multi-region | not implemented; a data-residency request flag (`commercial/routing.py:120`) and a display value (`org/router.py:36`) | confirm, deny if reachable | 6.1 | S | open |
 | D6 | Report designer | not implemented; `/reports/custom` (`reports/router.py:1043`) is a fixed date-range breakdown | confirm | 6.1 | S | open |
-| D7 | Generative AI summary (`intelligence/summarizer.py`, `ai` router, ai-summary tab) | `intelligence/summarizer.py:7, 35-37` | DENY-DORMANT; no external call unless enabled | 2.5 | M / S | open |
+| D7 | Generative AI summary (`intelligence/summarizer.py`, `ai` router, ai-summary tab) | `intelligence/summarizer.py:7, 35-37` | DENY-DORMANT; no external call unless enabled | 2.5 | M / S | done (2.5): capability `ai.summary` is in `manifests.DORMANT` (denied on every plan, refused by the server gate, hidden in the projection); the `/ai` router requires it; the worker Daily Summary tab shows only on an explicit SHOW; the external summarizer call was removed in 2.1; test `test_ai_summary_dormant_2_5.py` |
 | D8 | Comp-time | `leave/router.py:2041-2068, 2147` | **DISABLED** behind the feature policy | 4.4 | S | open |
 | D9 | Disconnect auto-close (15 min, on by default) | `attendance_policy/resolvers.py:98-119`; `employees/router.py:3166-3215` | **REPLACED** by an exception flag | 4.2 | M | open |
 | D10 | Proof-of-work (POW) module | `proof_of_work/`; `wec_routes.py:33-95` | **REMOVE entirely** | 1.2 | M | done (1.2): module, routes, models; tables dropped by `6fd9e3af1e44`; `test_pow_removed.py`. POW wording left in Kairos `knowledge.json:647-659` (6.3) and the My Data notice (3.2) |
@@ -115,7 +115,7 @@ Exit for every row: the collector, route, job and permission are removed, the se
 | R30 | med | Playback times hard-coded IST; no gap markers | `ScreenshotsTab.jsx:231, 277` | 3.5 | open |
 | R31 | med | Accessibility gaps | grep counts (audit Section 10) | 6.4 | open |
 | R32 | high | Inherited pricing ($8/$15/$25) and 14-vs-30-day trial conflict | `alembic/versions/c7e4b1a93f52…:7-9`; `billing/trial.py:58`; `commercial/constants.py:12` | 6.2 | open |
-| R33 | med | AI summary calls an external LLM | `intelligence/summarizer.py:7, 35-37` | 2.5 | in progress: `intelligence/summarizer.py` and its external call removed (2.1); the `/ai/summary` LLM call is 2.5 |
+| R33 | med | AI summary calls an external LLM | `intelligence/summarizer.py:7, 35-37` | 2.5 | done (2.5): the external summarizer call was removed in 2.1; `/ai/summary` builds its text locally and is now dormant (D7); a test fails if an LLM endpoint or key appears in `app/` |
 | R34 | med | Unbacked "immutable" / "tamper-evident" copy | `BillingModule.jsx:1984`; `PayrollCalculatorModule.jsx:1138, 1923`; `billing/service.py:296, 302`; `commercial/manifests.py:173`; `knowledge.json:653-659` | 5.1, 6.3 | open |
 | R35 | med | Tokens have no issuer/audience claims | `auth/service.py:164, 197` | 5.6 | open |
 | R36 | — | Unsigned desktop builds; placeholder update URL | `desktop-tracker/package.json:104-106` | NOT CODE | open |

@@ -34,6 +34,7 @@ import DownloadAppButton from "../components/DownloadAppButton";
 import { refreshAccessToken } from "../api/refresh";
 import AuthImage from "../components/admin/AuthImage";
 import ShellNav from "../components/shell/ShellNav";
+import { useCapability } from "../entitlements/Gate";
 import { OVERVIEW_CSS } from "../components/admin/overviewModel";
 import { csvRows } from "../utils/csv";
 
@@ -359,6 +360,9 @@ export default function EmployeeDashboard() {
       return "my-work";
     }
   });
+  // The AI summary is a deferred module (D7): dormant on the server, so the tab
+  // shows only when the projection explicitly says SHOW. Fails closed.
+  const aiSummaryOn = useCapability("ai.summary").presentation === "show";
 
   // ─── Worker preferences ────────────────────────────────────────────────────
   // Mirrors /worker/settings so the dashboard renders dates/times/numbers in
@@ -1442,7 +1446,7 @@ export default function EmployeeDashboard() {
   // AI Daily Summary fetch.
   // Re-fires when the user changes the date or hits the manual refresh button.
   useEffect(() => {
-    if (tab !== "ai-summary") return;
+    if (tab !== "ai-summary" || !aiSummaryOn) return;
     const tok = getToken();
     if (!tok) return;
     const uid = localStorage.getItem("user_id");
@@ -1465,7 +1469,7 @@ export default function EmployeeDashboard() {
       })
       .catch(() => {})
       .finally(() => setAiLoading(false));
-  }, [tab, aiSummaryDate, aiRefreshNonce]);
+  }, [tab, aiSummaryOn, aiSummaryDate, aiRefreshNonce]);
 
   // ── Earnings data fetch ────────────────────────────────────────────────────
   useEffect(() => {
@@ -2010,13 +2014,15 @@ export default function EmployeeDashboard() {
         key: "INSIGHTS",
         icon: "insights",
         label: T.sectionInsights || "Insights",
-        items: [
-          {
-            id: "ai-summary",
-            icon: "insights",
-            label: T.dailySummary || "Daily Summary",
-          },
-        ],
+        items: aiSummaryOn
+          ? [
+              {
+                id: "ai-summary",
+                icon: "insights",
+                label: T.dailySummary || "Daily Summary",
+              },
+            ]
+          : [],
       },
       {
         key: "MY_DATA",
@@ -2074,7 +2080,7 @@ export default function EmployeeDashboard() {
         ],
       },
     ],
-    [T, appSettings],
+    [T, appSettings, aiSummaryOn],
   );
 
   // Flatten for hover/look-ups + back-compat consumers (NAV.find(...)).
@@ -5636,7 +5642,7 @@ export default function EmployeeDashboard() {
               )}
 
               {/* ─── AI DAILY SUMMARY ─── */}
-              {tab === "ai-summary" && (
+              {tab === "ai-summary" && aiSummaryOn && (
                 <Suspense fallback={<TabFallback />}>
                   <DailySummaryView
                     summary={aiSummary}
