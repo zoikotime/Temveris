@@ -1121,7 +1121,9 @@ export default function EmployeeDashboard() {
     };
   }, []);
 
-  // Push auth token to local desktop tracker on port 8765.
+  // Push auth token to the local desktop app on port 48765 (not 8765: that
+  // port belongs to another vendor's desktop app on some machines, which would
+  // otherwise be handed this token).
   // This lets employees who use a regular browser (not the Electron built-in
   // window) have their token picked up by the running desktop app so that
   // screenshots and heartbeats are authenticated correctly.
@@ -1133,7 +1135,7 @@ export default function EmployeeDashboard() {
       // only needs a fresh token while the user is actively on the page, and
       // avoiding background POSTs saves a needless request every 60s.
       if (typeof document !== "undefined" && document.hidden) return;
-      fetch("http://127.0.0.1:8765/set-token", {
+      fetch("http://127.0.0.1:48765/set-token", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

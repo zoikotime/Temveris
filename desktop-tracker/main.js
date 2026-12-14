@@ -103,6 +103,9 @@ if (process.platform === "win32") {
 // Placeholder default until the real domain exists (see TEMVERIS_TODO.md).
 const WEBSITE_URL = process.env.TEMVERIS_URL || "https://app.temveris.example";
 const API_BASE = WEBSITE_URL;
+// Where a browser session hands its token to this app. Not 8765: another
+// vendor's desktop app listens there on some machines. Dashboard.jsx matches.
+const TOKEN_PORT = 48765;
 const APP_ORIGIN = new URL(WEBSITE_URL).origin;
 // Only web links leave the app. file:, smb: and custom protocol handlers are a
 // known Electron code-execution route.
@@ -3083,8 +3086,8 @@ if (!gotLock) {
       }, 3000);
     }
 
-    // ── LOCAL TOKEN SERVER (port 8765) ───────────────────────────────────
-    // The web frontend calls POST http://localhost:8765/set-token to push
+    // ── LOCAL TOKEN SERVER (port 48765) ───────────────────────────────────
+    // The web frontend calls POST http://127.0.0.1:48765/set-token to push
     // the auth token when the user logs in from a regular browser (not the
     // built-in Electron window). Without this server that call silently
     // fails and the tracker has no token → no screenshots.
@@ -3160,7 +3163,7 @@ if (!gotLock) {
                 // session, the file will be saved without a refresh_blob.
                 console.warn(
                   "[token-server] Web caller did NOT send refresh_token. " +
-                  "The caller (frontend Dashboard.jsx push to 127.0.0.1:8765) " +
+                  "The caller (frontend Dashboard.jsx push to 127.0.0.1:48765) " +
                   "must include `refresh_token` in the JSON body to guarantee " +
                   "long-lived desktop sessions. Saving with whatever refresh " +
                   "token is currently in memory (may be null).",
@@ -3188,13 +3191,13 @@ if (!gotLock) {
       res.writeHead(404);
       res.end();
     });
-    tokenServer.listen(8765, "127.0.0.1", () => {
-      console.log("[token-server] listening on http://127.0.0.1:8765");
+    tokenServer.listen(TOKEN_PORT, "127.0.0.1", () => {
+      console.log(`[token-server] listening on http://127.0.0.1:${TOKEN_PORT}`);
     });
     tokenServer.on("error", (err) => {
       // Port already in use or permission denied — not fatal, fallback to
       // localStorage polling which still works inside the built-in window.
-      console.warn("[token-server] could not bind port 8765:", err.message);
+      console.warn(`[token-server] could not bind port ${TOKEN_PORT}:`, err.message);
     });
 
     // ── POWER EVENTS (lock / sleep / shutdown) ────────────────────────────
