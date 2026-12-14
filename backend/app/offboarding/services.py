@@ -434,7 +434,7 @@ class TrackingService:
         if case.worker_id is not None:
             open_sessions = (db.query(ClockSession)
                              .filter(ClockSession.user_id == case.worker_id,
-                                     ClockSession.clock_out_time.is_(None))
+                                     ClockSession.open_())
                              .all())
             # §45.D-15 — a synthesized closure caused by offboarding. Unlike
             # the unattended sweep in `jobs.py`, this path runs inside a case

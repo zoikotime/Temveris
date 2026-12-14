@@ -5,7 +5,7 @@ Operational Truth Engine: immutable + auditable records
 
 from sqlalchemy import (
     Column, Integer, String, Boolean, DateTime, ForeignKey,
-    Text, Float, Enum, JSON, Index, UniqueConstraint, Date, text
+    Text, Float, Enum, JSON, Index, UniqueConstraint, Date, text, false as sa_false, and_
 )
 from sqlalchemy.orm import relationship
 from database.database import Base
@@ -144,6 +144,10 @@ class PasswordResetOTP(Base):
 # ──────────────────────────────────────────────
 # CLOCK SESSION  (Operational Truth – immutable intent)
 # ──────────────────────────────────────────────
+# An open session: no clock-out yet, and not a missing punch (task 4.2).
+OPEN_SESSION_SQL = "clock_out_time IS NULL AND clock_out_missing = false"
+
+
 class ClockSession(Base):
     __tablename__ = "clock_sessions"
 
@@ -157,13 +161,18 @@ class ClockSession(Base):
     total_seconds = Column(Integer, default=0)
     break_seconds = Column(Integer, default=0)
     # Connectivity gaps reported by the client via POST /employees/network-pause,
-    # kept SEPARATE from break_seconds. Both are subtracted from total_seconds,
-    # but they mean different things: break_seconds is time the worker chose to
-    # take, offline_seconds is time the tracker could not observe. Merging them
-    # (the pre-2026-08 behaviour) polluted break analytics/governance with up to
-    # 8h of "break" per session and made the deduction invisible in every UI.
-    # Legacy rows keep their merged value in break_seconds; nothing is rewritten.
+    # kept SEPARATE from break_seconds. Recorded and shown, never deducted from
+    # worked time (task 4.2, R18): a gap the tracker could not observe is not
+    # proof the worker stopped. Legacy rows keep their merged value in
+    # break_seconds; nothing is rewritten.
     offline_seconds = Column(Integer, default=0, server_default="0", nullable=False)
+    # Task 4.2 (R19): a missing punch. The worker never clocked out and no
+    # departure is assumed: clock_out_time stays empty, the session is no
+    # longer the worker's open one, and it counts no worked time until an admin
+    # sets the real clock-out. (Sessions closed at local midnight before 4.2
+    # keep that instant and carry the same flag.)
+    clock_out_missing = Column(Boolean, default=False, server_default=sa_false(),
+                               nullable=False)
     is_active     = Column(Boolean, default=True)
 
     # Task 4.1 (R27): the workspace zone and local work date at clock-in, the
@@ -188,13 +197,24 @@ class ClockSession(Base):
         Index("ix_clock_sessions_user_clock_in", "user_id", "clock_in_time"),
         Index("ix_clock_sessions_user_clock_out", "user_id", "clock_out_time"),
         # Task 4.1 (R20): one open session per worker. A row lock cannot stop
-        # two simultaneous first clock-ins; this index can.
+        # two simultaneous first clock-ins; this index can. A missing punch
+        # (4.2) is not open: the worker may start a new day beside it.
         Index("uq_clock_sessions_one_open", "user_id", unique=True,
-              postgresql_where=text("clock_out_time IS NULL"),
-              sqlite_where=text("clock_out_time IS NULL")),
+              postgresql_where=text(OPEN_SESSION_SQL),
+              sqlite_where=text(OPEN_SESSION_SQL)),
         Index("ix_clock_sessions_user_in_key", "user_id", "clock_in_key"),
         Index("ix_clock_sessions_user_out_key", "user_id", "clock_out_key"),
     )
+
+    @classmethod
+    def open_(cls):
+        """Filter for the worker's open session (task 4.2): use this, not
+        ``clock_out_time == None``, which also matches a missing punch."""
+        return and_(cls.clock_out_time.is_(None), cls.clock_out_missing.is_(False))
+
+    @property
+    def is_open(self) -> bool:
+        return self.clock_out_time is None and not self.clock_out_missing
 
     def __repr__(self):
         return f"<ClockSession user={self.user_id} active={self.is_active}>"

@@ -849,10 +849,14 @@ def admin_clock_override(
             _boundary_writes.append((BOUNDARY_CLOCK_IN, clock_in_utc))
         if clock_out_utc:
             session.clock_out_time = clock_out_utc
+            # An admin-set clock-out resolves a forgotten one (task 4.2).
+            session.clock_out_missing = False
             _boundary_writes.append((BOUNDARY_CLOCK_OUT, clock_out_utc))
         if session.clock_in_time and session.clock_out_time:
-            raw = int((session.clock_out_time - session.clock_in_time).total_seconds())
-            session.total_seconds = max(0, raw - (session.break_seconds or 0))
+            raw = int((_utc_aware(session.clock_out_time)
+                       - _utc_aware(session.clock_in_time)).total_seconds())
+            session.total_seconds = 0 if session.clock_out_missing else \
+                max(0, raw - (session.break_seconds or 0))
     else:
         if not clock_in_utc:
             raise HTTPException(400, "clock_in_time is required to create a new session")
@@ -1531,13 +1535,21 @@ def clock_in(
         _log_att.warning("early clock-in guard failed user=%s; allowing clock-in",
                          getattr(user, "id", None), exc_info=True)
 
+    # A session left open from an earlier local day was forgotten: flag it
+    # (no worked time) so the worker can start today (task 4.2, R19).
+    try:
+        _flag_missing_punches(db, org_id=user.organization_id, user_id=user.id)
+    except Exception:
+        db.rollback()
+        _log_att.warning("forgotten-session sweep failed user=%s", user.id, exc_info=True)
+
     try:
         # with_for_update() locks the rows so concurrent retries can't both
         # pass the "no active session" check before either has committed.
         active = db.query(models.ClockSession).filter(
             and_(
                 models.ClockSession.user_id        == user.id,
-                models.ClockSession.clock_out_time == None,
+                models.ClockSession.open_(),
             )
         ).with_for_update().first()
     except Exception:
@@ -1705,19 +1717,13 @@ def clock_out(
                     "clock_out_time": iso_z(_prior.clock_out_time),
                     "worked_seconds": _prior.total_seconds, "replayed": True}
 
-    # Auto-close any stale sessions before processing this request.
-    # This prevents a session from yesterday being counted as today's work
-    # if auto-close somehow didn't fire while the app was closed overnight.
-    try:
-        _auto_close_stale_sessions(db, org_id=user.organization_id)
-    except Exception:
-        # MUST rollback, not just swallow. A failed statement leaves psycopg2's
-        # transaction in an aborted state, and every later query in this request
-        # then raises InFailedSqlTransaction — including the UNGUARDED break /
-        # offline recalculation below, which turns a peripheral failure into a
-        # 500 and leaves the worker unable to clock out. See the rollbacks in
-        # each fail-open handler below for the same reason.
-        db.rollback()
+    # No forgotten-session sweep here (task 4.2): the worker clocking out is
+    # the departure, even when the session began before local midnight (a
+    # night shift). Sweeping first closed that very session as forgotten.
+    #
+    # Every fail-open handler below rolls back, not just swallows: a failed
+    # statement leaves psycopg2's transaction aborted, and every later query in
+    # this request would then raise InFailedSqlTransaction.
 
     # ── Active-break guard ───────────────────────────────────────────────────
     # Refuse clock-out while the worker has an active break. This protects
@@ -1729,7 +1735,7 @@ def clock_out(
     # before they can clock out. This is also the correct UX rule.
     #
     # Filter matches the canonical "active break" query used in
-    # breaks/router.py and _auto_close_abandoned_sessions: both break_end
+    # breaks/router.py: both break_end
     # IS NULL *and* is_active = True. Zombie rows (break_end IS NULL,
     # is_active = False) do NOT block clock-out — they're stale state that
     # never resolved.
@@ -1758,7 +1764,7 @@ def clock_out(
         session = db.query(models.ClockSession).filter(
             and_(
                 models.ClockSession.user_id        == user.id,
-                models.ClockSession.clock_out_time == None,
+                models.ClockSession.open_(),
             )
         ).first()
     except Exception:
@@ -1875,18 +1881,10 @@ def clock_out(
 
     now = datetime.now(timezone.utc)
 
-    # Cap effective clock-in to local-day start so a session that somehow
-    # spans midnight (stale auto-close missed it) never inflates the total.
-    # "Local" is this organization's configured timezone.
-    _now_ist = _tz.local_now(db, user.organization_id)
-    _today_start_utc, _ = _tz.local_day_bounds(db, user.organization_id, _now_ist.date())
-    # Treat a naive stored clock-in as UTC (matches _to_dashboard_date). Postgres
-    # returns tz-aware values, but legacy rows — and SQLite — can be naive, which
-    # would otherwise raise "can't compare offset-naive and offset-aware".
-    _clock_in = session.clock_in_time
-    if _clock_in.tzinfo is None:
-        _clock_in = _clock_in.replace(tzinfo=timezone.utc)
-    effective_start  = max(_clock_in, _today_start_utc)
+    # The whole session counts, from its real clock-in (task 4.2). It used to
+    # be cut at local midnight, which dropped the first half of a night shift.
+    # A naive stored clock-in (legacy rows, SQLite) is treated as UTC.
+    effective_start = _utc_aware(session.clock_in_time)
 
     session.clock_out_time = now
     total                  = int((now - effective_start).total_seconds())
@@ -1931,7 +1929,8 @@ def clock_out(
     session.offline_seconds = offline_at_close
     session.clock_out_key = _key
     session.device_clock_out_at = _device_time(request)
-    session.total_seconds = max(0, total - actual_break_at_close - offline_at_close)
+    # Offline time is recorded above and never deducted (task 4.2, R18).
+    session.total_seconds = max(0, total - actual_break_at_close)
 
     # §45.D-15 — this is a genuine Worker clock-out: WORKER on the clock_out
     # boundary, verified departure evidence.
@@ -2272,7 +2271,7 @@ def resume_work(
     session = db.query(models.ClockSession).filter(
         and_(
             models.ClockSession.user_id        == user.id,
-            models.ClockSession.clock_out_time == None,
+            models.ClockSession.open_(),
         )
     ).first()
     if session:
@@ -2511,7 +2510,7 @@ def network_pause(
     session = db.query(models.ClockSession).filter(
         and_(
             models.ClockSession.user_id        == user.id,
-            models.ClockSession.clock_out_time == None,
+            models.ClockSession.open_(),
         )
     ).first()
     if not session:
@@ -2611,13 +2610,12 @@ def get_status(
     now_mono = _time.monotonic()
     if now_mono - _LAST_AUTO_CLOSE.get(user.id, 0) >= _AUTO_CLOSE_INTERVAL:
         _LAST_AUTO_CLOSE[user.id] = now_mono
-        _auto_close_stale_sessions(db, org_id=user.organization_id)
-        _auto_close_abandoned_sessions(db, org_id=user.organization_id)
+        _flag_missing_punches(db, org_id=user.organization_id)
 
     session = db.query(models.ClockSession).filter(
         and_(
             models.ClockSession.user_id        == user.id,
-            models.ClockSession.clock_out_time == None,
+            models.ClockSession.open_(),
         )
     ).first()
 
@@ -2656,10 +2654,7 @@ def get_status(
         if eff_end > eff_start:
             completed_bounds[s.id] = (eff_start, eff_end)
     completed_breaks  = _actual_break_seconds_for_sessions(db, completed_bounds)
-    # Connectivity gaps are deducted here too. Omitting them made this endpoint
-    # (which seeds the worker's "Total Worked Hours" tile) disagree with the
-    # early-clock-out gate, so a worker could be shown 8h56m and still be told
-    # they had not completed 8h.
+    # Connectivity gaps are reported, never deducted (task 4.2, R18).
     completed_offline = _actual_offline_seconds_for_sessions(db, completed_bounds)
     worked_today = 0
     break_today_secs = 0
@@ -2669,7 +2664,7 @@ def get_status(
         _off = completed_offline.get(sid, 0)
         break_today_secs   += _brk
         offline_today_secs += _off
-        worked_today += max(0, int((en - st).total_seconds()) - _brk - _off)
+        worked_today += max(0, int((en - st).total_seconds()) - _brk)
 
     # Fold in admin-credited adjustments for today. /me is the source the
     # employee Dashboard reads to seed `prevWorkedSecsRef`, which the live
@@ -2688,7 +2683,7 @@ def get_status(
         active_bounds = {session.id: (_effective_start, now_utc)} if now_utc > _effective_start else {}
         active_breaks = _actual_break_seconds_for_sessions(db, active_bounds).get(session.id, 0)
         active_offline = _actual_offline_seconds_for_sessions(db, active_bounds).get(session.id, 0)
-        elapsed_secs = max(0, raw_elapsed - active_breaks - active_offline)
+        elapsed_secs = max(0, raw_elapsed - active_breaks)
         break_today_secs   += active_breaks
         offline_today_secs += active_offline
     else:
@@ -2845,9 +2840,12 @@ def get_day_summary(
     ).all()
     sessions = [
         s for s in sessions
-        if (s.clock_out_time is None and target == today_ist)
+        if (s.is_open and target == today_ist)
            or (s.clock_out_time is not None
                and s.clock_out_time > day_start_ist_utc)
+           # A missing punch shows on the day it began (task 4.2).
+           or (s.clock_out_missing
+               and _utc_aware(s.clock_in_time) >= day_start_ist_utc)
     ]
 
     # Build session bounds clipped to the IST day for accurate worked time.
@@ -2855,8 +2853,16 @@ def get_day_summary(
     first_in_utc = None
     last_out_utc = None
     any_open     = False
+    missing_out  = False
     for s in sessions:
         s_in_aware  = _utc_aware(s.clock_in_time)
+        if s.clock_out_missing:
+            # Forgotten clock-out (task 4.2): the clock-in is real, the system's
+            # closing instant is not, and no time is counted until corrected.
+            missing_out = True
+            if first_in_utc is None or s_in_aware < first_in_utc:
+                first_in_utc = s_in_aware
+            continue
         if s.clock_out_time is None:
             any_open    = True
             s_out_aware = now_utc
@@ -2876,12 +2882,9 @@ def get_day_summary(
             if last_out_utc is None or s_out_aware > last_out_utc:
                 last_out_utc = s_out_aware
 
-    # Worked time excludes BOTH deductions. Offline time was previously omitted
-    # here, so this endpoint reported raw elapsed-minus-breaks as "Total Worked
-    # Hours" while the early-clock-out gate compared against the real figure —
-    # a worker could be shown 8h56m and still be told they hadn't done 8h, with
-    # no way to see the 2h36m connectivity gap that explained the difference.
-    # Both are returned separately below so the UI can show the breakdown.
+    # Worked time excludes breaks. Offline time is reported beside it and never
+    # deducted (task 4.2, R18): a gap the tracker could not observe is not proof
+    # the worker stopped.
     actual_breaks  = _actual_break_seconds_for_sessions(db, bounds)
     actual_offline = _actual_offline_seconds_for_sessions(db, bounds)
     worked = 0
@@ -2893,7 +2896,7 @@ def get_day_summary(
         off      = actual_offline.get(sid, 0)
         break_total   += brk
         offline_total += off
-        worked += max(0, elapsed - brk - off)
+        worked += max(0, elapsed - brk)
 
     # Active seconds — sum effective time per activity row.
     #
@@ -2987,7 +2990,7 @@ def get_day_summary(
     if not measured:
         active_pct = None
 
-    has_data = bool(bounds) or adj_secs > 0
+    has_data = bool(bounds) or adj_secs > 0 or missing_out
 
     return {
         "date":              date,
@@ -2997,11 +3000,12 @@ def get_day_summary(
         "clock_in_time":     iso_z(first_in_utc),
         "clock_out_time":    None if (any_open and target == today_ist) else iso_z(last_out_utc),
         "worked_seconds":    worked,
-        # The two deductions that separate elapsed time from worked time, so the
-        # UI can explain the gap instead of leaving the worker to guess.
+        # Breaks separate elapsed time from worked time; offline time is shown
+        # for information and is part of worked time.
         "break_seconds":     break_total,
         "offline_seconds":   offline_total,
-        "elapsed_seconds":   worked + break_total + offline_total,
+        "elapsed_seconds":   worked + break_total,
+        "missing_clock_out": missing_out,
         "active_seconds":    int(active_seconds),
         "active_pct":        active_pct,
         "input_measured":    measured,
@@ -3091,301 +3095,63 @@ def _actual_break_seconds_for_sessions(
     return result
 
 
-def _auto_close_stale_sessions(db: Session, org_id: Optional[int] = None,
-                               now: datetime | None = None) -> None:
-    """Any still-open ClockSession from a previous ORGANIZATION-LOCAL day is
-    treated as the user having forgotten to clock out. We close it at the end of
-    its own local day so hours stop accumulating past 24 and admin dashboards
-    don't show 70+ hour numbers.
-    Also closes any still-open BreakSession that belongs to such a session.
+def _flag_missing_punches(db: Session, org_id: Optional[int] = None,
+                          now: datetime | None = None,
+                          user_id: Optional[int] = None) -> None:
+    """Flag a MISSING PUNCH on sessions the worker never clocked out of
+    (task 4.2, R19).
 
-    org_id scopes the cleanup to a single tenant so one org's trigger cannot
+    A session still open from an earlier organization-local day gets
+    ``clock_out_missing``. No clock-out is written and no departure is assumed:
+    the session stops being the worker's open one, counts no worked time, and
+    waits for an admin to set the real clock-out. The work ledger reads it as a
+    missing clock-out (§24.6).
+
+    A session whose desktop agent has reported since today's local midnight is
+    left open: the worker is still at it (a night shift). Passing ``user_id``
+    (clock-in does) flags that worker's session regardless, since starting a
+    new day shows the old one was forgotten.
+
+    org_id scopes the sweep to a single tenant so one org's trigger cannot
     modify another org's sessions.
-
-    Both ends are this organization's clock. The selection already was; the
-    CLOSE INSTANT was not — it used UTC calendar midnight of the clock-in's UTC
-    date, so an Indian tenant's forgotten session closed at 05:29 the next local
-    morning (a 19½-hour day) and a New York tenant's overnight session closed
-    around 20:00 the following local evening. Now both come from
-    ``_tz.local_day_bounds`` for the local date the session actually started on.
     """
-    # "Before today" means before local midnight for the organization being
-    # swept. A UTC boundary closed an Indian tenant's sessions 5.5h early and a
-    # US tenant's 5h late.
     today_start_utc, _ = _tz.local_day_bounds(db, org_id, _tz.local_date(db, org_id))
     stale_q = db.query(models.ClockSession).filter(
-        and_(
-            models.ClockSession.clock_out_time.is_(None),
-            models.ClockSession.clock_in_time < today_start_utc,
-        )
+        models.ClockSession.open_(),
+        models.ClockSession.clock_in_time < today_start_utc,
     )
     if org_id is not None:
         stale_q = stale_q.filter(models.ClockSession.organization_id == org_id)
+    if user_id is not None:
+        stale_q = stale_q.filter(models.ClockSession.user_id == user_id)
     stale = stale_q.all()
     if not stale:
         return
+    if user_id is None:
+        live = {
+            ls.user_id: _utc_aware(ls.updated_at)
+            for ls in db.query(models.LiveStatus).filter(
+                models.LiveStatus.user_id.in_([s.user_id for s in stale])).all()
+            if ls.updated_at is not None
+        }
+        stale = [s for s in stale
+                 if not (live.get(s.user_id) and live[s.user_id] >= today_start_utc)]
     for s in stale:
-        # Treat a naive stored clock-in as UTC — the same guard clock_out uses.
-        # Postgres returns aware values; legacy rows and SQLite can be naive, and
-        # subtracting one from an aware boundary raises.
-        clock_in = s.clock_in_time
-        if clock_in.tzinfo is None:
-            clock_in = clock_in.replace(tzinfo=timezone.utc)
-
-        # End of the ORGANIZATION-LOCAL day this session started on, expressed
-        # as the correct UTC instant. `local_day_bounds` returns [start, end)
-        # where end is the next local midnight — the exclusive boundary is what
-        # we want here: the session is closed exactly as the local day rolls
-        # over, never a fraction of a day early or hours late.
-        _org = s.organization_id or org_id
-        _local_in = _tz.to_local(db, _org, clock_in)
-        _, day_end = _tz.local_day_bounds(db, _org, _local_in.date())
-        s.clock_out_time = day_end
-        total = int((day_end - clock_in).total_seconds())
-        # Close any break that was left open inside this session FIRST, so the
-        # recompute below includes it.
-        open_break = db.query(models.BreakSession).filter(
-            and_(
-                models.BreakSession.user_id   == s.user_id,
+        s.clock_out_missing = True
+        s.is_active = False
+        s.total_seconds = 0
+        # A break left open inside it is closed where it began: zero length,
+        # so no break time is invented either, and no break query mistakes it
+        # for one still running.
+        for b in db.query(models.BreakSession).filter(
+                models.BreakSession.user_id == s.user_id,
                 models.BreakSession.break_end.is_(None),
-                models.BreakSession.break_start >= s.clock_in_time,
-                models.BreakSession.break_start <  day_end,
-            )
-        ).first()
-        if open_break:
-            open_break.break_end     = day_end
-            _bs = open_break.break_start
-            if _bs.tzinfo is None:
-                _bs = _bs.replace(tzinfo=timezone.utc)
-            open_break.break_seconds = int((day_end - _bs).total_seconds())
-        db.flush()  # make the updated break visible to the recompute query
-        # Recompute authoritative break seconds from BreakSession records.
-        actual_breaks = _actual_break_seconds_for_sessions(
-            db, {s.id: (s.clock_in_time, day_end)}
-        ).get(s.id, s.break_seconds or 0)
-        s.break_seconds = actual_breaks
-        s.total_seconds = max(0, total - actual_breaks)
-
-        # §45.D-15 — a synthesized closure at the organization-local end of
-        # the day the session started on. The Worker never departed at this
-        # instant; nothing observed them leave. STALE_AUTOCLOSE says exactly
-        # that, and `actor_label` is SYSTEM because no person performed it.
-        # SYSTEM is the actor, never the provenance.
-        append_boundary_event(
-            db,
-            session_id  = s.id,
-            user_id     = s.user_id,
-            boundary    = BOUNDARY_CLOCK_OUT,
-            boundary_at = day_end,
-            provenance  = _Provenance.STALE_AUTOCLOSE,
-            actor_label = SYSTEM_ACTOR_LABEL,
-        )
+                models.BreakSession.break_start >= s.clock_in_time).all():
+            b.break_end, b.break_seconds, b.is_active = b.break_start, 0, False
     db.commit()
 
 
-import logging as _logging
 from app.commercial.enforcement import shadow_capability as _shadow
-_log = _logging.getLogger("temveris.attendance.autoclose")
-
-# Whether to auto-close abandoned sessions, and how long the tracker may stay
-# silent first, are BOTH per-organization policy:
-#
-#   attendance_policy.disconnect_detection_enabled   (default true)
-#   attendance_policy.disconnect_grace_minutes       (default 15)
-#
-# Both settings already existed and were documented as "not consumed yet" while
-# this module used a hard-coded 15 minutes and a module-level True. They are
-# consumed now. An organization whose staff work in low-connectivity locations
-# widens the grace; one that never wants automatic closure switches it off.
-#
-# History on the enable flag: auto-close was DISABLED 2026-06-19 because a
-# server/network outage makes EVERY tracker go silent at once, and the old code
-# then clocked out everyone. It is safe to run again because the sweep SKIPS
-# itself when a large fraction of an org's monitored sessions are silent
-# simultaneously (that pattern == an infrastructure outage, not individual
-# laptops dying). A single/few silent sessions (real laptop shutdowns) are still
-# closed — at the LAST HEARTBEAT time, so hours are accurate and never inflated.
-
-# Circuit breaker: only trip (skip the whole sweep) when BOTH hold — at least
-# this many sessions are silent AND they are at least this fraction of the
-# org's monitored (not-on-break) open sessions. Small counts = real laptop
-# deaths → close them; mass silence = outage → leave everyone alone.
-_ABANDONED_MASS_MIN = 4
-_ABANDONED_MASS_RATIO = 0.5
-
-def _auto_close_abandoned_sessions(db: Session, org_id: Optional[int] = None,
-                                   now: datetime | None = None) -> None:
-    """For every user with an OPEN clock session, check when their desktop
-    tracker last heartbeated. If silence exceeds the grace window, close the
-    session at the time of the last heartbeat (or the clock-in time if we've
-    never seen a heartbeat). This is the safety net for the close-button
-    dialog we can't ship to installed Electron apps without a rebuild.
-
-    org_id scopes the cleanup to a single tenant so one org's trigger cannot
-    modify another org's sessions.
-    """
-    # Both the switch and the window are this organization's policy.
-    from app.attendance_policy import (
-        policy_bool, policy_int,
-        SETTING_DISCONNECT_AUTOCLOSE, SETTING_DISCONNECT_GRACE_MINUTES,
-    )
-    _probe = models.User(organization_id=org_id)
-    if not policy_bool(db, _probe, SETTING_DISCONNECT_AUTOCLOSE):
-        return
-    grace_minutes = policy_int(db, _probe, SETTING_DISCONNECT_GRACE_MINUTES)
-    now = now or datetime.now(timezone.utc)
-    cutoff = now - timedelta(minutes=grace_minutes)
-
-    open_q = db.query(models.ClockSession).filter(
-        models.ClockSession.clock_out_time.is_(None)
-    )
-    if org_id is not None:
-        open_q = open_q.filter(models.ClockSession.organization_id == org_id)
-    open_sessions = open_q.all()
-    if not open_sessions:
-        return
-
-    user_ids = [s.user_id for s in open_sessions]
-    live_map: dict = {
-        ls.user_id: ls
-        for ls in db.query(models.LiveStatus)
-                    .filter(models.LiveStatus.user_id.in_(user_ids))
-                    .all()
-    }
-
-    # Build a set of user_ids who are currently on an ACTIVE break (is_active=True).
-    # We must NEVER auto-close a session while the employee is on break —
-    # breaks are intentional silence (no heartbeats) and can be longer than
-    # the grace window. Auto-closing during a break causes "Stopped Work"
-    # to appear in the admin dashboard after a 10-minute break.
-    # NOTE: We filter is_active=True so that zombie/stale BreakSessions
-    # (break_end=None but is_active=False from an old failed resume) do NOT
-    # prevent today's session from being auto-closed.
-    on_break_user_ids = {
-        row.user_id
-        for row in db.query(models.BreakSession.user_id).filter(
-            and_(
-                models.BreakSession.user_id.in_(user_ids),
-                models.BreakSession.break_end.is_(None),
-                models.BreakSession.is_active == True,
-            )
-        ).all()
-    }
-
-    # Live DB rows can be naive (TIMESTAMP WITHOUT TIME ZONE on prod, and SQLite)
-    # while `now`/`cutoff` are tz-aware. Comparing the two in Python raises
-    # TypeError, so coerce every stored datetime to aware-UTC before comparing —
-    # the same shim clock_out uses.
-    def _aw(dt):
-        if dt is None:
-            return None
-        return dt if dt.tzinfo is not None else dt.replace(tzinfo=timezone.utc)
-
-    # ── Pass 1: gather candidates (silent past grace), each with its close time.
-    # We do NOT mutate anything yet — the circuit breaker below may veto the
-    # whole sweep, and we must never partially clock people out during an outage.
-    candidates: list = []  # (session, clock_in_aware, close_at)
-    for s in open_sessions:
-        # Skip users who are currently on a break — silence is expected.
-        if s.user_id in on_break_user_ids:
-            continue
-
-        live = live_map.get(s.user_id)
-        last_beat = _aw(live.updated_at) if live and live.updated_at else None
-        cin = _aw(s.clock_in_time)
-
-        # Only auto-close if the tracker was alive DURING THIS SESSION and
-        # has been quiet past the grace window.
-        if last_beat is None or last_beat >= cutoff:
-            continue
-        if last_beat < cin:
-            continue  # heartbeat predates this session — tracker wasn't active
-
-        # Never clock them out BEFORE they clocked in.
-        close_at = max(last_beat, cin)
-
-        # Handle break logic — close no earlier than the last completed break,
-        # and skip if that break ended within the grace window (still recent).
-        last_completed_break = db.query(models.BreakSession).filter(
-            and_(
-                models.BreakSession.user_id    == s.user_id,
-                models.BreakSession.session_id == s.id,
-                models.BreakSession.break_end.isnot(None),
-            )
-        ).order_by(models.BreakSession.break_end.desc()).first()
-
-        if last_completed_break and last_completed_break.break_end:
-            bend = _aw(last_completed_break.break_end)
-            close_at = max(close_at, bend)
-            if bend >= cutoff:
-                continue
-
-        # And never after "now" (defensive).
-        if close_at > now:
-            close_at = now
-
-        # Final safety check for active breaks
-        live_break = db.query(models.BreakSession).filter(
-            and_(
-                models.BreakSession.user_id   == s.user_id,
-                models.BreakSession.break_end.is_(None),
-                models.BreakSession.is_active == True,
-            )
-        ).first()
-        if live_break:
-            continue
-
-        candidates.append((s, cin, close_at))
-
-    if not candidates:
-        return
-
-    # ── CIRCUIT BREAKER ──────────────────────────────────────────────────────
-    # If a large fraction of this org's MONITORED (not-on-break) open sessions
-    # went silent at once, it is almost certainly a server/network-side outage,
-    # not many laptops dying simultaneously. Closing them would mass-clock-out
-    # active employees — the exact failure that got this disabled. Skip entirely
-    # and log; the next healthy sweep (or the overnight backstop) will handle any
-    # genuinely stale ones. A single/few silent sessions fall below the
-    # threshold and ARE closed.
-    monitored = sum(1 for s in open_sessions if s.user_id not in on_break_user_ids)
-    if (len(candidates) >= _ABANDONED_MASS_MIN
-            and len(candidates) >= _ABANDONED_MASS_RATIO * max(1, monitored)):
-        _log.warning(
-            "abandoned-close SKIPPED (circuit breaker): %d of %d monitored open "
-            "sessions silent for org=%s — treating as an outage, not laptop "
-            "shutdowns; no sessions closed.",
-            len(candidates), monitored, org_id,
-        )
-        return
-
-    # ── Pass 2: close the vetted candidates at their last-verified time. ──────
-    for s, cin, close_at in candidates:
-        s.clock_out_time = close_at
-        total = int((close_at - cin).total_seconds())
-        actual_breaks = _actual_break_seconds_for_sessions(
-            db, {s.id: (cin, close_at)}
-        ).get(s.id, s.break_seconds or 0)
-        s.break_seconds = actual_breaks
-        s.total_seconds = max(0, total - actual_breaks)
-
-        # §45.D-15 — a synthesized closure at the last verified heartbeat.
-        # `close_at` is `max(last_beat, cin)`, so it can equal the clock-in
-        # instant exactly: a zero-length session that looks identical, BY
-        # VALUE, to a Worker who clocked out immediately. This event is the
-        # only thing that distinguishes them, which is why the origin has to be
-        # recorded here and cannot be reconstructed later.
-        append_boundary_event(
-            db,
-            session_id  = s.id,
-            user_id     = s.user_id,
-            boundary    = BOUNDARY_CLOCK_OUT,
-            boundary_at = close_at,
-            provenance  = _Provenance.ABANDONED_AUTOCLOSE,
-            actor_label = SYSTEM_ACTOR_LABEL,
-        )
-
-    db.commit()
 
 
 @router.get("/early-clock-outs")
@@ -3495,8 +3261,7 @@ def team_status(
         return cached
 
     # Defer the two janitor passes until AFTER we've returned the response.
-    # Both functions write to the DB (closing stale + abandoned sessions) and
-    # together added ~200–800 ms of serial query time to every cache-miss
+    # The forgotten-session sweep writes to the DB and added ~200–800 ms of serial query time to every cache-miss
     # request — i.e. the perceived "load workers" delay on the Overview tab.
     # Their job is purely cleanup; the next poll (≤ 30 s later) will read the
     # cleaned-up rows. Using FastAPI BackgroundTasks runs them on the same
@@ -3508,8 +3273,7 @@ def team_status(
     def _run_auto_close():
         s = _TeamSessionLocal()
         try:
-            _auto_close_stale_sessions(s, _bg_org_id, now)
-            _auto_close_abandoned_sessions(s, _bg_org_id, now)
+            _flag_missing_punches(s, _bg_org_id, now)
         except Exception:
             s.rollback()
         finally:
@@ -3814,9 +3578,22 @@ def team_status(
         .filter(models.LiveStatus.user_id.in_(_team_user_ids)).all()
         if _team_user_ids else []
     )
+    # Task 4.2 (D9): a silent agent no longer closes the session. A worker
+    # still clocked in whose agent has been quiet past the grace window is
+    # flagged instead, and the time keeps counting.
+    from app.attendance_policy import (  # noqa: PLC0415
+        policy_int as _grace_int, SETTING_DISCONNECT_GRACE_MINUTES)
+    # ponytail: org-tier grace for the whole roster; per-employee overrides of
+    # this key are ignored here.
+    _silent_before = now - timedelta(minutes=_grace_int(
+        db, models.User(organization_id=current_org.id),
+        SETTING_DISCONNECT_GRACE_MINUTES))
+    agent_silent_map: dict = {}   # user_id → ISO time of the last heartbeat
     for ls in live_rows:
         if ls.updated_at:
             tracker_last_seen_map[ls.user_id] = iso_z(ls.updated_at)
+            if _utc_aware(ls.updated_at) < _silent_before:
+                agent_silent_map[ls.user_id] = iso_z(ls.updated_at)
 
     # Most recent COMPLETED break end per user today. Used by the idle-anchor
     # logic below: when a worker returns from a break, the idle clock should
@@ -3848,7 +3625,7 @@ def team_status(
     # rather than the drift-prone session.break_seconds column.
     open_session_bounds: dict = {}
     for sess in sessions:
-        if sess.clock_out_time is not None:
+        if not sess.is_open:
             continue
         # Same guard as the completed-session loop above: a stored timestamp
         # can be naive (legacy rows, and SQLite) while day_start_utc is aware,
@@ -4169,7 +3946,7 @@ def team_status(
         raw_break = break_map.get(u.id)
 
         active_break = None
-        if raw_break and session and session.clock_out_time is None:
+        if raw_break and session and session.is_open:
             if raw_break.break_start >= session.clock_in_time:
                 active_break = raw_break
 
@@ -4196,7 +3973,7 @@ def team_status(
             # flip a worker INTO "Working" — but the worked total
             # reflects the credit so payroll-adjacent views stay consistent.
             worked_today_secs = adj_today_secs
-        elif session.clock_out_time is not None:
+        elif not session.is_open:
             # Only show as "Stopped" if the session is from TODAY.
             # If the latest session is from a previous day (not in first_today_map),
             # treat the employee as "Yet to Start" / "Absent" / "On Leave" so
@@ -4270,7 +4047,7 @@ def team_status(
         last_act = last_active_map.get(u.id)
         if last_act is not None:
             candidates.append(_utc_aware(last_act))
-        if session is not None and session.clock_out_time is None:
+        if session is not None and session.is_open:
             candidates.append(_utc_aware(session.clock_in_time))
         latest_brk = latest_break_end_map.get(u.id)
         if latest_brk is not None:
@@ -4366,6 +4143,7 @@ def team_status(
             "default_clock_in_time": u.default_clock_in_time,
             "default_clock_in_grace_min": u.default_clock_in_grace_min,
             "tracker_last_seen":     tracker_last_seen_map.get(u.id),  # None if tracker never ran
+            "agent_silent_since":    agent_silent_map.get(u.id) if status == "Working" else None,
         })
 
         # Server-resolved schedule facts — part of the response contract. The
@@ -4591,7 +4369,7 @@ def get_analytics(
     # numbers reset cleanly at 00:00 IST instead of 05:30 IST.
     today_sessions = [s for s in sessions if _to_dashboard_date(db, org_id, s.clock_in_time) == today]
     today_users_clocked = set(s.user_id for s in today_sessions)
-    today_active = set(s.user_id for s in today_sessions if s.clock_out_time is None)
+    today_active = set(s.user_id for s in today_sessions if s.is_open)
     today_on_break = set(
         b.user_id for b in breaks
         if b.break_end is None and _to_dashboard_date(db, org_id, b.break_start) == today
@@ -4914,7 +4692,7 @@ def list_require_action(
 
     for u in users:
         sessions = sessions_by_user.get(u["id"], [])
-        active = next((s for s in sessions if s.clock_out_time is None), None)
+        active = next((s for s in sessions if s.is_open), None)
         clocked_in_today = bool(sessions)
 
         if active:

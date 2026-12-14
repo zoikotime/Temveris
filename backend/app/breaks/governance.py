@@ -302,7 +302,7 @@ def get_active_session(db: Session, user_id: int) -> Optional[models.ClockSessio
         db.query(models.ClockSession)
         .filter(and_(
             models.ClockSession.user_id == user_id,
-            models.ClockSession.clock_out_time == None,  # noqa: E711
+            models.ClockSession.open_(),
         ))
         .first()
     )

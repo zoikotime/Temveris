@@ -919,12 +919,6 @@ export default function EmployeeDashboard() {
     lastTickMsRef.current = Date.now();
     lastFlushMinRef.current = { w: -1, b: -1 }; // force a state flush on the first tick of this session
     timerRef.current = setInterval(() => {
-      // Pause the display timer when the device is offline so the counter
-      // doesn't inflate beyond what the server will record.
-      if (!navigator.onLine) {
-        lastTickMsRef.current = Date.now();
-        return;
-      }
       const ms = Date.now();
       // Sleep detection — a gap larger than SLEEP_GAP_MS between ticks means
       // the OS suspended us. Resync with the server, which may have

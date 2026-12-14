@@ -384,11 +384,14 @@ def daily_attendance(
 
         if u_sessions:
             first = min(u_sessions, key=lambda s: s.clock_in_time)
+            # A forgotten clock-out's closing instant is the system's, not a
+            # departure (task 4.2), so it is never shown as one.
             last  = max(
-                (s for s in u_sessions if s.clock_out_time),
+                (s for s in u_sessions if s.clock_out_time and not s.clock_out_missing),
                 key=lambda s: s.clock_out_time,
                 default=None,
             )
+            missing_out = any(s.clock_out_missing for s in u_sessions)
 
             cin_dt  = first.clock_in_time
             cout_dt = last.clock_out_time if last else None
@@ -405,7 +408,8 @@ def daily_attendance(
                 "date":             target_date.isoformat(),
                 "clock_in":         _iso(cin_dt),
                 "clock_out":        _iso(cout_dt),
-                "clock_out_text":   _iso(cout_dt) or "Working On",
+                "clock_out_text":   _iso(cout_dt) or ("No clock-out" if missing_out else "Working On"),
+                "missing_clock_out": missing_out,
                 "duration":         _fmt_duration(total_secs),
                 "duration_secs":    total_secs,
                 "tracker_secs":     session_secs,
@@ -762,16 +766,19 @@ def monthly_inout(
         if key not in by_user_day:
             by_user_day[key] = {
                 "first_in":  s.clock_in_time,
-                "last_out":  s.clock_out_time,
+                "last_out":  None if s.clock_out_missing else s.clock_out_time,
                 "total_secs": s.total_seconds or 0,
+                "missing":   bool(s.clock_out_missing),
             }
         else:
             entry = by_user_day[key]
             if s.clock_in_time < entry["first_in"]:
                 entry["first_in"] = s.clock_in_time
-            if s.clock_out_time and (entry["last_out"] is None or s.clock_out_time > entry["last_out"]):
+            if s.clock_out_time and not s.clock_out_missing and (
+                    entry["last_out"] is None or s.clock_out_time > entry["last_out"]):
                 entry["last_out"] = s.clock_out_time
             entry["total_secs"] += s.total_seconds or 0
+            entry["missing"] = entry["missing"] or bool(s.clock_out_missing)
 
     user_lookup = {u.id: u for u in users}
     rows = []
@@ -785,6 +792,7 @@ def monthly_inout(
             "clock_in":  _iso(entry["first_in"]),
             "clock_out": _iso(entry["last_out"]),
             "duration":  _fmt_duration(entry["total_secs"]),
+            "missing_clock_out": entry["missing"],
         })
 
     return {"month": first.strftime("%Y-%m"), "rows": rows}
@@ -1706,7 +1714,7 @@ def attendance_detail(
     # this IST day. Without these guards, a stale orphan break (break_end
     # never set on an old session) would pin the user as "On Break" forever.
     open_session_ids_today = {
-        s.id for s in all_sessions if s.clock_out_time is None
+        s.id for s in all_sessions if s.is_open
     }
     open_breaks = set()
     if open_session_ids_today:
@@ -1795,8 +1803,10 @@ def attendance_detail(
         last_cout  = None
         all_closed = True
         for s in user_sessions:
-            if s.clock_out_time is None:
+            if s.is_open:
                 all_closed = False
+            elif s.clock_out_missing:
+                continue          # no departure to show (task 4.2)
             elif last_cout is None or s.clock_out_time > last_cout:
                 last_cout = s.clock_out_time
 

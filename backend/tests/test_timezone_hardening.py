@@ -337,46 +337,36 @@ def test_dst_transition_day_is_not_24_hours(db):
 
 
 # ══════════════════════════════════════════════════════════════════════════
-# 6. Stale-session auto-close lands on the organization's midnight
+# 6. A missing punch is judged on the organization's day (task 4.2: flagged,
+#    and no clock-out instant is written)
 # ══════════════════════════════════════════════════════════════════════════
 
-@pytest.mark.parametrize("tz_name,clock_in_utc,expected_close_utc", [
-    # 10:00 local yesterday -> closes at local midnight, not 23:59 UTC.
-    (KOLKATA,  datetime(2026, 8, 5,  4, 30, tzinfo=timezone.utc),
-               datetime(2026, 8, 5, 18, 30, tzinfo=timezone.utc)),
-    # New York overnight: 23:00 local on the 5th is 03:00 UTC on the 6th.
-    # The UTC date is the 6th; the LOCAL date is the 5th, and local midnight
-    # that follows it is 04:00 UTC on the 6th — one hour later, not 21.
-    (NEW_YORK, datetime(2026, 8, 6,  3,  0, tzinfo=timezone.utc),
-               datetime(2026, 8, 6,  4,  0, tzinfo=timezone.utc)),
-    (LONDON,   datetime(2026, 8, 5,  8,  0, tzinfo=timezone.utc),
-               datetime(2026, 8, 5, 23,  0, tzinfo=timezone.utc)),
-])
-def test_stale_sessions_close_at_organization_local_midnight(
-        db, tz_name, clock_in_utc, expected_close_utc):
-    from app.employees.router import _auto_close_stale_sessions
+@pytest.mark.parametrize("tz_name", [KOLKATA, NEW_YORK, LONDON])
+def test_missing_punches_follow_organization_local_midnight(db, tz_name):
+    from app import _tz
+    from app.employees.router import _flag_missing_punches
 
     org = _mk_org(db, tz_name)
-    u = _mk_user(db, org)
-    s = models.ClockSession(user_id=u.id, organization_id=org,
-                            clock_in_time=clock_in_utc, clock_out_time=None,
-                            total_seconds=0, break_seconds=0, is_active=True)
-    db.add(s)
+    midnight, _ = _tz.local_day_bounds(db, org, _tz.local_date(db, org))
+    before, after = _mk_user(db, org), _mk_user(db, org)
+    for u, at in ((before, midnight - timedelta(minutes=1)),
+                  (after, midnight + timedelta(minutes=1))):
+        db.add(models.ClockSession(user_id=u.id, organization_id=org,
+                                   clock_in_time=at, clock_out_time=None,
+                                   total_seconds=0, break_seconds=0, is_active=True))
     db.commit()
 
-    _auto_close_stale_sessions(db, org_id=org)
-    db.refresh(s)
-
-    closed = s.clock_out_time
-    if closed.tzinfo is None:
-        closed = closed.replace(tzinfo=timezone.utc)
-    assert closed == expected_close_utc
-    # Duration is derived from the same instants — never negative, never >24h.
-    assert 0 <= s.total_seconds <= 24 * 3600
+    _flag_missing_punches(db, org_id=org)
+    db.expire_all()
+    by_user = {s.user_id: s for s in db.query(models.ClockSession)
+               .filter(models.ClockSession.organization_id == org)}
+    assert by_user[before.id].clock_out_missing is True
+    assert by_user[before.id].clock_out_time is None      # no departure invented
+    assert by_user[after.id].clock_out_missing is False
 
 
-def test_stale_close_does_not_touch_another_organization(db):
-    from app.employees.router import _auto_close_stale_sessions
+def test_missing_punch_flagging_does_not_touch_another_organization(db):
+    from app.employees.router import _flag_missing_punches
 
     org_a, org_b = _mk_org(db, KOLKATA), _mk_org(db, NEW_YORK)
     ua, ub = _mk_user(db, org_a), _mk_user(db, org_b)
@@ -387,20 +377,10 @@ def test_stale_close_does_not_touch_another_organization(db):
                                    total_seconds=0, break_seconds=0, is_active=True))
     db.commit()
 
-    _auto_close_stale_sessions(db, org_id=org_a)
+    _flag_missing_punches(db, org_id=org_a)
     b_session = (db.query(models.ClockSession)
                  .filter(models.ClockSession.organization_id == org_b).one())
-    assert b_session.clock_out_time is None, "another tenant's session was closed"
-
-
-def test_no_utc_calendar_midnight_survives_in_the_close_path():
-    """The exact defect: org-local selection, UTC-midnight close."""
-    import inspect
-    from app.employees import router
-
-    src = inspect.getsource(router._auto_close_stale_sessions)
-    assert "datetime.combine(" not in src
-    assert "_tz.local_day_bounds(" in src
+    assert b_session.clock_out_missing is False, "another tenant's session was flagged"
 
 
 # ══════════════════════════════════════════════════════════════════════════

@@ -17,11 +17,15 @@ attendance report shows a second, and the payslip is computed from a third.
 
 The rule, once:
 
-    worked = (clock_out or now) - clock_in - break_seconds - offline_seconds
+    worked = (clock_out or now) - clock_in - break_seconds
 
 with the stored ``total_seconds`` preferred for a CLOSED session, because
 clock-out writes exactly that expression and later admin corrections are
 applied to the stored value rather than to the timestamps.
+
+Task 4.2: offline gaps are recorded and shown but never deducted (R18), and a
+session the worker never clocked out of (``clock_out_missing``) counts zero
+until an admin sets the real clock-out (R19).
 
 Manual time adjustments (``app/_time_adjustments.py``) are deliberately NOT
 folded in here: they are credited per employee per DAY, not per session, so
@@ -47,7 +51,7 @@ def session_worked_seconds(session, now: Optional[datetime] = None) -> int:
     Never negative, and never raises on a half-written row.
     """
     start = _utc(getattr(session, "clock_in_time", None))
-    if start is None:
+    if start is None or getattr(session, "clock_out_missing", False):
         return 0
 
     end = _utc(getattr(session, "clock_out_time", None))
@@ -63,5 +67,4 @@ def session_worked_seconds(session, now: Optional[datetime] = None) -> int:
     except TypeError:      # mixed naive/aware that slipped past _utc
         return 0
     breaks = int(getattr(session, "break_seconds", 0) or 0)
-    offline = int(getattr(session, "offline_seconds", 0) or 0)
-    return max(0, elapsed - breaks - offline)
+    return max(0, elapsed - breaks)

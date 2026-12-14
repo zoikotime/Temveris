@@ -3279,7 +3279,8 @@ def get_worked_date_evidence(
         )
         session_secs = sum(session_worked_seconds(s) for s in sessions)
         adjust_secs  = adjustment_seconds_for_day(db, req.user_id, day)
-        outs = [s.clock_out_time for s in sessions if s.clock_out_time]
+        outs = [s.clock_out_time for s in sessions
+                if s.clock_out_time and not s.clock_out_missing]
         screenshots = (
             db.query(models.Activity)
             .filter(
@@ -3299,7 +3300,7 @@ def get_worked_date_evidence(
             "sessions":           len(sessions),
             "first_clock_in":     hhmm(sessions[0].clock_in_time) if sessions else None,
             "last_clock_out":     hhmm(max(outs)) if outs else None,
-            "still_clocked_in":   any(s.clock_out_time is None for s in sessions),
+            "still_clocked_in":   any(s.is_open for s in sessions),
             "screenshots":        screenshots,
         })
     return {"leave_id": req.id, "user_id": req.user_id, "dates": out}

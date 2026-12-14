@@ -1,4 +1,8 @@
-"""Bounded + audited connectivity-gap deduction (POST /employees/network-pause).
+"""Bounded + audited connectivity-gap record (POST /employees/network-pause).
+
+Task 4.2 (R18): the gap is recorded, capped, audited and shown, and is no
+longer deducted from worked time. The tests on the cap and the audit still
+apply to the recorded figure.
 
 Regression cover for the production incident where this endpoint added a raw
 client-supplied interval straight onto ``ClockSession.break_seconds``:
@@ -271,7 +275,7 @@ def _set(db, org_id, key, value):
     db.commit()
 
 
-def test_clock_out_deducts_offline_separately_from_break(db):
+def test_clock_out_records_offline_without_deducting_it(db):
     org = _new_org()
     user = _mk_user(db, org)
     _set(db, org, "flexible_clock_out_days", json.dumps([]))
@@ -286,19 +290,15 @@ def test_clock_out_deducts_offline_separately_from_break(db):
     assert closed.clock_out_time is not None or res["success"] is False
     assert closed.offline_seconds == 600
     assert (closed.break_seconds or 0) == 0
-    # Worked time excludes the offline window.
+    # Recorded, and still counted as worked time (task 4.2).
     elapsed = int((closed.clock_out_time - closed.clock_in_time).total_seconds())
-    assert closed.total_seconds == elapsed - 600
+    assert closed.total_seconds == elapsed
 
 
-def test_offline_time_makes_a_full_day_fall_short(db, monkeypatch):
-    """The exact production scenario: elapsed clears the requirement, worked
-    time does not — and the prompt now explains why.
-
-    Early Clock Out is temporarily disabled in production; this test covers the
-    preserved gate, so it turns the flag back on. What it really pins — offline
-    time being excluded from worked time — is unaffected by the flag.
-    """
+def test_offline_time_does_not_make_a_full_day_fall_short(db, monkeypatch):
+    """The production scenario that blocked a worker: elapsed clears the
+    requirement and a connectivity gap used to push worked time under it. The
+    gap now counts, so the clock-out goes through without a reason."""
     from app.employees import router as _emp_router
     monkeypatch.setattr(_emp_router, "EARLY_CLOCK_OUT_FEATURE_ENABLED", True)
     org = _new_org()
@@ -311,16 +311,11 @@ def test_offline_time_makes_a_full_day_fall_short(db, monkeypatch):
 
     res = clock_out(background_tasks=BackgroundTasks(), db=db, user=user, body=None)
 
-    assert res["success"] is False
-    assert res["code"] == "EARLY_CLOCK_OUT_REASON_REQUIRED"
-    # The breakdown that lets the worker see WHY, instead of being told their
-    # 8h05m dashboard number doesn't count.
-    assert res["offline_seconds"] == SINGLE_CAP_SECS
-    assert res["break_seconds"] == 0
-    assert res["worked_seconds"] == res["required_seconds"] - res["difference_seconds"]
+    assert res["success"] is True
+    assert res.get("early_clock_out") is False
 
 
-def test_day_summary_reports_offline_and_excludes_it_from_worked(db):
+def test_day_summary_reports_offline_and_counts_it_as_worked(db):
     org = _new_org()
     user = _mk_user(db, org)
     clock_in(db=db, user=user)
@@ -332,8 +327,12 @@ def test_day_summary_reports_offline_and_excludes_it_from_worked(db):
 
     assert out["offline_seconds"] == 600
     assert out["break_seconds"] == 0
-    # elapsed = worked + break + offline must reconcile exactly.
-    assert out["elapsed_seconds"] == out["worked_seconds"] + out["break_seconds"] + out["offline_seconds"]
+    # elapsed = worked + break; offline is part of worked time.
+    assert out["elapsed_seconds"] == out["worked_seconds"] + out["break_seconds"]
+    # The whole hour counts (clipped at local midnight when run just after it).
+    _now = datetime.now(IST)
+    since_midnight = int((_now - _now.replace(hour=0, minute=0, second=0, microsecond=0)).total_seconds())
+    assert out["worked_seconds"] >= min(3600, since_midnight) - 5
 
 
 def test_me_status_reports_offline_for_the_day(db):

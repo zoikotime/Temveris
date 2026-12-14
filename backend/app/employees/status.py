@@ -10,7 +10,7 @@ def calculate_status(user, db: Session):
     session = db.query(models.ClockSession).filter(
         and_(
             models.ClockSession.user_id == user.id,
-            models.ClockSession.clock_out_time == None
+            models.ClockSession.open_()
         )
     ).first()
 

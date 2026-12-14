@@ -201,6 +201,9 @@ class TestSchema:
             # boundary events.
             "time_zone", "local_date", "device_clock_in_at",
             "device_clock_out_at", "clock_in_key", "clock_out_key",
+            # Task 4.2 (R19): a review state (no departure was recorded), not
+            # a provenance; the STALE_AUTOCLOSE event still says who closed it.
+            "clock_out_missing",
         }
         for name in names:
             assert "provenance" not in name
@@ -1093,49 +1096,19 @@ class TestAdminAdjustment:
         assert ev.actor_label == "a@example.test"
 
 
-class TestStaleAutoClose:
-    def test_it_records_stale_autoclose_with_a_system_actor(self, db):
-        _session(db, clock_in=datetime(2026, 9, 8, 4, 0, tzinfo=timezone.utc))
-        er._auto_close_stale_sessions(
-            db, org_id=ORG, now=datetime(2026, 9, 10, 4, 0, tzinfo=timezone.utc))
+class TestMissingPunch:
+    """Task 4.2 (R19): a forgotten session is flagged, never closed. No
+    clock-out instant is written, so no boundary event is either; the ledger
+    reads the open session as a missing clock-out."""
 
-        events = _events(db)
-        assert len(events) == 1
-        assert events[0].boundary == BOUNDARY_CLOCK_OUT
-        assert events[0].provenance == "STALE_AUTOCLOSE"
-        assert events[0].actor_label == SYSTEM_ACTOR_LABEL
-
-    def test_the_event_records_the_synthesized_instant(self, db):
+    def test_it_writes_no_clock_out_and_no_event(self, db):
         _session(db, clock_in=datetime(2026, 9, 8, 4, 0, tzinfo=timezone.utc))
-        er._auto_close_stale_sessions(
-            db, org_id=ORG, now=datetime(2026, 9, 10, 4, 0, tzinfo=timezone.utc))
+        er._flag_missing_punches(db, org_id=ORG)
+
         session = db.query(dbm.ClockSession).one()
-        ev = _events(db)[0]
-        assert ev.boundary_at.replace(tzinfo=timezone.utc) == \
-            session.clock_out_time.replace(tzinfo=timezone.utc)
-
-
-class TestAbandonedAutoClose:
-    def test_it_records_abandoned_autoclose_with_a_system_actor(
-            self, db, monkeypatch):
-        import app.attendance_policy as ap
-        monkeypatch.setattr(ap, "policy_bool", lambda *a, **k: True)
-        monkeypatch.setattr(ap, "policy_int", lambda *a, **k: 10)
-
-        clock_in = datetime(2026, 9, 9, 4, 0, tzinfo=timezone.utc)
-        _session(db, clock_in=clock_in)
-        db.add(dbm.LiveStatus(user_id=WORKER,
-                              updated_at=clock_in + timedelta(minutes=5)))
-        db.commit()
-
-        er._auto_close_abandoned_sessions(
-            db, org_id=ORG, now=clock_in + timedelta(hours=3))
-
-        events = _events(db)
-        assert len(events) == 1, [(e.boundary, e.provenance) for e in events]
-        assert events[0].provenance == "ABANDONED_AUTOCLOSE"
-        assert events[0].actor_label == SYSTEM_ACTOR_LABEL
-        assert events[0].boundary == BOUNDARY_CLOCK_OUT
+        assert session.clock_out_missing is True
+        assert session.clock_out_time is None
+        assert _events(db, boundary=BOUNDARY_CLOCK_OUT) == []
 
 
 class TestOffboardingClosure:

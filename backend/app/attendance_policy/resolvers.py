@@ -88,15 +88,12 @@ _WEEKDAY_NAMES: List[str] = [
 # Settings-router registration payload
 # The settings router merges these into its DEFAULTS/DESCRIPTIONS so the keys
 # are editable via PUT /settings/update and returned by GET /settings, exactly
-# like the Active Time Engine tunables. early_clockout_enabled /
-# disconnect_detection_enabled are future kill switches — declared OFF; NOTHING
-# reads them yet.
+# like the Active Time Engine tunables.
 # ──────────────────────────────────────────────────────────────────────────
 # Business policies that used to be constants in employees/router.py. Each is
 # registered here so it flows through the SAME employee > team > org > default
 # cascade as everything else and is editable per tenant.
 SETTING_EARLY_CLOCKOUT_ENABLED   = "early_clockout_enabled"
-SETTING_DISCONNECT_AUTOCLOSE     = "disconnect_detection_enabled"
 SETTING_DISCONNECT_GRACE_MINUTES = "disconnect_grace_minutes"
 SETTING_IDLE_ALERT_MINUTES       = "attendance.idle_alert_minutes"
 SETTING_DESKTOP_ONLY_CLOCK_IN    = "attendance.desktop_only_clock_in"
@@ -109,9 +106,6 @@ SETTING_DEFAULTS: Dict[str, str] = {
     # enforcing unconditionally since Phase 2 — shipping "false" would silently
     # switch off a live control for every existing tenant.
     SETTING_EARLY_CLOCKOUT_ENABLED: "true",
-    # NOW CONSUMED: _auto_close_abandoned_sessions. "true" matches the live
-    # _ABANDONED_AUTOCLOSE_ENABLED flag it replaces.
-    SETTING_DISCONNECT_AUTOCLOSE: "true",
     SETTING_DISCONNECT_GRACE_MINUTES: "15",
     SETTING_IDLE_ALERT_MINUTES: "15",
     SETTING_DESKTOP_ONLY_CLOCK_IN: "false",
@@ -129,14 +123,10 @@ SETTING_DESCRIPTIONS: Dict[str, str] = {
     SETTING_EARLY_CLOCKOUT_ENABLED:
         "Require a typed reason when an employee clocks out below their "
         "expected daily hours on a working day (true/false).",
-    SETTING_DISCONNECT_AUTOCLOSE:
-        "Automatically close a clocked-in session when the desktop tracker "
-        "goes silent for longer than the disconnect grace window (true/false). "
-        "The session is closed at the LAST HEARTBEAT, so hours are never "
-        "inflated.",
     SETTING_DISCONNECT_GRACE_MINUTES:
-        "Minutes of tracker silence before an open session is treated as an "
-        "unexpected disconnect and auto-closed.",
+        "Minutes of desktop agent silence before a clocked-in worker is flagged "
+        "on the team view as agent offline, and the longest single offline gap "
+        "recorded. The session stays open and its time still counts.",
     SETTING_IDLE_ALERT_MINUTES:
         "Minutes of continuous inactivity before an employee is flagged idle "
         "on the admin dashboard and HR is notified. Separate from the desktop "

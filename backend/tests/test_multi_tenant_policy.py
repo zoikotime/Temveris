@@ -359,8 +359,8 @@ def test_non_working_account_names_are_per_organization(db, org_a, org_b):
 
 
 def test_worked_seconds_has_one_definition(db, org_a):
-    """risk, reports and payroll each had their own arithmetic; two of the
-    three forgot offline_seconds and two double-subtracted breaks."""
+    """risk, reports and payroll each had their own arithmetic and disagreed.
+    Offline time is recorded but not deducted (task 4.2, R18)."""
     from app._worked import session_worked_seconds
     from app.reports.router import _session_seconds
     from app.risk.router import _session_worked_secs
@@ -373,7 +373,7 @@ def test_worked_seconds_has_one_definition(db, org_a):
         total_seconds = 0          # not finalised -> everyone must recompute
 
     s = S()
-    expected = 9 * 3600 - 1800 - 600
+    expected = 9 * 3600 - 1800
     now = datetime(2026, 8, 3, 14, 0, tzinfo=timezone.utc)
     assert session_worked_seconds(s, now) == expected
     assert _session_seconds(s, now) == expected
@@ -381,7 +381,7 @@ def test_worked_seconds_has_one_definition(db, org_a):
 
     # An in-progress session counts up to `now`, it does not read as zero.
     s.clock_out_time = None
-    assert session_worked_seconds(s, now) == 10 * 3600 - 1800 - 600
+    assert session_worked_seconds(s, now) == 10 * 3600 - 1800
 
 
 def test_alert_recipients_are_per_organization(db, org_a, org_b):

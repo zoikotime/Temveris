@@ -118,9 +118,7 @@ except Exception:  # pragma: no cover — never let the import break settings
 
 # Controlled Clock-Out policy foundation (Phase 1). Declared here so the admin
 # PUT validator accepts them and GET /settings returns them — see
-# app/attendance_policy/resolvers.py. early_clockout_enabled /
-# disconnect_detection_enabled are future kill switches (OFF); nothing reads
-# them yet.
+# app/attendance_policy/resolvers.py.
 try:
     from app.attendance_policy import SETTING_DEFAULTS as _AP_DEFAULTS, SETTING_DESCRIPTIONS as _AP_DESCRIPTIONS
     DEFAULTS.update(_AP_DEFAULTS)

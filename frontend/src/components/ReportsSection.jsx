@@ -56,6 +56,9 @@ const fmtTime = (utcIso) => {
     return d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true, timeZone: getOrgTimeZone() });
   } catch { return "—"; }
 };
+// A forgotten clock-out has no departure time and counts no hours (task 4.2).
+const fmtOut = (r) => r.clock_out ? fmtTime(r.clock_out)
+  : r.missing_clock_out ? "No clock-out" : "Working On";
 const fmtDate = (iso) => {
   if (!iso) return "—";
   try {
@@ -661,7 +664,7 @@ export default function ReportsSection({ API_BASE, token, C, Icon, employees = [
       let headers, csvRows;
       if (dailyTab === "worked" || dailyTab === "late") {
         headers = ["Employee Name", "Date", "Clock-In", "Clock-Out", "Duration"];
-        csvRows = rows.map(r => [r.name, fmtDate(r.date), fmtTime(r.clock_in), r.clock_out ? fmtTime(r.clock_out) : "Working On", r.duration]);
+        csvRows = rows.map(r => [r.name, fmtDate(r.date), fmtTime(r.clock_in), fmtOut(r), r.duration]);
       } else if (dailyTab === "on_leave") {
         headers = ["Employee Name", "Date", "Leave Type", "From", "To", "Description"];
         csvRows = rows.map(r => [r.name, fmtDate(r.date), r.leave_type, r.from_date, r.to_date, r.description]);
@@ -730,7 +733,7 @@ export default function ReportsSection({ API_BASE, token, C, Icon, employees = [
                   {(dailyTab === "worked" || dailyTab === "late") && (<>
                     <Td style={{ color: C.text, fontWeight: 600 }}>{fmtTime(r.clock_in)}</Td>
                     <Td style={{ color: r.clock_out ? C.text : "#F59E0B", fontWeight: r.clock_out ? 600 : 700 }}>
-                      {r.clock_out ? fmtTime(r.clock_out) : "Working On"}
+                      {fmtOut(r)}
                     </Td>
                     <Td style={{ color: C.text, fontWeight: 700 }}>{r.duration}</Td>
                   </>)}
@@ -862,7 +865,7 @@ export default function ReportsSection({ API_BASE, token, C, Icon, employees = [
                   <Td><div style={{ display: "flex", alignItems: "center", gap: 10 }}><Avatar name={r.name} /><span style={{ fontWeight: 600 }}>{r.name}</span></div></Td>
                   <Td style={{ color: C.textSub }}>{fmtDate(r.date)}</Td>
                   <Td style={{ fontWeight: 600 }}>{fmtTime(r.clock_in)}</Td>
-                  <Td style={{ color: r.clock_out ? C.text : "#F59E0B", fontWeight: 600 }}>{r.clock_out ? fmtTime(r.clock_out) : "Working On"}</Td>
+                  <Td style={{ color: r.clock_out ? C.text : "#F59E0B", fontWeight: 600 }}>{fmtOut(r)}</Td>
                   <Td style={{ fontWeight: 700, color: "#22C55E" }}>{r.duration}</Td>
                 </tr>
               ))}

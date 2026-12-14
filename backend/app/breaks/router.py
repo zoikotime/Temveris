@@ -115,7 +115,7 @@ def _active_session(user_id: int, db: Session) -> Optional[models.ClockSession]:
     return db.query(models.ClockSession).filter(
         and_(
             models.ClockSession.user_id        == user_id,
-            models.ClockSession.clock_out_time == None,
+            models.ClockSession.open_(),
         )
     ).first()
 

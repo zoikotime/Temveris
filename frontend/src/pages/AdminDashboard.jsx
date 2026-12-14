@@ -609,8 +609,9 @@ const EmpCard = React.memo(({ emp, onView, onEdit, onDelete, onToggleType }) => 
         gridTemplateColumns: "1fr auto",
         gap: 10, alignItems: "center", marginBottom: 12,
       }}>
-        <div style={{ fontSize: 11, color: textLo, fontStyle: "italic" }}>
-          {accentKey === "yet" ? (T.adminDashboardAwaitingClockInCard || "Awaiting clock-in") :
+        <div style={{ fontSize: 11, color: emp.agent_silent_since ? "#B54708" : textLo, fontStyle: "italic" }}>
+          {emp.agent_silent_since ? `${T.adminDashboardAgentOfflineSince || "Agent offline since"} ${fmtTimeIST(emp.agent_silent_since)}` :
+           accentKey === "yet" ? (T.adminDashboardAwaitingClockInCard || "Awaiting clock-in") :
            accentKey === "absent" ? (T.adminDashboardNotPresentToday || "Not present today") :
            accentKey === "on_leave" ? (T.adminDashboardOnApprovedLeave || "On approved leave") :
            accentKey === "stopped" ? (T.adminDashboardShiftEndedCard || "Shift ended") : null}
@@ -910,11 +911,9 @@ const EmpDetailPanel = ({ emp, onClose, token }) => {
       }
     });
 
-    // Carve connectivity gaps out of the work segments. These are deducted from
-    // worked time server-side, so a work row that spans one would otherwise
-    // read "Worked for <full span>" and hide the deduction entirely — the
-    // reason a 2h36m offline gap went unnoticed until an employee was blocked
-    // at clock-out with no explanation.
+    // Show connectivity gaps as their own rows so an admin can see when the
+    // agent was offline. The time still counts as work (task 4.2): a gap the
+    // agent could not observe is not proof the worker stopped.
     const offlineGaps = [];
     sortedSessions.forEach(sess => {
       (sess.offline_intervals || []).forEach(oi => {
@@ -1118,7 +1117,7 @@ const EmpDetailPanel = ({ emp, onClose, token }) => {
                                 <span style={{ color: C.text }}>{T.workedFor || "Worked for"} &nbsp;<span style={{ background: durBadgeBg, color: durBadgeColor, padding: "2px 8px", borderRadius: 6, fontWeight: 600, fontSize: 12 }}>{fmtSecs(dur)}</span></span>
                               ) : isOffline ? (
                                 <span style={{ color: isDark ? "#C084FC" : "#7E22CE", fontWeight: 600 }}>
-                                  ⚡ {T.offlineNotCounted || "Offline — not counted"} — {fmtSecs(dur)}
+                                  ⚡ {T.agentOfflineCounted || "Agent offline, time counted"} — {fmtSecs(dur)}
                                   {row.capped ? (
                                     <span style={{ fontWeight: 500, fontStyle: "italic" }}> (capped)</span>
                                   ) : null}

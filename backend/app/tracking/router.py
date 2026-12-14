@@ -192,7 +192,7 @@ def tracking_ping(
         .filter(
             and_(
                 models.ClockSession.user_id == user.id,
-                models.ClockSession.clock_out_time == None,
+                models.ClockSession.open_(),
             )
         )
         .first()
@@ -252,7 +252,7 @@ def _open_session(db: Session, user: models.User):
     return (
         db.query(models.ClockSession)
         .filter(models.ClockSession.user_id == user.id,
-                models.ClockSession.clock_out_time == None)  # noqa: E711
+                models.ClockSession.open_())  # noqa: E711
         .first()
     )
 
@@ -349,7 +349,7 @@ def tracking_sync(
         .filter(
             and_(
                 models.ClockSession.user_id == user.id,
-                models.ClockSession.clock_out_time == None,
+                models.ClockSession.open_(),
             )
         )
         .first()
@@ -398,7 +398,7 @@ def tracking_status(
         .filter(
             and_(
                 models.ClockSession.user_id == user.id,
-                models.ClockSession.clock_out_time == None,
+                models.ClockSession.open_(),
             )
         )
         .first()
@@ -506,7 +506,7 @@ def tracking_heartbeat(
         .filter(
             and_(
                 models.ClockSession.user_id == user.id,
-                models.ClockSession.clock_out_time == None,
+                models.ClockSession.open_(),
             )
         )
         .first()

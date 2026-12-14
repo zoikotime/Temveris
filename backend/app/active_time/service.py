@@ -109,7 +109,7 @@ def worked_seconds_for_day(db: Session, user_id: int, target_date) -> int:
     ).all()
     sessions = [
         s for s in sessions
-        if (s.clock_out_time is None and target_date == today)
+        if (s.is_open and target_date == today)
            or (s.clock_out_time is not None and s.clock_out_time > day_start)
     ]
 

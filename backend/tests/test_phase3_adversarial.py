@@ -527,7 +527,7 @@ def test_expected_hours_is_not_secretly_the_full_time_default(db, org_a):
 
 class _Sess:
     """A session with a break AND an offline gap — the case the three former
-    implementations disagreed about."""
+    implementations disagreed about. The gap is recorded, not deducted (4.2)."""
     id = 1
     user_id = 1
     clock_in_time = datetime(2026, 8, 3, 3, 30, tzinfo=timezone.utc)
@@ -543,7 +543,7 @@ def test_all_worked_time_consumers_agree(db):
     from app.risk.router import _session_worked_secs
     s = _Sess()
     now = datetime(2026, 8, 3, 13, 0, tzinfo=timezone.utc)
-    expected = 9 * 3600 - 2700 - 900
+    expected = 9 * 3600 - 2700
     results = {
         "canonical": session_worked_seconds(s, now),
         "reports": _session_seconds(s, now),
@@ -559,7 +559,7 @@ def test_open_session_is_not_zero_hours(db):
     s = _Sess()
     s.clock_out_time = None
     now = datetime(2026, 8, 3, 13, 30, tzinfo=timezone.utc)
-    expected = 10 * 3600 - 2700 - 900
+    expected = 10 * 3600 - 2700
     assert session_worked_seconds(s, now) == expected
     assert _session_seconds(s, now) == expected
 

@@ -182,7 +182,7 @@ def enforce_tracking_stop(db: Session) -> dict:
                 changed = False
                 open_sessions = (db.query(ClockSession)
                                  .filter(ClockSession.user_id == case.worker_id,
-                                         ClockSession.clock_out_time.is_(None))
+                                         ClockSession.open_())
                                  .all())
                 for s in open_sessions:
                     _closed_at = _now()
