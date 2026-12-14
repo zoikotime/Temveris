@@ -2624,6 +2624,8 @@ async function requestClockOut(timeoutMs = 5000) {
       headers: {
         Authorization: `Bearer ${authToken}`,
         "X-Client-Type": "desktop",
+        // Evidence only: the server's clock decides (task 4.1).
+        "X-Device-Time": new Date().toISOString(),
       },
       timeout: timeoutMs,
     });

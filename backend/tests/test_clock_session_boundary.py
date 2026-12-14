@@ -195,6 +195,12 @@ class TestSchema:
             "id", "user_id", "organization_id", "clock_in_time",
             "clock_out_time", "total_seconds", "break_seconds",
             "offline_seconds", "is_active", "created_at",
+            # Task 4.1 (R27): the zone and local date the times belong to, the
+            # device's own clock and each request's Idempotency-Key. Context
+            # for the timestamps, not their provenance, which stays on the
+            # boundary events.
+            "time_zone", "local_date", "device_clock_in_at",
+            "device_clock_out_at", "clock_in_key", "clock_out_key",
         }
         for name in names:
             assert "provenance" not in name

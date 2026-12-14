@@ -57,8 +57,21 @@ export const DESKTOP_DOWNLOADS = {
 const wsProto = window.location.protocol === "https:" ? "wss:" : "ws:";
 export const WS_URL = import.meta.env.VITE_WS_URL || `${wsProto}//${window.location.host}/ws`;
 
-/** Retry a fetch call up to `retries` times on 503 / network errors with exponential backoff */
-export const fetchWithRetry = async (url, opts, retries = 2) => {
+const newKey = () =>
+  globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+/** Retry a fetch call up to `retries` times on 503 / network errors with exponential backoff.
+ *
+ * A POST gets one Idempotency-Key and the device's time, reused on every retry:
+ * a clock-in or clock-out whose response was lost returns the first result
+ * instead of acting twice (task 4.1). */
+export const fetchWithRetry = async (url, opts = {}, retries = 2) => {
+  if ((opts.method || "GET").toUpperCase() === "POST" && !opts.headers?.["Idempotency-Key"]) {
+    opts = {
+      ...opts,
+      headers: { ...(opts.headers || {}), "Idempotency-Key": newKey(), "X-Device-Time": new Date().toISOString() },
+    };
+  }
   for (let i = 0; i <= retries; i++) {
     try {
       const res = await fetch(url, opts);

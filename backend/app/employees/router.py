@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks, Query, R
 from app.rate_limit import limiter  # per-endpoint rate limits (invite abuse guard)
 from sqlalchemy.orm import Session
 from sqlalchemy import and_, func, text, inspect as sa_inspect
+from sqlalchemy.exc import IntegrityError
 from datetime import datetime, timezone, timedelta, timezone, date as date_type
 from typing import Optional, Literal
 from pydantic import BaseModel, EmailStr
@@ -868,7 +869,12 @@ def admin_clock_override(
         db.add(session)
         # A boundary event references the session row, so the row must exist
         # first. A flush is not a commit — both still land in one transaction.
-        db.flush()
+        try:
+            db.flush()
+        except IntegrityError:
+            db.rollback()
+            raise HTTPException(409, "This worker already has an open session. "
+                                     "Set its clock-out time first.")
         _boundary_writes.append((BOUNDARY_CLOCK_IN, clock_in_utc))
         if clock_out_utc:
             _boundary_writes.append((BOUNDARY_CLOCK_OUT, clock_out_utc))
@@ -1448,6 +1454,22 @@ def cleanup_stale_breaks(
 # ===========================
 # CLOCK IN
 # ===========================
+def _idempotency_key(request) -> Optional[str]:
+    """The client's Idempotency-Key: a retry carrying it gets the first result (4.1)."""
+    raw = request.headers.get("idempotency-key") if request is not None else None
+    return (raw or "").strip()[:80] or None
+
+
+def _device_time(request) -> Optional[datetime]:
+    """The device's clock at the action. Evidence only: the server's clock decides (4.1)."""
+    raw = request.headers.get("x-device-time") if request is not None else None
+    try:
+        t = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except (AttributeError, TypeError, ValueError):
+        return None
+    return t if t.tzinfo else None
+
+
 @router.post("/clock-in")
 def clock_in(
     db:      Session     = Depends(get_db),
@@ -1464,6 +1486,17 @@ def clock_in(
     # covered employee calling from a browser. Kept as the per-tenant lever;
     # while the global rule above is on, it can only ever agree with it.
     enforce_desktop_clock_in(user, request, db)
+
+    # A retried clock-in (same Idempotency-Key) returns the first result (4.1).
+    _key = _idempotency_key(request)
+    if _key:
+        _prior = db.query(models.ClockSession).filter(
+            models.ClockSession.user_id == user.id,
+            models.ClockSession.clock_in_key == _key,
+        ).first()
+        if _prior:
+            return {"success": True, "user_id": user.id,
+                    "clock_in_time": iso_z(_prior.clock_in_time), "replayed": True}
 
     # ── Early clock-in guard (P10) ───────────────────────────────────────────
     # Active only when this employee's effective `schedule.allow_early_clock_in`
@@ -1523,6 +1556,12 @@ def clock_in(
         clock_in_time   = _clock_in_at,
         total_seconds   = 0,
         break_seconds   = 0,
+        # Task 4.1: the zone and local work date the session belongs to, the
+        # device's own time (evidence), and the request's key for retries.
+        time_zone          = _tz.org_timezone_name(db, user.organization_id),
+        local_date         = _clock_in_at.astimezone(_tz.org_timezone(db, user.organization_id)).date(),
+        device_clock_in_at = _device_time(request),
+        clock_in_key       = _key,
     )
     try:
         db.add(session)
@@ -1541,6 +1580,10 @@ def clock_in(
         )
         db.commit()
         db.refresh(session)
+    except IntegrityError:
+        # The one-open-session index (4.1): a simultaneous clock-in won.
+        db.rollback()
+        return {"success": False, "message": "Already clocked in"}
     except Exception:
         db.rollback()
         raise HTTPException(status_code=503, detail="Database temporarily unavailable. Please try again.")
@@ -1649,6 +1692,18 @@ def clock_out(
     # no-body clients are unaffected. Runs FIRST: a blocked request must not
     # auto-close sessions or touch break state on its way to a 403.
     enforce_desktop_attendance(user, request, db)
+
+    # A retried clock-out (same Idempotency-Key) returns the first result (4.1).
+    _key = _idempotency_key(request)
+    if _key:
+        _prior = db.query(models.ClockSession).filter(
+            models.ClockSession.user_id == user.id,
+            models.ClockSession.clock_out_key == _key,
+        ).first()
+        if _prior:
+            return {"success": True, "user_id": user.id,
+                    "clock_out_time": iso_z(_prior.clock_out_time),
+                    "worked_seconds": _prior.total_seconds, "replayed": True}
 
     # Auto-close any stale sessions before processing this request.
     # This prevents a session from yesterday being counted as today's work
@@ -1874,6 +1929,8 @@ def clock_out(
 
     session.break_seconds = actual_break_at_close
     session.offline_seconds = offline_at_close
+    session.clock_out_key = _key
+    session.device_clock_out_at = _device_time(request)
     session.total_seconds = max(0, total - actual_break_at_close - offline_at_close)
 
     # §45.D-15 — this is a genuine Worker clock-out: WORKER on the clock_out

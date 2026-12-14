@@ -5,7 +5,7 @@ Operational Truth Engine: immutable + auditable records
 
 from sqlalchemy import (
     Column, Integer, String, Boolean, DateTime, ForeignKey,
-    Text, Float, Enum, JSON, Index, UniqueConstraint
+    Text, Float, Enum, JSON, Index, UniqueConstraint, Date, text
 )
 from sqlalchemy.orm import relationship
 from database.database import Base
@@ -166,6 +166,15 @@ class ClockSession(Base):
     offline_seconds = Column(Integer, default=0, server_default="0", nullable=False)
     is_active     = Column(Boolean, default=True)
 
+    # Task 4.1 (R27): the workspace zone and local work date at clock-in, the
+    # device's own clock (evidence only), and each request's Idempotency-Key.
+    time_zone           = Column(String(64), nullable=True)
+    local_date          = Column(Date, nullable=True)
+    device_clock_in_at  = Column(DateTime(timezone=True), nullable=True)
+    device_clock_out_at = Column(DateTime(timezone=True), nullable=True)
+    clock_in_key        = Column(String(80), nullable=True)
+    clock_out_key       = Column(String(80), nullable=True)
+
     created_at = Column(DateTime(timezone=True), default=datetime.utcnow)
 
     user   = relationship("User",         back_populates="sessions")
@@ -178,6 +187,13 @@ class ClockSession(Base):
         Index("ix_clock_sessions_org_clockin", "organization_id", "clock_in_time"),
         Index("ix_clock_sessions_user_clock_in", "user_id", "clock_in_time"),
         Index("ix_clock_sessions_user_clock_out", "user_id", "clock_out_time"),
+        # Task 4.1 (R20): one open session per worker. A row lock cannot stop
+        # two simultaneous first clock-ins; this index can.
+        Index("uq_clock_sessions_one_open", "user_id", unique=True,
+              postgresql_where=text("clock_out_time IS NULL"),
+              sqlite_where=text("clock_out_time IS NULL")),
+        Index("ix_clock_sessions_user_in_key", "user_id", "clock_in_key"),
+        Index("ix_clock_sessions_user_out_key", "user_id", "clock_out_key"),
     )
 
     def __repr__(self):
