@@ -60,6 +60,7 @@ from .keys import (
     SETTING_ABSENT_AFTER_MINUTES,
     SETTING_WORK_MODE,
     SETTING_WEEK_START_DAY,
+    SETTING_OVERTIME_AFTER_HOURS,
 )
 
 __all__ = [
@@ -99,5 +100,6 @@ __all__ = [
     "SETTING_ABSENT_AFTER_MINUTES",
     "SETTING_WORK_MODE",
     "SETTING_WEEK_START_DAY",
+    "SETTING_OVERTIME_AFTER_HOURS",
     "week_start_date",
 ]

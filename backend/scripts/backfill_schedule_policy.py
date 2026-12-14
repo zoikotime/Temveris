@@ -262,12 +262,11 @@ def _org_absent_hour(db, org_id) -> int:
 
 
 def _legacy_expected_map(db, org_id) -> dict:
-    """The org's `expected_work_durations` map, defaults included."""
+    """The org's `expected_work_durations` map (no built-in hours since 4.3;
+    migration 7f4a5b6c8d9e wrote each existing org's former defaults into it)."""
     import json as _json
-    from app.attendance_policy.resolvers import (
-        DEFAULT_EXPECTED_WORK_DURATIONS, normalize_employment_type,
-    )
-    policy = dict(DEFAULT_EXPECTED_WORK_DURATIONS)
+    from app.attendance_policy.resolvers import normalize_employment_type
+    policy = {}
     row = (
         db.query(models.AppSettings.value)
         .filter(models.AppSettings.organization_id == org_id,

@@ -109,7 +109,7 @@ def _run_risk_check(user: models.User, session: models.ClockSession, db: Session
 
     # Zero required hours means "nothing owed today" — the policy-driven
     # replacement for the old hardcoded part-time skip.
-    if threshold <= 0:
+    if not threshold or threshold <= 0:
         return {"triggered": False, "skipped": True, "reason": "no_expected_hours"}
 
     worked    = _session_worked_secs(session)

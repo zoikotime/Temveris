@@ -3389,12 +3389,14 @@ def team_status(
         # kept painting its last localStorage snapshot — days-old data with no
         # error shown.
         expected = 0
+        _entry = None
         try:
-            expected = int((_sched_map.get(getattr(u, "id", None)) or {})
-                           .get("expected_seconds") or 0)
+            _entry = _sched_map.get(getattr(u, "id", None))
+            expected = int((_entry or {}).get("expected_seconds") or 0)
         except Exception:
             expected = 0
-        if not expected:
+        # No daily hours configured is an answer, not a miss (task 4.3).
+        if _entry is None:
             # Degraded path only: the batched resolve failed or omitted this
             # user. Same answer as before, still per-user, but now confined to
             # the rows the batch could not cover instead of every row.

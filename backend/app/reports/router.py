@@ -195,7 +195,7 @@ def _user_dict(u: models.User) -> dict:
         "department":  u.department,
         "designation": u.designation,
         # Surfaced so attendance/history UIs can size progress against the
-        # employee's OWN required hours (part-time 4h vs full-time 8h45m).
+        # employee's OWN required hours.
         "employment_type": u.employment_type or "full_time",
     }
 
@@ -923,8 +923,11 @@ def overtime(
         _ot_smap = _sched_map(db, current_org.id, users, [today])
         for _uid, _u in user_lookup.items():
             _sc = _ot_smap.get((_uid, today))
-            _secs = int(getattr(_sc, "expected_work_seconds", 0) or 0) if _sc else 0
-            if not _secs:
+            # The workspace's "overtime after" wins; otherwise overtime starts
+            # past the expected daily hours (task 4.3). Neither set: none.
+            _secs = int(getattr(_sc, "overtime_after_seconds", 0)
+                        or getattr(_sc, "expected_work_seconds", 0) or 0) if _sc else 0
+            if not _secs and _sc is None:
                 # Degraded path only: the batched resolve failed or omitted this
                 # user. Confined to the rows the batch could not cover.
                 try:
@@ -1250,26 +1253,6 @@ def workload_analysis(
     _, range_end   = _day_window(db, current_org.id, end_d)
 
     days = (end_d - start_d).days + 1
-    # Per-employee expected is computed inside the loop below (part-time 4h/day
-    # vs full-time 8h45m/day). No extra queries — the user rows are already
-    # loaded for this report.
-    from app.attendance_policy import (
-        default_expected_seconds_for_type, resolve_expected_work_seconds,
-    )
-
-    def _expected_per_day_for(u) -> int:
-        """Required seconds per day for one employee, from the canonical
-        resolver. The employment-type default is only the last-resort guard if
-        resolution itself fails."""
-        try:
-            secs = resolve_expected_work_seconds(db, u, today)
-            if secs and secs > 0:
-                return secs
-        except Exception:
-            _rpt_log.warning("utilization expected-hours resolve failed user=%s",
-                             getattr(u, "id", None), exc_info=True)
-        return default_expected_seconds_for_type(u.employment_type)
-
     # Aggregate worked/break seconds per user in the database (GROUP BY) rather
     # than loading every session row into Python and summing. This is
     # mathematically identical to the previous loop — SQL SUM ignores NULLs
@@ -1770,8 +1753,8 @@ def attendance_detail(
         sched = _exp_smap.get((u.id, target_date))
         if sched is not None:
             secs = getattr(sched, "expected_work_seconds", None)
-            if secs and secs > 0:
-                return int(secs)
+            # None = the workspace sets no daily hours (task 4.3).
+            return int(secs) if secs and secs > 0 else None
         # Degraded path only: the batched resolve failed or omitted this user.
         # Same answer as before, still per-user, but now confined to the rows
         # the batch could not cover instead of every row.

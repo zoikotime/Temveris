@@ -8,15 +8,9 @@ import logging
 _log = logging.getLogger("temveris.expected_hours")
 
 
-# Last-resort value if the canonical resolver itself fails. NOT a policy: the
-# policy is `schedule.expected_work_hours`, resolved per employee below. This
-# exists only so a resolver outage degrades to a number instead of a crash, and
-# it is logged when it is used.
-_FALLBACK_EXPECTED_HOURS = 8.0
-
-
 def _expected_hours_per_day(db, user) -> float:
     """Required hours per day for this employee, from the canonical resolver.
+    0.0 when the workspace sets no daily hours (task 4.3: no built-in 8h).
 
     Never raises — a resolver problem must not break the intelligence rollup.
     """
@@ -29,10 +23,9 @@ def _expected_hours_per_day(db, user) -> float:
         if secs and secs > 0:
             return secs / 3600.0
     except Exception:
-        _log.warning("expected-hours resolve failed user=%s; using the "
-                        "fallback of %sh", getattr(user, "id", None),
-                        _FALLBACK_EXPECTED_HOURS, exc_info=True)
-    return _FALLBACK_EXPECTED_HOURS
+        _log.warning("expected-hours resolve failed user=%s; no target",
+                     getattr(user, "id", None), exc_info=True)
+    return 0.0
 
 
 def _expected_seconds_over(db, user, start_date, end_date,

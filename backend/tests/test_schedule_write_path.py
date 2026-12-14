@@ -152,12 +152,13 @@ def test_risk_engine_measures_part_timers_against_their_own_hours(db):
     anything today". A part-timer working 2h of a 4h day is now genuinely short."""
     from app.risk.router import _run_risk_check
     org = _new_org(db)
+    _set(db, org, "expected_work_durations", json.dumps({"part_time": "4:00"}))
     u = _mk_user(db, org, employment_type="part_time")
     now = datetime.now(timezone.utc)
     s = _session(db, u, now - timedelta(hours=2), now)
     out = _run_risk_check(u, s, db)
     assert out.get("reason") != "part_time"
-    assert out["threshold_seconds" if "threshold_seconds" in out else "worked_seconds"] is not None
+    assert out["threshold_seconds"] == 4 * 3600
 
 
 def test_risk_engine_uses_the_employee_override(db):
@@ -275,16 +276,13 @@ def test_intelligence_expected_hours_resolves_per_employee(db):
 
 
 def test_intelligence_expected_hours_never_raises(db):
-    from app._expected_hours import (
-        _expected_hours_per_day,
-        _FALLBACK_EXPECTED_HOURS as EXPECTED_HOURS_PER_DAY,
-    )
+    from app._expected_hours import _expected_hours_per_day
 
     class Broken:
         organization_id = None
         employment_type = None
         id = -1
-    assert _expected_hours_per_day(db, Broken()) == EXPECTED_HOURS_PER_DAY
+    assert _expected_hours_per_day(db, Broken()) == 0.0   # no target, no 8h guess (4.3)
 
 
 # ══════════════════════════════════════════════════════════════════════════════

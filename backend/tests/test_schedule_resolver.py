@@ -136,7 +136,7 @@ def test_org_with_saturday_working(db):
 def test_never_raises_on_a_user_with_no_org(db):
     u = models.User(name="x", email=f"n_{uuid.uuid4().hex}@x.com", organization_id=None)
     s = resolve_work_schedule(db, u, MONDAY)
-    assert s.expected_work_seconds > 0
+    assert s.expected_work_seconds is None   # no workspace, no daily hours (4.3)
     assert s.grace_minutes >= 0
 
 
@@ -251,11 +251,11 @@ def test_employee_scope_beats_legacy_columns(db):
     assert s.sources["start_local"] == "employee"
 
 
-def test_part_time_keeps_its_legacy_four_hour_target(db):
-    """Behaviour-neutrality: with expected hours unconfigured, the existing
-    employment-type policy still decides, so a part-timer is not promoted to the
-    8:45 system default."""
+def test_part_time_uses_the_workspace_type_map(db):
+    """With expected hours unconfigured, the workspace's employment-type map
+    decides (task 4.3: there is no system default to fall back to)."""
     org = _new_org(db)
+    _set(db, org, "expected_work_durations", json.dumps({"part_time": "4:00"}))
     u = _mk_user(db, org, employment_type="part_time")
     s = resolve_work_schedule(db, u, MONDAY)
     assert s.expected_work_seconds == 4 * 3600
@@ -455,7 +455,7 @@ def test_malformed_row_falls_back_without_raising(db, key, value):
     _set(db, org, key, value)
     u = _mk_user(db, org)
     s = resolve_work_schedule(db, u, MONDAY)
-    assert s.expected_work_seconds > 0
+    assert s.expected_work_seconds is None   # nothing valid configured (4.3)
     assert 0 <= s.absent_after_hour <= 23
     assert s.grace_minutes >= 0
     assert isinstance(s.working_days, list)

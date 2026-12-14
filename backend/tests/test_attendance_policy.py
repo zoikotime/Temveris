@@ -2,9 +2,9 @@
 
 Covers the two pure, multi-tenant resolvers in app.attendance_policy:
 
-  * resolve_expected_work_seconds — precedence: shift → employment-type policy
-    → work_hours_threshold → global default, plus malformed-config fallbacks
-    and tenant isolation.
+  * resolve_expected_work_seconds — the workspace's employment-type map
+    decides; nothing configured means no daily target (task 4.3), plus
+    malformed-config handling and tenant isolation.
   * is_flexible_clock_out_day — weekend defaults, org custom days, malformed
     JSON fallback, holiday integration, and tenant isolation.
 
@@ -30,13 +30,12 @@ from app.attendance_policy import (
     is_flexible_clock_out_day,
     parse_hhmm_to_seconds,
     normalize_employment_type,
-    default_expected_seconds_for_type,
-    DEFAULT_EXPECTED_WORK_SECONDS,
 )
 
-# 8h45m and 4h00m in seconds (part-time required worked time is 4:00)
-FULL_TIME_SECS = 8 * 3600             # 28800 (full-time default, changed from 8h45m)
-PART_TIME_SECS = 4 * 3600             # 14400
+# The hours these tests configure for the workspace: there are no built-in ones.
+FULL_TIME_SECS = 8 * 3600
+PART_TIME_SECS = 4 * 3600
+_MAP = {"full_time": "8:00", "part_time": "4:00"}
 
 # Known reference dates (guarded by asserts inside tests so a wrong constant
 # fails loudly rather than silently).
@@ -139,26 +138,36 @@ def test_normalize_employment_type_aliases(value, expected):
     assert normalize_employment_type(value) == expected
 
 
-@pytest.mark.parametrize("value,secs", [
-    ("part_time", PART_TIME_SECS), ("Part Time", PART_TIME_SECS), ("pt", PART_TIME_SECS),
-    ("parttime", PART_TIME_SECS),
-    ("full_time", FULL_TIME_SECS), ("FT", FULL_TIME_SECS),
-    ("contractor", FULL_TIME_SECS),  # unknown → safe full-time default
-    (None, FULL_TIME_SECS), ("", FULL_TIME_SECS),
-])
-def test_default_expected_seconds_for_type(value, secs):
-    assert default_expected_seconds_for_type(value) == secs
+def _hours(db, org_id, mapping=None):
+    _set(db, org_id, "expected_work_durations", json.dumps(mapping or _MAP))
 
 
-# ── Expected duration: employment-type policy defaults ────────────────────────
-def test_full_time_default_policy(db):
+# ── Expected duration: no built-in hours ──────────────────────────────────────
+@pytest.mark.parametrize("emp_type", ["full_time", "part_time", "contractor", None])
+def test_unconfigured_workspace_has_no_daily_target(db, emp_type):
     org = _new_org()
+    user = _mk_user(db, org, emp_type)
+    assert resolve_expected_work_seconds(db, user, MONDAY) is None
+
+
+def test_old_threshold_row_is_not_read(db):
+    org = _new_org()
+    user = _mk_user(db, org, "contractor")
+    _set(db, org, "work_hours_threshold", "07:30")
+    assert resolve_expected_work_seconds(db, user, MONDAY) is None
+
+
+# ── Expected duration: employment-type policy ─────────────────────────────────
+def test_full_time_policy(db):
+    org = _new_org()
+    _hours(db, org)
     user = _mk_user(db, org, "full_time")
     assert resolve_expected_work_seconds(db, user, MONDAY) == FULL_TIME_SECS
 
 
-def test_part_time_default_policy(db):
+def test_part_time_policy(db):
     org = _new_org()
+    _hours(db, org)
     user = _mk_user(db, org, "part_time")
     assert resolve_expected_work_seconds(db, user, MONDAY) == PART_TIME_SECS
 
@@ -168,25 +177,30 @@ def test_part_time_default_policy(db):
 # break time) and must never override the employment-type required-work policy.
 def test_ten_hour_shift_window_does_not_override_full_time_policy(db):
     org = _new_org()
+    _hours(db, org)
     user = _mk_user(db, org, "full_time")
-    # 9:00 AM → 7:00 PM = 10h scheduled window.
-    _assign_shift(db, user, org, MONDAY, "09:00", "19:00")
-    # Required worked duration stays 8h45m (window is ignored).
+    _assign_shift(db, user, org, MONDAY, "09:00", "19:00")   # 10h window
     assert resolve_expected_work_seconds(db, user, MONDAY) == FULL_TIME_SECS
 
 
 def test_shift_window_does_not_override_part_time_policy(db):
     org = _new_org()
+    _hours(db, org)
     user = _mk_user(db, org, "part_time")
-    _assign_shift(db, user, org, MONDAY, "09:00", "18:00")  # 9h scheduled window
-    # Required worked duration stays 4h00m (window is ignored).
+    _assign_shift(db, user, org, MONDAY, "09:00", "18:00")   # 9h window
     assert resolve_expected_work_seconds(db, user, MONDAY) == PART_TIME_SECS
 
 
-def test_shift_template_link_does_not_override_policy(db):
-    # Even a template-linked assignment with no explicit override times must not
-    # inject a raw-window duration.
+def test_shift_window_alone_sets_no_target(db):
     org = _new_org()
+    user = _mk_user(db, org, "full_time")
+    _assign_shift(db, user, org, MONDAY, "09:00", "19:00")
+    assert resolve_expected_work_seconds(db, user, MONDAY) is None
+
+
+def test_shift_template_link_does_not_override_policy(db):
+    org = _new_org()
+    _hours(db, org)
     user = _mk_user(db, org, "full_time")
     shift = models.Shift(
         organization_id=org, name="Long Day", start_time="08:00", end_time="20:00",
@@ -198,66 +212,45 @@ def test_shift_template_link_does_not_override_policy(db):
     assert resolve_expected_work_seconds(db, user, MONDAY) == FULL_TIME_SECS
 
 
-# ── Expected duration: precedence ─────────────────────────────────────────────
-def test_policy_overrides_work_hours_threshold(db):
-    org = _new_org()
-    user = _mk_user(db, org, "full_time")
-    _set(db, org, "work_hours_threshold", "10:00")  # would be 36000
-    # full_time policy default (8:45) wins over the threshold.
-    assert resolve_expected_work_seconds(db, user, MONDAY) == FULL_TIME_SECS
-
-
-def test_work_hours_threshold_fallback_for_unmapped_type(db):
-    org = _new_org()
-    user = _mk_user(db, org, "contractor")  # not in default policy
-    _set(db, org, "work_hours_threshold", "07:30")  # 27000
-    assert resolve_expected_work_seconds(db, user, MONDAY) == 7 * 3600 + 30 * 60
-
-
-def test_global_default_fallback(db):
-    org = _new_org()
-    user = _mk_user(db, org, "contractor")  # not in policy, no threshold set
-    assert resolve_expected_work_seconds(db, user, MONDAY) == DEFAULT_EXPECTED_WORK_SECONDS
-
-
+# ── Expected duration: workspace map ──────────────────────────────────────────
 def test_org_custom_policy_override(db):
     org = _new_org()
     user = _mk_user(db, org, "full_time")
-    _set(db, org, "expected_work_durations", json.dumps({"full_time": "9:15"}))
+    _hours(db, org, {"full_time": "9:15"})
     assert resolve_expected_work_seconds(db, user, MONDAY) == 9 * 3600 + 15 * 60
 
 
-def test_org_policy_missing_key_keeps_default(db):
-    # Org overrides only full_time; part_time should keep the 4:00 default.
+def test_type_missing_from_map_has_no_target(db):
     org = _new_org()
     user = _mk_user(db, org, "part_time")
-    _set(db, org, "expected_work_durations", json.dumps({"full_time": "9:00"}))
-    assert resolve_expected_work_seconds(db, user, MONDAY) == PART_TIME_SECS
+    _hours(db, org, {"full_time": "9:00"})
+    assert resolve_expected_work_seconds(db, user, MONDAY) is None
 
 
-def test_invalid_duration_value_falls_through(db):
+def test_invalid_duration_value_is_ignored(db):
     org = _new_org()
     user = _mk_user(db, org, "full_time")
-    _set(db, org, "expected_work_durations", json.dumps({"full_time": "25:99"}))
-    # Invalid → skip policy, no threshold → global default.
-    assert resolve_expected_work_seconds(db, user, MONDAY) == DEFAULT_EXPECTED_WORK_SECONDS
+    _hours(db, org, {"full_time": "25:99"})
+    assert resolve_expected_work_seconds(db, user, MONDAY) is None
 
 
-def test_malformed_policy_json_falls_back_to_defaults(db):
+def test_malformed_policy_json_sets_no_target(db):
     org = _new_org()
     user = _mk_user(db, org, "part_time")
     _set(db, org, "expected_work_durations", "{not valid json")
-    assert resolve_expected_work_seconds(db, user, MONDAY) == PART_TIME_SECS
+    assert resolve_expected_work_seconds(db, user, MONDAY) is None
 
 
-def test_unknown_employment_type_uses_global_default(db):
+def test_custom_employment_type_in_map(db):
     org = _new_org()
     user = _mk_user(db, org, "alien_type")
-    assert resolve_expected_work_seconds(db, user, MONDAY) == DEFAULT_EXPECTED_WORK_SECONDS
+    _hours(db, org, {"alien_type": "6:30"})
+    assert resolve_expected_work_seconds(db, user, MONDAY) == 6 * 3600 + 30 * 60
 
 
 def test_legacy_employment_type_label_is_normalized(db):
     org = _new_org()
+    _hours(db, org)
     user = _mk_user(db, org, "Part-Time")  # legacy label
     assert resolve_expected_work_seconds(db, user, MONDAY) == PART_TIME_SECS
 
@@ -266,10 +259,10 @@ def test_legacy_employment_type_label_is_normalized(db):
 def test_expected_duration_tenant_isolation(db):
     org_a = _new_org()
     org_b = _new_org()
-    _set(db, org_a, "expected_work_durations", json.dumps({"full_time": "12:00"}))
+    _hours(db, org_a, {"full_time": "12:00"})
     user_b = _mk_user(db, org_b, "full_time")
-    # org_b has no override — must NOT see org_a's 12:00.
-    assert resolve_expected_work_seconds(db, user_b, MONDAY) == FULL_TIME_SECS
+    # org_b has nothing configured: it must NOT see org_a's 12:00.
+    assert resolve_expected_work_seconds(db, user_b, MONDAY) is None
 
 
 # ── Flexible clock-out days ───────────────────────────────────────────────────

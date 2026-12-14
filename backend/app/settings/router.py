@@ -34,7 +34,8 @@ router = APIRouter(prefix="/settings", tags=["Settings"])
 # ── Factory defaults — only keys consumed by real code paths ─────────────────
 # screenshot_enabled / screenshot_interval / screenshot_blur / idle_threshold_minutes
 #   → desktop tracker (main.js)
-# work_hours_threshold / risk_alert_enabled → backend risk router
+# risk_alert_enabled → backend risk router (it measures against
+# schedule.expected_work_hours; the old work_hours_threshold was removed in 4.3)
 DEFAULTS: Dict[str, Any] = {
     # F14 and F16 are off until the workspace turns them on (handoff: "Default
     # OFF", separate tenant controls for capture and input measurement).
@@ -42,7 +43,6 @@ DEFAULTS: Dict[str, Any] = {
     "screenshot_interval":    "1800",   # desktop tracker — seconds between screenshots (1800 = 30 min)
     "screenshot_blur":        "false",  # desktop tracker — apply privacy blur to screenshots
     "idle_threshold_minutes": "15",     # desktop tracker — minutes idle before "Idle" status
-    "work_hours_threshold":   "8:45",   # risk router — minimum daily hours (HH:MM)
     "risk_alert_enabled":     "true",   # risk router — send HR alert when below threshold
     # Activity-tracking flags → desktop tracker (main.js). Aggregate counts
     # only: the tracker never records which key, application, window or URL.
@@ -68,7 +68,6 @@ DESCRIPTIONS: Dict[str, str] = {
     "screenshot_interval":    "Seconds between screenshots taken by the desktop tracker.",
     "screenshot_blur":        "Apply a privacy blur to captured screenshots before upload (true/false).",
     "idle_threshold_minutes": "Minutes of no keyboard/mouse activity before the user is marked idle.",
-    "work_hours_threshold":   "Minimum work hours per day (HH:MM). Risk alert fires below this.",
     "risk_alert_enabled":     "Send HR risk alert email when below threshold (true/false).",
     "track_mouse":            "Record mouse activity (clicks, movement, scroll) on the desktop tracker.",
     "track_keyboard":         "Record keystroke counts on the desktop tracker.",

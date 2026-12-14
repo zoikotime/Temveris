@@ -294,7 +294,7 @@ def test_leave_requests_user_id_is_honoured_not_ignored(db):
 # ══════════════════════════════════════════════════════════════════════════
 
 def test_org_only_keys_are_not_offered_at_team_or_employee_scope(db):
-    """Phase-3 P1_BAD_CASCADE. `work_hours_threshold` and the 21 active_time.*
+    """Phase-3 P1_BAD_CASCADE. The active_time.*
     keys are read at the ORG tier by their consumers, but the admin UI listed
     them for team/employee scope: the write succeeded, was audit-logged and
     rendered as an active override, and changed nothing."""
@@ -306,7 +306,7 @@ def test_org_only_keys_are_not_offered_at_team_or_employee_scope(db):
 
     org_only = {k for k, v in settings_scope.KEY_META.items()
                 if v.get("org_only") and k in DEFAULTS}
-    assert "work_hours_threshold" in org_only
+    assert "active_time.coverage_min_pct" in org_only
     assert any(k.startswith("active_time.") for k in org_only)
 
     at_org = {r["key"] for r in settings_scope.scoped_view(
@@ -316,7 +316,7 @@ def test_org_only_keys_are_not_offered_at_team_or_employee_scope(db):
     at_emp = {r["key"] for r in settings_scope.scoped_view(
         db, org, DEFAULTS, DESCRIPTIONS, scope="employee", user_id=u.id)}
 
-    assert "work_hours_threshold" in at_org, "still editable where it works"
+    assert "active_time.coverage_min_pct" in at_org, "still editable where it works"
     assert not (org_only & at_team), f"org-only keys offered per team: {org_only & at_team}"
     assert not (org_only & at_emp), f"org-only keys offered per employee: {org_only & at_emp}"
     # Everything else must still be offered at every scope.
@@ -341,13 +341,13 @@ def test_scoped_write_rejects_an_org_only_key(db):
 
     r = c.put("/settings/scoped",
               json={"scope": "team", "team": "Nights",
-                    "settings": {"work_hours_threshold": "6:00"}}, headers=H)
+                    "settings": {"active_time.coverage_min_pct": "80"}}, headers=H)
     assert r.status_code == 400, f"org-only key accepted at team scope: {r.text[:200]}"
     assert "organization-wide" in r.text
 
     # The same key at org scope still works.
     r = c.put("/settings/scoped",
-              json={"scope": "org", "settings": {"work_hours_threshold": "6:00"}},
+              json={"scope": "org", "settings": {"active_time.coverage_min_pct": "80"}},
               headers=H)
     assert r.status_code == 200, r.text[:200]
     # And a cascading key at team scope still works.

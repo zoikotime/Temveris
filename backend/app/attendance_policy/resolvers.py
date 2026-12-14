@@ -25,8 +25,8 @@ Expected-duration precedence (confirmed business requirement):
        NOT be used as required actual worked duration. If a dedicated field is
        added later, it slots in here.
     2. Org employment-type policy (AppSettings ``expected_work_durations``)
-    3. Org work-hours threshold   (AppSettings ``work_hours_threshold``)
-    4. Safe global default        (28800 s = 8h)
+    3. Not configured -> None. Task 4.3 (R24): there is no built-in 8h (or
+       8h45m) day; a workspace that sets no hours has no daily target.
 
 "Required worked duration" here means actual worked time EXCLUDING breaks. It is
 NOT the shift window and NOT adjusted by any break allowance. Phase 2 compares
@@ -54,21 +54,6 @@ from database import models
 # Defaults — single source of truth (also registered with the settings router)
 # ──────────────────────────────────────────────────────────────────────────
 
-# 8h00m — required daily worked time for full-time / untyped employees, used as
-# the ultimate fallback by resolve_expected_work_seconds(). NOTE: intentionally
-# LOWER than the risk router's DEFAULT_THRESHOLD_SECS (31500 / 8h45m). The
-# early-clock-out gate now lets full-timers leave at 8h; the risk engine's
-# late/deficit alerting still uses its own 8h45m threshold (unchanged).
-DEFAULT_EXPECTED_WORK_SECONDS: int = 28800
-
-# Conceptual defaults: full-time 8h00m, part-time 4h00m. Part-time is given a
-# real target here (the existing risk engine merely *skips* part-time); this
-# module does not change that — the risk engine is untouched.
-DEFAULT_EXPECTED_WORK_DURATIONS: Dict[str, str] = {
-    "full_time": "8:00",
-    "part_time": "4:00",
-}
-
 DEFAULT_FLEXIBLE_CLOCK_OUT_DAYS: List[str] = ["SATURDAY", "SUNDAY"]
 
 # Upper bound guard for a single day's expected/shift duration (24h).
@@ -77,7 +62,6 @@ _MAX_WORK_SECONDS: int = 24 * 3600
 # AppSettings keys
 SETTING_EXPECTED_WORK_DURATIONS = "expected_work_durations"
 SETTING_FLEXIBLE_CLOCK_OUT_DAYS = "flexible_clock_out_days"
-SETTING_WORK_HOURS_THRESHOLD = "work_hours_threshold"  # reused, already registered
 
 # 0=Mon … 6=Sun, matching datetime.date.weekday()
 _WEEKDAY_NAMES: List[str] = [
@@ -99,7 +83,7 @@ SETTING_IDLE_ALERT_MINUTES       = "attendance.idle_alert_minutes"
 SETTING_DESKTOP_ONLY_CLOCK_IN    = "attendance.desktop_only_clock_in"
 
 SETTING_DEFAULTS: Dict[str, str] = {
-    SETTING_EXPECTED_WORK_DURATIONS: json.dumps(DEFAULT_EXPECTED_WORK_DURATIONS),
+    SETTING_EXPECTED_WORK_DURATIONS: "{}",
     SETTING_FLEXIBLE_CLOCK_OUT_DAYS: json.dumps(DEFAULT_FLEXIBLE_CLOCK_OUT_DAYS),
     # NOW CONSUMED: the Early Clock Out gate in employees/router.clock_out
     # checks this before enforcing. It ships "true" because the gate has been
@@ -114,8 +98,9 @@ SETTING_DEFAULTS: Dict[str, str] = {
 SETTING_DESCRIPTIONS: Dict[str, str] = {
     SETTING_EXPECTED_WORK_DURATIONS:
         'Expected daily work duration per employment type as JSON, e.g. '
-        '{"full_time": "8:00", "part_time": "4:00"} (HH:MM). Legacy fallback '
-        'only — schedule.expected_work_hours is the primary source.',
+        '{"full_time": "8:00", "part_time": "4:00"} (HH:MM). Fallback only — '
+        'schedule.expected_work_hours is the primary source. Types not listed '
+        'have no daily target.',
     SETTING_FLEXIBLE_CLOCK_OUT_DAYS:
         'Days with flexible (unrestricted) clock-out as a JSON list of weekday '
         'names, e.g. ["SATURDAY", "SUNDAY"]. Legacy fallback only — '
@@ -163,18 +148,6 @@ def normalize_employment_type(value: Optional[str]) -> str:
     if not key:
         return "full_time"
     return _EMPLOYMENT_TYPE_ALIASES.get(key, key)
-
-
-def default_expected_seconds_for_type(employment_type: Optional[str]) -> int:
-    """Required worked seconds for an employment type using the built-in
-    DEFAULTS only (no DB / org overrides). Part-time → 4h, full-time and any
-    unrecognized type → 8h. Use this in bulk contexts (reports over many
-    users) where a per-user DB lookup would be an N+1; the DB-aware, override-
-    honoring path is resolve_expected_work_seconds()."""
-    et = normalize_employment_type(employment_type)
-    val = DEFAULT_EXPECTED_WORK_DURATIONS.get(et)
-    secs = parse_hhmm_to_seconds(val) if val else None
-    return secs if secs is not None else DEFAULT_EXPECTED_WORK_SECONDS
 
 
 def parse_hhmm_to_seconds(value: Union[str, int, None]) -> Optional[int]:
@@ -244,13 +217,12 @@ def _get_setting_value(db: Session, org_id: Optional[int], key: str) -> Optional
 
 
 def _expected_durations_policy(db: Session, org_id: Optional[int]) -> Dict[str, str]:
-    """Return the employment-type → duration map for this org.
+    """Return the employment-type → duration map this org configured.
 
-    Starts from the safe defaults and layers the org's configured overrides on
-    top, so an org can override ``full_time`` without losing the ``part_time``
-    default (and vice-versa). Malformed JSON / wrong shape → defaults only.
+    Only the org's own row (task 4.3: there are no built-in durations).
+    Malformed JSON / wrong shape → empty.
     """
-    policy: Dict[str, str] = dict(DEFAULT_EXPECTED_WORK_DURATIONS)
+    policy: Dict[str, str] = {}
     raw = _get_setting_value(db, org_id, SETTING_EXPECTED_WORK_DURATIONS)
     if not raw:
         return policy
@@ -314,7 +286,7 @@ def resolve_expected_work_seconds(
     db: Session,
     user: "models.User",
     on_date: Union[date, datetime],
-) -> int:
+) -> Optional[int]:
     """Required actual worked duration (seconds) for ``user`` on ``on_date``,
     EXCLUDING breaks. **The** number the Early Clock Out gate compares against.
 
@@ -329,13 +301,14 @@ def resolve_expected_work_seconds(
     report, the intelligence rollups and the dashboard — so an employee cannot
     be permitted to leave at one number and be measured against another.
 
-    Always returns a positive int; never raises on malformed config.
+    A positive int, or None when no tier configures daily hours (task 4.3):
+    the caller then measures no shortfall, overtime or early departure. Never
+    raises on malformed config.
     """
     try:
         from app.schedule_policy.resolver import resolve_work_schedule
         secs = resolve_work_schedule(db, user, on_date).expected_work_seconds
-        if secs and secs > 0:
-            return secs
+        return secs if secs and secs > 0 else None
     except Exception:
         # Fail back to the type map rather than blocking a clock-out. The
         # resolver already fails open internally, so reaching here means
@@ -370,15 +343,10 @@ def _expected_from_type_policy(
     db: Session,
     user: "models.User",
     on_date: Union[date, datetime],
-) -> int:
-    """The original Phase-1 implementation, unchanged.
-
-    Precedence:
-      1. Explicit shift-level required-worked-duration field — not implemented
-         here; the Schedule Resolver covers it when the engine is on.
-      2. Org employment-type policy (``expected_work_durations``).
-      3. Org ``work_hours_threshold`` (unmapped/legacy employment types).
-      4. Safe global default (28800 s = 8h).
+) -> Optional[int]:
+    """The org's employment-type policy (``expected_work_durations``), or
+    None when it does not list this employee's type (task 4.3: no built-in
+    8h day, and the legacy ``work_hours_threshold`` tier is gone).
 
     Kept as a separate function for two reasons: it is the engine-OFF path, and
     the Schedule Resolver calls it as its own fallback when no tier configures
@@ -400,15 +368,7 @@ def _expected_from_type_policy(
         if secs is not None:
             return secs
 
-    # 3) Org work_hours_threshold (explicitly-configured row only)
-    threshold_secs = parse_hhmm_to_seconds(
-        _get_setting_value(db, org_id, SETTING_WORK_HOURS_THRESHOLD)
-    )
-    if threshold_secs is not None:
-        return threshold_secs
-
-    # 4) Safe global default
-    return DEFAULT_EXPECTED_WORK_SECONDS
+    return None
 
 
 def attendance_policy_for(db: Session, user, keys: Optional[List[str]] = None) -> Dict[str, str]:

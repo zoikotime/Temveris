@@ -634,7 +634,7 @@ export default function EmployeeDashboard() {
   const [earlyError, setEarlyError] = useState("");
   const [earlySubmitting, setEarlySubmitting] = useState(false);
   // Employment type of the logged-in employee (from /employees/me) — drives the
-  // rating threshold so part-timers are judged against 4h, not 8h45m.
+  // rating threshold so part-timers are judged against their own hours.
   const [empType, setEmpType] = useState("full_time");
   // Required worked seconds for THIS worker, resolved server-side and delivered by
   // GET /employees/me. P9 removed the client-side 8h/4h table that used to derive

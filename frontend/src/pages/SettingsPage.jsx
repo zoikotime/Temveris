@@ -107,10 +107,6 @@ const IDLE_THRESHOLD_KEYS = {
   "30 minutes": "thirtyMinutes",
 };
 
-const WORK_HOUR_OPTIONS = [
-  "6:00", "6:30", "7:00", "7:30", "8:00", "8:30", "8:45", "9:00", "9:30", "10:00",
-];
-
 // ── REUSABLE COMPONENTS ───────────────────────────────────────────────────────
 // Each sub-component below MUST destructure `C` from useTheme() — they are
 // defined at module scope so they don't capture the outer SettingsPage's `C`.
@@ -1230,8 +1226,8 @@ function RebrandTab({ isAdmin, showToast }) {
 // ── RISK USER SETTINGS TAB ────────────────────────────────────────────────────
 function RiskUserSettingsTab({ isAdmin, showToast }) {
   const { T } = useLanguage();
-  const { C, isDark } = useTheme();
-  const [s, setS]         = useState({ risk_alert_enabled:"true", work_hours_threshold:"8:45" });
+  const { C } = useTheme();
+  const [s, setS]         = useState({ risk_alert_enabled:"true" });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving]   = useState(false);
 
@@ -1247,19 +1243,6 @@ function RiskUserSettingsTab({ isAdmin, showToast }) {
 
   const set = (key, val) => setS(p => ({ ...p, [key]: val }));
 
-  const THRESHOLD_OPTIONS = [
-    { label:(T.settingsPageSixHours || "6 hours"),      value:"6:00" },
-    { label:(T.settingsPageSixHrs30Min || "6 hrs 30 min"), value:"6:30" },
-    { label:(T.settingsPageSevenHours || "7 hours"),      value:"7:00" },
-    { label:(T.settingsPageSevenHrs30Min || "7 hrs 30 min"), value:"7:30" },
-    { label:(T.settingsPageEightHours || "8 hours"),      value:"8:00" },
-    { label:(T.settingsPageEightHrs30Min || "8 hrs 30 min"), value:"8:30" },
-    { label:(T.settingsPageEightHrs45Min || "8 hrs 45 min"), value:"8:45" },
-    { label:(T.settingsPageNineHours || "9 hours"),      value:"9:00" },
-    { label:(T.settingsPageNineHrs30Min || "9 hrs 30 min"), value:"9:30" },
-    { label:(T.settingsPageTenHours || "10 hours"),     value:"10:00" },
-  ];
-
   const handleSave = async () => {
     if (saving) return;
     setSaving(true);
@@ -1272,7 +1255,6 @@ function RiskUserSettingsTab({ isAdmin, showToast }) {
         headers:{ Authorization:`Bearer ${TOKEN()}`, "Content-Type":"application/json" },
         body: JSON.stringify({ settings: {
           risk_alert_enabled:   s.risk_alert_enabled,
-          work_hours_threshold: s.work_hours_threshold,
         }}),
       });
       if (res.ok) showToast(T.riskSettingsSaved || "Risk settings saved!");
@@ -1302,26 +1284,9 @@ function RiskUserSettingsTab({ isAdmin, showToast }) {
           </div>
         </div>
 
-        <div style={{ marginBottom:20 }}>
-          <label style={{ fontSize:13, fontWeight:600, color:C.text, display:"block", marginBottom:6 }}>
-            {T.minimumWorkHoursThreshold || "Minimum Work Hours Threshold"}
-          </label>
-          <p style={{ fontSize:12, color:C.textSub, marginBottom:8 }}>
-            {T.workHoursThresholdHelp || "Risk alert fires if an employee's daily work time falls below this value"}
-          </p>
-          <select
-            value={s.work_hours_threshold}
-            onChange={e => set("work_hours_threshold", e.target.value)}
-            disabled={!isAdmin}
-            style={{ padding:"9px 16px", border:`1px solid ${C.border}`, borderRadius:8, fontSize:13, color:C.text,
-              background: isAdmin ? C.surface : C.bg,
-              cursor:isAdmin?"pointer":"not-allowed", outline:"none", fontFamily:"inherit", minWidth:200,
-              colorScheme: isDark ? "dark" : "light" }}>
-            {THRESHOLD_OPTIONS.map(o => (
-              <option key={o.value} value={o.value}>{o.label}</option>
-            ))}
-          </select>
-        </div>
+        <p style={{ fontSize:12, color:C.textSub, margin:0 }}>
+          {T.workHoursThresholdSub || "Alerts compare worked time with each person's expected daily hours, set under Working schedule in Organization settings."}
+        </p>
       </div>
 
       {isAdmin && (
@@ -2603,7 +2568,6 @@ export default function SettingsPage() {
   const [ssInterval, setSsInterval]             = useState("Every 30 mins");
   const [blurEnabled, setBlurEnabled]           = useState(false);
   const [idleThreshold, setIdleThreshold]       = useState("15 minutes");
-  const [workHours, setWorkHours]               = useState("8:45");
   const [riskAlertEnabled, setRiskAlertEnabled] = useState(true);
 
   // Helpers used by both load and live-update flows
@@ -2644,7 +2608,6 @@ export default function SettingsPage() {
     if (s.screenshot_interval)                 setSsInterval(secToInterval(s.screenshot_interval));
     if (s.screenshot_blur       !== undefined) setBlurEnabled(bool(s.screenshot_blur, false));
     if (s.idle_threshold_minutes)              setIdleThreshold(idleMinsToLabel(s.idle_threshold_minutes));
-    if (s.work_hours_threshold)                setWorkHours(s.work_hours_threshold);
     if (s.risk_alert_enabled    !== undefined) setRiskAlertEnabled(bool(s.risk_alert_enabled));
   };
 
@@ -2680,7 +2643,6 @@ export default function SettingsPage() {
           screenshot_interval:    String(ssSeconds),
           screenshot_blur:        String(blurEnabled),
           idle_threshold_minutes: idleLabelToMins(idleThreshold),
-          work_hours_threshold:   workHours,
           risk_alert_enabled:     String(riskAlertEnabled),
         }}),
       });
@@ -2906,21 +2868,9 @@ export default function SettingsPage() {
                           style={{ width:"100%" }}
                         />
                       </div>
-                      <div style={{ marginTop:14 }}>
-                        <p style={{ fontSize:13, color:C.text, marginBottom:6, fontWeight:600 }}>
-                          {T.workHoursThreshold || "Daily work hours threshold"}
-                        </p>
-                        <p style={{ fontSize:12, color:C.textSub, marginBottom:8 }}>
-                          {T.workHoursThresholdSub || "Minimum daily hours before the Risk Engine flags a low-hours alert."}
-                        </p>
-                        <Sel
-                          value={workHours}
-                          onChange={setWorkHours}
-                          options={WORK_HOUR_OPTIONS}
-                          disabled={!isAdmin}
-                          style={{ width:"100%" }}
-                        />
-                      </div>
+                      <p style={{ fontSize:12, color:C.textSub, marginTop:14, marginBottom:0 }}>
+                        {T.workHoursThresholdSub || "Alerts compare worked time with each person's expected daily hours, set under Working schedule in Organization settings."}
+                      </p>
                       <div style={{ marginTop:14 }}>
                         <Chk
                           checked={riskAlertEnabled}

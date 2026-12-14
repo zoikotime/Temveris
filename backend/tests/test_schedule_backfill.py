@@ -8,7 +8,8 @@ audit, so the proof is about real data characteristics rather than invented ones
   * ALL users carry ``default_clock_in_grace_min = 20`` (the model-side default)
   * 11 part-time users, all in org 1
   * only org 1 configures ``work_hours_threshold`` (8:45)
-  * no org configures ``expected_work_durations`` or ``flexible_clock_out_days``
+  * no org configures ``flexible_clock_out_days``; each holds the
+    ``expected_work_durations`` map migration 7f4a5b6c8d9e (task 4.3) wrote
   * a holiday on 2026-08-15 observed by all four orgs, and one on 2026-09-04
     observed by orgs 3 and 6 only — so tenant-scoped holidays are exercised
   * one user with ``organization_id = NULL``
@@ -74,6 +75,11 @@ def prod_like(db):
     orgs = {"big": base + 1, "internal": base + 3, "harish": base + 6, "indra": base + 7}
     for oid in orgs.values():
         db.add(models.Organization(id=oid, name=f"Org{oid}"))
+    db.flush()
+    for oid in orgs.values():
+        # What migration 7f4a5b6c8d9e (4.3) leaves every existing org with.
+        db.add(models.AppSettings(organization_id=oid, key="expected_work_durations",
+                                  value='{"full_time": "8:00", "part_time": "4:00"}'))
     # Only the large tenant configures a work-hours threshold.
     db.add(models.AppSettings(organization_id=orgs["big"],
                               key="work_hours_threshold", value="8:45"))

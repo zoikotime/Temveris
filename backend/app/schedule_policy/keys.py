@@ -65,6 +65,7 @@ SETTING_ABSENT_AFTER_HOUR     = "schedule.absent_after_hour"
 SETTING_ABSENT_AFTER_MINUTES  = "schedule.absent_after_minutes"
 SETTING_WORK_MODE             = "schedule.work_mode"
 SETTING_WEEK_START_DAY        = "schedule.week_start_day"
+SETTING_OVERTIME_AFTER_HOURS  = "schedule.overtime_after_hours"
 
 # ──────────────────────────────────────────────────────────────────────────
 # Vocabularies
@@ -86,7 +87,6 @@ WORK_MODES: List[str] = ["onsite", "remote", "hybrid"]
 # Selectable daily durations (HH:MM). Extends the existing
 # ``work_hours_threshold`` option list downward to 4:00 so a part-time employee
 # can be given a real target at employee scope, and upward for long shifts.
-# 8:45 is present because it is the system default.
 DURATION_OPTIONS: List[str] = [
     "4:00", "4:30", "5:00", "5:30", "6:00", "6:30", "7:00", "7:30",
     "8:00", "8:30", "8:45", "9:00", "9:30", "10:00", "10:30",
@@ -133,13 +133,15 @@ SETTING_DEFAULTS: Dict[str, str] = {
     # attendance report against a shift nobody set. 18:00 is one company's
     # afternoon.
     SETTING_SHIFT_END_TIME:       "",
-    # MUST equal attendance_policy.DEFAULT_EXPECTED_WORK_SECONDS (28800).
-    # It shipped as 8:45 while the value an unconfigured organization
-    # actually resolved to was 8:00, because the resolver falls through to
-    # the employment-type policy before reaching this default — so the
-    # settings API advertised one system default and the product enforced
-    # another. test_schedule_policy_keys pins the two together.
-    SETTING_EXPECTED_WORK_HOURS:  "8:00",
+    # Task 4.3 (R24): empty = not configured. Daily hours are the workspace's
+    # to set; the code no longer supplies 8:00 (or 8:45). Until a tier sets
+    # them, nobody is measured against a daily target: no shortfall, no
+    # overtime, no early departure. Workspaces that existed before 4.3 had
+    # their effective values written as settings by migration 7f4a5b6c8d9e.
+    SETTING_EXPECTED_WORK_HOURS:  "",
+    # Worked time per day after which hours count as overtime. Empty = from
+    # the expected daily hours.
+    SETTING_OVERTIME_AFTER_HOURS: "",
     SETTING_GRACE_MINUTES:        "15",
     SETTING_LATE_AFTER_MINUTES:   "",          # empty = fall back to grace_minutes
     SETTING_VERY_LATE_AFTER_MIN:  "120",
@@ -196,7 +198,12 @@ SETTING_DESCRIPTIONS: Dict[str, str] = {
         "end, in which case early departure is not measured.",
     SETTING_EXPECTED_WORK_HOURS:
         "Expected worked time per day (HH:MM), EXCLUDING breaks. This is the "
-        "single source of truth for required daily hours.",
+        "single source of truth for required daily hours. Leave empty for no "
+        "daily target.",
+    SETTING_OVERTIME_AFTER_HOURS:
+        "Worked time per day (HH:MM) after which hours count as overtime. "
+        "Leave empty to count overtime past the expected daily hours; with "
+        "neither set, no overtime is counted.",
     SETTING_GRACE_MINUTES:
         "Minutes after shift start that still count as on time. A clock-in "
         "within this window is Present.",
@@ -279,7 +286,13 @@ KEY_META_CONTRIBUTION: Dict[str, Dict[str, Any]] = {
     },
     SETTING_EXPECTED_WORK_HOURS: {
         "group": GROUP, "label": "Expected daily hours", "type": "enum",
-        "options": DURATION_OPTIONS,
+        "options": [""] + DURATION_OPTIONS,
+        "option_labels": {"": "Not set"},
+    },
+    SETTING_OVERTIME_AFTER_HOURS: {
+        "group": GROUP, "label": "Overtime after", "type": "enum",
+        "options": [""] + DURATION_OPTIONS,
+        "option_labels": {"": "Expected daily hours"},
     },
     SETTING_GRACE_MINUTES: {
         "group": GROUP, "label": "Grace period", "type": "int",

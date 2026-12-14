@@ -48,6 +48,11 @@ def _all_tables(engine):
 def _new_org(db) -> int:
     oid = next(_org_seq)
     db.add(models.Organization(id=oid, name=f"Org{oid}"))
+    db.flush()
+    # The hours migration 7f4a5b6c8d9e (4.3) gives every existing workspace;
+    # there is no built-in day to fall back to.
+    db.add(models.AppSettings(organization_id=oid, key="expected_work_durations",
+                              value='{"full_time": "8:00", "part_time": "4:00"}'))
     db.commit()
     return oid
 

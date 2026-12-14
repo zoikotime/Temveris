@@ -82,9 +82,7 @@ def _set(db, org_id, key, value, *, team_key=None, user_id=None):
 def test_employee_override_does_not_leak_to_another_employee(db):
     """The exact production repro: an employee-scope expected-hours override
     must not become the value for a colleague who has no override."""
-    from app.attendance_policy import (
-        resolve_expected_work_seconds, DEFAULT_EXPECTED_WORK_SECONDS,
-    )
+    from app.attendance_policy import resolve_expected_work_seconds
     org = _new_org()
     priya = _mk_user(db, org)
     raj = _mk_user(db, org)
@@ -93,21 +91,17 @@ def test_employee_override_does_not_leak_to_another_employee(db):
     _set(db, org, "expected_work_durations",
          json.dumps({"full_time": "4:00"}), user_id=priya.id)
 
-    assert resolve_expected_work_seconds(db, raj, date(2026, 8, 3)) == \
-        DEFAULT_EXPECTED_WORK_SECONDS
+    assert resolve_expected_work_seconds(db, raj, date(2026, 8, 3)) is None   # nothing configured for them (4.3)
 
 
 def test_team_override_does_not_leak_to_org_level(db):
-    from app.attendance_policy import (
-        resolve_expected_work_seconds, DEFAULT_EXPECTED_WORK_SECONDS,
-    )
+    from app.attendance_policy import resolve_expected_work_seconds
     org = _new_org()
     _set(db, org, "expected_work_durations",
          json.dumps({"full_time": "2:00"}), team_key="Engineering")
 
     outsider = _mk_user(db, org, team="Sales")
-    assert resolve_expected_work_seconds(db, outsider, date(2026, 8, 3)) == \
-        DEFAULT_EXPECTED_WORK_SECONDS
+    assert resolve_expected_work_seconds(db, outsider, date(2026, 8, 3)) is None   # nothing configured for them (4.3)
 
 
 def test_org_level_row_is_still_honoured(db):
@@ -298,14 +292,11 @@ def test_app_settings_has_team_key_not_team_id():
 # ── Cross-tenant isolation still holds ───────────────────────────────────────
 
 def test_org_a_settings_invisible_to_org_b(db):
-    from app.attendance_policy import (
-        resolve_expected_work_seconds, DEFAULT_EXPECTED_WORK_SECONDS,
-    )
+    from app.attendance_policy import resolve_expected_work_seconds
     org_a, org_b = _new_org(), _new_org()
     _set(db, org_a, "expected_work_durations", json.dumps({"full_time": "3:00"}))
     b_user = _mk_user(db, org_b)
-    assert resolve_expected_work_seconds(db, b_user, date(2026, 8, 3)) == \
-        DEFAULT_EXPECTED_WORK_SECONDS
+    assert resolve_expected_work_seconds(db, b_user, date(2026, 8, 3)) is None   # nothing configured for them (4.3)
 
 
 # ══════════════════════════════════════════════════════════════════════════════

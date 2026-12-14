@@ -430,16 +430,16 @@ def test_the_clock_out_path_resolver_is_untouched_and_still_fail_open():
     change the function the clock-out path calls."""
     import app.attendance_policy.resolvers as legacy
     src = inspect.getsource(legacy.resolve_expected_work_seconds)
-    assert "Always returns a positive int; never raises" in src
+    assert "None when no tier configures daily hours" in src
     assert "requirement_resolution" not in inspect.getsource(legacy)
 
 
-def test_the_legacy_resolver_still_terminates_in_a_default():
-    """Pinned deliberately: that default is what keeps clock-out non-blocking,
-    and Step 5 must not have removed it."""
+def test_the_legacy_resolver_has_no_built_in_day():
+    """Task 4.3: no built-in 8h. Clock-out stays non-blocking because the
+    gate skips a None target, not because a default fills it in."""
     import app.attendance_policy.resolvers as legacy
-    assert legacy.DEFAULT_EXPECTED_WORK_SECONDS == 28800
-    assert "return DEFAULT_EXPECTED_WORK_SECONDS" in inspect.getsource(legacy)
+    assert not hasattr(legacy, "DEFAULT_EXPECTED_WORK_SECONDS")
+    assert "28800" not in inspect.getsource(legacy)
 
 
 def test_the_strict_resolver_shares_no_default_with_the_legacy_one():

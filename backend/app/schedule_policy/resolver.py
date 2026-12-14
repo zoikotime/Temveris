@@ -137,7 +137,6 @@ class ScheduleContext:
     assignments: Dict[tuple, Any] = field(default_factory=dict)
     # employment type -> required seconds, from the org's expected_work_durations
     legacy_expected: Dict[str, int] = field(default_factory=dict)
-    legacy_threshold: Optional[int] = None
     # Deprecated alias for working days — see _legacy_working_days.
     legacy_flexible_days: Optional[List[str]] = None
 
@@ -163,8 +162,7 @@ def build_context(db: Session, org_id, users, dates) -> ScheduleContext:
         return ctx
 
     keys = list(_DEFAULTS.keys()) + [
-        "expected_work_durations", "work_hours_threshold",
-        "flexible_clock_out_days",
+        "expected_work_durations", "flexible_clock_out_days",
     ]
 
     # 1 — every settings row for this org across all three tiers, one query.
@@ -188,10 +186,8 @@ def build_context(db: Session, org_id, users, dates) -> ScheduleContext:
     # No DB access, so a plain try is right here — there is no transaction to
     # protect, only malformed JSON in a settings row to survive.
     try:
-        from app.attendance_policy.resolvers import (
-            DEFAULT_EXPECTED_WORK_DURATIONS, normalize_employment_type,
-        )
-        policy = dict(DEFAULT_EXPECTED_WORK_DURATIONS)
+        from app.attendance_policy.resolvers import normalize_employment_type
+        policy: Dict[str, str] = {}      # the org's own map only (task 4.3)
         raw = ctx.org_rows.get("expected_work_durations")
         if raw:
             data = json.loads(raw)
@@ -202,7 +198,6 @@ def build_context(db: Session, org_id, users, dates) -> ScheduleContext:
             et: secs for et, secs in
             ((et, _hhmm_seconds(v)) for et, v in policy.items()) if secs
         }
-        ctx.legacy_threshold = _hhmm_seconds(ctx.org_rows.get("work_hours_threshold"))
         ctx.legacy_flexible_days = _flex_days_or_none(
             ctx.org_rows.get("flexible_clock_out_days"))
     except Exception:
@@ -262,7 +257,11 @@ class EffectiveSchedule:
     end_local: Optional[time]
     crosses_midnight: bool
 
-    expected_work_seconds: int
+    # None = no tier sets daily hours (task 4.3): no target, so no shortfall,
+    # overtime or early departure is measured.
+    expected_work_seconds: Optional[int]
+    # Where overtime starts; None = at expected_work_seconds.
+    overtime_after_seconds: Optional[int]
     min_required_seconds: int
     grace_minutes: int
     late_after_minutes: Optional[int]
@@ -325,24 +324,6 @@ def _hhmm_seconds(value) -> Optional[int]:
     return parse_hhmm_to_seconds(value)
 
 
-def _system_default_expected_seconds() -> int:
-    """The documented SYSTEM DEFAULT working day, in seconds.
-
-    Every "we could not resolve expected hours" path lands here — never on a
-    literal copied from one tenant's configuration. If the shipped default is
-    itself unparseable that is a packaging bug, so it is loud rather than
-    silently substituted.
-    """
-    secs = _hhmm_seconds(_DEFAULTS[K.SETTING_EXPECTED_WORK_HOURS])
-    if not secs:
-        raise RuntimeError(
-            "schedule.expected_work_hours system default is unparseable: "
-            f"{_DEFAULTS[K.SETTING_EXPECTED_WORK_HOURS]!r}"
-        )
-    return secs
-
-
-_SYSTEM_DEFAULT_EXPECTED_SECONDS = _system_default_expected_seconds()
 
 
 def _flex_days_or_none(raw) -> Optional[List[str]]:
@@ -641,17 +622,16 @@ def _resolve(db: Session, user, on_date: date, org_id,
         if shift_expected and 0 < shift_expected <= _MAX_WORK_SECONDS:
             expected, field_sources["expected_work_seconds"] = shift_expected, "shift"
 
-    # When nothing configured expected hours, keep TODAY's behaviour: the legacy
-    # employment-type map (full_time 8:00 / part_time 4:00) still decides, so a
-    # part-timer is not silently promoted to the 8:45 system default.
+    # When no tier sets schedule.expected_work_hours, the org's own
+    # employment-type map (expected_work_durations) decides; without one there
+    # is no daily target (task 4.3).
     if not configured(K.SETTING_EXPECTED_WORK_HOURS) and \
             field_sources["expected_work_seconds"] != "shift":
         # The PRIVATE legacy implementation, not the public
         # resolve_expected_work_seconds — that one delegates back to this
         # resolver when the engine is enabled, which would recurse forever.
         if ctx is not None:
-            legacy_expected = (ctx.legacy_expected.get(employment_type)
-                               or ctx.legacy_threshold)
+            legacy_expected = ctx.legacy_expected.get(employment_type)
         else:
             from app.attendance_policy.resolvers import _expected_from_type_policy
             legacy_expected = _expected_from_type_policy(db, user, on_date)
@@ -659,7 +639,7 @@ def _resolve(db: Session, user, on_date: date, org_id,
             expected, field_sources["expected_work_seconds"] = legacy_expected, "legacy_type_policy"
 
     if not expected or expected > _MAX_WORK_SECONDS:
-        expected = _SYSTEM_DEFAULT_EXPECTED_SECONDS
+        expected = None
 
     # ── working days / holiday / off-day ────────────────────────────────────
     working_days = _json_list(merged.get(K.SETTING_WORKING_DAYS),
@@ -772,6 +752,7 @@ def _resolve(db: Session, user, on_date: date, org_id,
         (K.SETTING_LATE_AFTER_MINUTES, "late_after_minutes"),
         (K.SETTING_VERY_LATE_AFTER_MIN, "very_late_after_minutes"),
         (K.SETTING_MIN_HOURS_REQUIRED, "min_required_seconds"),
+        (K.SETTING_OVERTIME_AFTER_HOURS, "overtime_after_seconds"),
         (K.SETTING_ALLOW_EARLY_CLOCK_IN, "allow_early_clock_in"),
         (K.SETTING_ALLOW_LATE_CLOCK_OUT, "allow_late_clock_out"),
         (K.SETTING_WORK_MODE, "work_mode"),
@@ -796,6 +777,7 @@ def _resolve(db: Session, user, on_date: date, org_id,
         end_local=end_local,
         crosses_midnight=crosses_midnight,
         expected_work_seconds=expected,
+        overtime_after_seconds=_hhmm_seconds(merged.get(K.SETTING_OVERTIME_AFTER_HOURS)),
         min_required_seconds=min_required,
         grace_minutes=max(0, grace or 0),
         late_after_minutes=late_after,
@@ -826,8 +808,8 @@ def _system_default_schedule(on_date: date) -> EffectiveSchedule:
         start_local=_hhmm_time(d[K.SETTING_SHIFT_START_TIME]),
         end_local=_hhmm_time(d[K.SETTING_SHIFT_END_TIME]),
         crosses_midnight=False,
-        expected_work_seconds=(_hhmm_seconds(d[K.SETTING_EXPECTED_WORK_HOURS])
-                               or _SYSTEM_DEFAULT_EXPECTED_SECONDS),
+        expected_work_seconds=_hhmm_seconds(d[K.SETTING_EXPECTED_WORK_HOURS]),
+        overtime_after_seconds=_hhmm_seconds(d[K.SETTING_OVERTIME_AFTER_HOURS]),
         min_required_seconds=_hhmm_seconds(d[K.SETTING_MIN_HOURS_REQUIRED]) or 0,
         grace_minutes=_int_or(d[K.SETTING_GRACE_MINUTES], 15) or 15,
         late_after_minutes=None,

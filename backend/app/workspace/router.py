@@ -1166,12 +1166,11 @@ def policies(
             {
                 "key":   "risk",
                 "title": "Risk & Behavioral Alerts",
-                "description": "Triggers HR risk alerts when daily worked time drops below the threshold.",
+                "description": "Triggers HR risk alerts when daily worked time drops below the expected daily hours.",
                 "endpoint_get": "/settings",
                 "endpoint_put": "/settings/update",
                 "fields": [
                     _field("risk_alert_enabled",   s, "boolean", SETTING_DESCRIPTIONS),
-                    _field("work_hours_threshold", s, "duration", SETTING_DESCRIPTIONS),
                 ],
             },
             {

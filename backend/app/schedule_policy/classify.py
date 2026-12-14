@@ -231,14 +231,21 @@ def classify_arrival(
 def classify_departure(worked_seconds: int, sched) -> DepartureResult:
     """Compare actual worked time against the expected daily hours.
 
-    ``worked_seconds`` must already exclude breaks and offline time — pass the
-    value from ``risk.router._session_worked_secs``, which is the canonical
-    worked-time calculation. This function must never re-derive it.
+    ``worked_seconds`` must already exclude breaks — pass the value from
+    ``risk.router._session_worked_secs``, which is the canonical worked-time
+    calculation. This function must never re-derive it.
+
+    Early departure is an exception to report, never a block (task 4.3).
+    With no expected hours configured nothing is measured: COMPLETE. Overtime
+    starts at ``overtime_after_seconds`` when the workspace sets it.
     """
     worked = max(0, int(worked_seconds or 0))
     expected = max(0, int(sched.expected_work_seconds or 0))
+    if not expected:
+        return DepartureResult(DepartureStatus.COMPLETE)
+    overtime_after = max(0, int(getattr(sched, "overtime_after_seconds", 0) or 0)) or expected
     if worked < expected:
         return DepartureResult(DepartureStatus.EARLY, shortfall_seconds=expected - worked)
-    if worked > expected:
-        return DepartureResult(DepartureStatus.OVERTIME, overtime_seconds=worked - expected)
+    if worked > overtime_after:
+        return DepartureResult(DepartureStatus.OVERTIME, overtime_seconds=worked - overtime_after)
     return DepartureResult(DepartureStatus.COMPLETE)

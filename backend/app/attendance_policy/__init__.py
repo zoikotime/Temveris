@@ -24,15 +24,11 @@ from .resolvers import (
     # Parsing helpers (exposed for reuse/tests)
     parse_hhmm_to_seconds,
     normalize_employment_type,
-    default_expected_seconds_for_type,
     # Defaults
-    DEFAULT_EXPECTED_WORK_SECONDS,
-    DEFAULT_EXPECTED_WORK_DURATIONS,
     DEFAULT_FLEXIBLE_CLOCK_OUT_DAYS,
     # Setting keys + registration payload (consumed by the settings router)
     SETTING_EXPECTED_WORK_DURATIONS,
     SETTING_FLEXIBLE_CLOCK_OUT_DAYS,
-    SETTING_WORK_HOURS_THRESHOLD,
     SETTING_DEFAULTS,
     SETTING_DESCRIPTIONS,
 )
@@ -51,13 +47,9 @@ __all__ = [
     "SETTING_DESKTOP_ONLY_CLOCK_IN",
     "parse_hhmm_to_seconds",
     "normalize_employment_type",
-    "default_expected_seconds_for_type",
-    "DEFAULT_EXPECTED_WORK_SECONDS",
-    "DEFAULT_EXPECTED_WORK_DURATIONS",
     "DEFAULT_FLEXIBLE_CLOCK_OUT_DAYS",
     "SETTING_EXPECTED_WORK_DURATIONS",
     "SETTING_FLEXIBLE_CLOCK_OUT_DAYS",
-    "SETTING_WORK_HOURS_THRESHOLD",
     "SETTING_DEFAULTS",
     "SETTING_DESCRIPTIONS",
 ]

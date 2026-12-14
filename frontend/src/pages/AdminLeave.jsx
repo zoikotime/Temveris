@@ -896,7 +896,7 @@ export default function AdminLeave() {
             <div style={{ padding: "16px 20px", borderBottom: `1px solid ${C.border}`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
                 <div style={{ fontWeight: 700, color: C.text }}>{T.riskAlertsInsuffHours || "Risk Alerts — Insufficient Hours"}</div>
-                <div style={{ fontSize: 13, color: C.sub }}>{T.belowThreshold || "Employees who worked below the 8h 45m threshold"}</div>
+                <div style={{ fontSize: 13, color: C.sub }}>{T.belowThreshold || "Employees who worked below their expected daily hours"}</div>
               </div>
               <button onClick={async () => {
                 await apiFetch("/risk-alert/check-all", { method: "POST" });

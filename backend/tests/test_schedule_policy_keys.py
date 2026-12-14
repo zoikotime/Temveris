@@ -87,7 +87,7 @@ def test_defaults_are_strings():
 
 def test_approved_system_defaults():
     d = sp.SETTING_DEFAULTS
-    assert d[sp.SETTING_EXPECTED_WORK_HOURS] == "8:00"
+    assert d[sp.SETTING_EXPECTED_WORK_HOURS] == ""
     assert d[sp.SETTING_EMPLOYMENT_TYPE] == "full_time"
     assert json.loads(d[sp.SETTING_WORKING_DAYS]) == [
         "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY",
@@ -109,21 +109,14 @@ def test_approved_system_defaults():
     assert d[sp.SETTING_WORK_MODE] == "onsite"
 
 
-def test_the_two_expected_hours_defaults_agree():
-    """There is ONE system default for the length of a working day.
-
-    attendance_policy owns the legacy employment-type path and schedule_policy
-    owns the resolver. While they disagreed, GET /settings advertised 8:45 as
-    the system default and an unconfigured organization was actually held to
-    8:00 — the resolver reaches the employment-type policy before it reaches
-    this key.
-    """
-    from app.attendance_policy import (
-        DEFAULT_EXPECTED_WORK_SECONDS, parse_hhmm_to_seconds,
-    )
-    assert parse_hhmm_to_seconds(
-        sp.SETTING_DEFAULTS[sp.SETTING_EXPECTED_WORK_HOURS]
-    ) == DEFAULT_EXPECTED_WORK_SECONDS
+def test_no_built_in_daily_hours():
+    """Task 4.3: the length of a working day is workspace data. Unset means no
+    daily target, and nothing else in the product supplies one."""
+    import app.attendance_policy as ap
+    assert sp.SETTING_DEFAULTS[sp.SETTING_EXPECTED_WORK_HOURS] == ""
+    assert sp.SETTING_DEFAULTS[sp.SETTING_OVERTIME_AFTER_HOURS] == ""
+    assert not hasattr(ap, "DEFAULT_EXPECTED_WORK_SECONDS")
+    assert json.loads(ap.SETTING_DEFAULTS[ap.SETTING_EXPECTED_WORK_DURATIONS]) == {}
 
 
 def test_engine_is_off_by_default():
@@ -254,7 +247,7 @@ def test_only_approved_call_sites_read_the_schedule_keys():
 
 def test_key_meta_contribution_covers_the_visible_rows():
     meta = sp.KEY_META_CONTRIBUTION
-    assert len(meta) == 13
+    assert len(meta) == 14   # 4.3 added overtime_after_hours
     # week_start_day joins the withheld set: it is delivered by GET /settings
     # and honoured by the weekly rollups, but the admin UI has no control for
     # it yet (same treatment absent_after_hour and work_mode get).
@@ -321,7 +314,7 @@ def test_internal_switches_are_still_never_rendered():
 def test_scoped_view_now_returns_the_schedule_rows(db):
     rows = settings_scope.scoped_view(db, 4243, DEFAULTS, DESCRIPTIONS, scope="org")
     sched = [r for r in rows if r["key"].startswith("schedule.")]
-    assert len(sched) == 13
+    assert len(sched) == 14
     # "Absent After" is the row an admin needs to configure absence timing;
     # before it existed the cutoff was a system default no tenant could reach.
     assert sp.SETTING_ABSENT_AFTER_MINUTES in {r["key"] for r in sched}

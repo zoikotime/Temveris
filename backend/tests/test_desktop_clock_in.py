@@ -48,6 +48,9 @@ def restricted_org(db):
     db.add(models.AppSettings(organization_id=oid,
                               key="attendance.desktop_only_clock_in",
                               value="true"))
+    # Daily hours for the early clock-out gate (none are built in since 4.3).
+    db.add(models.AppSettings(organization_id=oid, key="expected_work_durations",
+                              value='{"full_time": "8:00"}'))
     db.commit()
     return oid
 

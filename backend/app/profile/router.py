@@ -139,7 +139,9 @@ def _schedule_view(db: Session, user: models.User) -> dict:
         # date.weekday() indices, the shape this endpoint has always returned.
         "work_days":          [WEEKDAY_NAMES.index(d) for d in sched.working_days
                                if d in WEEKDAY_NAMES],
-        "daily_target_hours": round(sched.expected_work_seconds / 3600.0, 2),
+        # None when the workspace sets no daily hours (task 4.3).
+        "daily_target_hours": (round(sched.expected_work_seconds / 3600.0, 2)
+                               if sched.expected_work_seconds else None),
         # Read-only for the employee; the admin changes it in Settings.
         "schedule_editable":  False,
     }
@@ -875,7 +877,7 @@ def productivity_summary(
     target_seconds = resolve_work_schedule(
         db, current_user, _tz.local_date(db, current_user.organization_id),
     ).expected_work_seconds
-    progress = (working_seconds / target_seconds) if target_seconds > 0 else 0.0
+    progress = (working_seconds / target_seconds) if target_seconds else 0.0
     progress = max(0.0, min(1.0, progress))
 
     from app.settings.router import user_input_measured          # noqa: PLC0415

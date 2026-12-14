@@ -190,7 +190,7 @@ export default function MyTeamTab({
                   ? emp.worked_today_seconds
                   : (cin ? Math.max(0, Math.floor(((cout || new Date()) - cin) / 1000) - (emp.break_elapsed_seconds || 0)) : 0);
                 // Progress fills against the employee's OWN required hours
-                // (part-time 4h, full-time 8h45m) via the shared policy helper.
+                // (as the workspace configures them) via the shared policy helper.
                 const progressPct = pctOf(workSecs, emp);
                 // Break duration — surface how long the current break has
                 // been running. Backend supplies `current_break_seconds`; we

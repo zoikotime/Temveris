@@ -52,17 +52,6 @@ KEY_META: Dict[str, Dict[str, Any]] = {
         "group": "Attendance", "label": "Idle timeout (minutes)",
         "type": "int", "min": 1, "max": 120,
     },
-    "work_hours_threshold": {
-        # DEPRECATED legacy fallback, consulted only when
-        # schedule.expected_work_hours is unconfigured, and read at the ORG
-        # tier by attendance_policy._get_setting_value. Marked org_only so the
-        # admin UI stops offering a team/employee override that the resolver
-        # would ignore — use schedule.expected_work_hours, which cascades.
-        "org_only": True,
-        "group": "Working Hours", "label": "Daily work hours threshold",
-        "type": "enum",
-        "options": ["6:00", "6:30", "7:00", "7:30", "8:00", "8:30", "8:45", "9:00", "9:30", "10:00"],
-    },
     "risk_alert_enabled": {
         "group": "Notifications", "label": "Low-hours risk alert to HR",
         "type": "bool",

@@ -92,6 +92,9 @@ def _make_today_flexible(db, org_id):
 def _make_today_non_flexible(db, org_id):
     # Empty list = no flexible days (org works every day).
     _set(db, org_id, "flexible_clock_out_days", json.dumps([]))
+    # The gate needs a required duration; since 4.3 only the workspace sets one.
+    _set(db, org_id, "expected_work_durations",
+         json.dumps({"full_time": "8:00", "part_time": "4:00"}))
 
 
 def _open_session(db, user):
