@@ -202,6 +202,10 @@ def test_only_approved_call_sites_read_the_schedule_keys():
                 # non-Monday tenant. Narrowest possible entry: the one module,
                 # not the package.
                 "work_ledger/workweek.py",
+                # Task 4.5: a timesheet is the organization's own week. The
+                # review workflow calls week_start_date(), the resolver, and
+                # reads no raw setting - the same reason as workweek.py.
+                "timesheet_review/router.py",
                 # ECO threshold CAPTURE must refuse an effective date earlier
                 # than the current open workweek, so it has to ask which
                 # workweek is open now. It calls week_start_date() — the

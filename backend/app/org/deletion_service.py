@@ -89,6 +89,10 @@ OPERATIONAL_TABLES: Sequence[str] = (
     "employee_leave_balances",
     "leave_requests",
     "leave_policies",
+    "leave_policy_versions",
+    # ── Timesheets (children first) ──────────────────────────────────────────
+    "timesheet_revisions",
+    "timesheets",
     # ── Payroll ──────────────────────────────────────────────────────────────
     # `payroll_items` is NOT here: it is user-scoped in the real schema. See
     # USER_SCOPED_TABLES.

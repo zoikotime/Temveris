@@ -2736,7 +2736,7 @@ export default function AdminDashboard() {
   // grid; "this_month" / "last_month" swap the layout for a per-employee
   // monthly summary backed by /reports/monthly-attendance so admins can
   // see the full month at a glance without leaving the page.
-  const [tsPeriod, setTsPeriod]         = useState("day"); // "day" | "this_month" | "last_month"
+  const [tsPeriod, setTsPeriod]         = useState("day"); // "day" | "this_month" | "last_month" | "approvals" (4.5)
   const [tsMonthData, setTsMonthData]   = useState(null);
   const [tsMonthLoading, setTsMonthLoading] = useState(false);
   const [tsColFilter, setTsColFilter] = useState(["Clock In", "Clock Out", "Work", "Active"]);
@@ -3907,7 +3907,7 @@ export default function AdminDashboard() {
   // /reports/monthly-attendance when admin picks This/Last Month.
   // "day" mode keeps using the live employees list (today's data).
   useEffect(() => {
-    if (tab !== "timesheets" || tsPeriod === "day" || !token) return;
+    if (tab !== "timesheets" || !["this_month", "last_month"].includes(tsPeriod) || !token) return;
     const today = new Date();
     const target = tsPeriod === "this_month"
       ? today

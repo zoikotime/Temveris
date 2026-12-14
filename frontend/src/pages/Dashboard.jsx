@@ -45,6 +45,9 @@ import { csvRows } from "../utils/csv";
 const LeavePage = lazy(() => import("./LeavePage"));
 const ActivityLog = lazy(() => import("../components/ActivityLog"));
 const MyScheduleTab = lazy(() => import("../components/MyScheduleTab"));
+// Task 4.5: the worker's week in review, and (for a manager) their team's queue.
+const TimesheetWeek = lazy(() => import("../components/timesheets/TimesheetWeek"));
+const TimesheetApprovals = lazy(() => import("../components/timesheets/TimesheetApprovals"));
 // `ProfileContent` is a named export; React.lazy only supports default exports
 // so we adapt the shape here. Same trick is used elsewhere when chunks need to
 // re-export a non-default member.
@@ -4631,6 +4634,12 @@ export default function EmployeeDashboard() {
                       {T.exportCsv || "Export"}
                     </button>
                   </div>
+
+                  {/* Task 4.5: the week this day belongs to, and its review. */}
+                  <Suspense fallback={null}>
+                    <TimesheetWeek day={shiftDay(orgToday(), tsDateOffset)} />
+                    {(authUser?.role || "").toLowerCase() === "manager" && <TimesheetApprovals />}
+                  </Suspense>
 
                   {/* Timesheet card */}
                   <div style={{ ...card(), overflow: "hidden" }}>

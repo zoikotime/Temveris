@@ -2584,6 +2584,9 @@ def update_leave_status(
     ).first()
     if not req:
         raise HTTPException(404, "Leave request not found")
+    # No self-approval (R26): an admin's or HR's own leave needs another reviewer.
+    if req.user_id == admin.id:
+        raise HTTPException(403, "You cannot decide your own leave request. Another admin or HR must.")
 
     allowed_next = TRANSITIONS.get(req.status, [])
     if body.status not in allowed_next:

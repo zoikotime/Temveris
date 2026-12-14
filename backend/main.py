@@ -73,6 +73,7 @@ from app.activity_log.router import router as activity_log_router
 from app.schedule.router import router as schedule_router
 from app.profile.router import router as profile_router
 from app.my_data.router import router as my_data_router
+from app.timesheet_review.router import router as timesheets_router
 from app.notifications.router import router as notifications_router, admin_router as admin_notifications_router, public_router as public_notifications_router
 from app.help.router import router as help_router
 from app.worker_settings.router import router as worker_settings_router
@@ -1050,6 +1051,7 @@ app.include_router(activity_log_router, prefix="/api")  # /api/activity-log/time
 app.include_router(schedule_router)  # /schedule/*
 app.include_router(profile_router)   # /profile/me, /preferences, /password, /sessions, etc.
 app.include_router(my_data_router)   # /my-data/* — capture-config, who-viewed, corrections, exports, dsar
+app.include_router(timesheets_router)  # /timesheets/* — weekly submit, review, approve, return, reopen (task 4.5)
 app.include_router(notifications_router)  # /notifications/* — preferences, history, test
 app.include_router(admin_notifications_router)  # /admin/notifications/* — org-wide settings, test, event log
 app.include_router(public_notifications_router)  # /notifications/unsubscribe (public, no-auth, token-guarded)

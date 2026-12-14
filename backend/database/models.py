@@ -430,6 +430,66 @@ class LeavePolicy(Base):
         return f"<LeavePolicy org={self.organization_id} {self.leave_type}>"
 
 
+class Timesheet(Base):
+    """One worker's week of recorded time and where it stands in review (task 4.5).
+
+    draft -> submitted -> in_review -> approved | returned | rejected. A
+    returned timesheet goes back to its worker; approved and rejected are
+    decisions, and the week's time is locked until an authorized reopen.
+    Every submission is a TimesheetRevision holding what was submitted and
+    the decision on it, so a decision is never overwritten: a resubmission or
+    a reopen starts the next revision.
+    """
+    __tablename__ = "timesheets"
+
+    id              = Column(Integer, primary_key=True, index=True)
+    organization_id = Column(Integer, ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id         = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    period_start    = Column(Date, nullable=False)
+    period_end      = Column(Date, nullable=False)
+    status          = Column(String(20), nullable=False, default="draft", index=True)
+    revision        = Column(Integer, nullable=False, default=1)     # the current revision
+    created_at      = Column(DateTime(timezone=True), default=datetime.utcnow)
+    updated_at      = Column(DateTime(timezone=True), default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    __table_args__ = (
+        UniqueConstraint("user_id", "period_start", name="uq_timesheets_user_period"),
+    )
+
+
+class TimesheetRevision(Base):
+    """One submission of a timesheet and the decision on it (task 4.5).
+
+    ``snapshot`` is the week as submitted (JSON: days and totals). A revision
+    opened by a reopen carries the reason; its snapshot is written when the
+    worker submits it again.
+    """
+    __tablename__ = "timesheet_revisions"
+
+    id                = Column(Integer, primary_key=True, index=True)
+    organization_id   = Column(Integer, ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True)
+    timesheet_id      = Column(Integer, ForeignKey("timesheets.id", ondelete="CASCADE"), nullable=False, index=True)
+    revision          = Column(Integer, nullable=False)
+    snapshot          = Column(Text, nullable=True)
+    note              = Column(Text, nullable=True)
+    submitted_by      = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    submitted_at      = Column(DateTime(timezone=True), nullable=True)
+    review_started_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    review_started_at = Column(DateTime(timezone=True), nullable=True)
+    decision          = Column(String(20), nullable=True)    # approved | returned | rejected
+    decision_reason   = Column(Text, nullable=True)
+    decided_by        = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    decided_at        = Column(DateTime(timezone=True), nullable=True)
+    reopen_reason     = Column(Text, nullable=True)
+    reopened_by       = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    reopened_at       = Column(DateTime(timezone=True), nullable=True)
+    created_at        = Column(DateTime(timezone=True), default=datetime.utcnow)
+
+    __table_args__ = (
+        UniqueConstraint("timesheet_id", "revision", name="uq_timesheet_revisions_number"),
+    )
+
+
 class LeavePolicyVersion(Base):
     """One effective-dated version of an organization's leave policy (task 4.4).
 

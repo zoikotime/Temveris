@@ -3,6 +3,7 @@ import toast from "react-hot-toast";
 import { exportAttendanceMuster } from "../../utils/musterReport";
 import { getOrgTimeZone } from "../../lib/orgTime";
 import { csvRows } from "../../utils/csv";
+import TimesheetApprovals from "../timesheets/TimesheetApprovals";
 // Extracted from AdminDashboard.jsx ("timesheets" tab) for lazy-loading.
 // Shared theme/helpers/state/ref passed as props. `employees` is used here only
 // for names/lookup — not the shared status engine.
@@ -111,6 +112,10 @@ export default function TimesheetsTab({
                       <button onClick={() => setTsPeriod("last_month")} style={chipStyle(tsPeriod === "last_month")}>
                         {T.lastMonth || "Last Month"}
                       </button>
+                      {/* Task 4.5: submitted weeks waiting for a decision. */}
+                      <button onClick={() => setTsPeriod("approvals")} style={chipStyle(tsPeriod === "approvals")}>
+                        {T.timesheetApprovals || "Approvals"}
+                      </button>
                       {(tsPeriod !== "day" || !tsDate.toDateString || tsDate.toDateString() !== new Date().toDateString()) && (
                         <button onClick={clearAllFilters}
                           style={{ padding: "7px 14px", borderRadius: 20, border: `1.5px solid ${C.border}`, background: C.surface, color: C.textSub, fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", display: "flex", alignItems: "center", gap: 5 }}>
@@ -119,30 +124,34 @@ export default function TimesheetsTab({
                       )}
                     </div>
                     <div style={{ flex: 1 }} />
-                    <div ref={colRef} style={{ position: "relative" }}>
-                      <button onClick={() => setTsColOpen(v => !v)}
-                        style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 16px", borderRadius: C.rSm, border: `1.5px solid ${C.border}`, background: C.surface, color: C.text, fontSize: 13, fontWeight: 500, cursor: "pointer", fontFamily: "inherit", transition: "all .15s" }}>
-                        {T.filterColumns || "Filter Columns"}
-                        <span style={{ fontSize: 12, color: C.textSub, maxWidth: 120, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{tsColFilter.join(", ")}</span>
-                        <Icon n="chevron_down" s={12} c={C.textSub} />
+                    {tsPeriod !== "approvals" && (<>
+                      <div ref={colRef} style={{ position: "relative" }}>
+                        <button onClick={() => setTsColOpen(v => !v)}
+                          style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 16px", borderRadius: C.rSm, border: `1.5px solid ${C.border}`, background: C.surface, color: C.text, fontSize: 13, fontWeight: 500, cursor: "pointer", fontFamily: "inherit", transition: "all .15s" }}>
+                          {T.filterColumns || "Filter Columns"}
+                          <span style={{ fontSize: 12, color: C.textSub, maxWidth: 120, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{tsColFilter.join(", ")}</span>
+                          <Icon n="chevron_down" s={12} c={C.textSub} />
+                        </button>
+                        {tsColOpen && (
+                          <div style={{ position: "absolute", right: 0, top: "calc(100% + 6px)", background: C.surface, border: `1px solid ${C.border}`, borderRadius: C.r, boxShadow: "0 8px 24px rgba(0,0,0,0.12)", zIndex: 100, padding: 10, minWidth: 160 }}>
+                            {ALL_COLS.map(col => (
+                              <label key={col} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 4px", cursor: "pointer", fontSize: 13, color: C.text, userSelect: "none" }}>
+                                <input type="checkbox" checked={tsColFilter.includes(col)} onChange={() => setTsColFilter(prev => prev.includes(col) ? prev.filter(c => c !== col) : [...prev, col])} />{col}
+                              </label>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                      <button onClick={handleExport}
+                        style={{ display: "flex", alignItems: "center", gap: 7, padding: "7px 18px", borderRadius: C.rSm, border: "none", background: C.brand, color: "#fff", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
+                        <Icon n="download" s={13} c="#fff" />{T.exportCsv || "Export"}
                       </button>
-                      {tsColOpen && (
-                        <div style={{ position: "absolute", right: 0, top: "calc(100% + 6px)", background: C.surface, border: `1px solid ${C.border}`, borderRadius: C.r, boxShadow: "0 8px 24px rgba(0,0,0,0.12)", zIndex: 100, padding: 10, minWidth: 160 }}>
-                          {ALL_COLS.map(col => (
-                            <label key={col} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 4px", cursor: "pointer", fontSize: 13, color: C.text, userSelect: "none" }}>
-                              <input type="checkbox" checked={tsColFilter.includes(col)} onChange={() => setTsColFilter(prev => prev.includes(col) ? prev.filter(c => c !== col) : [...prev, col])} />{col}
-                            </label>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                    <button onClick={handleExport}
-                      style={{ display: "flex", alignItems: "center", gap: 7, padding: "7px 18px", borderRadius: C.rSm, border: "none", background: C.brand, color: "#fff", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
-                      <Icon n="download" s={13} c="#fff" />{T.exportCsv || "Export"}
-                    </button>
+                    </>)}
                   </div>
                   <div style={{ flex: 1, overflowY: "auto", overflowX: "auto" }}>
-                    {isMonthMode ? (
+                    {tsPeriod === "approvals" ? (
+                      <div style={{ padding: 24 }}><TimesheetApprovals /></div>
+                    ) : isMonthMode ? (
                       /* ── MONTHLY SUMMARY VIEW ─────────────────────────
                          Renders per-employee aggregates from
                          /reports/monthly-attendance so admins can see the

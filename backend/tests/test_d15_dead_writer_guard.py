@@ -41,6 +41,8 @@ APP = BACKEND / "app"
 MAIN = BACKEND / "main.py"
 
 DEAD_PACKAGE = "app.timesheets"
+#: Task 4.5 timesheet review (submit, approve, return, reopen); reads sessions only.
+REVIEW_MODULE = "app.timesheet_review.router"
 DEAD_MODULE = "app.timesheets.time_tracking"
 DEAD_FILE = APP / "timesheets" / "time_tracking.py"
 
@@ -177,11 +179,35 @@ class TestNothingImportsTheDeadWriter:
                 elif isinstance(arg, ast.Attribute):
                     mounted.append(ast.unparse(arg))
 
+        # The task 4.5 review workflow is the one router whose name may say
+        # "timesheet": it is bound from its own module, not the dead package,
+        # and test_the_review_workflow_writes_no_clock_boundary pins that it
+        # writes no session boundary. Nothing else is exempt.
+        bound_from_review = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and node.module == REVIEW_MODULE:
+                for alias in node.names:
+                    bound_from_review.add(alias.asname or alias.name)
+
         assert mounted, "no include_router calls found — the scan is vacuous"
         offenders = [m for m in mounted
-                     if m in bound_from_dead
-                     or "time_tracking" in m or "timesheet" in m.lower()]
+                     if m in bound_from_dead or "time_tracking" in m
+                     or ("timesheet" in m.lower() and m not in bound_from_review)]
         assert offenders == [], f"mounted {offenders}. {_WHY}"
+
+    def test_the_review_workflow_writes_no_clock_boundary(self):
+        """What made the dead writer dangerous was writing clock-in/clock-out
+        without boundary provenance. The review workflow only reads sessions."""
+        src = (BACKEND / "app" / "timesheet_review" / "router.py").read_text(encoding="utf-8")
+        tree = ast.parse(src)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call) and getattr(node.func, "attr", None) == "ClockSession":
+                raise AssertionError(f"{REVIEW_MODULE} creates a ClockSession. {_WHY}")
+            if isinstance(node, (ast.Assign, ast.AugAssign)):
+                targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+                for t in targets:
+                    if getattr(t, "attr", "") in ("clock_in_time", "clock_out_time", "clock_out_missing"):
+                        raise AssertionError(f"{REVIEW_MODULE} writes {t.attr}. {_WHY}")
 
     def test_the_guard_message_names_the_ruling_and_the_required_review(self):
         """The failure text is the whole mechanism: it has to tell whoever hit

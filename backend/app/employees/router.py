@@ -819,6 +819,8 @@ def admin_clock_override(
         target_date = datetime.strptime(data.date, "%Y-%m-%d").date()
     except ValueError:
         raise HTTPException(400, "Invalid date format, expected YYYY-MM-DD")
+    from app.timesheet_review.router import assert_time_editable
+    assert_time_editable(db, emp_id, target_date)     # an approved week is locked (4.5)
 
     day_start, _ = _tz.local_day_bounds(db, admin.organization_id, target_date)
     day_end   = day_start + timedelta(days=1)
@@ -1019,6 +1021,8 @@ def create_time_adjustment(
     today_ist = _today_dashboard(db, admin.organization_id)
     if body.date > today_ist:
         raise HTTPException(400, "Cannot adjust a future date")
+    from app.timesheet_review.router import assert_time_editable
+    assert_time_editable(db, emp.id, body.date)       # an approved week is locked (4.5)
     # The backdating window is this organization's payroll-correction policy,
     # not a platform limit: an org on a quarterly cycle could not credit an
     # employee for a power cut two months earlier.
@@ -1224,6 +1228,8 @@ def revert_time_adjustment(
         raise HTTPException(404, "Adjustment not found")
     if not row.is_active:
         return _adjustment_to_dict(row)  # already reverted — idempotent
+    from app.timesheet_review.router import assert_time_editable
+    assert_time_editable(db, row.user_id, row.adjustment_date)   # 4.5 lock
 
     row.is_active   = False
     row.reverted_by = admin.id

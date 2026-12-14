@@ -46,6 +46,7 @@ export default defineConfig({
       "/schedule": API,
       "/profile": API,
       "/my-data": API,
+      "/timesheets": API,
       "/notifications": API,
       // Same split as /settings: opening an /admin page directly (refresh, a
       // link opened in a new tab) gets the
