@@ -13,7 +13,10 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 if not DATABASE_URL:
     raise ValueError("❌ DATABASE_URL is not set! Check your .env file.")
 
-print("[OK] DATABASE_URL loaded:", DATABASE_URL[:40], "...")  # hide full URL
+# The first characters of the URL are the user name and password: print the
+# parsed URL with the password masked instead.
+from sqlalchemy.engine import make_url
+print("[OK] DATABASE_URL loaded:", make_url(DATABASE_URL).render_as_string(hide_password=True))
 
 # ==============================
 # ✅ CREATE DATABASE ENGINE

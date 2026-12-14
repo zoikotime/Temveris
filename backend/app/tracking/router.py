@@ -10,7 +10,7 @@ Endpoints:
   POST /tracking/sync                      → combined heartbeat + status
   POST /tracking/heartbeat                 → heartbeat-only (live app usage)
   POST /tracking/screenshot                → tracker uploads base64 screenshot
-  POST /tracking/cleanup/old-screenshots   → admin: delete screenshots > 30d old
+  POST /tracking/cleanup/old-screenshots   → admin: run the retention purge now
 
 Storage & egress strategy (aggressive):
   • Compression:   WebP @ Q30 active / Q20 idle, max 1600x900 / 1280x720
@@ -19,12 +19,11 @@ Storage & egress strategy (aggressive):
                    is still created, but the image is not re-uploaded
   • Idle frames:   ALWAYS uploaded so the frontend can render the red-border
                    "IDLE" indicator. Just compressed harder than active frames.
-  • Cache-Control: Uploaded files carry immutable 1-year cache headers so
-                   Supabase's CDN and browsers cache aggressively. This cuts
-                   billable egress by 60-80% because each screenshot is fetched
-                   once and served from cache on every subsequent view.
-  • Retention:     Screenshots older than RETENTION_DAYS are purged from the
-                   bucket by POST /tracking/cleanup/old-screenshots. Activity
+  • Cache-Control: private, no-store. The bucket is private and the server
+                   streams the bytes, so no CDN or browser copy may outlive a
+                   retention or admin delete (task 3.7).
+  • Retention:     app/storage/retention.py purges images past each
+                   organization's window, nightly and on demand. Activity
                    rows are preserved (file_path/thumbnail → NULL) so
                    timeline, stats, and timesheets remain accurate.
 """
@@ -121,9 +120,6 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__fil
 UPLOAD_DIR = os.path.join(BASE_DIR, "..", "tracker-data", "uploads")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
-# ── Retention config ──
-# Override via env var RETENTION_DAYS if you want a different default.
-RETENTION_DAYS = int(os.getenv("RETENTION_DAYS", "30"))
 
 # ══════════════════════════════════════════════════════════════════════════════
 # In-memory status cache
@@ -756,13 +752,8 @@ def _upload_to_storage_bg(filename: str, image_bytes: bytes, is_active: bool = T
                                                         the desktop / red-border
                                                         IDLE indicator
 
-    Cache-Control: tells Supabase's CDN and browsers to cache each screenshot
-    for 1 year (immutable). Filename embeds a ms timestamp so the same URL
-    always points to the same bytes. This is the single biggest lever for
-    reducing billable egress — each screenshot is downloaded from Supabase
-    once, then served from CDN/browser cache on every subsequent view.
-    Expect billable egress to drop 60-80% within a few days of this rolling
-    out to enough fresh uploads.
+    Cache-Control is private, no-store: a cached copy would outlive a
+    retention or admin delete (task 3.7).
     """
     import os, traceback, requests as _requests
 
@@ -798,10 +789,8 @@ def _upload_to_storage_bg(filename: str, image_bytes: bytes, is_active: bool = T
                 "Authorization": f"Bearer {service_key}",
                 "Content-Type": "image/webp",
                 "x-upsert": "true",
-                # ↓ THE EGRESS FIX — tells Supabase CDN + browsers to cache
-                # this file for 1 year. Immutable = file bytes never change,
-                # so caches can keep it indefinitely without revalidating.
-                "cache-control": "public, max-age=31536000, immutable",
+                # No shared or browser copy may outlive a delete (3.7).
+                "cache-control": "private, no-store",
             }
             resp = _requests.post(url, data=webp_bytes, headers=headers, timeout=30)
             if resp.status_code in (200, 201):
@@ -809,7 +798,7 @@ def _upload_to_storage_bg(filename: str, image_bytes: bytes, is_active: bool = T
                 print(
                     f"[bg-upload] SUCCESS file={webp_filename} "
                     f"original={len(image_bytes)}B compressed={len(webp_bytes)}B "
-                    f"saved={ratio:.1f}% active={is_active} cache=1y status={resp.status_code}",
+                    f"saved={ratio:.1f}% active={is_active} status={resp.status_code}",
                     flush=True,
                 )
             else:
@@ -1314,143 +1303,20 @@ def upload_screenshot(
 
 # ══════════════════════════════════════════════════════════════════════════════
 # POST /tracking/cleanup/old-screenshots
-# Deletes screenshots older than RETENTION_DAYS from the Supabase bucket AND
-# nulls out their file_path / thumbnail fields in the activities table.
-# The activity ROW itself is preserved (so timeline, stats, timesheet remain
-# accurate) — only the image is removed. Frontend handles missing images by
-# falling back to a camera placeholder.
-#
-# Safe to call repeatedly — only deletes what's past the retention window.
-# Intended to be hit by a daily scheduled task (Cloud Scheduler / cron).
-# Admin-only.
+# Runs the retention purge (app/storage/retention.py) now for the caller's
+# organization. The nightly task in main.py runs the same purge for every
+# organization. Admin-only.
 # ══════════════════════════════════════════════════════════════════════════════
 @router.post("/cleanup/old-screenshots")
 def cleanup_old_screenshots(
     db: Session = Depends(get_db),
     user: models.User = Depends(get_current_user),
 ):
-    """Delete screenshots older than RETENTION_DAYS. Admin-only.
-
-    Returns a summary of what was deleted.
-    """
-    # Admin-only guard
+    """Run the retention purge now for the caller's organization. Admin-only."""
     if getattr(user, "role", None) not in ("admin", "hr"):
         raise HTTPException(status_code=403, detail="Admin only")
-
-    import requests as _requests
-
-    cutoff = datetime.now(timezone.utc) - timedelta(days=RETENTION_DAYS)
-
-    # Find activity rows with file_path older than cutoff, scoped to caller's org
-    old_activities = (
-        db.query(models.Activity)
-        .filter(
-            models.Activity.organization_id == user.organization_id,
-            models.Activity.timestamp < cutoff,
-            models.Activity.file_path.isnot(None),
-        )
-        .all()
-    )
-
-    print(
-        f"[cleanup] Found {len(old_activities)} screenshots older than "
-        f"{RETENTION_DAYS} days (cutoff={cutoff.isoformat()})",
-        flush=True,
-    )
-
-    if not old_activities:
-        return {
-            "success": True,
-            "retention_days": RETENTION_DAYS,
-            "cutoff": cutoff.isoformat(),
-            "deleted_count": 0,
-            "errors": 0,
-            "message": "Nothing to clean up",
-        }
-
-    backend = (os.getenv("STORAGE_BACKEND") or "local").strip().lower()
-    supabase_url = os.getenv("SUPABASE_URL", "").rstrip("/")
-    service_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
-    bucket = os.getenv("SUPABASE_SCREENSHOTS_BUCKET", "screenshots")
-
-    deleted = 0
-    errors = 0
-    batch_size = 100
-
-    # Prepare list of (activity, filename_in_bucket) tuples
-    # file_path looks like "/uploads/80_1776860076463.webp"
-    # bucket filename is just "80_1776860076463.webp"
-    to_delete = []
-    for act in old_activities:
-        fname = act.file_path.replace("/uploads/", "") if act.file_path else None
-        if fname:
-            to_delete.append((act, fname))
-
-    # Delete from Supabase bucket in batches
-    if backend == "supabase" and supabase_url and service_key:
-        for i in range(0, len(to_delete), batch_size):
-            batch = to_delete[i : i + batch_size]
-            filenames = [fname for _, fname in batch]
-            try:
-                resp = _requests.delete(
-                    f"{supabase_url}/storage/v1/object/{bucket}",
-                    headers={
-                        "Authorization": f"Bearer {service_key}",
-                        "Content-Type": "application/json",
-                    },
-                    json={"prefixes": filenames},
-                    timeout=30,
-                )
-                if resp.status_code in (200, 204):
-                    deleted += len(batch)
-                    print(
-                        f"[cleanup] deleted batch of {len(batch)} files from bucket",
-                        flush=True,
-                    )
-                else:
-                    errors += len(batch)
-                    print(
-                        f"[cleanup] bucket delete FAILED status={resp.status_code} "
-                        f"body={resp.text[:300]}",
-                        flush=True,
-                    )
-            except Exception as e:
-                errors += len(batch)
-                print(f"[cleanup] bucket delete exception: {e!r}", flush=True)
-    else:
-        # Local fallback: delete files from disk
-        for act, fname in to_delete:
-            try:
-                local_path = os.path.join(UPLOAD_DIR, fname)
-                if os.path.exists(local_path):
-                    os.remove(local_path)
-                deleted += 1
-            except Exception as e:
-                errors += 1
-                print(f"[cleanup] local delete failed {fname}: {e!r}", flush=True)
-
-    # NULL out the file_path / thumbnail fields so the activity row stays
-    # in the DB (preserving timeline, stats, timesheet accuracy) but admins
-    # know there's no image to load. Batch this in a single UPDATE for speed.
-    act_ids = [act.id for act, _ in to_delete]
-    if act_ids:
-        db.query(models.Activity).filter(models.Activity.id.in_(act_ids)).update(
-            {"file_path": None, "thumbnail": None},
-            synchronize_session=False,
-        )
-        db.commit()
-
-    print(
-        f"[cleanup] DONE deleted={deleted} errors={errors} "
-        f"retention_days={RETENTION_DAYS}",
-        flush=True,
-    )
-
-    return {
-        "success": True,
-        "retention_days": RETENTION_DAYS,
-        "cutoff": cutoff.isoformat(),
-        "deleted_count": deleted,
-        "errors": errors,
-        "message": f"Deleted {deleted} screenshots older than {RETENTION_DAYS} days",
-    }
+    from app.storage.retention import purge_expired_screenshots, retention_days
+    result = purge_expired_screenshots(db, org_ids=[user.organization_id])
+    return {"success": True,
+            "retention_days": retention_days(db, user.organization_id),
+            **result}

@@ -261,3 +261,34 @@ def delete_object(bucket: Bucket, filename: str) -> None:
         os.remove(_local_path(bucket, filename))
     except FileNotFoundError:
         pass
+
+
+def remove_objects(bucket: Bucket, filenames) -> set:
+    """Delete objects and return the names confirmed gone.
+
+    Unlike delete_object this does not swallow a failure: a name is returned
+    only when the store said it is gone (a missing file counts), so a caller
+    never drops its reference to a file that still exists.
+    """
+    names = list(filenames)
+    gone = set()
+    if backend_name() == "supabase":
+        store = _get_supabase().storage.from_(_bucket_name(bucket))
+        for i in range(0, len(names), 100):
+            batch = names[i:i + 100]
+            try:
+                store.remove(batch)   # removing an absent object is not an error
+            except Exception:
+                continue
+            gone.update(batch)
+        return gone
+    root = local_root(bucket)
+    for name in names:
+        try:
+            os.remove(os.path.join(root, name))
+        except FileNotFoundError:
+            pass
+        except OSError:
+            continue
+        gone.add(name)
+    return gone

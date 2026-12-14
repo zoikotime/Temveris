@@ -65,6 +65,9 @@ def test_the_notice_follows_the_workers_effective_settings(client, workers):
     assert shots["state"] == "on"
     assert "every 15 minutes" in shots["detail"]
     assert "Blur: on" in shots["meta"]
-    assert shots["retention_label"] == "45 days" and shots["retention_days"] == 45
+    assert shots["retention_label"] == "45 days, longer only under a legal hold"
+    assert shots["retention_days"] == 45
     assert rows["keyboard"]["state"] == "activity_only"
+    # Counts are not purged with the images (3.7), so the notice does not say they are.
+    assert rows["keyboard"]["retention_label"] == "Kept with your work records"
     assert rows["mouse"]["state"] == "off"

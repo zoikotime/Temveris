@@ -65,6 +65,10 @@ def _extract_filename(file_path: Optional[str]) -> Optional[str]:
     return file_path.replace("\\", "/").split("/")[-1]
 
 
+# A browser copy must not outlive a retention or admin delete (task 3.7).
+_NO_STORE = {"Cache-Control": "private, no-store"}
+
+
 def _looks_like_base64_blob(value: Optional[str]) -> bool:
     if not value:
         return False
@@ -222,7 +226,8 @@ def get_screenshot_image(
                         res = requests.get(url, timeout=10)
                         if res.status_code == 200:
                             return Response(
-                                content=res.content, media_type="image/jpeg"
+                                content=res.content, media_type="image/jpeg",
+                                headers=_NO_STORE,
                             )
                     except Exception:
                         pass
@@ -232,7 +237,7 @@ def get_screenshot_image(
     if _looks_like_base64_blob(thumb):
         try:
             img_bytes = base64.b64decode(thumb)
-            return Response(content=img_bytes, media_type="image/jpeg")
+            return Response(content=img_bytes, media_type="image/jpeg", headers=_NO_STORE)
         except Exception:
             pass
 
@@ -252,7 +257,7 @@ def get_screenshot_image(
         if disk_path.startswith(uploads_root + os.sep) or disk_path == uploads_root:
             if os.path.isfile(disk_path):
                 with open(disk_path, "rb") as f:
-                    return Response(content=f.read(), media_type="image/jpeg")
+                    return Response(content=f.read(), media_type="image/jpeg", headers=_NO_STORE)
 
     raise HTTPException(status_code=404, detail="Image not available")
 
@@ -277,7 +282,11 @@ def delete_screenshot(
     _audit(db, request, current_user, "ScreenshotDeleted", act.id, {
         "user_id": act.user_id,
         "timestamp": act.timestamp.isoformat() if act.timestamp else None})
-    ok = service.delete_screenshot(db, screenshot_id, organization_id=current_org.id)
+    try:
+        ok = service.delete_screenshot(db, screenshot_id, organization_id=current_org.id)
+    except service.ImageNotDeleted:
+        db.rollback()
+        raise HTTPException(status_code=503, detail="The image could not be deleted from storage. Try again.")
     if not ok:
         raise HTTPException(status_code=404, detail="Screenshot not found")
     return {"success": True}

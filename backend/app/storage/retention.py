@@ -36,8 +36,8 @@ SETTING_DEFAULTS: Dict[str, str] = {
 
 SETTING_DESCRIPTIONS: Dict[str, str] = {
     SETTING_SCREENSHOT_RETENTION_DAYS:
-        "Days to keep screenshots and activity captures before automatic "
-        "deletion. Set to 0 to keep them indefinitely.",
+        "Days to keep screenshot images before automatic deletion; a legal "
+        "hold keeps them longer. Set to 0 to keep them indefinitely.",
 }
 
 # Guard rails: a typo must not delete everything or keep it forever by accident.
@@ -65,3 +65,110 @@ def retention_days(db: Session, org_id) -> Optional[int]:
     if days <= 0:
         return None
     return max(_MIN_DAYS, min(_MAX_DAYS, days))
+
+
+def _held(db: Session):
+    """Organizations and workers under an active legal hold.
+
+    Raises if a hold table cannot be read, so a purge that cannot see the
+    holds deletes nothing.
+    """
+    from app.workspace.audit_governance import AuditLegalHold
+    from app.offboarding.models import LegalHold, OffboardingCase
+    orgs = {oid for (oid,) in db.query(AuditLegalHold.organization_id)
+            .filter(AuditLegalHold.released_at.is_(None))}
+    rows = (db.query(LegalHold.worker_id, OffboardingCase.worker_id)
+            .outerjoin(OffboardingCase, OffboardingCase.id == LegalHold.case_id)
+            .filter(LegalHold.status == "active"))
+    users = {w or c for w, c in rows} - {None}
+    return orgs, users
+
+
+def object_names(activity) -> set:
+    """Stored objects a screenshot row points at, resolved as the image route
+    does (a legacy base64 thumbnail held in the row has none)."""
+    out = set()
+    for v in (activity.file_path, activity.thumbnail):
+        if not v or (not v.startswith(("/", "http")) and len(v) > 200):
+            continue
+        v = v.replace("\\", "/")
+        out.add(v[len("/uploads/"):] if v.startswith("/uploads/") else v.rsplit("/", 1)[-1])
+    return out
+
+
+def purge_expired_screenshots(db: Session, org_ids=None, now=None) -> Dict[str, int]:
+    """Remove screenshot images past each organization's retention window (R17).
+
+    Skips organizations and workers under a legal hold. A row loses its image
+    reference only once every object it points at is confirmed gone, so a
+    failed delete is retried on the next run instead of leaving an orphan.
+    The activity row itself stays: time and counts do not depend on the image.
+    Timelapse MP4s left on disk by the removed Time Playback (task 1.3) follow
+    the same window and holds. Logs counts only, never file names or content.
+    """
+    from datetime import datetime, timedelta, timezone
+    from sqlalchemy import or_
+    from database import models
+    from app.storage.service import SCREENSHOTS, remove_objects
+
+    A = models.Activity
+    held_orgs, held_users = _held(db)
+    now = now or datetime.now(timezone.utc)
+    if org_ids is None:
+        org_ids = [oid for (oid,) in db.query(models.Organization.id)]
+    out = {"cleared": 0, "kept": 0, "held": 0, "videos": 0}
+    cutoffs = {}
+    for oid in org_ids:
+        days = retention_days(db, oid)
+        if days is None:
+            continue
+        cutoffs[oid] = now - timedelta(days=days)
+        rows = (db.query(A)
+                .filter(A.organization_id == oid,
+                        A.timestamp < now - timedelta(days=days),
+                        or_(A.file_path.isnot(None), A.thumbnail.isnot(None)))
+                .all())
+        if oid in held_orgs:
+            out["held"] += len(rows)
+            continue
+        due = [a for a in rows if a.user_id not in held_users]
+        out["held"] += len(rows) - len(due)
+        names = {a.id: object_names(a) for a in due}
+        gone = remove_objects(SCREENSHOTS, sorted(set().union(*names.values()))) if due else set()
+        for a in due:
+            if names[a.id] <= gone:
+                a.file_path = a.thumbnail = None
+                out["cleared"] += 1
+            else:
+                out["kept"] += 1
+        db.commit()
+    out["videos"] = _purge_timelapses(cutoffs, held_orgs, held_users)
+    print(f"[retention] screenshots cleared={out['cleared']} "
+          f"delete_failed={out['kept']} on_hold={out['held']} "
+          f"videos={out['videos']}", flush=True)
+    return out
+
+
+def _purge_timelapses(cutoffs, held_orgs, held_users) -> int:
+    """Delete timelapse_{org}_{user}_{date}.mp4 files past their org's cutoff."""
+    import re
+    from datetime import date
+    from app.storage import service
+    folder = os.path.join(service.TRACKER_DATA_DIR, "timelapse")
+    if not os.path.isdir(folder):
+        return 0
+    removed = 0
+    for name in os.listdir(folder):
+        m = re.fullmatch(r"timelapse_(\d+)_(\d+)_(\d{4}-\d{2}-\d{2})\.mp4", name)
+        if not m:
+            continue
+        org, user, day = int(m[1]), int(m[2]), date.fromisoformat(m[3])
+        if org not in cutoffs or org in held_orgs or user in held_users:
+            continue
+        if day < cutoffs[org].date():
+            try:
+                os.remove(os.path.join(folder, name))
+                removed += 1
+            except OSError:
+                pass
+    return removed

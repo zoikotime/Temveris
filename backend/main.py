@@ -173,11 +173,6 @@ async def daily_cleanup_task():
     runs (the first run happens 24h after the app boots). Any exceptions are
     caught + logged so a single bad run doesn't kill the scheduler.
     """
-    import requests as _requests
-
-    # No global RETENTION_DAYS: the window is retention.screenshot_days per
-    # organization (see app/storage/retention.py). The env var survives only as
-    # that setting's SYSTEM DEFAULT so an existing deployment is unchanged.
     SLEEP_SECONDS = 24 * 60 * 60  # 24 hours
 
     print(
@@ -191,143 +186,12 @@ async def daily_cleanup_task():
             # First cleanup will run ~24h after boot.
             await asyncio.sleep(SLEEP_SECONDS)
 
-            print("[scheduler] Running daily screenshot cleanup...", flush=True)
-
-            backend = (os.getenv("STORAGE_BACKEND") or "local").strip().lower()
-            supabase_url = os.getenv("SUPABASE_URL", "").rstrip("/")
-            service_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
-            bucket = os.getenv("SUPABASE_SCREENSHOTS_BUCKET", "screenshots")
-
             db = SessionLocal()
             try:
-                # Retention is PER ORGANIZATION (retention.screenshot_days).
-                # One global cutoff applied every tenant's data to whichever
-                # value the operator happened to set — a customer with a
-                # 30-day statutory limit and one with a 12-month audit
-                # requirement cannot both be served by a single number.
-                from app.storage.retention import retention_days as _retention_days
-
-                org_ids = [
-                    r[0] for r in db.query(models.Organization.id).all()
-                ]
-                now_utc = datetime.now(timezone.utc)
-                old_activities = []
-                for _org_id in org_ids:
-                    _days = _retention_days(db, _org_id)
-                    if _days is None:
-                        continue          # this tenant keeps its data
-                    _cutoff = now_utc - timedelta(days=_days)
-                    old_activities.extend(
-                        db.query(models.Activity)
-                        .filter(
-                            models.Activity.organization_id == _org_id,
-                            models.Activity.timestamp < _cutoff,
-                            models.Activity.file_path.isnot(None),
-                        )
-                        .all()
-                    )
-
-                if not old_activities:
-                    print(
-                        "[scheduler] No screenshots past any tenant's retention window",
-                        flush=True,
-                    )
-                    continue
-
-                print(
-                    f"[scheduler] Found {len(old_activities)} screenshots to delete",
-                    flush=True,
-                )
-
-                # Prepare (activity, filename_in_bucket) tuples.
-                # file_path is stored as "/uploads/80_1776860076463.webp".
-                # Supabase bucket filename is just "80_1776860076463.webp".
-                to_delete = []
-                for act in old_activities:
-                    fname = (
-                        act.file_path.replace("/uploads/", "")
-                        if act.file_path
-                        else None
-                    )
-                    if fname:
-                        to_delete.append((act, fname))
-
-                deleted = 0
-                errors = 0
-                batch_size = 100
-
-                # Delete from Supabase bucket in batches of 100
-                if backend == "supabase" and supabase_url and service_key:
-                    for i in range(0, len(to_delete), batch_size):
-                        batch = to_delete[i : i + batch_size]
-                        filenames = [fname for _, fname in batch]
-                        try:
-                            # Offload the blocking HTTP call to a worker thread so
-                            # the daily-cleanup batch loop never stalls the asyncio
-                            # event loop (this runs inside an async task).
-                            resp = await asyncio.to_thread(
-                                _requests.delete,
-                                f"{supabase_url}/storage/v1/object/{bucket}",
-                                headers={
-                                    "Authorization": f"Bearer {service_key}",
-                                    "Content-Type": "application/json",
-                                },
-                                json={"prefixes": filenames},
-                                timeout=30,
-                            )
-                            if resp.status_code in (200, 204):
-                                deleted += len(batch)
-                                print(
-                                    f"[scheduler] deleted batch of {len(batch)} "
-                                    f"files from bucket",
-                                    flush=True,
-                                )
-                            else:
-                                errors += len(batch)
-                                print(
-                                    f"[scheduler] bucket delete FAILED "
-                                    f"status={resp.status_code} "
-                                    f"body={resp.text[:300]}",
-                                    flush=True,
-                                )
-                        except Exception as e:
-                            errors += len(batch)
-                            print(
-                                f"[scheduler] bucket delete exception: {e!r}",
-                                flush=True,
-                            )
-                else:
-                    # Local fallback: delete files from disk
-                    for act, fname in to_delete:
-                        try:
-                            local_path = os.path.join(UPLOAD_DIR, fname)
-                            if os.path.exists(local_path):
-                                os.remove(local_path)
-                            deleted += 1
-                        except Exception as e:
-                            errors += 1
-                            print(
-                                f"[scheduler] local delete failed {fname}: {e!r}",
-                                flush=True,
-                            )
-
-                # NULL out file_path/thumbnail so activity rows stay intact but
-                # frontend shows the placeholder camera icon. Single bulk UPDATE.
-                act_ids = [act.id for act, _ in to_delete]
-                if act_ids:
-                    db.query(models.Activity).filter(
-                        models.Activity.id.in_(act_ids)
-                    ).update(
-                        {"file_path": None, "thumbnail": None},
-                        synchronize_session=False,
-                    )
-                    db.commit()
-
-                print(
-                    f"[scheduler] CLEANUP DONE deleted={deleted} errors={errors} "
-                    "per-organization retention",
-                    flush=True,
-                )
+                # Per-organization windows, legal holds honoured, references
+                # cleared only for files confirmed gone (task 3.7, R17).
+                from app.storage.retention import purge_expired_screenshots
+                await asyncio.to_thread(purge_expired_screenshots, db)
             finally:
                 db.close()
 

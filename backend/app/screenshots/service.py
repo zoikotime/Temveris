@@ -3,7 +3,6 @@ from sqlalchemy import desc, asc, or_
 from database import models
 from typing import Optional
 from datetime import date
-import os
 
 
 def _file_url(file_path: Optional[str]) -> str:
@@ -72,6 +71,10 @@ def get_screenshots(
     return q.offset(skip).limit(limit).all()
 
 
+class ImageNotDeleted(Exception):
+    """Storage did not confirm the image is gone; nothing was deleted."""
+
+
 def delete_screenshot(
     db: Session,
     screenshot_id: int,
@@ -85,42 +88,14 @@ def delete_screenshot(
     if organization_id is not None and act.organization_id != organization_id:
         return False
 
-    # Delete the image from storage (Supabase bucket in prod, disk locally).
-    # We try both file_path and thumbnail in case they point at different
-    # objects (legacy rows sometimes differ).
-    try:
-        from app.storage import delete_object, backend_name, SCREENSHOTS
-
-        def _filename_of(path: Optional[str]) -> Optional[str]:
-            if not path:
-                return None
-            # Skip base64 blobs that legacy rows may still have in `thumbnail`
-            if not path.startswith("/") and len(path) > 200:
-                return None
-            # Preserve org-prefixed relative path (e.g. "org_1/80_123.webp")
-            # so the storage layer deletes from the correct bucket path.
-            relative = path.replace("\\", "/")
-            prefix = "/uploads/"
-            if relative.startswith(prefix):
-                return relative[len(prefix):]
-            return relative.split("/")[-1]
-
-        for path in {_filename_of(act.file_path), _filename_of(getattr(act, "thumbnail", None))}:
-            if path:
-                try:
-                    delete_object(SCREENSHOTS, path)
-                except Exception:
-                    pass  # object may already be gone — non-fatal
-
-        # Legacy local-disk paths that were written before storage abstraction
-        if backend_name() == "local" and act.file_path and os.path.exists(act.file_path):
-            try:
-                os.remove(act.file_path)
-            except OSError:
-                pass
-    except Exception:
-        # Deletion of the object must never block deletion of the DB row
-        pass
+    # The row goes only once its image is confirmed gone; otherwise the file
+    # would stay in storage with nothing left pointing at it (task 3.7).
+    from app.storage import SCREENSHOTS
+    from app.storage.service import remove_objects
+    from app.storage.retention import object_names
+    names = object_names(act)
+    if not names <= remove_objects(SCREENSHOTS, names):
+        raise ImageNotDeleted()
 
     db.delete(act)
     db.commit()

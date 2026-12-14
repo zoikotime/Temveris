@@ -113,7 +113,10 @@ def get_capture_config(
     s = _scope.resolve_effective(db, current_user, {k: DEFAULTS[k] for k in _CAPTURE_KEYS})
     on = {k: str(s[k]).strip().lower() == "true" for k in _CAPTURE_KEYS}
     days = retention_days(db, current_user.organization_id)
-    kept = f"{days} days" if days else "Until your workspace deletes them"
+    # The purge (app/storage/retention.py) removes images; a legal hold keeps
+    # them longer. Counts stay on the work record, like clock times.
+    kept = (f"{days} days, longer only under a legal hold" if days
+            else "Until your workspace deletes them")
     reviewers = ["You", "Workspace admins and authorised reviewers"]
 
     def _input_row(key, icon, label, what):
@@ -122,7 +125,7 @@ def get_capture_config(
             "state": "activity_only" if on[f"track_{key}"] else "off",
             "detail": what if on[f"track_{key}"] else "Off: not measured for you.",
             "why": "Shows your active and idle time.",
-            "retention_days": days, "retention_label": kept,
+            "retention_days": None, "retention_label": "Kept with your work records",
             "who_can_view": reviewers,
         }
 
