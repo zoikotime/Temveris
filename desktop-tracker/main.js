@@ -101,7 +101,11 @@ if (process.platform === "win32") {
 
 // ─── CONFIG ───────────────────────────────────────────────────────────────────
 // Placeholder default until the real domain exists (see TEMVERIS_TODO.md).
-const WEBSITE_URL = process.env.TEMVERIS_URL || "https://app.temveris.example";
+// An installer can carry its server: `electron-builder -c.extraMetadata.temverisUrl=<url>`
+// writes it into the packaged package.json. TEMVERIS_URL still wins.
+const WEBSITE_URL = process.env.TEMVERIS_URL
+  || require("./package.json").temverisUrl
+  || "https://app.temveris.example";
 const API_BASE = WEBSITE_URL;
 // Where a browser session hands its token to this app. Not 8765: another
 // vendor's desktop app listens there on some machines. Dashboard.jsx matches.
