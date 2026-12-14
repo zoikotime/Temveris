@@ -253,7 +253,7 @@ def test_states_outside_the_approved_policy_are_left_alone(db):
 def test_every_capability_has_exactly_one_nature():
     natures = {k: manifests.capability_nature(k) for k in manifests.FEATURES}
     assert set(natures.values()) <= {"essential", "historical", "operational", "undecided"}
-    assert len(natures) == 39
+    assert len(natures) == 40
 
 
 # ══════════════════════════════════════════════════════════════════════════════

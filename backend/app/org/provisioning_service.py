@@ -371,8 +371,10 @@ def provision_tenant(
             db.add(models.LeavePolicy(
                 organization_id=org.id,
                 leave_type=leave_type,
-                annual_limit=pol.get("limit", 0),
-                monthly_accrual=pol.get("accrual", 0.0),
+                # The catalogue carries no entitlement (task 4.4): "Not set"
+                # until the workspace publishes its own leave policy.
+                annual_limit=pol.get("limit"),
+                monthly_accrual=pol.get("accrual"),
                 max_carry_forward=0,
                 requires_document=bool(pol.get("doc_required", False)),
                 min_notice_days=pol.get("notice_days", 0),

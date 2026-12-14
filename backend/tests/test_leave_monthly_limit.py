@@ -113,6 +113,14 @@ def org2(engine, app_):
     return {"org": org_id, "emp": emp, "admin": admin}
 
 
+@pytest.fixture(autouse=True)
+def _comp_time_enabled(monkeypatch):
+    """Compensatory leave is a dormant capability (R25); these tests cover the
+    retained module as it behaves once a workspace has it switched on."""
+    from app.leave import router
+    monkeypatch.setattr(router, "_comp_time_on", lambda db, user: True)
+
+
 def test_third_day_in_the_same_month_is_refused(engine, org2):
     _leave(engine, org2["emp"], org2["org"], WD[0])
     _leave(engine, org2["emp"], org2["org"], WD[1], status="submitted")   # pending counts
@@ -204,9 +212,9 @@ def test_the_endpoint_changes_only_the_monthly_limit(engine, org2, app_):
     assert comp["monthly_limit"] == 2
     assert comp["notice_days"] == 7                     # untouched shipped rule
     s = _session(engine)
-    stored = s.query(models.AppSettings).filter_by(
-        organization_id=org2["org"], key=f"leave_policies:{org2['org']}").one()
-    assert json.loads(stored.value)[COMP] == {"monthly_limit": 2}
+    stored = s.query(models.LeavePolicyVersion).filter_by(
+        organization_id=org2["org"]).one()               # published as a version
+    assert json.loads(stored.policies)[COMP] == {"monthly_limit": 2}
     s.close()
 
 

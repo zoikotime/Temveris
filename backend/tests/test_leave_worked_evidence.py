@@ -30,6 +30,14 @@ def app_(engine):
     return main.app
 
 
+@pytest.fixture(autouse=True)
+def _comp_time_enabled(monkeypatch):
+    """Compensatory leave is a dormant capability (R25); these tests cover the
+    retained module as it behaves once a workspace has it switched on."""
+    from app.leave import router
+    monkeypatch.setattr(router, "_comp_time_on", lambda db, user: True)
+
+
 def _auth(user_id):
     from app.auth.service import create_access_token
     return {"Authorization": f"Bearer {create_access_token({'user_id': user_id})}"}

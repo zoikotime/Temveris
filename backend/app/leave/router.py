@@ -13,9 +13,9 @@ from fastapi.responses import HTMLResponse, Response
 from sqlalchemy.orm import Session
 from sqlalchemy import and_
 from pydantic import BaseModel
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Optional, List
-import os, shutil, uuid, logging, traceback, json
+import os, shutil, uuid, logging, traceback, json, calendar
 
 from database.database import get_db
 from database import models
@@ -76,39 +76,39 @@ DOC_ACCEPT   = ".pdf,.jpg,.jpeg,.png"
 # exempted from the notice gate, but per 2026-07 policy now requires 7 days
 # advance notice, hard-blocked like Annual/Casual — see its entry below.)
 LEAVE_POLICIES = {
-    "Annual Leave":       {"limit": 15,  "notice_days": 7, "doc_required": False, "accrual": 1.25, "shared_pool": False, "hard_notice": True,  "evidence_gate": False},
-    "Casual Leave":       {"limit": 15,  "notice_days": 7, "doc_required": False, "accrual": 0.0,  "shared_pool": True,  "hard_notice": True,  "evidence_gate": False},
+    "Annual Leave":       {"notice_days": 7, "doc_required": False, "shared_pool": False, "hard_notice": True,  "evidence_gate": False},
+    "Casual Leave":       {"notice_days": 7, "doc_required": False, "shared_pool": True,  "hard_notice": True,  "evidence_gate": False},
     # `waiting_exempt` — available from day one, like Compensatory and Unpaid.
     # You do not schedule illness or an emergency around a tenure milestone, so
     # gating these behind the new-joiner paid-leave waiting period left a sick
     # new joiner with no lawful way to report an absence: the banner told them
     # "paid leave not yet available" and /leave/apply answered 403. Both types
     # keep every other rule (notice, annual cap, document gate).
-    "Sick Leave":         {"limit": 15,  "notice_days": 0, "doc_required": True,  "accrual": 0.0,  "shared_pool": True,  "hard_notice": False, "evidence_gate": True, "waiting_exempt": True},
+    "Sick Leave":         {"notice_days": 0, "doc_required": True,  "shared_pool": True,  "hard_notice": False, "evidence_gate": True, "waiting_exempt": True},
     # Compensatory Leave is claim-based: employees list the extra worked
     # dates that justify the comp-off. It has no fixed annual quota and needs
     # no separate upload — the worked-date list is the evidence HR reviews.
     # Per policy (2026-07) it now requires 7 days advance notice, hard-blocked
     # like Annual/Casual — comp-off must be planned ahead, not taken same-day.
-    "Compensatory Leave": {"limit": 0,   "notice_days": 7, "doc_required": False, "accrual": 0.0,  "shared_pool": False, "hard_notice": True,  "evidence_gate": False, "earned": True, "no_annual_limit": True, "balance_exempt": True},
-    "Maternity Leave":    {"limit": 182, "notice_days": 60, "doc_required": True, "accrual": 0.0,  "shared_pool": False, "hard_notice": False, "evidence_gate": True, "balance_exempt": True},
-    "Paternity Leave":    {"limit": 15,  "notice_days": 14, "doc_required": True, "accrual": 0.0,  "shared_pool": False, "hard_notice": False, "evidence_gate": False, "balance_exempt": True},
-    "Adoption Leave":     {"limit": 84,  "notice_days": 30, "doc_required": True, "accrual": 0.0,  "shared_pool": False, "hard_notice": False, "evidence_gate": False, "balance_exempt": True},
-    "Bereavement Leave":  {"limit": 2,   "notice_days": 0, "doc_required": True,  "accrual": 0.0,  "shared_pool": False, "hard_notice": False, "evidence_gate": False, "balance_exempt": True},
-    "Child Care Leave":   {"limit": 15,  "notice_days": 7, "doc_required": True,  "accrual": 0.0,  "shared_pool": True,  "hard_notice": False, "evidence_gate": False},
-    "Parent Care Leave":  {"limit": 15,  "notice_days": 7, "doc_required": True,  "accrual": 0.0,  "shared_pool": True,  "hard_notice": False, "evidence_gate": False},
-    "Medical Escort Leave":{"limit": 15, "notice_days": 7, "doc_required": True,  "accrual": 0.0,  "shared_pool": True,  "hard_notice": False, "evidence_gate": False},
-    "Emergency Leave":    {"limit": 6,   "notice_days": 0, "doc_required": True,  "accrual": 0.0,  "shared_pool": True,  "hard_notice": False, "evidence_gate": True, "waiting_exempt": True},
+    "Compensatory Leave": {"notice_days": 7, "doc_required": False, "shared_pool": False, "hard_notice": True,  "evidence_gate": False, "earned": True, "no_annual_limit": True, "balance_exempt": True},
+    "Maternity Leave":    {"notice_days": 60, "doc_required": True, "shared_pool": False, "hard_notice": False, "evidence_gate": True, "balance_exempt": True},
+    "Paternity Leave":    {"notice_days": 14, "doc_required": True, "shared_pool": False, "hard_notice": False, "evidence_gate": False, "balance_exempt": True},
+    "Adoption Leave":     {"notice_days": 30, "doc_required": True, "shared_pool": False, "hard_notice": False, "evidence_gate": False, "balance_exempt": True},
+    "Bereavement Leave":  {"notice_days": 0, "doc_required": True,  "shared_pool": False, "hard_notice": False, "evidence_gate": False, "balance_exempt": True},
+    "Child Care Leave":   {"notice_days": 7, "doc_required": True,  "shared_pool": True,  "hard_notice": False, "evidence_gate": False},
+    "Parent Care Leave":  {"notice_days": 7, "doc_required": True,  "shared_pool": True,  "hard_notice": False, "evidence_gate": False},
+    "Medical Escort Leave":{"notice_days": 7, "doc_required": True,  "shared_pool": True,  "hard_notice": False, "evidence_gate": False},
+    "Emergency Leave":    {"notice_days": 0, "doc_required": True,  "shared_pool": True,  "hard_notice": False, "evidence_gate": True, "waiting_exempt": True},
     # Company Leave / Unpaid Leave are the only genuinely unlimited buckets:
     # the `unlimited: True` flag lets is_unlimited skip the legacy >=99 heuristic
     # so capped types like Maternity (182) don't get mis-labelled.
-    "Company Leave":      {"limit": 0,   "notice_days": 0, "doc_required": False, "accrual": 0.0,  "shared_pool": False, "hard_notice": False, "evidence_gate": False, "unlimited": True, "balance_exempt": True},
-    "Unpaid Leave":       {"limit": 0,   "notice_days": 7, "doc_required": False, "accrual": 0.0,  "shared_pool": False, "hard_notice": True,  "evidence_gate": False, "unlimited": True, "balance_exempt": True},
+    "Company Leave":      {"notice_days": 0, "doc_required": False, "shared_pool": False, "hard_notice": False, "evidence_gate": False, "unlimited": True, "balance_exempt": True},
+    "Unpaid Leave":       {"notice_days": 7, "doc_required": False, "shared_pool": False, "hard_notice": True,  "evidence_gate": False, "unlimited": True, "balance_exempt": True},
     # Half-day type. limit is denominated in DAYS (10 = up to 20 half-day
     # requests per year). The frontend forces is_half_day=true and a single
     # date when this type is picked, and the apply handler refuses any
     # request on this type that isn't tagged half-day.
-    "Half Day Leave":     {"limit": 10,  "notice_days": 0, "doc_required": False, "accrual": 0.0,  "shared_pool": False, "hard_notice": False, "evidence_gate": False, "half_day_only": True},
+    "Half Day Leave":     {"notice_days": 0, "doc_required": False, "shared_pool": False, "hard_notice": False, "evidence_gate": False, "half_day_only": True},
 }
 
 # Types that draw from the Annual master pool when shared_pool_enabled is on.
@@ -123,8 +123,7 @@ LEAVE_TYPE_DETAILS = {
     "Annual Leave": {
         "icon": "🏖️",
         "description": "Paid time off for rest, recreation, and personal activities. Acts as the master Shared Pool in India Mode — Casual, Sick and Non-Medical Emergency leave deduct from this balance.",
-        "eligibility": "All full-time employees. Accrues at 1.25 days per completed month of service.",
-        "max_duration": "15 days per calendar year (1.25 days/month accrual)",
+        "eligibility": "All full-time employees. Entitlement and accrual follow your workspace's leave policy.",
         "required_docs": "No documents required. Minimum 7 days advance notice is mandatory.",
         "terms": [
             "Hard-block: submissions with less than 7 days notice are rejected",
@@ -137,7 +136,6 @@ LEAVE_TYPE_DETAILS = {
         "icon": "🗓️",
         "description": "Short-term leave for personal errands or unforeseen events. Deducts from the Annual Leave Shared Pool in India Mode.",
         "eligibility": "All confirmed employees.",
-        "max_duration": "Drawn from the Annual Leave pool (15 days shared)",
         "required_docs": "No documents required. Minimum 7 days advance notice is mandatory.",
         "terms": [
             "Hard-block: submissions with less than 7 days notice are rejected",
@@ -149,7 +147,6 @@ LEAVE_TYPE_DETAILS = {
         "icon": "🤒",
         "description": "Paid leave for illness, injury or medical treatment. Deducts from the Annual Leave Shared Pool in India Mode.",
         "eligibility": "All employees. No advance notice required — inform manager as early as possible.",
-        "max_duration": "Drawn from the Annual Leave pool (15 days shared)",
         "required_docs": "Mandatory MBBS / registered-medical-practitioner certificate — Submit is blocked until uploaded.",
         "terms": [
             "Tier 0 Evidence Gate: Submit is disabled until a valid medical certificate is attached",
@@ -163,7 +160,6 @@ LEAVE_TYPE_DETAILS = {
         "icon": "⚖️",
         "description": "Leave earned in lieu of approved overtime worked on weekends, public holidays or beyond regular working hours.",
         "eligibility": "Employees who worked extra time on overtime, weekends, public holidays or beyond regular working hours.",
-        "max_duration": "No fixed annual cap; each request must list the dates already worked.",
         "required_docs": "No separate document required. Add the extra worked dates in the request.",
         "terms": [
             "Minimum 7 days advance notice required — same-day / short-notice comp-off is rejected",
@@ -176,7 +172,6 @@ LEAVE_TYPE_DETAILS = {
         "icon": "🤱",
         "description": "Paid leave for female employees before and after childbirth, per the Maternity Benefit Act.",
         "eligibility": "Female employees who have worked at least 80 days in the preceding 12 months.",
-        "max_duration": "182 days (26 weeks)",
         "required_docs": "Medical certificate with EDD and hospital discharge proof — Submit is blocked until uploaded.",
         "terms": [
             "Tier 0 Evidence Gate: Submit is disabled until medical proof is attached",
@@ -188,7 +183,6 @@ LEAVE_TYPE_DETAILS = {
         "icon": "👨‍👶",
         "description": "Paid leave for male employees upon the birth or adoption of a child.",
         "eligibility": "All confirmed male employees.",
-        "max_duration": "15 days within 3 months of birth/adoption",
         "required_docs": "Birth certificate of the child.",
         "terms": [
             "Minimum 14 days advance notice required",
@@ -199,7 +193,6 @@ LEAVE_TYPE_DETAILS = {
         "icon": "🧡",
         "description": "Leave for employees legally adopting a child — for legal proceedings, bonding and transition.",
         "eligibility": "All confirmed employees with a valid adoption proceeding.",
-        "max_duration": "84 days",
         "required_docs": "Legal adoption order / court documents.",
         "terms": [
             "Minimum 30 days advance notice required",
@@ -210,7 +203,6 @@ LEAVE_TYPE_DETAILS = {
         "icon": "🕊️",
         "description": "Compassionate leave on the death of an immediate family member.",
         "eligibility": "All employees. Immediate family: spouse, child, parent, sibling, parent-in-law.",
-        "max_duration": "2 days per bereavement event",
         "required_docs": "Death certificate required.",
         "terms": [
             "No minimum notice — inform manager as soon as possible",
@@ -221,7 +213,6 @@ LEAVE_TYPE_DETAILS = {
         "icon": "👶",
         "description": "Leave to care for a sick or dependent child. Deducts from the Annual Leave Shared Pool; excess auto-converts to LWP.",
         "eligibility": "All confirmed employees with a dependent child.",
-        "max_duration": "Drawn from Annual Leave pool; LWP beyond the balance",
         "required_docs": "Medical proof for the child required.",
         "terms": [
             "Minimum 7 days advance notice where possible",
@@ -233,7 +224,6 @@ LEAVE_TYPE_DETAILS = {
         "icon": "👵",
         "description": "Leave to care for a parent in need of medical or dependency support. Deducts from the Annual Leave Shared Pool; excess auto-converts to LWP.",
         "eligibility": "All confirmed employees.",
-        "max_duration": "Drawn from Annual Leave pool; LWP beyond the balance",
         "required_docs": "Medical proof for the parent required.",
         "terms": [
             "Minimum 7 days advance notice where possible",
@@ -245,7 +235,6 @@ LEAVE_TYPE_DETAILS = {
         "icon": "🚑",
         "description": "Leave to accompany an immediate family member for medical treatment. Deducts from the Annual Leave Shared Pool; excess auto-converts to LWP.",
         "eligibility": "All confirmed employees.",
-        "max_duration": "Drawn from Annual Leave pool; LWP beyond the balance",
         "required_docs": "Medical proof / appointment letter required.",
         "terms": [
             "Minimum 7 days advance notice where possible",
@@ -257,7 +246,6 @@ LEAVE_TYPE_DETAILS = {
         "icon": "🚨",
         "description": "Leave for sudden emergencies (accidents, hospitalisation, natural disasters, legal/government summons).",
         "eligibility": "All employees. Can be applied retroactively within 2 business days.",
-        "max_duration": "6 days per calendar year (Non-Medical emergencies deduct from the Annual pool)",
         "required_docs": "Legal or government-issued supporting document — Submit is blocked until uploaded.",
         "terms": [
             "Tier 0 Evidence Gate: Submit is disabled until supporting proof is attached",
@@ -270,7 +258,6 @@ LEAVE_TYPE_DETAILS = {
         "icon": "🏢",
         "description": "Mandatory or discretionary leave declared by the company for special occasions, off-site events, festive shutdowns, or operational requirements.",
         "eligibility": "All employees — attendance is not required during Company Leave periods.",
-        "max_duration": "As declared by management (typically 1–5 days per event)",
         "required_docs": "No documents required. Company issues official notice.",
         "terms": [
             "Declared by Management/HR — employees have no discretion",
@@ -284,7 +271,6 @@ LEAVE_TYPE_DETAILS = {
         "icon": "📋",
         "description": "Leave Without Pay (LWP) — taken when all paid leave balances are exhausted or as mutually agreed between employee and management for personal reasons.",
         "eligibility": "All employees. Requires manager and HR approval. No minimum service period required.",
-        "max_duration": "No hard limit — subject to approval. Typically up to 30 days per year.",
         "required_docs": "No mandatory documents. HR may request justification for extended unpaid leave.",
         "terms": [
             "No pay for days on LWP — deducted from monthly salary",
@@ -299,7 +285,6 @@ LEAVE_TYPE_DETAILS = {
         "icon": "🌗",
         "description": "Half-day leave allows you to take time off for either the first or second half of the day. Each request consumes 0.5 days from your Half Day balance.",
         "eligibility": "All employees. Single calendar day only — pick the morning or afternoon half.",
-        "max_duration": "10 days per year (equivalent to 20 half-day requests)",
         "required_docs": "No documents required.",
         "terms": [
             "Single calendar date only — the To Date is auto-locked to the From Date",
@@ -379,31 +364,425 @@ def _org_setting(db: Session, org_id: Optional[int], base_key: str) -> Optional[
     return by_key.get(f"{base_key}:{org_id}", by_key.get(base_key))
 
 
-def _get_effective_policies(db: Session, org_id: Optional[int] = None) -> dict:
-    """This organization's effective leave policy.
+# ── Effective-dated leave policy (task 4.4) ───────────────────────────────────
+# LEAVE_POLICIES above is a catalogue of types and their rules with NO
+# entitlement: how much leave a type grants, how it accrues, prorates, carries
+# over and how far it may go negative is the organization's own policy, stored
+# as dated versions (models.LeavePolicyVersion). Per-type fields:
+#   limit          entitlement per leave year; absent = "Not set"
+#   unit           "days" (default) or "hours"
+#   accrual        units credited a month; 0 = limit / 12
+#   accrual_mode   "upfront" (default): the year's entitlement from day one;
+#                  "monthly": earned as each month starts
+#   prorate        upfront only: a joiner gets the months left in the year
+#                  (default: on when accrual is set, as before)
+#   carryover_max  unused balance brought into the next leave year (default 0)
+#   negative_max   how far below zero a request may take the balance (default 0)
 
-    ``LEAVE_POLICIES`` is the SYSTEM DEFAULT — a starting catalogue, not a
-    product rule. Every field of every type is overridable per organization,
-    including Compensatory Leave: that entry used to be force-overwritten AFTER
-    the merge ("so an org override can't silently drop it"), which meant no
-    tenant could configure comp-off at all. One customer's 2026-07 policy
-    decision is not every customer's, so the override now wins like any other.
-    Organizations that want the old behaviour simply keep the defaults.
-    """
+def _loads_map(raw) -> dict:
+    try:
+        data = json.loads(raw) if raw else {}
+    except (TypeError, ValueError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    return {k: dict(v) for k, v in data.items() if isinstance(v, dict)}
+
+
+def _policy_versions(db: Session, org_id) -> list:
+    """This organization's policy versions, oldest first: [(effective_from, map)]."""
+    if org_id is None:
+        return []
+    rows = (db.query(models.LeavePolicyVersion.effective_from,
+                     models.LeavePolicyVersion.policies)
+            .filter(models.LeavePolicyVersion.organization_id == org_id)
+            .order_by(models.LeavePolicyVersion.effective_from).all())
+    return [(d, _loads_map(p)) for d, p in rows]
+
+
+def _merge_catalogue(overrides: dict) -> dict:
     policies = {lt: dict(p) for lt, p in LEAVE_POLICIES.items()}
-    raw = _org_setting(db, org_id, "leave_policies")
-    if raw:
-        import json as _j
-        try:
-            overrides = _j.loads(raw)
-            for lt, pol in overrides.items():
-                if lt in policies:
-                    policies[lt].update(pol)
-                else:
-                    policies[lt] = pol
-        except Exception:
-            pass
+    for lt, pol in (overrides or {}).items():
+        policies.setdefault(lt, {}).update(pol)
     return policies
+
+
+def _policy_timeline(db: Session, org_id):
+    """``at(day)``: the organization's leave policy in force on ``day``, from one
+    query. A request is judged by the version for its dates; each month accrues
+    at the version in force when that month began."""
+    versions = _policy_versions(db, org_id)
+    merged: dict = {}
+
+    def at(day) -> dict:
+        idx = -1
+        for i, (start, _) in enumerate(versions):
+            if start > day:
+                break
+            idx = i
+        if idx not in merged:
+            merged[idx] = _merge_catalogue(versions[idx][1] if idx >= 0 else {})
+        return merged[idx]
+    return at
+
+
+def _get_effective_policies(db: Session, org_id: Optional[int] = None, on=None) -> dict:
+    """This organization's leave policy in force on ``on`` (default: its today).
+
+    The catalogue supplies the types and their rules; every entitlement comes
+    from the organization's version in force (see the field list above).
+    """
+    return _policy_timeline(db, org_id)(on or _tz.local_date(db, org_id))
+
+
+def _overrides_on(db: Session, org_id, day) -> dict:
+    """The organization's own per-type map in force on ``day``: what an edit
+    effective that day starts from."""
+    current: dict = {}
+    for start, ov in _policy_versions(db, org_id):
+        if start > day:
+            break
+        current = ov
+    return {lt: dict(p) for lt, p in current.items()}
+
+
+def _publish_policy(db: Session, org_id, overrides: dict, actor_id,
+                    effective_from=None, reason=None):
+    """Store ``overrides`` as the version in force from ``effective_from``
+    (default: the organization's today). A version for the same date is
+    replaced; earlier ones stay, so past requests keep the rules they had.
+
+    ponytail: an edit does not rewrite a LATER-dated version; publish each
+    future date separately when both should change.
+    """
+    if org_id is None:
+        raise HTTPException(400, "A leave policy belongs to a workspace")
+    day = effective_from or _tz.local_date(db, org_id)
+    payload = json.dumps(overrides, sort_keys=True)
+    row = (db.query(models.LeavePolicyVersion)
+           .filter(models.LeavePolicyVersion.organization_id == org_id,
+                   models.LeavePolicyVersion.effective_from == day).first())
+    if row:
+        row.policies, row.reason, row.created_by = payload, reason, actor_id
+    else:
+        db.add(models.LeavePolicyVersion(
+            organization_id=org_id, effective_from=day, policies=payload,
+            reason=reason, created_by=actor_id))
+    return day
+
+
+def _effective_from_param(db: Session, org_id, raw) -> Optional[date]:
+    """Parse an admin's effective-from date: today or later only, so a policy
+    change never rewrites how past leave was judged."""
+    if not raw:
+        return None
+    try:
+        day = date.fromisoformat(str(raw)[:10])
+    except ValueError:
+        raise HTTPException(400, "effective_from must be YYYY-MM-DD")
+    if day < _tz.local_date(db, org_id):
+        raise HTTPException(400, "effective_from cannot be in the past")
+    return day
+
+
+# ── Policy field readers ──────────────────────────────────────────────────────
+def _num(value) -> float:
+    try:
+        return max(0.0, float(value))
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def _limit(policy) -> Optional[float]:
+    """The type's entitlement per leave year, or None when the workspace sets none."""
+    v = (policy or {}).get("limit")
+    return None if v is None or v == "" else _num(v)
+
+
+def _unit(policy) -> str:
+    return "hours" if (policy or {}).get("unit") == "hours" else "days"
+
+
+def _monthly_rate(policy) -> float:
+    """Units credited a month: the policy's accrual rate, else its entitlement
+    spread over twelve months."""
+    rate = _num((policy or {}).get("accrual"))
+    return rate if rate > 0 else (_limit(policy) or 0.0) / 12
+
+
+def _prorates(policy) -> bool:
+    p = policy or {}
+    return bool(p["prorate"]) if "prorate" in p else _num(p.get("accrual")) > 0
+
+
+def _entitlement_text(policy) -> str:
+    """The type's entitlement in words, for the worker (task 4.4)."""
+    p = policy or {}
+    if p.get("unlimited") or p.get("no_annual_limit"):
+        return "No annual limit"
+    limit = _limit(p)
+    if limit is None:
+        return "Not set by your workspace"
+    text = f"{limit:g} {_unit(p)} per leave year"
+    if p.get("accrual_mode") == "monthly":
+        text += f", earned at {_monthly_rate(p):g} a month"
+    if _num(p.get("carryover_max")):
+        text += f"; up to {_num(p['carryover_max']):g} carried over"
+    return text
+
+
+def _policy_terms(policy) -> dict:
+    """The task 4.4 policy fields as the API reports them."""
+    p = policy or {}
+    return {
+        "entitlement_configured": _limit(p) is not None,
+        "unit":           _unit(p),
+        "accrual_mode":   "monthly" if p.get("accrual_mode") == "monthly" else "upfront",
+        "prorate":        _prorates(p),
+        "carryover_max":  _num(p.get("carryover_max")),
+        "negative_max":   _num(p.get("negative_max")),
+        "entitlement_text": _entitlement_text(p),
+    }
+
+
+def _as_day(value):
+    return value.date() if isinstance(value, datetime) else value
+
+
+_DECIDED_STATES = ("approved", "locked_for_payroll")
+
+
+class _LeaveBook:
+    """One organization's leave ledger for some employees, loaded once: policy
+    versions, their non-rejected requests and HR allocation overrides.
+
+    The worker's balance, the apply gate and the admin balance list all read
+    it, so the three cannot disagree. Categories (task 4.4):
+      earned    entitlement accrued so far plus carry-over, or HR's figure
+      reserved  requests awaiting a decision
+      used      decided requests
+      available earned - used - reserved; a request may take it below zero
+                only as far as the policy's negative allowance
+    """
+
+    def __init__(self, db: Session, org_id, users):
+        self.db, self.org_id = db, org_id
+        self.today = _tz.local_date(db, org_id)
+        self.year_start = leave_policy.leave_year_start(db, org_id).date()
+        self.year_end = date(self.year_start.year + 1, self.year_start.month, 1) - timedelta(days=1)
+        self.at = _policy_timeline(db, org_id)
+        self.policies = self.at(self.today)
+        self.pool_on = _shared_pool_enabled(db, org_id)
+        self.master = leave_identity.pool_master_name(self.policies)
+        self.pool_types = ({lt for lt, p in self.policies.items() if p.get("shared_pool")}
+                           | {self.master})
+        self.requests: dict = {u.id: [] for u in users}
+        self.overrides: dict = {u.id: {} for u in users}
+        ids = list(self.requests)
+        if not ids:
+            return
+        for r in db.query(models.LeaveRequest).filter(
+                models.LeaveRequest.user_id.in_(ids),
+                models.LeaveRequest.status.notin_(["rejected"])).all():
+            self.requests[r.user_id].append(r)
+        q = db.query(models.EmployeeLeaveBalance).filter(
+            models.EmployeeLeaveBalance.user_id.in_(ids))
+        if org_id is not None:
+            q = q.filter(models.EmployeeLeaveBalance.organization_id == org_id)
+        for row in q.all():
+            self.overrides[row.user_id][row.leave_type] = float(row.allocated_days)
+
+    # ── building blocks ──
+    def _cost(self, user, r, unit) -> float:
+        if unit == "days":
+            return _request_day_cost(r)
+        if r.leave_hours is not None:
+            return float(r.leave_hours)
+        # ponytail: a request stored before its type counted hours is costed
+        # now; with no daily hours for the employee it costs 0.
+        return leave_policy.leave_hours_cost(
+            self.db, user, r.from_date, r.to_date,
+            is_half_day=bool(r.is_half_day)) or 0.0
+
+    def _requests(self, user, types, start, end=None, exclude_id=None):
+        for r in self.requests.get(user.id, ()):
+            day = _as_day(r.from_date)
+            if (r.leave_type in types and r.id != exclude_id and start <= day
+                    and (end is None or day < end)):
+                yield r
+
+    def _entitled(self, user, lt, ys, as_of):
+        """(amount, how) the type grants in the leave year starting ``ys`` by
+        ``as_of``, before carry-over; amount is None when no entitlement is set."""
+        pol = self.at(as_of).get(lt, {})
+        limit = _limit(pol)
+        if limit is None:
+            return None, "No entitlement is set for this leave type"
+        join = _as_day(getattr(user, "official_start_date", None))
+        if pol.get("accrual_mode") == "monthly":
+            month_end = date(as_of.year, as_of.month,
+                             calendar.monthrange(as_of.year, as_of.month)[1])
+            amount = leave_policy.prorated_annual_entitlement(
+                start=join or ys, leave_year_start_dt=ys, annual_cap=limit, end=month_end,
+                monthly_rate=lambda y, m: _monthly_rate(self.at(date(y, m, 1)).get(lt, {})))
+            return amount, f"Earned month by month to {as_of:%B %Y}"
+        if _prorates(pol) and join and join > ys:
+            amount = leave_policy.prorated_annual_entitlement(
+                start=join, leave_year_start_dt=ys, monthly_rate=_monthly_rate(pol),
+                annual_cap=limit)
+            return amount, f"{limit:g} a year, prorated from joining on {join:%d %b %Y}"
+        return limit, "Entitlement for this leave year"
+
+    def _carried_in(self, user, lt, ys, depth=0) -> float:
+        """Unused balance brought into the leave year starting ``ys``, capped by
+        the carry-over limit in force that day."""
+        pol = self.at(ys).get(lt, {})
+        cap = _num(pol.get("carryover_max"))
+        # No year before the employee joined (or, unknown, was added) to carry from.
+        since = _as_day(getattr(user, "official_start_date", None)
+                        or getattr(user, "created_at", None))
+        if cap <= 0 or depth >= 10 or since is None or since >= ys:
+            return 0.0
+        prev = date(ys.year - 1, ys.month, ys.day)
+        earned = self.overrides.get(user.id, {}).get(lt)
+        if earned is None:
+            earned, _ = self._entitled(user, lt, prev, ys - timedelta(days=1))
+            if earned is None:
+                return 0.0
+            earned += self._carried_in(user, lt, prev, depth + 1)
+        types = self.pool_types if (self.pool_on and lt == self.master) else {lt}
+        spent = sum(self._cost(user, r, _unit(pol))
+                    for r in self._requests(user, types, prev, ys))
+        return min(cap, max(0.0, earned - spent))
+
+    # ── answers ──
+    def balance(self, user, lt, exclude_leave_id=None) -> dict:
+        """The type's own balance for ``user``, before any shared-pool limit."""
+        pol = self.policies.get(lt, {})
+        unit = _unit(pol)
+        mine = list(self._requests(user, {lt}, self.year_start, exclude_id=exclude_leave_id))
+        decided = [r for r in mine if r.status in _DECIDED_STATES]
+        waiting = [r for r in mine if r.status not in _DECIDED_STATES]
+        used = sum(self._cost(user, r, unit) for r in decided)
+        reserved = sum(self._cost(user, r, unit) for r in waiting)
+        override = self.overrides.get(user.id, {}).get(lt)
+        lines, carried = [], 0.0
+        if override is not None:
+            configured, entitlement, earned = True, override, override
+            lines.append({"label": "Set by HR for this employee", "amount": round(override, 2)})
+        else:
+            earned, how = self._entitled(user, lt, self.year_start, self.today)
+            configured = earned is not None
+            if configured:
+                entitlement = (self._entitled(user, lt, self.year_start, self.year_end)[0]
+                               if pol.get("accrual_mode") == "monthly" else earned)
+                lines.append({"label": how, "amount": round(earned, 2)})
+                carried = self._carried_in(user, lt, self.year_start)
+                if carried:
+                    lines.append({"label": "Carried over from the previous leave year",
+                                  "amount": round(carried, 2)})
+                earned += carried
+            else:
+                entitlement = earned = 0.0
+                lines.append({"label": how, "amount": None})
+        if waiting:
+            lines.append({"label": f"Reserved by {len(waiting)} request(s) awaiting a decision",
+                          "amount": -round(reserved, 2)})
+        if decided:
+            lines.append({"label": f"Used by {len(decided)} approved request(s)",
+                          "amount": -round(used, 2)})
+        return {"unit": unit, "configured": configured, "entitlement": entitlement,
+                "earned": earned, "carried_over": carried, "reserved": reserved,
+                "used": used, "available": earned - used - reserved,
+                "negative_allowed": _num(pol.get("negative_max")), "override": override,
+                "breakdown": lines}
+
+    def in_pool(self, user, lt) -> bool:
+        pol = self.policies.get(lt, {})
+        return (self.pool_on and lt not in self.overrides.get(user.id, {})
+                and (leave_identity.is_pool_master(lt, pol, self.policies)
+                     or bool(pol.get("shared_pool"))))
+
+    def pool(self, user, exclude_leave_id=None) -> dict:
+        """The shared balance: the pool master's earned, less every member's
+        used and reserved."""
+        mb = self.balance(user, self.master, exclude_leave_id)
+        taken = sum(self._cost(user, r, mb["unit"]) for r in self._requests(
+            user, self.pool_types, self.year_start, exclude_id=exclude_leave_id))
+        return {"earned": mb["earned"], "taken": taken,
+                "available": mb["earned"] - taken,
+                "negative_allowed": mb["negative_allowed"]}
+
+    def view(self, user, lt) -> dict:
+        """One row of GET /leave/balance."""
+        pol = self.policies.get(lt, {})
+        b = self.balance(user, lt)
+        available, pooled = b["available"], self.in_pool(user, lt)
+        if pooled:
+            shared = self.pool(user)["available"]
+            if shared < available:
+                available = shared
+                # A cap, not a credit: no signed amount.
+                b["breakdown"].append({
+                    "label": f"Limited to the {round(shared, 2):g} left in the shared "
+                             f"{self.master} balance, which pooled types draw on together",
+                    "amount": None})
+        return {
+            "total":           round(b["entitlement"], 1),
+            "accrued":         round(b["earned"], 1),
+            # Every non-rejected request this leave year, pending included.
+            "used":            round(b["used"] + b["reserved"], 1),
+            "remaining":       round(max(0.0, available), 1),
+            "doc_required":    pol.get("doc_required", False),
+            "notice_days":     pol.get("notice_days", 0),
+            "is_unlimited":    bool(pol.get("unlimited")),
+            "is_earned":       bool(pol.get("earned")),
+            "no_annual_limit": bool(pol.get("no_annual_limit")),
+            "shared_pool":     pooled,
+            "hard_notice":     bool(pol.get("hard_notice")),
+            "evidence_gate":   bool(pol.get("evidence_gate")),
+            "allocated":       round(b["entitlement"], 1),
+            "has_override":    b["override"] is not None,
+            "pending":         round(b["reserved"], 1),
+            # Task 4.4: the four categories, the unit and how they were reached.
+            "unit":            b["unit"],
+            "configured":      b["configured"],
+            "categories": {
+                "earned":    round(b["earned"], 2),
+                "reserved":  round(b["reserved"], 2),
+                "used":      round(b["used"], 2),
+                "available": round(available, 2),
+            },
+            "carried_over":     round(b["carried_over"], 2),
+            "negative_allowed": round(b["negative_allowed"], 2),
+            "breakdown":        b["breakdown"],
+        }
+
+
+_COMP_TIME = "leave.comp_time"
+
+
+def _comp_time_on(db: Session, user) -> bool:
+    """Comp-time is a dormant capability (handoff R25): a claim is not checked
+    against worked time, duplicate sources or a cap, so no ``earned`` leave
+    type is offered or accepted until Product takes ``leave.comp_time`` out of
+    manifests.DORMANT."""
+    try:
+        from app.commercial.enforcement import capability_decision
+        from app.commercial.manifests import DENY
+        return capability_decision(db, user, _COMP_TIME) != DENY
+    except Exception:
+        return False
+
+
+def _hidden_types(db: Session, user, policies: dict) -> set:
+    """Types this employee is not offered: switched off by the workspace, or
+    comp-time while that capability is dormant."""
+    hidden = _disabled_leave_types(db, user.organization_id)
+    if not _comp_time_on(db, user):
+        hidden |= {lt for lt, p in policies.items() if p.get("earned")}
+    return hidden
+
 
 def _disabled_leave_types(db: Session, org_id: Optional[int] = None) -> set:
     """Leave types this organization has switched off. Org-scoped — the two
@@ -430,13 +809,13 @@ def _shared_pool_enabled(db: Session, org_id: Optional[int] = None) -> bool:
         return True
     return str(raw).strip().lower() in ("1", "true", "yes", "on")
 
-def _shared_pool_used(user_id: int, policies: dict, db: Session,
-                      exclude_leave_id: Optional[int] = None) -> float:
-    """Sum days used across all leave types that draw from the Annual pool."""
-    pool_types = ({lt for lt, p in policies.items() if p.get("shared_pool")}
-                  | {leave_identity.pool_master_name(policies)})
-    return sum(_compute_used_days(user_id, lt, db, exclude_leave_id=exclude_leave_id)
-               for lt in pool_types)
+def _lock_leave_ledger(db: Session, user_id: int) -> None:
+    """Serialize balance-changing writes for one employee (AT06 concurrent
+    reservations): the row lock on the user is held until the caller commits,
+    so a second request waits and then sees the first one's reservation.
+    SQLite ignores FOR UPDATE; it serializes writers anyway."""
+    db.query(models.User.id).filter(models.User.id == user_id).with_for_update().first()
+
 
 def _request_day_cost(r) -> float:
     """How many days a single LeaveRequest row consumes from the balance.
@@ -535,113 +914,6 @@ def _month_usage(db: Session, user, leave_type: str, y: int, m: int,
         else:
             total += _days_by_month(db, user, f, t, False).get((y, m), 0.0)
     return total
-
-def _accrued_days(leave_type: str, policy: dict = None, db: Session = None,
-                  org_id=None) -> float:
-    """Days accrued so far this year based on months elapsed.
-
-    Returns the running accrual; the caller decides whether to expose it as
-    `accrued` (informational) or treat it as a real cap. The annual entitlement
-    is `policy["limit"]` — accrual just paces how much of it is usable now.
-    Unlimited / earned-balance types short-circuit to the policy limit because
-    they don't have a monthly accrual schedule."""
-    if policy is None:
-        policy = LEAVE_POLICIES.get(leave_type, {})
-    if policy.get("unlimited") or policy.get("earned"):
-        return float(policy.get("limit", 0))
-    limit   = policy.get("limit", 0)
-    accrual = policy.get("accrual", 0)
-    if accrual == 0:
-        return float(limit)
-    # Months into THIS organization's leave year. Using the calendar month
-    # number assumed a January start, so an April-March tenant credited a full
-    # year's accrual in December and reset to one month's worth in January.
-    months_elapsed = (
-        leave_policy.months_into_leave_year(db, org_id)
-        if db is not None else datetime.now(timezone.utc).month
-    )
-    return min(float(limit), round(accrual * months_elapsed, 2))
-
-
-# ──────────────────────────────────────────────────────────────────────────────
-# PER-EMPLOYEE ALLOCATION OVERRIDES (Leave Balance Management module)
-# HR can override the `allocated` side of `remaining = allocated - used` for one
-# (employee, leave_type). The override row in EmployeeLeaveBalance is the single
-# source of truth; `used` always stays derived from LeaveRequest, so a grant can
-# never erase days already taken. These two helpers are consumed by BOTH
-# get_balance() and _run_validation() so the displayed balance and the apply-time
-# gate can never diverge.
-# ──────────────────────────────────────────────────────────────────────────────
-def _get_balance_overrides(user_id: int, db: Session, org_id=None) -> dict:
-    """Batch-load this user's allocation overrides → {leave_type: allocated_days}.
-
-    One SELECT, bucketed in Python — mirrors the N+1-avoiding `_used_by_type`
-    pattern in get_balance() so callers can resolve every type without a query
-    per type. org_id filters when provided so an override can't bleed across
-    tenants (the unique key is (user_id, leave_type), but a user's org can
-    change, so we still scope reads)."""
-    q = db.query(models.EmployeeLeaveBalance).filter(
-        models.EmployeeLeaveBalance.user_id == user_id
-    )
-    if org_id is not None:
-        q = q.filter(models.EmployeeLeaveBalance.organization_id == org_id)
-    return {row.leave_type: float(row.allocated_days) for row in q.all()}
-
-
-def _annual_base_entitlement(user, policy, db, org_id=None) -> float:
-    """The un-overridden base entitlement for one employee and leave type.
-
-    For an ACCRUAL-BASED type (Annual Leave — ``accrual > 0``) whose holder has
-    a recorded joining date, this is the joining-date-prorated entitlement for
-    the organization's current leave year (``leave_policy.prorated_annual_
-    entitlement``), capped at ``policy["limit"]``. For every other case it is the
-    flat ``policy["limit"]`` exactly as before:
-
-      • a non-accrual type (Maternity, Bereavement, Half Day, …) — those are
-        per-event or fixed caps, not annual accrual, so they are never prorated;
-      • a null ``official_start_date`` — pre-feature / unknown-joining-date
-        workers are grandfathered to the full entitlement, the same rule the
-        leave-eligibility gate already applies;
-      • no user object available — the safe fallback preserves prior behaviour.
-
-    ``is_active`` is deliberately NOT consulted here: the only endpoint that
-    enumerates employees (``list_employee_balances``) already filters
-    ``is_active == True``, so proration inherits that scope without introducing a
-    second inactive-user rule.
-    """
-    limit = float(policy.get("limit", 0) or 0)
-    rate  = float(policy.get("accrual", 0) or 0)
-    start = getattr(user, "official_start_date", None) if user is not None else None
-    if rate <= 0 or start is None:
-        return limit
-    year_start = leave_policy.leave_year_start(db, org_id)
-    return leave_policy.prorated_annual_entitlement(
-        start=start, leave_year_start_dt=year_start,
-        monthly_rate=rate, annual_cap=limit,
-    )
-
-
-def _effective_allocation(user_id, leave_type, policy, db, overrides_map=None,
-                          org_id=None, user=None):
-    """Return (allocated_days, is_override) — the `allocated` side of the balance.
-
-      • override present → (override value, True)
-      • no override      → (base entitlement from _annual_base_entitlement, False)
-
-    The no-override base is the employee's joining-date-prorated Annual
-    entitlement (or the flat rulebook cap for fixed types / unknown joining
-    dates) — so HR sees and adjusts a "prorated / used / remaining" that matches
-    the spec, and a mid-year joiner is no longer shown the full 15. Pass the
-    ``user`` object so the joining date can be resolved; when it is omitted the
-    base falls back to the flat limit (prior behaviour, never over-grants).
-
-    Pass `overrides_map` (from _get_balance_overrides) to avoid a per-type query
-    inside loops; omit it for a one-off single-type lookup and it self-loads."""
-    if overrides_map is None:
-        overrides_map = _get_balance_overrides(user_id, db, org_id)
-    if leave_type in overrides_map:
-        return float(overrides_map[leave_type]), True
-    return _annual_base_entitlement(user, policy, db, org_id), False
 
 
 def _get_blackout_dates(db: Session, from_dt, to_dt, org_id=None) -> list:
@@ -935,63 +1207,47 @@ def _run_validation(user_id, leave_type, from_dt, to_dt, has_attachment, db, org
         # Informational only — the reviewer is told, the employee is not stopped.
         flags.append("DOC_REQUIRED")
 
-    # 3. Balance check
-    # Which types skip the balance gate is a POLICY property, not a set of
-    # English names. It was a literal `exempt_types` set, so a tenant that
-    # renamed "Unpaid Leave" silently started balance-gating it, and a tenant
-    # that added its own uncapped type could not exempt it at all.
-    # `balance_exempt` carries exactly the membership that set had, so today's
-    # behaviour is unchanged and it is now configurable per organization.
-    uncapped      = bool(policy.get("unlimited") or policy.get("no_annual_limit")
-                         or policy.get("earned"))
-    exempt        = uncapped or bool(policy.get("balance_exempt"))
-    overrides_map = _get_balance_overrides(user_id, db, org_id)
-    has_override  = leave_type in overrides_map
-
-    if has_override and not uncapped:
-        # Explicit per-employee allocation set by HR → HARD BLOCK on shortfall
-        # (no auto-LWP). remaining = allocated - used; used stays derived.
-        allocated = float(overrides_map[leave_type])
-        used      = _compute_used_days(user_id, leave_type, db, exclude_leave_id=exclude_leave_id)
-        remaining = max(0.0, allocated - used)
-        if leave_days > remaining:
+    # 3. Balance check — through the same _LeaveBook the balance view uses,
+    #    so the gate and the figure the employee sees cannot disagree.
+    #    `balance_exempt` / uncapped types skip it; an HR allocation override
+    #    hard-blocks a shortfall instead of converting it to unpaid leave.
+    uncapped = bool(policy.get("unlimited") or policy.get("no_annual_limit")
+                    or policy.get("earned"))
+    exempt   = uncapped or bool(policy.get("balance_exempt"))
+    book     = _LeaveBook(db, org_id, [_requester]) if _requester is not None else None
+    has_override = book is not None and leave_type in book.overrides[_requester.id]
+    if book is not None and (not exempt or (has_override and not uncapped)):
+        bal  = book.balance(_requester, leave_type, exclude_leave_id)
+        cost = leave_days if bal["unit"] == "days" else leave_policy.leave_hours_cost(
+            db, _requester, from_dt.date(), to_dt.date(), is_half_day=_is_half)
+        if cost is None:
             errors.append(
-                f"Insufficient leave balance. Available {remaining:g}, Requested {leave_days:g}"
-            )
-            flags.append("INSUFFICIENT_BALANCE")
-    elif not exempt:
-        if pool_on and (leave_identity.is_pool_master(leave_type, policy, policies)
-                        or policy.get("shared_pool")):
-            # Shared pool: pool types draw from the Annual master balance (sized
-            # by the FULL Annual entitlement or this employee's override), but
-            # each type is ALSO capped at its own entitlement — mirroring the
-            # min() in _compute_user_balances so the enforced limit matches the
-            # displayed per-type remaining (otherwise a type could be applied
-            # beyond its own cap, up to the whole pool).
-            _master        = leave_identity.pool_master_name(policies)
-            annual_policy  = policies.get(_master, {})
-            pool_total     = _effective_allocation(
-                user_id, _master, annual_policy, db,
-                overrides_map=overrides_map, org_id=org_id, user=_requester)[0]
-            used_pool      = _shared_pool_used(user_id, policies, db, exclude_leave_id=exclude_leave_id)
-            pool_remaining = max(0.0, pool_total - used_pool)
-            type_used      = _compute_used_days(user_id, leave_type, db, exclude_leave_id=exclude_leave_id)
-            type_remaining = max(0.0, float(policy.get("limit", 0)) - type_used)
-            remaining      = min(type_remaining, pool_remaining)
-            if leave_days > remaining:
-                auto_lwp = True
-                flags.append("INSUFFICIENT_BALANCE")
-                if leave_days > pool_remaining:
-                    flags.append("SHARED_POOL_EXHAUSTED")
+                f"{leave_type} is counted in hours, but no daily hours are set for you, "
+                f"so this request cannot be costed. Ask your admin to set your working hours.")
+            flags.append("HOURS_NOT_SET")
+        elif not bal["configured"]:
+            errors.append(
+                f"Your workspace has not set an entitlement for {leave_type} yet. "
+                f"Ask your admin or HR.")
+            flags.append("NO_ENTITLEMENT")
         else:
-            # No override → allocation is the joining-date-prorated annual
-            # entitlement for accrual types (flat cap for everything else).
-            allocated = _annual_base_entitlement(_requester, policy, db, org_id)
-            used      = _compute_used_days(user_id, leave_type, db, exclude_leave_id=exclude_leave_id)
-            remaining = max(0.0, allocated - used)
-            if leave_days > remaining:
-                auto_lwp = True
+            room = bal["available"] + bal["negative_allowed"]
+            pool_short = False
+            if not has_override and book.in_pool(_requester, leave_type):
+                shared = book.pool(_requester, exclude_leave_id)
+                shared_room = shared["available"] + shared["negative_allowed"]
+                pool_short = cost > shared_room + 1e-9
+                room = min(room, shared_room)
+            if cost > room + 1e-9:
                 flags.append("INSUFFICIENT_BALANCE")
+                if has_override:
+                    errors.append(
+                        f"Insufficient leave balance. Available {max(0.0, room):g}, "
+                        f"Requested {cost:g}")
+                else:
+                    auto_lwp = True
+                    if pool_short:
+                        flags.append("SHARED_POOL_EXHAUSTED")
 
     # 3b. Monthly limit — an organization-configured cap on how many days of
     #     this type may be taken in one calendar month (e.g. Compensatory Leave:
@@ -1059,8 +1315,8 @@ def get_leave_types(
     org_id   = user.organization_id
     policies = _get_effective_policies(db, org_id)
 
-    # Check for disabled types
-    disabled_types = _disabled_leave_types(db, org_id)
+    # Switched-off types, and comp-time while that capability is dormant.
+    disabled_types = _hidden_types(db, user, policies)
 
     pool_on = _shared_pool_enabled(db, org_id)
     result = []
@@ -1073,10 +1329,11 @@ def get_leave_types(
             "icon":            details.get("icon", "📋"),
             "description":     details.get("description", ""),
             "eligibility":     details.get("eligibility", "All confirmed employees"),
-            "max_duration":    details.get("max_duration", f"{pol.get('limit', 0)} days per year"),
+            # The workspace's own entitlement, never a shipped figure (4.4).
+            "max_duration":    details.get("max_duration") or _entitlement_text(pol),
             "required_docs":   details.get("required_docs", "None" if not pol.get("doc_required") else "Supporting document required"),
             "terms":           details.get("terms", []),
-            "annual_limit":    pol.get("limit", 0),
+            "annual_limit":    _limit(pol),
             "notice_days":     pol.get("notice_days", 0),
             "doc_required":    pol.get("doc_required", False),
             # Upload contract for the Apply Leave dropzone. Published per type
@@ -1086,7 +1343,8 @@ def get_leave_types(
             "doc_max_mb":      MAX_FILE_MB,
             "doc_accept":      DOC_ACCEPT,
             "doc_formats":     list(DOC_FORMATS),
-            "monthly_accrual": pol.get("accrual", 0.0),
+            "monthly_accrual": _num(pol.get("accrual")),
+            **_policy_terms(pol),
             # Per-calendar-month day cap (None = no monthly limit).
             "monthly_limit":   _monthly_limit(pol),
             "shared_pool":     bool(pol.get("shared_pool")) and pool_on,
@@ -1171,9 +1429,49 @@ def _apply_flags(target: dict, body, *, fields=WRITABLE_FLAGS) -> dict:
     return target
 
 
-class LeaveTypeCreate(BaseModel):
+def _apply_terms(target: dict, body) -> dict:
+    """Copy the task 4.4 entitlement terms the caller SENT (None = leave the
+    stored value alone, as with role flags). ``annual_limit`` is the one
+    exception: sending null clears it back to "Not set"."""
+    sent = getattr(body, "model_fields_set", set())
+    if "annual_limit" in sent:
+        v = body.annual_limit
+        if v is not None and v < 0:
+            raise HTTPException(400, "annual_limit cannot be negative")
+        target["limit"] = v
+    if body.unit is not None:
+        if body.unit not in ("days", "hours"):
+            raise HTTPException(400, "unit must be 'days' or 'hours'")
+        target["unit"] = body.unit
+    if body.accrual_mode is not None:
+        if body.accrual_mode not in ("upfront", "monthly"):
+            raise HTTPException(400, "accrual_mode must be 'upfront' or 'monthly'")
+        target["accrual_mode"] = body.accrual_mode
+    if body.prorate is not None:
+        target["prorate"] = bool(body.prorate)
+    for field in ("carryover_max", "negative_max"):
+        v = getattr(body, field)
+        if v is not None:
+            if v < 0:
+                raise HTTPException(400, f"{field} cannot be negative")
+            target[field] = v
+    return target
+
+
+class _TermsFields(BaseModel):
+    # Task 4.4 entitlement terms; see the field list above _loads_map.
+    annual_limit:  Optional[float] = None
+    unit:          Optional[str]   = None
+    accrual_mode:  Optional[str]   = None
+    prorate:       Optional[bool]  = None
+    carryover_max: Optional[float] = None
+    negative_max:  Optional[float] = None
+    # The day the change takes effect: today (default) or later.
+    effective_from: Optional[str]  = None
+
+
+class LeaveTypeCreate(_TermsFields):
     leave_type:      str
-    annual_limit:    int
     notice_days:     int = 0
     doc_required:    bool = False
     monthly_accrual: float = 0.0
@@ -1209,24 +1507,16 @@ def create_leave_type(
         raise HTTPException(403, "Only admin or HR can manage leave types")
 
     org_id      = admin.organization_id
-    policy_key  = f"leave_policies:{org_id}"  if org_id is not None else "leave_policies"
     details_key = f"leave_type_details:{org_id}" if org_id is not None else "leave_type_details"
 
-    # Save policy config
-    row = db.query(models.AppSettings).filter(
-        models.AppSettings.organization_id == org_id,
-        models.AppSettings.key             == policy_key,
-    ).first()
-    policies = {}
-    if row and row.value:
-        try: policies = _json.loads(row.value)
-        except: pass
+    # The organization's map in force on the change's date (task 4.4).
+    effective = _effective_from_param(db, org_id, body.effective_from) or _tz.local_date(db, org_id)
+    policies  = _overrides_on(db, org_id, effective)
 
     # Preserve anything already stored for this type that the request does not
     # carry (role flags set earlier, fields a future client adds).
     existing = dict(policies.get(body.leave_type) or {})
     existing.update({
-        "limit":         body.annual_limit,
         "notice_days":   body.notice_days,
         "doc_required":  body.doc_required,
         "accrual":       body.monthly_accrual,
@@ -1234,6 +1524,7 @@ def create_leave_type(
         "hard_notice":   body.hard_notice,
         "evidence_gate": body.evidence_gate,
     })
+    _apply_terms(existing, body)
     if body.monthly_limit is not None:
         if body.monthly_limit < 0 or body.monthly_limit > 31:
             raise HTTPException(400, "monthly_limit must be between 0 and 31 days")
@@ -1244,22 +1535,11 @@ def create_leave_type(
     policies[body.leave_type] = _apply_flags(existing, body)
     # A role must be unambiguous across the org's EFFECTIVE catalogue, not just
     # the override blob — a shipped type can hold the flag too.
-    _effective_for_check = _get_effective_policies(db, org_id)
+    _effective_for_check = _get_effective_policies(db, org_id, effective)
     _effective_for_check[body.leave_type] = policies[body.leave_type]
     _assert_roles_unambiguous(_effective_for_check, _disabled_leave_types(db, org_id))
-    if row:
-        row.value           = _json.dumps(policies)
-        row.organization_id = org_id
-        row.updated_by      = admin.id
-        row.updated_at      = datetime.now(timezone.utc)
-    else:
-        db.add(models.AppSettings(
-            organization_id = org_id,
-            key             = policy_key,
-            value           = _json.dumps(policies),
-            description     = "Leave policy overrides (JSON)",
-            updated_by      = admin.id,
-        ))
+    _publish_policy(db, org_id, policies, admin.id, effective,
+                    reason=f"Leave type {body.leave_type} saved")
 
     # Save details if provided
     if body.description or body.eligibility or body.terms:
@@ -1354,15 +1634,8 @@ def set_leave_type_monthly_limit(
     if value is not None and (value < 0 or value > 31):
         raise HTTPException(400, "monthly_limit must be between 0 and 31 days")
 
-    policy_key = f"leave_policies:{org_id}" if org_id is not None else "leave_policies"
-    row = db.query(models.AppSettings).filter(
-        models.AppSettings.organization_id == org_id,
-        models.AppSettings.key             == policy_key,
-    ).first()
-    policies = {}
-    if row and row.value:
-        try: policies = _json.loads(row.value)
-        except Exception: policies = {}
+    today = _tz.local_date(db, org_id)
+    policies = _overrides_on(db, org_id, today)
     entry = dict(policies.get(leave_type_name) or {})
     previous = _monthly_limit(entry)
     if value:
@@ -1370,15 +1643,8 @@ def set_leave_type_monthly_limit(
     else:
         entry.pop("monthly_limit", None)
     policies[leave_type_name] = entry
-    if row:
-        row.value      = _json.dumps(policies)
-        row.updated_by = admin.id
-        row.updated_at = datetime.now(timezone.utc)
-    else:
-        db.add(models.AppSettings(
-            organization_id = org_id, key = policy_key, value = _json.dumps(policies),
-            description = "Leave policy overrides (JSON)", updated_by = admin.id,
-        ))
+    _publish_policy(db, org_id, policies, admin.id, today,
+                    reason=f"Monthly limit for {leave_type_name} set")
     _log_audit(db, admin.id, "LeaveTypeMonthlyLimitSet", "LeavePolicy", None,
                {"leave_type": leave_type_name, "previous": previous,
                 "new": value or None}, org_id=org_id)
@@ -1431,128 +1697,30 @@ def _balance_is_uncapped(row: dict) -> bool:
 
 
 def _compute_user_balances(user: models.User, db: Session) -> dict:
-    """Per-leave-type balance dict for one user — same shape as GET /leave/balance.
+    """Per-leave-type balance for one user — GET /leave/balance.
 
-    Extracted from the endpoint so the employee's own balance view and the HR
-    Leave Balance Management module compute identical numbers from one code
-    path (allocation override + derived `used`), and can never drift apart."""
-    org_id   = user.organization_id
-    policies = _get_effective_policies(db, org_id)
-
-    # Get disabled types
-    disabled_types = _disabled_leave_types(db, org_id)
-
-    pool_on      = _shared_pool_enabled(db, org_id)
-    _master      = leave_identity.pool_master_name(policies)
-    annual_pol   = policies.get(_master, {})
-    # Per-employee allocation overrides (Leave Balance Management). Load once;
-    # _effective_allocation reads this map so we never issue a query per type.
-    _overrides   = _get_balance_overrides(user.id, db, org_id)
-    # The shared pool is sized by the FULL Annual entitlement (or this
-    # employee's Annual override), not the month-paced accrual.
-    pool_total   = _effective_allocation(user.id, _master, annual_pol, db,
-                                         overrides_map=_overrides, org_id=org_id, user=user)[0]
-    pool_used    = _shared_pool_used(user.id, policies, db)
-    pool_remain  = max(0.0, pool_total - pool_used)
-
-    # N+1 fix: previously the loop below called _compute_used_days() once PER
-    # leave type, issuing ~8–12 SELECTs that each re-scan this user's leave rows.
-    # Pull the year's non-rejected requests ONCE and bucket by type in Python —
-    # identical filter to _compute_used_days(), so semantics are unchanged.
-    _year_start = leave_policy.leave_year_start(db, org_id)
-    _used_by_type: dict = {}
-    # Awaiting a decision. Already INCLUDED in `used` (and so already deducted
-    # from `remaining`); reported separately so a reviewer can tell decided
-    # days from pending ones. Never changes `used` or `remaining`.
-    _pending_by_type: dict = {}
-    for _r in (
-        db.query(models.LeaveRequest)
-        .filter(
-            models.LeaveRequest.user_id   == user.id,
-            models.LeaveRequest.from_date >= _year_start,
-            models.LeaveRequest.status.notin_(["rejected"]),
-        )
-        .all()
-    ):
-        _cost = _request_day_cost(_r)
-        _used_by_type[_r.leave_type] = _used_by_type.get(_r.leave_type, 0.0) + _cost
-        if _r.status in _PENDING_STATES:
-            _pending_by_type[_r.leave_type] = _pending_by_type.get(_r.leave_type, 0.0) + _cost
-
-    result = {}
-    for lt, policy in policies.items():
-        if lt in disabled_types:
-            continue
-        is_unlimited  = bool(policy.get("unlimited"))
-        is_earned     = bool(policy.get("earned"))
-        # Entitlement = the base this employee is granted for the leave year:
-        # Annual Leave (accrual > 0) is prorated from the joining date so a
-        # mid-year joiner gets < 15; fixed / per-event types (Emergency 6,
-        # Maternity 182, …) and workers with no recorded joining date keep the
-        # full rulebook cap, exactly as before. Basis for "X / total days" and
-        # for `remaining`.
-        entitlement   = _annual_base_entitlement(user, policy, db, org_id)
-        type_used     = _used_by_type.get(lt, 0.0)   # was _compute_used_days() — pre-bucketed above (N+1 fix)
-
-        # allocated = the per-employee override (if HR set one) else the full
-        # annual entitlement. is_override drives the independent-balance path.
-        allocated, is_override = _effective_allocation(
-            user.id, lt, policy, db, overrides_map=_overrides, org_id=org_id, user=user)
-
-        draws_from_pool = pool_on and (leave_identity.is_pool_master(lt, policy, policies)
-                                       or policy.get("shared_pool"))
-        if is_override:
-            # An explicit override makes this type independent for this
-            # employee: remaining = allocated - used, bypassing the shared-pool
-            # clamp so a grant actually frees days the employee can apply for.
-            remaining       = max(0.0, allocated - type_used)
-            total_for_view  = allocated
-            draws_from_pool = False
-        elif draws_from_pool:
-            # Shared pool semantics: deductions hit the Annual pool, but each
-            # leave type still has its own visible cap (entitlement). Real
-            # availability is the lesser of (type's own remaining) and the
-            # remaining shared pool.
-            type_remaining = max(0.0, entitlement - type_used)
-            remaining      = min(type_remaining, pool_remain)
-            total_for_view = entitlement
-        else:
-            remaining      = max(0.0, allocated - type_used)   # allocated == entitlement
-            total_for_view = entitlement
-        used_for_view = type_used
-
-        result[lt] = {
-            "total":          round(total_for_view, 1),
-            "accrued":        round(allocated, 1),
-            "used":           round(used_for_view, 1),
-            "remaining":      round(remaining, 1),
-            "doc_required":   policy.get("doc_required", False),
-            "notice_days":    policy.get("notice_days", 0),
-            "is_unlimited":   is_unlimited,
-            "is_earned":      is_earned,
-            "no_annual_limit": bool(policy.get("no_annual_limit")),
-            "shared_pool":    draws_from_pool,
-            "hard_notice":    bool(policy.get("hard_notice")),
-            "evidence_gate":  bool(policy.get("evidence_gate")),
-            # Leave Balance Management — additive, non-breaking fields.
-            "allocated":      round(allocated, 1),
-            "has_override":   is_override,
-            # Subset of `used` still awaiting a decision (submitted/under review).
-            "pending":        round(_pending_by_type.get(lt, 0.0), 1),
-        }
+    One _LeaveBook answers the employee's own view, the HR Leave Balance
+    Management module and the apply gate, so they cannot drift apart. Each row
+    keeps its earlier fields and adds the task 4.4 ``categories`` (earned,
+    reserved, used, available), ``unit`` and a ``breakdown`` of how they were
+    reached, which the worker sees."""
+    book = _LeaveBook(db, user.organization_id, [user])
+    hidden = _hidden_types(db, user, book.policies)
+    result = {lt: book.view(user, lt) for lt in book.policies if lt not in hidden}
+    shared = book.pool(user)
     # NOTE: key is prefixed "_" so consumers can distinguish it from the
     # regular per-type entries. `display_name` is the user-facing label;
     # the UI must prefer it over rendering the raw key.
     result["_shared_pool"] = {
         "display_name": "Shared Pool",
-        "enabled":   pool_on,
-        "total":     round(pool_total, 1),
-        "used":      round(pool_used, 1),
-        "remaining": round(pool_remain, 1),
+        "enabled":   book.pool_on,
+        "total":     round(shared["earned"], 1),
+        "used":      round(shared["taken"], 1),
+        "remaining": round(max(0.0, shared["available"]), 1),
         # Which type sizes the pool — reported so the UI names the tenant's
-              # own master rather than assuming the shipped one.
-        "source":    _master,
-        "members":   sorted([lt for lt, p in policies.items() if p.get("shared_pool")]),
+        # own master rather than assuming the shipped one.
+        "source":    book.master,
+        "members":   sorted(lt for lt, p in book.policies.items() if p.get("shared_pool")),
     }
     return result
 
@@ -1610,105 +1778,58 @@ def list_employee_balances(
     allocated / used / remaining and whether HR has overridden it. Drives the
     Leave Balance Management table and its zero-balance dashboard card."""
     _require_balance_admin(admin)
-    org_id   = admin.organization_id
-    policies = _get_effective_policies(db, org_id)
-    policy   = policies.get(leave_type)
-    if policy is None:
-        raise HTTPException(400, f"Unknown leave type '{leave_type}'")
-    entitlement = float(policy.get("limit", 0))
-    # Uncapped types (Compensatory / Company / Unpaid …) are never balance-gated,
-    # so a 0 entitlement must NOT render as a red "No balance".
-    uncapped    = bool(policy.get("unlimited") or policy.get("no_annual_limit") or policy.get("earned"))
-
-    pool_on        = _shared_pool_enabled(db, org_id)
-    draws_pool     = pool_on and (leave_identity.is_pool_master(leave_type, policy, policies)
-                                  or policy.get("shared_pool"))
-    _master        = leave_identity.pool_master_name(policies)
-    pool_types     = ({lt for lt, p in policies.items() if p.get("shared_pool")}
-                      | {_master})
-
+    org_id = admin.organization_id
     users = db.query(models.User).filter(
         models.User.organization_id == org_id,
         models.User.is_active == True,  # noqa: E712
     ).all()
-
-    _year_start = leave_policy.leave_year_start(db, org_id)
-
-    # Batch: overrides + used-days for THIS type, keyed by user.
-    override_by_user = {
-        r.user_id: (float(r.allocated_days), r.updated_at)
+    # One book for the whole list: the same numbers each employee sees.
+    book   = _LeaveBook(db, org_id, users)
+    policy = book.policies.get(leave_type)
+    if policy is None:
+        raise HTTPException(400, f"Unknown leave type '{leave_type}'")
+    # Uncapped types (Compensatory / Company / Unpaid …) are never balance-gated,
+    # so a 0 entitlement must NOT render as a red "No balance".
+    uncapped = bool(policy.get("unlimited") or policy.get("no_annual_limit") or policy.get("earned"))
+    override_at = {
+        r.user_id: r.updated_at
         for r in db.query(models.EmployeeLeaveBalance).filter(
             models.EmployeeLeaveBalance.organization_id == org_id,
             models.EmployeeLeaveBalance.leave_type == leave_type,
         ).all()
     }
-    used_by_user: dict = {}
-    for r in db.query(models.LeaveRequest).filter(
-        models.LeaveRequest.organization_id == org_id,
-        models.LeaveRequest.leave_type == leave_type,
-        models.LeaveRequest.from_date >= _year_start,
-        models.LeaveRequest.status.notin_(["rejected"]),
-    ).all():
-        used_by_user[r.user_id] = used_by_user.get(r.user_id, 0.0) + _request_day_cost(r)
-
-    # Batch (only when the selected type draws from the pool): each user's pool
-    # size (their Annual override or the Annual entitlement) and pool usage, so a
-    # non-overridden pool type's remaining = min(type_remaining, pool_remaining),
-    # matching _compute_user_balances / the employee view exactly.
-    annual_ovr_by_user, pool_used_by_user = {}, {}
-    if draws_pool:
-        annual_ovr_by_user = {
-            r.user_id: float(r.allocated_days)
-            for r in db.query(models.EmployeeLeaveBalance).filter(
-                models.EmployeeLeaveBalance.organization_id == org_id,
-                models.EmployeeLeaveBalance.leave_type == _master,
-            ).all()
-        }
-        for r in db.query(models.LeaveRequest).filter(
-            models.LeaveRequest.organization_id == org_id,
-            models.LeaveRequest.leave_type.in_(pool_types),
-            models.LeaveRequest.from_date >= _year_start,
-            models.LeaveRequest.status.notin_(["rejected"]),
-        ).all():
-            pool_used_by_user[r.user_id] = pool_used_by_user.get(r.user_id, 0.0) + _request_day_cost(r)
 
     rows = []
     for u in users:
-        ov        = override_by_user.get(u.id)
-        # Non-overridden Annual allocation is prorated per the employee's joining
-        # date (flat cap for fixed types / unknown joining dates); overrides win.
-        allocated = ov[0] if ov else _annual_base_entitlement(u, policy, db, org_id)
-        used      = used_by_user.get(u.id, 0.0)
-        if ov or not draws_pool:
-            # An override detaches the type from the pool; non-pool types use
-            # their own cap.
-            remaining = max(0.0, allocated - used)
-        else:
-            pool_total_u   = (annual_ovr_by_user[u.id] if u.id in annual_ovr_by_user
-                              else _annual_base_entitlement(u, policies.get(_master, {}), db, org_id))
-            pool_remaining = max(0.0, pool_total_u - pool_used_by_user.get(u.id, 0.0))
-            remaining      = min(max(0.0, allocated - used), pool_remaining)
-        status = "unlimited" if (uncapped and not ov) else _balance_status(remaining, allocated)
+        v = book.view(u, leave_type)
+        status = ("unlimited" if (uncapped and not v["has_override"])
+                  else _balance_status(v["remaining"], v["allocated"]))
         rows.append({
             "user_id":         u.id,
             "name":            u.name,
             "email":           u.email,
             "department":      getattr(u, "department", None),
-            "allocated":       round(allocated, 1),
-            "used":            round(used, 1),
-            "remaining":       round(remaining, 1),
-            "has_override":    ov is not None,
+            "allocated":       v["allocated"],
+            "used":            v["used"],
+            "remaining":       v["remaining"],
+            "has_override":    v["has_override"],
             "uncapped":        uncapped,
             "is_unlimited":    bool(policy.get("unlimited")),
             "is_earned":       bool(policy.get("earned")),
             "no_annual_limit": bool(policy.get("no_annual_limit")),
-            "updated_at":      iso_z(ov[1]) if ov and ov[1] else None,
+            "updated_at":      (iso_z(override_at[u.id])
+                                if v["has_override"] and override_at.get(u.id) else None),
             "status":          status,
+            "unit":            v["unit"],
+            "configured":      v["configured"],
+            "categories":      v["categories"],
         })
     rows.sort(key=lambda x: (x["name"] or "").lower())
     return {
         "leave_type":  leave_type,
-        "entitlement": round(entitlement, 1),
+        "entitlement": round(_limit(policy) or 0.0, 1),
+        "configured":  _limit(policy) is not None,
+        "unit":        _unit(policy),
         "uncapped":    uncapped,
         "rows":        rows,
     }
@@ -1796,7 +1917,7 @@ def adjust_employee_balance(
     prev = float(row.allocated_days) if row else None
     # Baseline for grant/deduct: the current override if one exists, else the
     # FULL annual entitlement (so "15 grant +5 → 20" matches the spec).
-    base = prev if prev is not None else float(policy.get("limit", 0))
+    base = prev if prev is not None else (_limit(policy) or 0.0)
 
     now = datetime.now(timezone.utc)
     if atype == "reset":
@@ -1992,7 +2113,9 @@ async def apply_leave(
     # shared with GET /leave/types. This used to inline its own version that
     # omitted the `waiting_exempt` flag, so the two disagreed.
     elig = _compute_leave_eligibility(user, db)
-    _pol_all = _get_effective_policies(db, user.organization_id)
+    _pol_all = _get_effective_policies(db, user.organization_id, fd.date())
+    if _pol_all.get(leave_type, {}).get("earned") and not _comp_time_on(db, user):
+        raise HTTPException(403, "Compensatory leave is not available in this workspace.")
     _exempt = _is_waiting_exempt(leave_type, _pol_all)
     if not _exempt and not elig["eligible"]:
         raise HTTPException(
@@ -2091,6 +2214,10 @@ async def apply_leave(
         attach_path = put_upload_file(ATTACHMENTS, fname, attachment, attachment.content_type)
         attach_name = attachment.filename
 
+    # One request at a time per employee from here to the commit, so two
+    # concurrent requests cannot both reserve the same remaining balance.
+    _lock_leave_ledger(db, user.id)
+
     # Run policy validation. Pass the resolved half_day so the balance cost
     # matches what we store below (0.5), not a full day.
     errors, flags, auto_lwp = _run_validation(
@@ -2143,6 +2270,7 @@ async def apply_leave(
         hr_flag         = hr_flag,
         doc_status      = doc_status,
         leave_days      = leave_days,
+        leave_hours     = leave_policy.leave_hours_cost(db, user, fd, td, is_half_day=half_day),
         is_half_day     = half_day,
         half_day_period = half_day_period if half_day else None,
         worked_dates    = worked_dates_json,
@@ -2556,10 +2684,11 @@ def get_policies(
     return [
         {
             "leave_type":      lt,
-            "annual_limit":    p.get("limit", 0),
+            "annual_limit":    _limit(p),
             "notice_days":     p.get("notice_days", 0),
             "doc_required":    p.get("doc_required", False),
-            "monthly_accrual": p.get("accrual", 0.0),
+            "monthly_accrual": _num(p.get("accrual")),
+            **_policy_terms(p),
             "shared_pool":     bool(p.get("shared_pool")),
             "hard_notice":     bool(p.get("hard_notice")),
             "evidence_gate":   bool(p.get("evidence_gate")),
@@ -2571,9 +2700,8 @@ def get_policies(
     ]
 
 
-class PolicyItem(BaseModel):
+class PolicyItem(_TermsFields):
     leave_type:      str
-    annual_limit:    int
     notice_days:     int
     doc_required:    bool
     monthly_accrual: float
@@ -2591,36 +2719,30 @@ class PolicyItem(BaseModel):
 @router.put("/policies")
 def update_policies(
     policies: List[PolicyItem],
+    effective_from: Optional[str] = Query(None),
+    reason:         Optional[str] = Query(None),
     db:        Session     = Depends(get_db),
     admin:     models.User = Depends(get_current_user),
 ):
+    """Publish the organization's leave policy as a version in force from
+    ``effective_from`` (today or later; default today). Earlier versions stay,
+    so leave already judged keeps the rules it had (task 4.4)."""
     if admin.role not in ("admin", "hr"):
         raise HTTPException(403, "Only admin or HR can update leave policies")
 
-    org_id = admin.organization_id
-    key    = f"leave_policies:{org_id}" if org_id is not None else "leave_policies"
+    org_id    = admin.organization_id
+    effective = _effective_from_param(db, org_id, effective_from) or _tz.local_date(db, org_id)
 
-    row = db.query(models.AppSettings).filter(
-        models.AppSettings.organization_id == org_id,
-        models.AppSettings.key             == key,
-    ).first()
-
-    # MERGE into what is already stored rather than replacing it. This endpoint
-    # rebuilt the whole blob from seven fields, so any role flag written by
-    # POST /admin/types was destroyed the next time an admin saved policies —
-    # which is why the flags could never have a usable write path before.
-    stored: dict = {}
-    if row and row.value:
-        try:
-            stored = _json.loads(row.value) or {}
-        except Exception:
-            stored = {}
+    # MERGE into the version in force that day rather than replacing it. This
+    # endpoint rebuilt the whole blob from seven fields, so any role flag
+    # written by POST /admin/types was destroyed the next time an admin saved
+    # policies — which is why the flags could never have a usable write path.
+    stored = _overrides_on(db, org_id, effective)
 
     policy_dict = dict(stored)
     for p in policies:
         entry = dict(stored.get(p.leave_type) or {})
         entry.update({
-            "limit":         p.annual_limit,
             "notice_days":   p.notice_days,
             "doc_required":  p.doc_required,
             "accrual":       p.monthly_accrual,
@@ -2628,26 +2750,39 @@ def update_policies(
             "hard_notice":   p.hard_notice,
             "evidence_gate": p.evidence_gate,
         })
-        policy_dict[p.leave_type] = _apply_flags(entry, p)
+        policy_dict[p.leave_type] = _apply_flags(_apply_terms(entry, p), p)
 
-    _effective_for_check = _get_effective_policies(db, org_id)
+    _effective_for_check = _get_effective_policies(db, org_id, effective)
     _effective_for_check.update(policy_dict)
     _assert_roles_unambiguous(_effective_for_check, _disabled_leave_types(db, org_id))
-    if row:
-        row.value           = _json.dumps(policy_dict)
-        row.organization_id = org_id
-        row.updated_by      = admin.id
-        row.updated_at      = datetime.now(timezone.utc)
-    else:
-        db.add(models.AppSettings(
-            organization_id = org_id,
-            key             = key,
-            value           = _json.dumps(policy_dict),
-            description     = "Leave policy overrides (JSON)",
-            updated_by      = admin.id,
-        ))
+    _publish_policy(db, org_id, policy_dict, admin.id, effective, reason=reason)
+    _log_audit(db, admin.id, "LeavePolicyPublished", "LeavePolicy", None,
+               {"effective_from": effective.isoformat(), "types": [p.leave_type for p in policies],
+                "reason": reason}, org_id=org_id)
     db.commit()
-    return {"success": True}
+    return {"success": True, "effective_from": effective.isoformat()}
+
+
+@router.get("/policy-versions")
+def list_policy_versions(
+    db:    Session     = Depends(get_db),
+    admin: models.User = Depends(get_current_user),
+):
+    """The organization's published leave policy versions, newest first."""
+    if admin.role not in ("admin", "hr", "super_admin"):
+        raise HTTPException(403, "Only admin or HR can view leave policy history")
+    today = _tz.local_date(db, admin.organization_id)
+    rows = (db.query(models.LeavePolicyVersion)
+            .filter(models.LeavePolicyVersion.organization_id == admin.organization_id)
+            .order_by(models.LeavePolicyVersion.effective_from.desc()).all())
+    live = next((r.id for r in rows if r.effective_from <= today), None)
+    return [{
+        "effective_from": r.effective_from.isoformat(),
+        "reason":         r.reason,
+        "created_at":     iso_z(r.created_at) if r.created_at else None,
+        "status":         ("in force" if r.id == live
+                           else "scheduled" if r.effective_from > today else "past"),
+    } for r in rows]
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -2808,6 +2943,11 @@ def edit_leave_request(
     if what_changed:
         half    = bool(getattr(req, "is_half_day", False))
         subject = db.query(models.User).filter(models.User.id == req.user_id).first()
+        if (_get_effective_policies(db, req.organization_id, _as_day(req.from_date))
+                .get(req.leave_type, {}).get("earned") and not _comp_time_on(db, subject or user)):
+            db.rollback()
+            raise HTTPException(403, "Compensatory leave is not available in this workspace.")
+        _lock_leave_ledger(db, req.user_id)
         if not is_admin:
             # The employee gets exactly the checks a new request gets.
             errors, flags, auto_lwp = _run_validation(
@@ -2831,6 +2971,8 @@ def edit_leave_request(
                 "or scheduled day off). No leave is needed for these dates."],
                 "flags": ["NO_WORKING_DAYS"]})
         req.leave_days = cost
+        req.leave_hours = leave_policy.leave_hours_cost(
+            db, subject, req.from_date, req.to_date, is_half_day=half)
 
     after = {
         "leave_type":      req.leave_type,
@@ -3251,6 +3393,8 @@ def get_worked_date_evidence(
         raise HTTPException(404, "Leave request not found")
     if user.role not in ("admin", "hr") and not is_super:
         raise HTTPException(403, "Only admin or HR can review worked dates")
+    if not _comp_time_on(db, user):
+        raise HTTPException(403, "Compensatory leave is not available in this workspace.")
 
     org_id = req.organization_id
     try:

@@ -85,6 +85,9 @@ def test_apply_passes_the_no_limit_flag_to_the_hr_email(engine, app_, monkeypatc
     org = models.Organization(name=f"EMAILBAL-{uuid.uuid4().hex[:6]}")
     s.add(org); s.commit()
     s.add(models.OrgSettings(organization_id=org.id, default_timezone="Asia/Kolkata"))
+    s.add(models.LeavePolicyVersion(       # 4.4: no built-in entitlement any more
+        organization_id=org.id, effective_from=date(2000, 1, 1),
+        policies='{"Annual Leave": {"limit": 15, "accrual": 1.25}}'))
     u = models.User(name="Radha", email=f"{uuid.uuid4().hex}@x.test", password="x", role="employee",
                     is_active=True, organization_id=org.id, official_start_date=datetime(2024, 1, 1))
     s.add(u); s.commit(); uid = u.id; s.close()

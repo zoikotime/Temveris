@@ -128,12 +128,26 @@ const STANDARD_TYPES = new Set([
   "Unpaid Leave", "Half Day Leave",
 ]);
 
+// No built-in entitlement (task 4.4): a blank limit means "Not set".
 const BLANK_DRAFT = {
-  leave_type: "", annual_limit: 12, monthly_accrual: 1,
-  max_carry_forward: 0, notice_days: 0,
+  leave_type: "", annual_limit: "", monthly_accrual: 0,
+  unit: "days", accrual_mode: "upfront", prorate: false,
+  carryover_max: 0, negative_max: 0, notice_days: 0,
   doc_required: false, shared_pool: false,
   hard_notice: false, evidence_gate: false,
 };
+
+// The task 4.4 entitlement terms of a draft, as PUT /leave/policies takes them.
+const draftTerms = (d) => ({
+  annual_limit:  d.annual_limit === "" || d.annual_limit == null ? null : Number(d.annual_limit),
+  unit:          d.unit === "hours" ? "hours" : "days",
+  accrual_mode:  d.accrual_mode === "monthly" ? "monthly" : "upfront",
+  prorate:       !!d.prorate,
+  carryover_max: Number(d.carryover_max) || 0,
+  negative_max:  Number(d.negative_max) || 0,
+});
+
+const todayIso = () => new Date().toLocaleDateString("en-CA");
 
 export function PoliciesTab({ isAdmin, showToast }) {
   const { C } = useTheme();
@@ -165,6 +179,26 @@ export function PoliciesTab({ isAdmin, showToast }) {
   const [deletingType, setDeletingType] = useState(null); // leave_type string
   const [deleteConfirm, setDeleteConfirm] = useState(false);
 
+  // Effective-dated publishing (task 4.4): edits take effect from this day
+  // (blank = the workspace's today, decided by the server in its time zone).
+  const [effectiveFrom, setEffectiveFrom] = useState("");
+  const [versions, setVersions] = useState([]);
+  const publish = async (items, reason) => {
+    const q = new URLSearchParams();
+    if (effectiveFrom) q.set("effective_from", effectiveFrom);
+    if (reason) q.set("reason", reason);
+    const res = await fetch(`${API_BASE}/leave/policies?${q}`, {
+      method: "PUT",
+      headers: { Authorization: `Bearer ${token()}`, "Content-Type": "application/json" },
+      body: JSON.stringify(items),
+    });
+    if (!res.ok) {
+      const d = await res.json().catch(() => ({}));
+      throw new Error(typeof d.detail === "string" ? d.detail : "Failed");
+    }
+    return res.json();
+  };
+
   const load = async () => {
     setLoading(true);
     try {
@@ -191,6 +225,10 @@ export function PoliciesTab({ isAdmin, showToast }) {
       if (spRes.ok) {
         const sp = await spRes.json();
         setSharedPoolEnabled(!!sp?.enabled);
+      }
+      if (isAdmin) {
+        const vRes = await fetch(`${API_BASE}/leave/policy-versions`, { headers: { Authorization: `Bearer ${token()}` } });
+        if (vRes.ok) setVersions(await vRes.json());
       }
     } catch {
       showToast("Failed to load policies", "error");
@@ -268,9 +306,13 @@ export function PoliciesTab({ isAdmin, showToast }) {
     const noAnnualCap = hasNoAnnualCap(p);
     setEditingRow(p.leave_type);
     setEditDraft({
-      annual_limit:      noAnnualCap ? 0 : (p.annual_limit ?? 0),
-      monthly_accrual:   noAnnualCap ? 0 : (p.monthly_accrual ?? 1),
-      max_carry_forward: p.max_carry_forward  ?? 0,
+      annual_limit:      noAnnualCap ? 0 : (p.annual_limit ?? ""),
+      monthly_accrual:   noAnnualCap ? 0 : (p.monthly_accrual ?? 0),
+      unit:              p.unit         ?? "days",
+      accrual_mode:      p.accrual_mode ?? "upfront",
+      prorate:           !!p.prorate,
+      carryover_max:     p.carryover_max ?? 0,
+      negative_max:      p.negative_max  ?? 0,
       notice_days:       p.notice_days        ?? 0,
       doc_required:      noAnnualCap ? false : (p.doc_required ?? false),
       shared_pool:       noAnnualCap ? false : (p.shared_pool ?? false),
@@ -283,41 +325,31 @@ export function PoliciesTab({ isAdmin, showToast }) {
   const saveRow = async (leaveType) => {
     const editingPolicy = leavePolicies.find((p) => p.leave_type === leaveType);
     const noAnnualCap = hasNoAnnualCap(editingPolicy);
-    const annual  = Number(editDraft.annual_limit);
+    const terms   = draftTerms(editDraft);
     const accrual = Number(editDraft.monthly_accrual);
-    const carry   = Number(editDraft.max_carry_forward);
     const notice  = Number(editDraft.notice_days);
-    if (annual < 0 || accrual < 0 || carry < 0 || notice < 0) {
+    if ([terms.annual_limit ?? 0, accrual, terms.carryover_max, terms.negative_max, notice].some((v) => v < 0)) {
       return showToast("Values must be 0 or greater", "error");
     }
     setRowSaving(true);
     try {
-      const next = leavePolicies.map((p) =>
-        p.leave_type === leaveType
-          ? {
-              ...p,
-              annual_limit:      noAnnualCap ? 0 : annual,
-              monthly_accrual:   noAnnualCap ? 0 : accrual,
-              max_carry_forward: carry,
-              notice_days:       notice,
-              doc_required:      noAnnualCap ? false : !!editDraft.doc_required,
-              shared_pool:       noAnnualCap ? false : !!editDraft.shared_pool,
-              hard_notice:       !!editDraft.hard_notice,
-              evidence_gate:     noAnnualCap ? false : !!editDraft.evidence_gate,
-            }
-          : p
-      );
-      const res = await fetch(`${API_BASE}/leave/policies`, {
-        method: "PUT",
-        headers: { Authorization: `Bearer ${token()}`, "Content-Type": "application/json" },
-        body: JSON.stringify(next),
-      });
-      if (!res.ok) throw new Error("Failed");
-      showToast(`${leaveType} updated`);
+      // Only the edited row: the server merges it into the version in force.
+      const res = await publish([{
+        ...editingPolicy,
+        ...terms,
+        annual_limit:    noAnnualCap ? editingPolicy.annual_limit : terms.annual_limit,
+        monthly_accrual: noAnnualCap ? 0 : accrual,
+        notice_days:     notice,
+        doc_required:    noAnnualCap ? false : !!editDraft.doc_required,
+        shared_pool:     noAnnualCap ? false : !!editDraft.shared_pool,
+        hard_notice:     !!editDraft.hard_notice,
+        evidence_gate:   noAnnualCap ? false : !!editDraft.evidence_gate,
+      }], `${leaveType} edited`);
+      showToast(`${leaveType} updated from ${res.effective_from}`);
       cancelEdit();
       load();
-    } catch {
-      showToast("Failed to save policy", "error");
+    } catch (e) {
+      showToast(e.message === "Failed" ? "Failed to save policy" : e.message, "error");
     } finally { setRowSaving(false); }
   };
 
@@ -336,29 +368,21 @@ export function PoliciesTab({ isAdmin, showToast }) {
     }
     setCustomSaving(true);
     try {
-      const newItem = {
+      await publish([{
         leave_type:      name,
-        annual_limit:    Number(customDraft.annual_limit)      || 0,
+        ...draftTerms(customDraft),
         monthly_accrual: Number(customDraft.monthly_accrual)   || 0,
-        max_carry_forward: Number(customDraft.max_carry_forward) || 0,
         notice_days:     Number(customDraft.notice_days)       || 0,
         doc_required:    !!customDraft.doc_required,
         shared_pool:     !!customDraft.shared_pool,
         hard_notice:     false,
         evidence_gate:   false,
-      };
-      const next = [...leavePolicies, newItem];
-      const res = await fetch(`${API_BASE}/leave/policies`, {
-        method: "PUT",
-        headers: { Authorization: `Bearer ${token()}`, "Content-Type": "application/json" },
-        body: JSON.stringify(next),
-      });
-      if (!res.ok) throw new Error("Failed");
+      }], `${name} added`);
       showToast(`"${name}" leave type added`);
       closeCustomModal();
       load();
-    } catch {
-      showToast("Failed to add custom leave type", "error");
+    } catch (e) {
+      showToast(e.message === "Failed" ? "Failed to add custom leave type" : e.message, "error");
     } finally { setCustomSaving(false); }
   };
 
@@ -515,7 +539,18 @@ export function PoliciesTab({ isAdmin, showToast }) {
                 <h3 style={{ margin: 0, color: C.text, fontSize: 16 }}>Leave Policies</h3>
                 <p style={{ margin: "4px 0 0", fontSize: 12.5, color: C.textSub }}>
                   Standard types are protected from removal. Click <b>Edit</b> on any row to adjust all settings.
+                  A blank entitlement means it is not set, and employees cannot draw that type until it is.
                 </p>
+                {isAdmin && (
+                  <label style={{ display: "inline-flex", alignItems: "center", gap: 8, marginTop: 10, fontSize: 12.5, color: C.text }}>
+                    Changes take effect from
+                    <input type="date" value={effectiveFrom} min={todayIso()}
+                      onChange={e => setEffectiveFrom(e.target.value)}
+                      style={{ padding: "4px 8px", borderRadius: 6, border: `1px solid ${C.border}`,
+                               background: C.surface, color: C.text, fontSize: 12.5, fontFamily: "inherit" }} />
+                    {!effectiveFrom && <span style={{ color: C.textSub }}>today</span>}
+                  </label>
+                )}
               </div>
               {isAdmin && (
                 <button
@@ -536,7 +571,7 @@ export function PoliciesTab({ isAdmin, showToast }) {
                 <thead>
                   <tr>
                     {[
-                      "Leave Type", "Annual\nLimit", "Monthly\nAccrual", "Carry\nFwd",
+                      "Leave Type", "Entitlement\n/ year", "Monthly\nAccrual", "Carry\nOver", "Below\nZero",
                       "Notice\nDays", "Doc\nReq.", "Shared\nPool", "Enforce\nNotice", "Evidence\nReview",
                       isAdmin ? "Actions" : "",
                     ].map((h) => (
@@ -580,6 +615,18 @@ export function PoliciesTab({ isAdmin, showToast }) {
                       </label>
                     );
 
+                    const selInp = (key, options) => (
+                      <select
+                        value={editDraft[key]}
+                        onChange={e => setEditDraft(d => ({ ...d, [key]: e.target.value }))}
+                        style={{
+                          padding: "4px 6px", borderRadius: 6, border: `1px solid ${C.brand}44`,
+                          background: C.bg, color: C.text, fontSize: 12, fontFamily: "inherit",
+                        }}>
+                        {options.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
+                      </select>
+                    );
+
                     const boolBadge = (val) => (
                       <span style={{ fontSize: 12, fontWeight: 600, color: val ? C.brand : C.textLight }}>
                         {val ? "Yes" : "No"}
@@ -608,7 +655,26 @@ export function PoliciesTab({ isAdmin, showToast }) {
                         <td style={{ padding: "10px 8px", color: C.text }}>
                           {noAnnualCap ? (
                             <span style={{ color: C.brand, fontWeight: 700 }}>No annual cap</span>
-                          ) : isEditing ? numInp("annual_limit", 0, 365) : `${p.annual_limit} days`}
+                          ) : isEditing ? (
+                            <div style={{ display: "grid", gap: 5 }}>
+                              <div style={{ display: "flex", gap: 4 }}>
+                                {numInp("annual_limit", 0, 2920, 0.5)}
+                                {selInp("unit", [["days", "days"], ["hours", "hours"]])}
+                              </div>
+                              {selInp("accrual_mode", [["upfront", "Granted at year start"], ["monthly", "Earned monthly"]])}
+                              {chkInp("prorate", "Prorate for joiners")}
+                            </div>
+                          ) : p.annual_limit == null ? (
+                            <span style={{ color: C.textSub, fontStyle: "italic" }}>Not set</span>
+                          ) : (
+                            <span title={p.entitlement_text}>
+                              {`${p.annual_limit} ${p.unit || "days"}`}
+                              <span style={{ display: "block", fontSize: 11, color: C.textSub }}>
+                                {p.accrual_mode === "monthly" ? "earned monthly" : "at year start"}
+                                {p.prorate ? ", prorated" : ""}
+                              </span>
+                            </span>
+                          )}
                         </td>
 
                         {/* Monthly Accrual */}
@@ -618,7 +684,12 @@ export function PoliciesTab({ isAdmin, showToast }) {
 
                         {/* Carry Forward */}
                         <td style={{ padding: "10px 8px", color: C.text }}>
-                          {isEditing ? numInp("max_carry_forward", 0, 365) : `${p.max_carry_forward ?? 0} days`}
+                          {isEditing ? numInp("carryover_max", 0, 2920) : `${p.carryover_max ?? 0} ${p.unit || "days"}`}
+                        </td>
+
+                        {/* Below zero: how far a request may overdraw the balance */}
+                        <td style={{ padding: "10px 8px", color: C.text }}>
+                          {isEditing ? numInp("negative_max", 0, 2920) : `${p.negative_max ?? 0} ${p.unit || "days"}`}
                         </td>
 
                         {/* Notice Days */}
@@ -695,6 +766,25 @@ export function PoliciesTab({ isAdmin, showToast }) {
                 </p>
               )}
             </div>
+            {isAdmin && versions.length > 0 && (
+              <div style={{ marginTop: 18 }}>
+                <h4 style={{ margin: "0 0 8px", color: C.text, fontSize: 13.5 }}>Policy versions</h4>
+                <p style={{ margin: "0 0 8px", fontSize: 12, color: C.textSub }}>
+                  Each leave request is judged by the version in force on its dates. Earlier versions are kept.
+                </p>
+                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5 }}>
+                  <tbody>
+                    {versions.map((v) => (
+                      <tr key={v.effective_from} style={{ borderTop: `1px solid ${C.border}` }}>
+                        <td style={{ padding: "6px 8px", color: C.text, fontWeight: 700, whiteSpace: "nowrap" }}>From {v.effective_from}</td>
+                        <td style={{ padding: "6px 8px", color: v.status === "in force" ? C.brand : C.textSub, fontWeight: 600 }}>{v.status}</td>
+                        <td style={{ padding: "6px 8px", color: C.textSub }}>{v.reason || ""}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -723,10 +813,11 @@ export function PoliciesTab({ isAdmin, showToast }) {
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 14 }}>
               {[
-                ["Annual limit (days)", "annual_limit",      0, 365, 1],
-                ["Monthly accrual",     "monthly_accrual",   0, 31, 0.25],
-                ["Carry forward (days)","max_carry_forward", 0, 365, 1],
-                ["Minimum notice (days)","notice_days",      0, 90, 1],
+                ["Entitlement per year (blank = not set)", "annual_limit", 0, 2920, 0.5],
+                ["Monthly accrual",       "monthly_accrual", 0, 31, 0.25],
+                ["Carry over at most",    "carryover_max",   0, 2920, 1],
+                ["May go below zero by",  "negative_max",    0, 2920, 1],
+                ["Minimum notice (days)", "notice_days",     0, 90, 1],
               ].map(([label, key, min, max, step]) => (
                 <label key={key} style={{ fontSize: 12, fontWeight: 700, color: C.textSub }}>
                   {label}
@@ -741,10 +832,29 @@ export function PoliciesTab({ isAdmin, showToast }) {
               ))}
             </div>
 
-            <div style={{ display: "flex", gap: 16, marginBottom: 18 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 14 }}>
+              {[
+                ["Counted in", "unit", [["days", "Days"], ["hours", "Hours"]]],
+                ["Entitlement is", "accrual_mode", [["upfront", "Granted at year start"], ["monthly", "Earned monthly"]]],
+              ].map(([label, key, options]) => (
+                <label key={key} style={{ fontSize: 12, fontWeight: 700, color: C.textSub }}>
+                  {label}
+                  <select value={customDraft[key]}
+                    onChange={e => setCustomDraft(d => ({ ...d, [key]: e.target.value }))}
+                    style={{ display: "block", width: "100%", marginTop: 5, padding: "8px 10px",
+                             border: `1px solid ${C.border}`, borderRadius: 7, background: C.surface,
+                             color: C.text, fontSize: 13, fontFamily: "inherit", boxSizing: "border-box" }}>
+                    {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                  </select>
+                </label>
+              ))}
+            </div>
+
+            <div style={{ display: "flex", gap: 16, marginBottom: 18, flexWrap: "wrap" }}>
               {[
                 ["Require documentation", "doc_required"],
                 ["Draw from shared pool", "shared_pool"],
+                ["Prorate for joiners", "prorate"],
               ].map(([label, key]) => (
                 <label key={key} style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 13, color: C.text, cursor: "pointer" }}>
                   <input type="checkbox" checked={!!customDraft[key]}

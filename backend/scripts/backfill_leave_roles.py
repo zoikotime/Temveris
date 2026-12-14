@@ -10,8 +10,8 @@ Before Phase 5 three leave rules identified their type by display name:
 Phase 5 made the role explicit metadata (``pool_master`` / ``is_unpaid`` /
 ``is_sick``). This script stamps the flags so every existing tenant keeps the
 behaviour it has TODAY. It is the whole migration: the flags live in the
-existing ``leave_policies:{org_id}`` AppSettings JSON, so there is no schema
-change, no ALTER TABLE and nothing to roll back at the database level.
+organization's leave policy, published as a new version in force from today
+(task 4.4), so there is no schema change and earlier versions stay as they were.
 
 RULES
 -----
@@ -52,41 +52,18 @@ LEGACY_FOR_ROLE = {
 }
 
 
-def _policy_key(org_id) -> str:
-    return f"leave_policies:{org_id}" if org_id is not None else "leave_policies"
-
-
 def _load_overrides(db, org_id) -> dict:
-    row = (
-        db.query(models.AppSettings)
-        .filter(models.AppSettings.organization_id == org_id,
-                models.AppSettings.key == _policy_key(org_id))
-        .first()
-    )
-    if not row or not row.value:
-        return {}
-    try:
-        return json.loads(row.value) or {}
-    except Exception:
-        return {}
+    """The organization's own leave policy map in force today (task 4.4
+    stores it as dated versions)."""
+    from app import _tz
+    from app.leave.router import _overrides_on
+    return _overrides_on(db, org_id, _tz.local_date(db, org_id))
 
 
 def _save_overrides(db, org_id, data: dict) -> None:
-    key = _policy_key(org_id)
-    row = (
-        db.query(models.AppSettings)
-        .filter(models.AppSettings.organization_id == org_id,
-                models.AppSettings.key == key)
-        .first()
-    )
-    payload = json.dumps(data)
-    if row:
-        row.value = payload
-    else:
-        db.add(models.AppSettings(
-            organization_id=org_id, key=key, value=payload,
-            description="Leave policy overrides (JSON)",
-        ))
+    """Publish ``data`` as the version in force from today."""
+    from app.leave.router import _publish_policy
+    _publish_policy(db, org_id, data, None, reason="Leave role backfill")
 
 
 def _effective(db, org_id) -> dict:

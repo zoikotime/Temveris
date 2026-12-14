@@ -258,6 +258,11 @@ FEATURES: Dict[str, Feature] = {f.key: f for f in (
        "Daily summary of a worker's hours, input activity and breaks.",
        implementation=PARTIAL),
 
+    # ── Leave (deferred — see DORMANT) ───────────────────────────────────────
+    _f("leave.comp_time", "Compensatory leave", "leave",
+       "Leave claimed against extra time worked.",
+       implementation=PARTIAL),
+
     # ── Productivity (excluded — see GLOBALLY_DENIED) ───────────────────────
     _f("productivity.apps_history", "Apps History", "productivity",
        "Per-worker history of applications used.",
@@ -293,6 +298,9 @@ GLOBALLY_DENIED = frozenset({
 #: of this set. Payroll, offboarding and SSO join in task 6.1.
 DORMANT = frozenset({
     "ai.summary",
+    # R25: a claim is not checked against approved worked time, one claim per
+    # source date, or a cap on eligible hours, so it does not launch (4.4).
+    "leave.comp_time",
 })
 
 #: Everything the server refuses whatever the plan, contract or rollout.

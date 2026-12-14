@@ -81,6 +81,10 @@
         "decision": "allow",
         "presentation": "show"
       },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "leave.jurisdiction": {
         "decision": "deny",
         "presentation": "hide"
@@ -238,6 +242,10 @@
       "leave.approvals": {
         "decision": "allow",
         "presentation": "show"
+      },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
       },
       "leave.jurisdiction": {
         "decision": "deny",
@@ -399,6 +407,10 @@
         "decision": "deny",
         "presentation": "lock"
       },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "leave.jurisdiction": {
         "decision": "deny",
         "presentation": "hide"
@@ -554,6 +566,10 @@
         "presentation": "hide"
       },
       "leave.approvals": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
+      "leave.comp_time": {
         "decision": "deny",
         "presentation": "hide"
       },
@@ -717,6 +733,10 @@
         "decision": "deny",
         "presentation": "lock"
       },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "leave.jurisdiction": {
         "decision": "deny",
         "presentation": "hide"
@@ -872,6 +892,10 @@
         "presentation": "hide"
       },
       "leave.approvals": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
+      "leave.comp_time": {
         "decision": "deny",
         "presentation": "hide"
       },
@@ -1035,6 +1059,10 @@
         "decision": "allow",
         "presentation": "show"
       },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "leave.jurisdiction": {
         "decision": "deny",
         "presentation": "hide"
@@ -1192,6 +1220,10 @@
       "leave.approvals": {
         "decision": "allow",
         "presentation": "show"
+      },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
       },
       "leave.jurisdiction": {
         "decision": "deny",
@@ -1353,6 +1385,10 @@
         "decision": "deny",
         "presentation": "lock"
       },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "leave.jurisdiction": {
         "decision": "deny",
         "presentation": "hide"
@@ -1508,6 +1544,10 @@
         "presentation": "hide"
       },
       "leave.approvals": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
+      "leave.comp_time": {
         "decision": "deny",
         "presentation": "hide"
       },
@@ -1671,6 +1711,10 @@
         "decision": "allow",
         "presentation": "show"
       },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "leave.jurisdiction": {
         "decision": "deny",
         "presentation": "hide"
@@ -1828,6 +1872,10 @@
       "leave.approvals": {
         "decision": "allow",
         "presentation": "show"
+      },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
       },
       "leave.jurisdiction": {
         "decision": "deny",
@@ -1989,6 +2037,10 @@
         "decision": "allow",
         "presentation": "show"
       },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "leave.jurisdiction": {
         "decision": "deny",
         "presentation": "hide"
@@ -2146,6 +2198,10 @@
       "leave.approvals": {
         "decision": "allow",
         "presentation": "show"
+      },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
       },
       "leave.jurisdiction": {
         "decision": "deny",
@@ -2307,6 +2363,10 @@
         "decision": "deny",
         "presentation": "lock"
       },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "leave.jurisdiction": {
         "decision": "deny",
         "presentation": "hide"
@@ -2462,6 +2522,10 @@
         "presentation": "hide"
       },
       "leave.approvals": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
+      "leave.comp_time": {
         "decision": "deny",
         "presentation": "hide"
       },
@@ -2625,6 +2689,10 @@
         "decision": "deny",
         "presentation": "lock"
       },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "leave.jurisdiction": {
         "decision": "deny",
         "presentation": "hide"
@@ -2780,6 +2848,10 @@
         "presentation": "hide"
       },
       "leave.approvals": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
+      "leave.comp_time": {
         "decision": "deny",
         "presentation": "hide"
       },
@@ -2943,6 +3015,10 @@
         "decision": "allow",
         "presentation": "show"
       },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "leave.jurisdiction": {
         "decision": "deny",
         "presentation": "hide"
@@ -3100,6 +3176,10 @@
       "leave.approvals": {
         "decision": "allow",
         "presentation": "show"
+      },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
       },
       "leave.jurisdiction": {
         "decision": "deny",
@@ -3261,6 +3341,10 @@
         "decision": "deny",
         "presentation": "lock"
       },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "leave.jurisdiction": {
         "decision": "deny",
         "presentation": "hide"
@@ -3416,6 +3500,10 @@
         "presentation": "hide"
       },
       "leave.approvals": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
+      "leave.comp_time": {
         "decision": "deny",
         "presentation": "hide"
       },
@@ -3579,6 +3667,10 @@
         "decision": "allow",
         "presentation": "show"
       },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "leave.jurisdiction": {
         "decision": "deny",
         "presentation": "hide"
@@ -3736,6 +3828,10 @@
       "leave.approvals": {
         "decision": "allow",
         "presentation": "show"
+      },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
       },
       "leave.jurisdiction": {
         "decision": "deny",
@@ -3897,6 +3993,10 @@
         "decision": "allow",
         "presentation": "show"
       },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "leave.jurisdiction": {
         "decision": "deny",
         "presentation": "hide"
@@ -4054,6 +4154,10 @@
       "leave.approvals": {
         "decision": "allow",
         "presentation": "show"
+      },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
       },
       "leave.jurisdiction": {
         "decision": "deny",
@@ -4215,6 +4319,10 @@
         "decision": "allow",
         "presentation": "show"
       },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "leave.jurisdiction": {
         "decision": "deny",
         "presentation": "hide"
@@ -4372,6 +4480,10 @@
       "leave.approvals": {
         "decision": "allow",
         "presentation": "show"
+      },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
       },
       "leave.jurisdiction": {
         "decision": "deny",
@@ -4533,6 +4645,10 @@
         "decision": "deny",
         "presentation": "lock"
       },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "leave.jurisdiction": {
         "decision": "deny",
         "presentation": "hide"
@@ -4688,6 +4804,10 @@
         "presentation": "hide"
       },
       "leave.approvals": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
+      "leave.comp_time": {
         "decision": "deny",
         "presentation": "hide"
       },
@@ -4851,6 +4971,10 @@
         "decision": "deny",
         "presentation": "lock"
       },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "leave.jurisdiction": {
         "decision": "deny",
         "presentation": "hide"
@@ -5006,6 +5130,10 @@
         "presentation": "hide"
       },
       "leave.approvals": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
+      "leave.comp_time": {
         "decision": "deny",
         "presentation": "hide"
       },
@@ -5169,6 +5297,10 @@
         "decision": "allow",
         "presentation": "show"
       },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "leave.jurisdiction": {
         "decision": "deny",
         "presentation": "hide"
@@ -5326,6 +5458,10 @@
       "leave.approvals": {
         "decision": "allow",
         "presentation": "show"
+      },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
       },
       "leave.jurisdiction": {
         "decision": "deny",
@@ -5487,6 +5623,10 @@
         "decision": "deny",
         "presentation": "lock"
       },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "leave.jurisdiction": {
         "decision": "deny",
         "presentation": "hide"
@@ -5642,6 +5782,10 @@
         "presentation": "hide"
       },
       "leave.approvals": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
+      "leave.comp_time": {
         "decision": "deny",
         "presentation": "hide"
       },
@@ -5805,6 +5949,10 @@
         "decision": "allow",
         "presentation": "show"
       },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "leave.jurisdiction": {
         "decision": "deny",
         "presentation": "hide"
@@ -5962,6 +6110,10 @@
       "leave.approvals": {
         "decision": "allow",
         "presentation": "show"
+      },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
       },
       "leave.jurisdiction": {
         "decision": "deny",
@@ -6123,6 +6275,10 @@
         "decision": "deny",
         "presentation": "lock"
       },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "leave.jurisdiction": {
         "decision": "deny",
         "presentation": "hide"
@@ -6278,6 +6434,10 @@
         "presentation": "hide"
       },
       "leave.approvals": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
+      "leave.comp_time": {
         "decision": "deny",
         "presentation": "hide"
       },
@@ -6441,6 +6601,10 @@
         "decision": "deny",
         "presentation": "lock"
       },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "leave.jurisdiction": {
         "decision": "deny",
         "presentation": "hide"
@@ -6596,6 +6760,10 @@
         "presentation": "hide"
       },
       "leave.approvals": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
+      "leave.comp_time": {
         "decision": "deny",
         "presentation": "hide"
       },
@@ -6759,6 +6927,10 @@
         "decision": "deny",
         "presentation": "lock"
       },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "leave.jurisdiction": {
         "decision": "deny",
         "presentation": "hide"
@@ -6914,6 +7086,10 @@
         "presentation": "hide"
       },
       "leave.approvals": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
+      "leave.comp_time": {
         "decision": "deny",
         "presentation": "hide"
       },
@@ -7077,6 +7253,10 @@
         "decision": "deny",
         "presentation": "lock"
       },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "leave.jurisdiction": {
         "decision": "deny",
         "presentation": "hide"
@@ -7232,6 +7412,10 @@
         "presentation": "hide"
       },
       "leave.approvals": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
+      "leave.comp_time": {
         "decision": "deny",
         "presentation": "hide"
       },
@@ -7395,6 +7579,10 @@
         "decision": "deny",
         "presentation": "lock"
       },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "leave.jurisdiction": {
         "decision": "deny",
         "presentation": "hide"
@@ -7550,6 +7738,10 @@
         "presentation": "hide"
       },
       "leave.approvals": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
+      "leave.comp_time": {
         "decision": "deny",
         "presentation": "hide"
       },
@@ -7713,6 +7905,10 @@
         "decision": "deny",
         "presentation": "lock"
       },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "leave.jurisdiction": {
         "decision": "deny",
         "presentation": "hide"
@@ -7868,6 +8064,10 @@
         "presentation": "hide"
       },
       "leave.approvals": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
+      "leave.comp_time": {
         "decision": "deny",
         "presentation": "hide"
       },
@@ -8031,6 +8231,10 @@
         "decision": "deny",
         "presentation": "lock"
       },
+      "leave.comp_time": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
       "leave.jurisdiction": {
         "decision": "deny",
         "presentation": "hide"
@@ -8186,6 +8390,10 @@
         "presentation": "hide"
       },
       "leave.approvals": {
+        "decision": "deny",
+        "presentation": "hide"
+      },
+      "leave.comp_time": {
         "decision": "deny",
         "presentation": "hide"
       },

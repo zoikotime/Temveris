@@ -185,6 +185,46 @@ def leave_day_cost(db: Session, user, from_date, to_date, *, is_half_day: bool =
         return _raw_span_days(from_date, to_date)
 
 
+def leave_hours_cost(db: Session, user, from_date, to_date, *, is_half_day: bool = False):
+    """Hours of balance a request consumes, for a leave type counted in hours
+    (task 4.4): each charged day costs that day's expected hours from the
+    Schedule Resolver, a half day half of them. The same days are charged as
+    ``leave_day_cost`` charges.
+
+    None when any charged day has no expected hours (the workspace sets none,
+    task 4.3) or the resolver cannot answer: an hours-based request then cannot
+    be costed, and the caller refuses it rather than guess.
+    """
+    from datetime import datetime as _dt, timedelta
+    if isinstance(from_date, _dt):
+        from_date = from_date.date()
+    if isinstance(to_date, _dt):
+        to_date = to_date.date()
+    if is_half_day:
+        to_date = from_date
+    span = (to_date - from_date).days + 1
+    if span < 1 or span > MAX_COSTED_LEAVE_DAYS:
+        return None
+    skip_off_days = excludes_non_working_days(db, user)
+    try:
+        from app.schedule_policy.resolver import resolve_work_schedules_over
+        days = [from_date + timedelta(days=i) for i in range(span)]
+        by_date = resolve_work_schedules_over(db, [user], days)
+    except Exception:
+        return None
+    hours = 0.0
+    for day in days:
+        sched = (by_date.get(day) or {}).get(user.id)
+        if sched is None:
+            return None
+        if skip_off_days and not sched.is_working_day:
+            continue
+        if not sched.expected_work_seconds:
+            return None
+        hours += sched.expected_work_seconds / 3600.0
+    return round(hours / 2 if is_half_day else hours, 2)
+
+
 def abuts_non_working_day(db: Session, user, from_date, to_date) -> bool:
     """True when the day before the leave, or the day after it, is a day this
     employee would not have worked anyway.
@@ -286,7 +326,7 @@ def prorated_annual_entitlement(
     The approved calendar-day rule: for each month the employee is eligible
     within the leave year, credit ``monthly_rate × (eligible calendar days in
     that month ÷ actual days in that month)``, summed across months. A complete
-    calendar month therefore contributes exactly ``monthly_rate`` (e.g. 1.25),
+    calendar month therefore contributes exactly ``monthly_rate``,
     and a partial joining/leaving month is prorated by its inclusive eligible
     days. February automatically uses its real length (28/29). The result never
     exceeds ``annual_cap`` — a full leave year sums to exactly the cap.
@@ -300,6 +340,9 @@ def prorated_annual_entitlement(
     Returns 0.0 when the eligible window is empty (e.g. a joining date after the
     leave year has ended). Pure arithmetic — no DB, no clock — so it is fully
     deterministic and unit-testable. ``date``/``datetime`` inputs both accepted.
+
+    ``monthly_rate`` may be a callable ``(year, month) -> rate`` so each month
+    is credited at the rate of the policy version in force then (task 4.4).
     """
     from datetime import date, datetime, timedelta
     import calendar
@@ -327,7 +370,8 @@ def prorated_annual_entitlement(
         seg_start = max(eligible_start, date(y, m, 1))
         seg_end = min(eligible_end, date(y, m, days_in_month))
         eligible_days = (seg_end - seg_start).days + 1        # inclusive
-        total += float(monthly_rate) * eligible_days / days_in_month
+        rate = monthly_rate(y, m) if callable(monthly_rate) else monthly_rate
+        total += float(rate) * eligible_days / days_in_month
         y, m = (y + 1, 1) if m == 12 else (y, m + 1)
 
     if annual_cap is not None:

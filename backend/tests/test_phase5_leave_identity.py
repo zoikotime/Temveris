@@ -56,6 +56,19 @@ def _mk_user(db, org_id, **kw):
 
 
 def _set_json(db, org_id, key, value):
+    if key == "leave_policies":
+        # Task 4.4: the policy is a dated version, not a settings row.
+        from datetime import date as _d
+        row = (db.query(models.LeavePolicyVersion)
+               .filter(models.LeavePolicyVersion.organization_id == org_id,
+                       models.LeavePolicyVersion.effective_from == _d(2000, 1, 1)).first())
+        if row:
+            row.policies = json.dumps(value)
+        else:
+            db.add(models.LeavePolicyVersion(organization_id=org_id, effective_from=_d(2000, 1, 1),
+                                             policies=json.dumps(value)))
+        db.commit()
+        return
     full = f"{key}:{org_id}"
     row = (db.query(models.AppSettings)
            .filter(models.AppSettings.organization_id == org_id,
@@ -121,17 +134,20 @@ def test_each_tenant_resolves_its_own_pool_master(db, org_a, org_b):
 
 def test_pool_membership_and_sizing_follow_the_configured_master(db, org_a, org_b):
     """The pool is SIZED by the master's entitlement. Org B's is 25, not 15."""
-    from app.leave.router import _shared_pool_used
+    from app.leave.router import _LeaveBook
     pa, pb = _policies(db, org_a), _policies(db, org_b)
     ua, ub = _mk_user(db, org_a), _mk_user(db, org_b)
 
     assert float(pa[ident.pool_master_name(pa)]["limit"]) == 15.0
     assert float(pb[ident.pool_master_name(pb)]["limit"]) == 25.0
 
-    # _shared_pool_used unions the pool members with the master; for org B that
-    # must be {Medical Leave, PTO} and must NOT include "Annual Leave".
-    assert _shared_pool_used(ub.id, pb, db) == 0.0
-    assert _shared_pool_used(ua.id, pa, db) == 0.0
+    # The pool is the members plus the master; for org B that must be
+    # {Medical Leave, PTO} and must NOT include "Annual Leave".
+    book_b, book_a = _LeaveBook(db, org_b, [ub]), _LeaveBook(db, org_a, [ua])
+    assert {"Medical Leave", "PTO"} <= book_b.pool_types
+    assert "Annual Leave" not in book_b.pool_types
+    assert book_b.pool(ub) == {"earned": 25.0, "taken": 0.0, "available": 25.0, "negative_allowed": 0.0}
+    assert book_a.pool(ua)["earned"] == 15.0
 
 
 # ══════════════════════════════════════════════════════════════════════════

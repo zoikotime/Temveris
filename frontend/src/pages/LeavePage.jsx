@@ -1,4 +1,3 @@
-import { BRAND } from "../brand";
 import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { API_BASE } from "../config";
@@ -449,6 +448,11 @@ export default function LeavePage({ embedded = false }) {
   const currentBalance = balance[form.leave_type];
   const hasNoAnnualCap = (item) => !!(item?.no_annual_limit || (item?.is_earned && Number(item?.annual_limit ?? item?.total ?? 0) === 0));
   const showNumericBalance = (item) => !!item && !item.is_unlimited && !item.is_earned && !hasNoAnnualCap(item);
+  // Task 4.4: the workspace sets every entitlement, in days or hours.
+  const unitOf = (item) => (item?.unit === "hours" ? "hours" : "days");
+  const balanceText = (item) => (item?.configured === false
+    ? (T.leavePageNotSet || "Not set by your workspace")
+    : `${item.remaining} / ${item.total} ${unitOf(item)}`);
   const limitLabelFor = (item) => {
     if (!item) return "";
     if (hasNoAnnualCap(item)) return T.noAnnualCap || "No annual cap";
@@ -781,7 +785,7 @@ export default function LeavePage({ embedded = false }) {
                       </span>
                     ) : showNumericBalance(currentBalance) && (
                       <span style={{ marginLeft: 12, fontWeight: 400, color: currentBalance.remaining >= leaveDays() ? "#1F7A55" : "#B91C1C" }}>
-                        · {T.leavePageBalanceLabel || "Balance"}: {currentBalance.remaining} / {currentBalance.total} {T.leavePageDays || "days"}
+                        · {T.leavePageBalanceLabel || "Balance"}: {balanceText(currentBalance)}
                       </span>
                     )}
                   </div>
@@ -877,7 +881,7 @@ export default function LeavePage({ embedded = false }) {
                         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: C.sub }}>
                           <span>Available</span>
                           <span style={{ fontWeight: 700, color: data.remaining > 0 ? C.success : C.error }}>
-                            {data.remaining} / {data.total} days
+                            {balanceText(data)}
                           </span>
                         </div>
                         <div style={{ marginTop: 6, height: 4, background: C.borderLight, borderRadius: 4 }}>
@@ -1036,7 +1040,7 @@ export default function LeavePage({ embedded = false }) {
         {tab === "balance" && (
           <div style={{ background: C.surface, borderRadius: 12, border: `1px solid ${C.border}`, padding: 24 }}>
             <h2 style={{ margin: "0 0 4px", fontSize: 18, fontWeight: 700, color: C.text }}>{T.leave_balance || "Leave Balance"} — {new Date().getFullYear()}</h2>
-            <p style={{ margin: "0 0 20px", fontSize: 13, color: C.sub }}>Balances are calculated based on your accrual rate for {new Date().getMonth() + 1} months elapsed this year.</p>
+            <p style={{ margin: "0 0 20px", fontSize: 13, color: C.sub }}>Your workspace's leave policy sets each entitlement. Requests awaiting a decision are held as reserved until they are approved, rejected or cancelled.</p>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 16 }}>
               {/* Skip meta entries (e.g., _shared_pool) so they don't render
                   as a leave-type card with a raw key as the title. */}
@@ -1065,18 +1069,50 @@ export default function LeavePage({ embedded = false }) {
                           {data.remaining} day{data.remaining === 1 ? "" : "s"} {T.leavePageAvailableLower || "available"}
                         </div>
                       </>
+                    ) : data.configured === false ? (
+                      <div style={{ fontSize: 13, color: C.sub }}>
+                        {T.leavePageNotSetHelp || "Your workspace has not set an entitlement for this leave type yet. Ask your admin or HR."}
+                      </div>
                     ) : (
                       <>
-                        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8, fontSize: 13 }}>
-                          <span style={{ color: C.sub }}>Used: <strong style={{ color: C.text }}>{data.used} days</strong></span>
-                          <span style={{ color: C.sub }}>Total: <strong style={{ color: C.text }}>{data.total} days</strong></span>
+                        {/* Task 4.4: earned, reserved, used and available, and how they were reached. */}
+                        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6, marginBottom: 10 }}>
+                          {[
+                            ["Earned", data.categories?.earned ?? data.accrued],
+                            ["Reserved", data.categories?.reserved ?? data.pending],
+                            ["Used", data.categories?.used ?? data.used],
+                            ["Available", data.categories?.available ?? data.remaining],
+                          ].map(([label, value]) => (
+                            <div key={label}>
+                              <div style={{ fontSize: 11, color: C.sub }}>{label}</div>
+                              <div style={{ fontSize: 15, fontWeight: 700, color: label === "Available" && value < 0 ? C.error : C.text }}>{value}</div>
+                            </div>
+                          ))}
                         </div>
                         <div style={{ height: 8, background: C.borderLight, borderRadius: 4, marginBottom: 8 }}>
                           <div style={{ height: 8, borderRadius: 4, background: pct > 30 ? C.brand : C.error, width: `${pct}%`, transition: "width 0.3s" }} />
                         </div>
-                        <div style={{ fontSize: 14, fontWeight: 700, color: data.remaining > 0 ? C.success : C.error }}>
-                          {data.remaining} days remaining
+                        <div style={{ fontSize: 12, color: C.sub }}>
+                          {data.total} {unitOf(data)} for this leave year
+                          {data.negative_allowed > 0 && <>, may go {data.negative_allowed} below zero</>}
                         </div>
+                        {data.breakdown?.length > 0 && (
+                          <details style={{ marginTop: 8, fontSize: 12.5 }}>
+                            <summary style={{ cursor: "pointer", color: C.brand, fontWeight: 600 }}>How this is calculated</summary>
+                            <table style={{ width: "100%", marginTop: 6, borderCollapse: "collapse" }}>
+                              <tbody>
+                                {data.breakdown.map((line, i) => (
+                                  <tr key={i}>
+                                    <td style={{ padding: "3px 0", color: C.sub }}>{line.label}</td>
+                                    <td style={{ padding: "3px 0", textAlign: "right", color: C.text, fontWeight: 600, whiteSpace: "nowrap" }}>
+                                      {line.amount == null ? "" : line.amount > 0 ? `+${line.amount}` : line.amount}
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </details>
+                        )}
                       </>
                     )}
                     <div style={{ marginTop: 8, display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -1096,7 +1132,7 @@ export default function LeavePage({ embedded = false }) {
             <div style={{ marginBottom: 20 }}>
               <h2 style={{ margin: "0 0 4px", fontSize: 18, fontWeight: 700, color: C.text }}>{T.leaveTypes || "Leave Types"}</h2>
               <p style={{ margin: 0, fontSize: 13, color: C.sub }}>
-                Complete details for all available leave types as per the {BRAND.name} Leave Policy (effective Jan 28, 2026).
+                Complete details for every leave type your workspace offers. Entitlements follow your workspace's leave policy.
               </p>
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -1125,7 +1161,7 @@ export default function LeavePage({ embedded = false }) {
                           <div style={{ textAlign: "right" }}>
                             <div style={{ fontSize: 11, color: C.sub }}>{T.leavePageYourBalance || "Your Balance"}</div>
                             <div style={{ fontSize: 14, fontWeight: 700, color: bal.remaining > 0 ? C.success : C.error }}>
-                              {bal.remaining} / {bal.total} days
+                              {balanceText(bal)}
                             </div>
                           </div>
                         )}

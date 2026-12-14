@@ -4,5 +4,5 @@ A task that adds or removes a migration updates these values in the same
 commit. No test file keeps its own copy.
 """
 
-EXPECTED_MIGRATION_COUNT = 103            # files in alembic/versions
-EXPECTED_HEAD_REVISION = "7f4a5b6c8d9e"   # the single head
+EXPECTED_MIGRATION_COUNT = 104            # files in alembic/versions
+EXPECTED_HEAD_REVISION = "8b6c7d8e9f0a"   # the single head

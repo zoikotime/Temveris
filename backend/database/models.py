@@ -430,6 +430,30 @@ class LeavePolicy(Base):
         return f"<LeavePolicy org={self.organization_id} {self.leave_type}>"
 
 
+class LeavePolicyVersion(Base):
+    """One effective-dated version of an organization's leave policy (task 4.4).
+
+    ``policies`` is the organization's per-type map (JSON), layered over the
+    system catalogue, which carries no entitlement. The version in force on a
+    date is the latest one whose ``effective_from`` is on or before it: a
+    request is judged by the rules for its dates, and each month accrues at the
+    rate in force then. Rows are only added or replaced for their own date.
+    """
+    __tablename__ = "leave_policy_versions"
+
+    id              = Column(Integer, primary_key=True, index=True)
+    organization_id = Column(Integer, ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True)
+    effective_from  = Column(Date, nullable=False)
+    policies        = Column(Text, nullable=False)
+    reason          = Column(Text, nullable=True)
+    created_by      = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    created_at      = Column(DateTime(timezone=True), default=datetime.utcnow)
+
+    __table_args__ = (
+        UniqueConstraint("organization_id", "effective_from", name="uq_leave_policy_versions_org_date"),
+    )
+
+
 # ──────────────────────────────────────────────
 # LEAVE REQUEST  (state machine)
 # Draft → Submitted → UnderReview → Approved/Rejected → LockedForPayroll
@@ -469,6 +493,9 @@ class LeaveRequest(Base):
     # because the ALTER TABLE keeps existing INTEGER values intact and SQLite
     # / Postgres both up-cast 1 → 1.0 transparently.
     leave_days = Column(Float, default=1.0)
+    # The same request in hours, from each charged day's expected hours, for
+    # leave types counted in hours (task 4.4). NULL when it could not be costed.
+    leave_hours = Column(Float, nullable=True)
 
     # Half-day support. is_half_day flips for any single-day request that the
     # employee tagged as half-day OR for any request whose leave_type is the

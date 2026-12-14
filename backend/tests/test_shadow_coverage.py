@@ -467,7 +467,7 @@ def test_frontend_capability_gating_is_still_zero():
 
 def test_manifests_and_grants_reflect_the_3_18_retier():
     assert manifests.PLANS == ("verified", "governed", "sovereign", "enterprise")
-    assert len(manifests.FEATURES) == 39
+    assert len(manifests.FEATURES) == 40
     # SSO is an all-plan security baseline now.
     for plan in manifests.PLANS:
         assert manifests.capabilities_for(plan)["identity.sso"] == manifests.ALLOW

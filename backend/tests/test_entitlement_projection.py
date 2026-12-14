@@ -52,11 +52,11 @@ def _by_key(proj):
 # 1-2. Completeness across the 38 keys and every plan
 # ══════════════════════════════════════════════════════════════════════════════
 @pytest.mark.parametrize("plan", ["verified", "governed", "sovereign", "enterprise"])
-def test_all_39_keys_present_for_every_plan(db, plan):
+def test_all_40_keys_present_for_every_plan(db, plan):
     _, org_id = _tenant(db, plan=plan)
     rows = _project(db, org_id, "admin")["capabilities"]
     assert {r["capability"] for r in rows} == set(manifests.FEATURES)
-    assert len(rows) == 39
+    assert len(rows) == 40
 
 
 @pytest.mark.parametrize("plan", ["verified", "governed", "sovereign", "enterprise"])
@@ -282,7 +282,7 @@ def test_missing_capability_in_profile_is_treated_as_deny(db):
     partial = {"tenant_id": "t", "plan": "verified", "commercial_state": "active",
                "capabilities": {"reports.standard": manifests.ALLOW}}   # only one key
     rows = _by_key(projection.build_actor_projection(partial, role="admin"))
-    assert len(rows) == 39
+    assert len(rows) == 40
     assert rows["reports.standard"]["presentation"] == manifests.SHOW
     assert rows["payroll.calculator"]["decision"] == manifests.DENY
 
@@ -356,7 +356,7 @@ def test_shadow_hooks_remain_observation_only():
 
 def test_manifests_and_grants_reflect_the_3_18_retier():
     assert manifests.PLANS == ("verified", "governed", "sovereign", "enterprise")
-    assert len(manifests.FEATURES) == 39
+    assert len(manifests.FEATURES) == 40
     # SSO is an all-plan security baseline now.
     for plan in manifests.PLANS:
         assert manifests.capabilities_for(plan)["identity.sso"] == manifests.ALLOW
@@ -404,7 +404,7 @@ def test_internal_tenant_still_billing_inert(db):
 # ══════════════════════════════════════════════════════════════════════════════
 # HTTP handlers end-to-end (called directly, so the import/wiring is exercised)
 # ══════════════════════════════════════════════════════════════════════════════
-def test_projection_endpoint_returns_39_rows(db):
+def test_projection_endpoint_returns_40_rows(db):
     from app.commercial.routers import entitlements as ent_router
     op, org_id = _tenant(db, plan="governed")
     user = models.User(name="A", email=f"proj-ep-{org_id[:6]}@x.test",
@@ -412,7 +412,7 @@ def test_projection_endpoint_returns_39_rows(db):
     db.add(user)
     db.flush()
     resp = ent_router.get_actor_projection(db=db, current_user=user)
-    assert len(resp["capabilities"]) == 39
+    assert len(resp["capabilities"]) == 40
     assert resp["actor_role"] == "admin"
     assert resp["actor_is_worker"] is False
 
@@ -439,7 +439,7 @@ def test_inspector_endpoint_returns_trace_and_caps(db):
     db.flush()
     resp = admin_router.entitlement_inspector(org_id, db=db, current_user=su)
     assert resp["plan"] == "sovereign"
-    assert len(resp["capabilities"]) == 39
+    assert len(resp["capabilities"]) == 40
     layers = {t["layer"]: t["status"] for t in resp["decision_trace"]}
     assert layers["workspace_configuration"] == "not_evaluated"
     assert resp["notes"]["read_only"] is True

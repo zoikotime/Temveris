@@ -1128,25 +1128,23 @@ def policies(
 
     s = _all_settings(db, current_user.organization_id)
 
-    # Leave policies — one row per configured leave type.
+    # Leave policies — the version in force today, the one the leave module
+    # enforces (task 4.4). The leave_policies table is only a provisioning
+    # snapshot and never saw an admin's edits.
     leave_policies = []
     try:
-        lp_q = db.query(models.LeavePolicy).filter(models.LeavePolicy.is_active == True)  # noqa: E712
-        if current_user.role != "super_admin":
-            lp_q = lp_q.filter(models.LeavePolicy.organization_id == current_user.organization_id)
-        rows = lp_q.all()
-        for p in rows:
+        from app.leave.router import _get_effective_policies, _limit, _num
+        for lt, p in _get_effective_policies(db, current_user.organization_id).items():
             leave_policies.append({
-                "leave_type":       p.leave_type,
-                "annual_limit":     p.annual_limit,
-                "monthly_accrual":  p.monthly_accrual,
-                "max_carry_forward": p.max_carry_forward,
-                "requires_document": p.requires_document,
-                "min_notice_days":  p.min_notice_days,
-                "approval_chain":   p.approval_chain,
+                "leave_type":        lt,
+                "annual_limit":      _limit(p),
+                "monthly_accrual":   _num(p.get("accrual")),
+                "max_carry_forward": _num(p.get("carryover_max")),
+                "requires_document": bool(p.get("doc_required")),
+                "min_notice_days":   p.get("notice_days", 0),
             })
     except Exception:
-        _log.exception("LeavePolicy read failed")
+        _log.exception("leave policy read failed")
 
     return {
         "groups": [

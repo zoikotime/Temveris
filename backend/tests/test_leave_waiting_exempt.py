@@ -173,7 +173,9 @@ def test_no_other_type_changed_its_waiting_status(app_, new_joiner, leave_type):
 
 
 @pytest.mark.parametrize("leave_type", ["Compensatory Leave", "Unpaid Leave"])
-def test_the_pre_existing_exemptions_are_intact(app_, new_joiner, leave_type):
+def test_the_pre_existing_exemptions_are_intact(app_, new_joiner, leave_type, monkeypatch):
+    from app.leave import router              # comp-time is dormant (R25):
+    monkeypatch.setattr(router, "_comp_time_on", lambda db, user: True)  # switch it on
     client = TestClient(app_, raise_server_exceptions=False)
     assert _types(client, new_joiner)[leave_type]["waiting_exempt"] is True
 

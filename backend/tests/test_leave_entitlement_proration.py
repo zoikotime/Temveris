@@ -5,9 +5,10 @@ Two layers, both deterministic:
   * ``prorated_annual_entitlement`` — the pure calendar-day formula. Asserted
     against the spec's worked examples to 6-decimal internal precision, plus
     leap-year February, a non-January leave year, and the empty-window edge.
-  * ``_annual_base_entitlement`` — the router helper that decides WHEN to
-    prorate: only an accrual-based type (accrual > 0) held by an employee with a
-    recorded joining date; everything else keeps the flat rulebook cap. This is
+  * ``_LeaveBook._entitled`` — the router step that decides WHEN to
+    prorate: only a type whose policy prorates (by default, one with an
+    accrual rate) held by an employee who joined during the leave year;
+    everything else keeps the flat entitlement. This is
     the guarantee that a null joining date, a fixed/per-event type, or a missing
     user can never be over- or under-granted.
 
@@ -100,10 +101,10 @@ class _FakeUser:
 
 def _base(user, policy, monkeypatch=None):
     from app.leave import router
-    if monkeypatch is not None:
-        monkeypatch.setattr(leave_policy, "leave_year_start",
-                            lambda db, org_id: JAN_2026)
-    return router._annual_base_entitlement(user, policy, db=None, org_id=1)
+    book = router._LeaveBook.__new__(router._LeaveBook)   # no database needed
+    book.at, book.overrides = (lambda day: {"T": policy}), {}
+    amount, _ = book._entitled(user, "T", JAN_2026.date(), date(2026, 12, 31))
+    return amount
 
 
 def test_helper_prorates_accrual_type_with_joining_date(monkeypatch):
