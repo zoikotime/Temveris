@@ -24,6 +24,16 @@ from app.commercial.enforcement import shadow_capability as _shadow
 router = APIRouter(tags=["Work Evidence Chain"])
 
 
+def _scoped_user_id(current_user, user_id: Optional[int]) -> Optional[int]:
+    """Whose records the caller may read: admin and HR any worker in their
+    workspace (``None`` means all); everyone else only their own (task 5.1)."""
+    if (current_user.role or "").lower() in ("admin", "hr"):
+        return user_id
+    if user_id is not None and user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="You can only view your own records.")
+    return current_user.id
+
+
 # ══════════════════════════════════════════════
 # POST /break-log
 # Called by frontend popup when user resumes from break and submits
@@ -114,8 +124,9 @@ def get_evidence(
     db:          Session        = Depends(get_db),
     current_user: models.User   = Depends(get_current_user),
 ):
-    """Query the Work Evidence Chain. All records are immutable append-only proof."""
+    """Query the Work Evidence Chain. Admin and HR see the workspace; others their own."""
     org_id = current_user.organization_id
+    user_id = _scoped_user_id(current_user, user_id)
 
     q = db.query(models.WorkEvidenceChain).filter(
         models.WorkEvidenceChain.organization_id == org_id
@@ -175,6 +186,7 @@ def get_wec_audit_trail(
     _shadow(db, current_user, "reports.compliance",
             route="GET /wec/audit-trail")
     org_id = current_user.organization_id
+    user_id = _scoped_user_id(current_user, user_id)
     half = max(1, limit // 2)
 
     if user_id is not None:
@@ -244,6 +256,7 @@ def verify_user_chain(
     # SHADOW ONLY - chain-of-custody verification is the literal capability.
     _shadow(db, current_user, "governance.chain_of_custody",
             route="GET /wec/verify-chain/{user_id}")
+    _scoped_user_id(current_user, user_id)
     target = db.query(models.User).filter(
         models.User.id == user_id,
         models.User.organization_id == current_user.organization_id,

@@ -233,6 +233,19 @@ def test_the_audit_log_api_is_for_admins_and_hr(client, world):
     assert all("actor_role" in r and "outcome" in r for r in rows)
 
 
+def test_work_evidence_endpoints_show_workers_only_their_own_records(client, world, db):
+    w, other = world["worker"], world["hr"]
+    db.add(models.AuditLog(organization_id=world["org"], actor_id=other.id, entity="X", action="OtherAct"))
+    db.add(models.AuditLog(organization_id=world["org"], actor_id=w.id, entity="X", action="OwnAct"))
+    db.commit()
+    for path in (f"/api/evidence?user_id={other.id}", f"/api/wec/audit-trail?user_id={other.id}",
+                 f"/api/wec/verify-chain/{other.id}"):
+        assert client.get(path, headers=_auth(w)).status_code == 403, path
+    trail = client.get("/api/wec/audit-trail", headers=_auth(w)).json()["audit_logs"]
+    assert trail and {r["actor_id"] for r in trail} == {w.id}
+    assert client.get(f"/api/wec/audit-trail?user_id={other.id}", headers=_auth(world["admin"])).status_code == 200
+
+
 def test_timeline_and_export_agree_on_actor_role_version_policy_and_decision(client, world, db):
     _approve_a_week(client, world)
     admin = db.get(models.User, world["admin"].id)
