@@ -1500,7 +1500,7 @@ export default function SuperAdmin() {
                 </div>
               )}
               <div style={{ padding: "11px 15px", borderTop: `1px solid ${D.border}`, fontSize: 11.5, color: D.txtMute, display: "flex", justifyContent: "space-between" }}>
-                <span>Immutable operational history — entries cannot be edited or deleted.</span>
+                <span>Audit history. Entries can't be edited; they are deleted only with their workspace.</span>
                 <span style={{ fontFamily: "inherit" }}>{filteredAudit.length} / {audit.length} entries</span>
               </div>
             </div>
@@ -2052,7 +2052,7 @@ export default function SuperAdmin() {
             borderRadius: 9, padding: "9px 11px", marginTop: 13, fontSize: 10.5, color: D.txt, lineHeight: 1.5,
           }}>
             <span style={{ fontWeight: 700 }}>♦</span>
-            <span>This action is logged to the immutable audit trail with your identity, IP, timestamp, and reason.</span>
+            <span>This action is recorded in the audit log with your identity, IP address, time and reason.</span>
           </div>
         </Modal>
       )}

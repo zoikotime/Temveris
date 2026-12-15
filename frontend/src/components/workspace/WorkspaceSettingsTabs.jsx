@@ -1309,6 +1309,13 @@ export function ConnectedSystemsTab({ isAdmin, showToast }) {
 // not yet backed by an API are populated with representative records so
 // the UI shape matches what admins will see once those services land.
 
+// Outcome and record version of an audit event, e.g. "Approved, revision 2" (task 5.1).
+function decisionLabel(r) {
+  if (!r.outcome) return "—";
+  const text = String(r.outcome).replace(/_/g, " ");
+  return text.charAt(0).toUpperCase() + text.slice(1) + (r.record_version ? `, revision ${r.record_version}` : "");
+}
+
 const RISK_TONE = {
   Critical: { bg: "#1F0A0A", fg: "#FECACA", bd: "#7F1D1D" },
   High:     { bg: "#FEF3F2", fg: "#B42318", bd: "#FECDCA" },
@@ -1967,17 +1974,17 @@ export function AuditComplianceTab({ showToast, isAdmin }) {
               <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                 <thead>
                   <tr>
-                    {["Date & time", "Event ID", "Actor", "Role", "Event type", "Object affected", "Risk"].map((h) => (
+                    {["Date & time", "Event ID", "Actor", "Role", "Event type", "Object affected", "Decision", "Risk"].map((h) => (
                       <th key={h} style={{ textAlign: "left", padding: "10px 8px", color: C.textSub, borderBottom: `1px solid ${C.border}`, fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".5px" }}>{h}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
                   {eventsLoading && (
-                    <tr><td colSpan={7} style={{ padding: 24, color: C.textSub, textAlign: "center" }}>Loading audit events…</td></tr>
+                    <tr><td colSpan={8} style={{ padding: 24, color: C.textSub, textAlign: "center" }}>Loading audit events…</td></tr>
                   )}
                   {!eventsLoading && events.length === 0 && (
-                    <tr><td colSpan={7} style={{ padding: 24, color: C.textSub, textAlign: "center" }}>No audit events match the current filters.</td></tr>
+                    <tr><td colSpan={8} style={{ padding: 24, color: C.textSub, textAlign: "center" }}>No audit events match the current filters.</td></tr>
                   )}
                   {!eventsLoading && events.map((r) => (
                     <tr key={r.id}>
@@ -1994,6 +2001,11 @@ export function AuditComplianceTab({ showToast, isAdmin }) {
                       </td>
                       <td style={{ padding: "12px 8px", color: C.text, borderBottom: `1px solid ${C.borderLight}`, fontWeight: 700 }}>{r.event}</td>
                       <td style={{ padding: "12px 8px", color: C.textSub, borderBottom: `1px solid ${C.borderLight}` }}>{r.object}</td>
+                      <td style={{ padding: "12px 8px", borderBottom: `1px solid ${C.borderLight}`, maxWidth: 260 }}>
+                        <div style={{ color: C.text, fontWeight: 600 }}>{decisionLabel(r)}</div>
+                        {r.reason && <div style={{ color: C.textSub, fontSize: 12, marginTop: 2 }}>{r.reason}</div>}
+                        {r.policy_version && <div style={{ color: C.textSub, fontSize: 12, marginTop: 2 }}>Policy {r.policy_version}</div>}
+                      </td>
                       <td style={{ padding: "12px 8px", borderBottom: `1px solid ${C.borderLight}` }}>
                         <Chip C={C} tone={RISK_TONE[r.risk]}>{r.risk}</Chip>
                       </td>
@@ -2162,7 +2174,7 @@ export function AuditComplianceTab({ showToast, isAdmin }) {
               background: C.greenBg, border: `1px solid ${C.greenBdr}`, borderRadius: 8,
               padding: "10px 14px", color: C.green, fontSize: 12, fontWeight: 600, marginBottom: 14,
             }}>
-              Every export requires a reason before download. The reason is immutably recorded in the audit log with actor, role, IP, and session metadata.
+              Every export requires a reason before download. The reason is recorded in the audit log, with who exported and when. Audit entries can't be edited or deleted.
             </div>
 
             <div style={{ overflowX: "auto" }}>
@@ -2325,7 +2337,7 @@ export function AuditComplianceTab({ showToast, isAdmin }) {
               </table>
             </div>
             <div style={{ marginTop: 12, color: C.textSub, fontSize: 12 }}>
-              {holds.filter((h) => h.status === "Active hold").length} active legal hold{holds.filter((h) => h.status === "Active hold").length === 1 ? "" : "s"}. Creating or releasing a hold requires MFA re-authentication and creates an immutable audit event.
+              {holds.filter((h) => h.status === "Active hold").length} active legal hold{holds.filter((h) => h.status === "Active hold").length === 1 ? "" : "s"}. Creating or releasing a hold is recorded in the audit log.
             </div>
           </div>
         )}
@@ -2454,7 +2466,7 @@ function CreateExportModal({ C, onClose, onSubmit }) {
           <option>CSV</option><option>XLSX</option><option>PDF</option><option>PDF + CSV</option>
         </select>
       </Field>
-      <Field C={C} label="Reason" hint="Reason is immutably recorded with the export.">
+      <Field C={C} label="Reason" hint="The reason is recorded in the audit log with the export.">
         <textarea rows={3} value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })}
           style={{ ...fieldInput(C), resize: "vertical" }} placeholder="Why is this export being created?" />
       </Field>
@@ -2513,7 +2525,7 @@ function CreateLegalHoldModal({ C, onClose, onSubmit }) {
           style={{ ...primaryBtn(C), background: "#0F4C3A", opacity: ok ? 1 : .5 }}>Create hold</button>
       </>}>
       <div style={{ background: "#FEF2F2", border: "1px solid #FECDCA", borderRadius: 8, padding: "10px 14px", color: "#B42318", fontSize: 12, fontWeight: 600, marginBottom: 14 }}>
-        A legal hold blocks retention deletion for the records in scope until released. This action is immutably logged.
+        A legal hold blocks retention deletion for the records in scope until released. This action is recorded in the audit log.
       </div>
       <Field C={C} label="Hold name">
         <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}

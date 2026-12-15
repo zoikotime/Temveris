@@ -679,6 +679,11 @@ def purge_organization(db: Session, commercial_org) -> PurgeResult:
         if total:
             result.deleted_rows[table] = result.deleted_rows.get(table, 0) + total
 
+    # audit_logs is append-only (task 5.1); a purge is the lawful deletion
+    # that may remove this workspace's rows, for this transaction only.
+    from app.audit_evidence import allow_audit_purge
+    allow_audit_purge(db)
+
     # ── Pre-flight: collect what we need BEFORE the rows are gone ────────────
     if op_id is not None:
         result.user_ids = [

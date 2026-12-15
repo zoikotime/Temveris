@@ -932,6 +932,8 @@ def suspend_organization(
             "sessions_revoked": revoked,
         },
         ip_address=_request_ip(request),
+        reason=(body.reason or "").strip()[:300] or None,
+        delta={"commercial_state": [previous, "suspended"]},
     ))
     db.commit()
     _invalidate_lifecycle_caches(op_id)
@@ -1001,6 +1003,8 @@ def restore_organization(
             "new_state": next_state, "reason": (body.reason or "").strip()[:300],
         },
         ip_address=_request_ip(request),
+        reason=(body.reason or "").strip()[:300] or None,
+        delta={"commercial_state": [previous, next_state]},
     ))
     db.commit()
     _invalidate_lifecycle_caches(op_id)

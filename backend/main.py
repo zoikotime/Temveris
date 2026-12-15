@@ -39,6 +39,7 @@ from fastapi import (
     WebSocket,
     WebSocketDisconnect,
     Depends,
+    HTTPException,
     Request,
 )
 from fastapi.middleware.cors import CORSMiddleware
@@ -845,6 +846,11 @@ async def db_error_handler(request: Request, exc: Exception):
     )
 
 
+# Every audit row records the channel and request it came from (task 5.1).
+from app.audit_evidence import record_request_source as _record_request_source  # noqa: E402
+app.middleware("http")(_record_request_source)
+
+
 # Long-cache immutable static assets (org logos, hashed JS/CSS bundles) so the
 # browser doesn't re-download them on every dashboard refresh. Screenshot images
 # and leave attachments are personal data: never cached outside the response.
@@ -1203,7 +1209,10 @@ def get_audit_logs(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
-    from sqlalchemy import or_ as _or
+    # Audit history is for workspace admins and HR (task 5.1); it used to be
+    # readable by any signed-in user of the workspace.
+    if (current_user.role or "").lower() not in ("admin", "hr"):
+        raise HTTPException(status_code=403, detail="Admin/HR only")
     q = db.query(models.AuditLog).filter(
         models.AuditLog.organization_id == current_user.organization_id
     ).order_by(models.AuditLog.created_at.desc())
@@ -1216,6 +1225,7 @@ def get_audit_logs(
     # Clamp caller-supplied limit so a single request can't drag the entire
     # audit table into memory + serialization (e.g. ?limit=100000).
     logs = q.limit(min(max(limit, 1), 500)).all()
+    from app.workspace.audit_governance import evidence_fields
     return [
         {
             "id": l.id,
@@ -1225,6 +1235,7 @@ def get_audit_logs(
             "target_id": l.target_id,
             "payload": l.payload,
             "created_at": l.created_at.isoformat(),
+            **evidence_fields(l),
         }
         for l in logs
     ]

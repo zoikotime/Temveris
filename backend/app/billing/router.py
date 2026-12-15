@@ -628,7 +628,7 @@ def request_downgrade(
         status                 = "pending",
     )
     db.add(req)
-    db.commit()
+    db.flush()   # write_audit commits the change and its audit row together (5.1)
     db.refresh(req)
 
     ip, ua_hash = _client_meta(request)
@@ -683,7 +683,7 @@ def submit_enterprise_quote(
         status                   = "submitted",
     )
     db.add(quote)
-    db.commit()
+    db.flush()   # write_audit commits the change and its audit row together (5.1)
     db.refresh(quote)
 
     ip, ua_hash = _client_meta(request)
@@ -1002,7 +1002,7 @@ def delete_payment_method(
             )
 
     db.delete(pm)
-    db.commit()
+    db.flush()   # write_audit commits the change and its audit row together (5.1)
 
     ip, ua_hash = _client_meta(request)
     billing_service.write_audit(
@@ -1403,7 +1403,7 @@ def create_contact(
         is_primary               = payload.is_primary,
     )
     db.add(c)
-    db.commit()
+    db.flush()   # write_audit commits the change and its audit row together (5.1)
     db.refresh(c)
 
     ip, ua_hash = _client_meta(request)
@@ -1443,7 +1443,7 @@ def update_contact(
             existing.is_primary = False
     for k, v in data.items():
         setattr(c, k, v)
-    db.commit()
+    db.flush()   # write_audit commits the change and its audit row together (5.1)
 
     ip, ua_hash = _client_meta(request)
     billing_service.write_audit(
@@ -1485,7 +1485,7 @@ def delete_contact(
 
     email = c.email
     db.delete(c)
-    db.commit()
+    db.flush()   # write_audit commits the change and its audit row together (5.1)
 
     ip, ua_hash = _client_meta(request)
     billing_service.write_audit(
@@ -1552,7 +1552,7 @@ def update_tax_profile(
     data = payload.model_dump(exclude_unset=True)
     for k, v in data.items():
         setattr(p, k, v)
-    db.commit()
+    db.flush()   # write_audit commits the change and its audit row together (5.1)
     db.refresh(p)
 
     ip, ua_hash = _client_meta(request)

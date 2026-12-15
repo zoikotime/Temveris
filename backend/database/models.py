@@ -685,6 +685,24 @@ class AuditLog(Base):
 
     created_at = Column(DateTime(timezone=True), default=datetime.utcnow, index=True)
 
+    # Evidence fields (task 5.1, Spec E). The first group is filled at flush
+    # by app.audit_evidence; the second by the routes that make decisions.
+    actor_role       = Column(String(30), nullable=True)    # role when acting
+    actor_scope      = Column(String(20), nullable=True)    # platform | workspace | team | self
+    source_channel   = Column(String(20), nullable=True)    # web | desktop | system
+    source_reference = Column(String(160), nullable=True)   # e.g. "POST /timesheets/4/decision"
+    received_at      = Column(DateTime(timezone=True), nullable=True)
+    captured_at      = Column(DateTime(timezone=True), nullable=True)
+    local_date       = Column(Date, nullable=True)          # workspace calendar day
+    timezone         = Column(String(64), nullable=True)    # workspace zone used for it
+    record_version   = Column(Integer, nullable=True)
+    previous_version = Column(Integer, nullable=True)
+    delta            = Column(JSON, nullable=True)          # {"field": [before, after]}
+    reason           = Column(Text, nullable=True)
+    outcome          = Column(String(30), nullable=True)    # approved | returned | rejected | ...
+    policy_ref       = Column(String(80), nullable=True)    # e.g. "leave_policy_versions:12"
+    policy_version   = Column(String(40), nullable=True)    # e.g. "effective 2026-01-01"
+
     actor = relationship("User", back_populates="audit_logs", foreign_keys=[actor_id])
 
     __table_args__ = (
@@ -698,6 +716,17 @@ class AuditLog(Base):
 
     def __repr__(self):
         return f"<AuditLog {self.action} by actor={self.actor_id}>"
+
+
+# audit_logs is append-only (task 5.1): the trigger for PostgreSQL schemas built
+# by create_all (the Alembic revision emits the same statements), and the flush
+# guard that fills evidence fields and refuses edits and deletes in code.
+from sqlalchemy import DDL as _DDL, event as _event          # noqa: E402
+from app import audit_evidence as _audit_evidence            # noqa: E402
+for _stmt in _audit_evidence.POSTGRES_APPEND_ONLY_DDL:
+    _event.listen(AuditLog.__table__, "after_create",
+                  _DDL(_stmt.replace("%", "%%")).execute_if(dialect="postgresql"))
+_audit_evidence.install()
 
 
 # ──────────────────────────────────────────────

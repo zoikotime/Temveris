@@ -1982,7 +1982,7 @@ export default function BillingModule() {
           )}
 
           <div style={{ padding: "12px 22px", borderTop: `1px solid ${C.borderLight}`, fontSize: 11.5, color: C.textSub }}>
-            {tr("billingAuditFooter", "Billing audit events are immutable. Exports include actor, role, IP, session, and correlation ID metadata.")}
+            {tr("billingAuditFooter", "Billing changes are recorded with who made them, when, and from which IP address. The export includes the same details.")}
           </div>
         </SectionCard>
       )}

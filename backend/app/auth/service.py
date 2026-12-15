@@ -626,6 +626,7 @@ def establish_session(
         ip = _client_ip(request)
         ua = (request.headers.get("user-agent") if request is not None else "") or ""
         db.add(AuditLog(
+            organization_id = user.organization_id,
             actor_id   = user.id,
             target_id  = user.id,
             entity     = "User",

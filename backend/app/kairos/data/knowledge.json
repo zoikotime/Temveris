@@ -853,7 +853,7 @@
         "access log", "who checked my data", "anyone accessed my account",
         "who has my data", "data review history", "viewed by manager"
       ],
-      "response": "🔍 Access History\n\nFound under My Data → Access History in the left sidebar.\n\nWhat it shows:\n- Every time an authorised person such as manager, HR or admin viewed or exported your data\n- Timestamp of each access\n- Reason logged for the access\n\nTemveris maintains immutable access logs — they cannot be deleted or altered. This protects you as an employee and ensures full accountability from anyone who views your records.\n\nIf you see an access you don't recognise or understand, raise a query with your manager or HR team.",
+      "response": "🔍 Access History\n\nFound under My Data → Access History in the left sidebar.\n\nWhat it shows:\n- Every time an authorised person such as manager, HR or admin viewed or exported your data\n- Timestamp of each access\n- Reason logged for the access\n\nAccess records are kept in the audit log, which can't be edited or deleted while your workspace exists. This protects you as an employee and ensures full accountability from anyone who views your records.\n\nIf you see an access you don't recognise or understand, raise a query with your manager or HR team.",
       "route": "/access-history",
       "suggestions": [
         "What gets recorded about me?",

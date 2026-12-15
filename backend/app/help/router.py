@@ -121,9 +121,34 @@ def _ticket_id_label(audit_row_id: int) -> str:
     return f"TV-{audit_row_id}"
 
 
-def _project_ticket(row: models.AuditLog, *, include_messages: bool = False, db: Session = None) -> Dict[str, Any]:
+def _ticket_states(db: Session, ticket_ids: List[int]) -> Dict[int, tuple]:
+    """(status, updated_at) of each ticket from the events written after it.
+
+    A ticket is an audit row and audit rows are never rewritten (task 5.1), so
+    a reopen or an escalation is its own row and the latest one decides.
+    """
+    states: Dict[int, tuple] = {}
+    if not ticket_ids:
+        return states
+    rows = (db.query(models.AuditLog.target_id, models.AuditLog.entity,
+                     models.AuditLog.payload, models.AuditLog.created_at)
+              .filter(models.AuditLog.target_id.in_(ticket_ids),
+                      models.AuditLog.entity.in_(("SupportTicketMessage", "SupportEscalation")))
+              .order_by(models.AuditLog.id).all())
+    for tid, entity, payload, at in rows:
+        if entity == "SupportEscalation":
+            states[tid] = ("escalated", at)
+        elif (payload or {}).get("reopen"):
+            states[tid] = ("submitted", at)
+    return states
+
+
+def _project_ticket(row: models.AuditLog, *, include_messages: bool = False, db: Session = None,
+                    state: Optional[tuple] = None) -> Dict[str, Any]:
     """Project a TicketCreated AuditLog row into the API ticket shape."""
     p = row.payload or {}
+    if state is None and db is not None:
+        state = _ticket_states(db, [row.id]).get(row.id)
     out: Dict[str, Any] = {
         "id":                   _ticket_id_label(row.id),
         "raw_id":               row.id,
@@ -131,13 +156,13 @@ def _project_ticket(row: models.AuditLog, *, include_messages: bool = False, db:
         "topic_label":          p.get("topic_label"),
         "subject":              p.get("subject"),
         "description":          p.get("description"),
-        "status":               p.get("status", "submitted"),
+        "status":               state[0] if state else p.get("status", "submitted"),
         "sensitive":            bool(p.get("sensitive")),
         "confidentiality_flag": bool(p.get("confidentiality_flag")),
         "routed_to_name":       p.get("routed_to_name"),
         "expected_response_at": p.get("expected_response_at"),
         "created_at":           row.created_at.isoformat() if row.created_at else None,
-        "updated_at":           p.get("updated_at"),
+        "updated_at":           state[1].isoformat() if state and state[1] else p.get("updated_at"),
         "resolved_at":          p.get("resolved_at"),
         "diagnostic_consent":   bool(p.get("diagnostic_consent")),
     }
@@ -327,7 +352,8 @@ def list_my_tickets(
         .limit(200)
         .all()
     )
-    return [_project_ticket(r) for r in rows]
+    states = _ticket_states(db, [r.id for r in rows])
+    return [_project_ticket(r, state=states.get(r.id)) for r in rows]
 
 
 @router.post("/tickets", status_code=201)
@@ -463,13 +489,8 @@ def add_ticket_message(
                     raise HTTPException(400, detail="Reopen window has closed (14 days).")
             except ValueError:
                 pass
-        # Bump status back to submitted.
-        new_payload = dict(ticket.payload or {})
-        new_payload["status"] = "submitted"
-        new_payload["updated_at"] = datetime.now(timezone.utc).isoformat()
-        ticket.payload = new_payload
-        db.add(ticket)
-        db.commit()
+        # The message row below carries reopen=True, which puts the ticket
+        # back to submitted (_ticket_states); the ticket row is not rewritten.
 
     msg = _audit(
         db,
@@ -517,14 +538,8 @@ def escalate_ticket(
     if topic not in ESCALATION_ELIGIBLE:
         raise HTTPException(400, detail="This ticket type does not support escalation.")
 
-    # Bump ticket status to escalated.
-    new_payload = dict(ticket.payload or {})
-    new_payload["status"] = "escalated"
-    new_payload["updated_at"] = datetime.now(timezone.utc).isoformat()
-    ticket.payload = new_payload
-    db.add(ticket)
-    db.commit()
-
+    # The escalation row below is what makes the ticket escalated
+    # (_ticket_states); the ticket row is not rewritten.
     esc = _audit(
         db,
         actor_id=current_user.id,
@@ -535,7 +550,7 @@ def escalate_ticket(
             "ticket_id":          _ticket_id_label(ticket.id),
             "topic":              topic,
             "reason":             body.reason,
-            "current_handler":    new_payload.get("routed_to_name"),
+            "current_handler":    (ticket.payload or {}).get("routed_to_name"),
             "escalation_route":   "workspace_grievance_or_dpo",  # workspace-policy resolved later
         },
         request=request,

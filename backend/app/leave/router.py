@@ -306,11 +306,24 @@ TRANSITIONS = {
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
-def _log_audit(db, actor_id, action, entity, target_id=None, payload=None, org_id=None):
+def _log_audit(db, actor_id, action, entity, target_id=None, payload=None, org_id=None, **evidence):
     db.add(models.AuditLog(
         actor_id=actor_id, action=action, entity=entity,
         target_id=target_id, payload=payload or {}, organization_id=org_id,
+        **evidence,
     ))
+
+
+def _policy_in_force(db, org_id, day) -> dict:
+    """Audit policy fields for the leave policy version in force on ``day`` (5.1)."""
+    row = (db.query(models.LeavePolicyVersion.id, models.LeavePolicyVersion.effective_from)
+             .filter(models.LeavePolicyVersion.organization_id == org_id,
+                     models.LeavePolicyVersion.effective_from <= day)
+             .order_by(models.LeavePolicyVersion.effective_from.desc()).first()) if day else None
+    if row is None:
+        return {}
+    return {"policy_ref": f"leave_policy_versions:{row.id}",
+            "policy_version": f"effective {row.effective_from.isoformat()}"}
 
 def _emit_event(db, event_type, aggregate_id, payload):
     db.add(models.OutboxEvent(
@@ -2594,6 +2607,7 @@ def update_leave_status(
             f"Cannot transition from '{req.status}' to '{body.status}'. "
             f"Allowed: {allowed_next or 'none (terminal state)'}")
 
+    before_status      = req.status
     req.status         = body.status
     req.reviewed_by_id = admin.id
     req.reviewed_at    = datetime.now(timezone.utc)
@@ -2607,7 +2621,11 @@ def update_leave_status(
     }
     _log_audit(db, admin.id, action_map.get(body.status, "LeaveStatusChanged"),
                "LeaveRequest", req.id,
-               {"to_status": body.status, "comment": body.comment}, org_id=admin.organization_id)
+               {"to_status": body.status, "comment": body.comment}, org_id=admin.organization_id,
+               outcome=body.status, reason=(body.comment or None),
+               delta={"status": [before_status, body.status]},
+               **_policy_in_force(db, admin.organization_id,
+                                  req.from_date.date() if req.from_date else None))
     _emit_event(db, action_map.get(body.status, "LeaveStatusChanged"), str(req.id),
                 {"leave_id": req.id, "status": body.status, "reviewer": admin.id})
     db.commit()
@@ -3343,6 +3361,7 @@ def set_waiting_period(
         models.AppSettings.organization_id == org_id,
         models.AppSettings.key             == key,
     ).first()
+    before = row.value if row else None
     if row:
         row.value           = str(months)
         row.organization_id = org_id
@@ -3352,22 +3371,17 @@ def set_waiting_period(
             key             = key,
             value           = str(months),
         ))
+    # The setting and its audit row commit together (task 5.1).
+    db.add(models.AuditLog(
+        actor_id        = actor.id,
+        target_id       = None,
+        organization_id = actor.organization_id,
+        entity          = "LeavePolicy",
+        action          = "WaitingPeriodUpdated",
+        payload         = {"months": months},
+        delta           = {"months": [before, str(months)]},   # stored values, as text
+    ))
     db.commit()
-
-    # Audit row so this policy change is recoverable from the audit log
-    # (matches the pattern used by leave-policy / blackout-date setters).
-    try:
-        db.add(models.AuditLog(
-            actor_id        = actor.id,
-            target_id       = None,
-            organization_id = actor.organization_id,
-            entity          = "LeavePolicy",
-            action          = "WaitingPeriodUpdated",
-            payload         = {"months": months},
-        ))
-        db.commit()
-    except Exception:
-        db.rollback()
 
     return {"months": months, "default": DEFAULT_LEAVE_WAITING_PERIOD_MONTHS}
 

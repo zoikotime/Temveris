@@ -1131,7 +1131,7 @@ const NewPayrollRunWizard = ({ open, onClose, onCreate, employees, settings }) =
         <>
           <p style={{ fontSize: 13, color: C.text, marginBottom: 14, lineHeight: 1.5 }}>
             Review the run summary, then click <strong>Calculate Payroll</strong>. This will
-            create an immutable calculation snapshot pinned to your selected policy version.
+            create a calculation snapshot pinned to your selected policy version.
           </p>
           <div style={{
             border: `1px solid ${C.border}`, borderRadius: 8, overflow: "hidden",
@@ -1916,7 +1916,7 @@ const SettingsPane = ({ settings, onSave, loading }) => {
       <Card title="Locking" icon="lock">
         <p style={{ fontSize: 13, color: C.textSub, margin: 0, lineHeight: 1.6 }}>
           Locked runs are read-only. Any post-lock change requires void-and-recreate or
-          a separate correction run. Locking writes an immutable audit event.
+          a separate correction run. Locking writes an audit event.
         </p>
       </Card>
 

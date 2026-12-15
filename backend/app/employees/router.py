@@ -786,6 +786,7 @@ class AdminClockOverride(BaseModel):
     date: str                             # YYYY-MM-DD (IST calendar day)
     clock_in_time: Optional[str] = None   # HH:MM (IST)
     clock_out_time: Optional[str] = None  # HH:MM (IST), optional
+    reason: Optional[str] = None          # recorded with the change (task 5.1)
 
 
 @router.post("/{emp_id}/admin-clock")
@@ -845,6 +846,11 @@ def admin_clock_override(
     # session row exists, because a new session has no id until it is flushed.
     _boundary_writes: list = []
 
+    def _times(s):
+        return [s.clock_in_time.isoformat() if s and s.clock_in_time else None,
+                s.clock_out_time.isoformat() if s and s.clock_out_time else None]
+    _before = _times(session)
+
     if session:
         if clock_in_utc:
             session.clock_in_time = clock_in_utc
@@ -901,6 +907,13 @@ def admin_clock_override(
             provenance  = _Provenance.ADMIN_OVERRIDE,
             actor_label = _adjust_actor,
         )
+    _after = _times(session)
+    db.add(models.AuditLog(
+        organization_id=emp.organization_id, actor_id=admin.id, target_id=emp_id,
+        entity="ClockSession", action="ClockSessionAdjusted",
+        payload={"session_id": session.id, "date": data.date},
+        delta={k: [b, a] for k, b, a in zip(("clock_in", "clock_out"), _before, _after) if b != a},
+        reason=(data.reason or "").strip() or None, outcome="adjusted"))
 
     db.commit()
     _CACHE.clear()  # invalidate dashboard cache
@@ -1051,6 +1064,7 @@ def create_time_adjustment(
     db.add(row)
     try:
         db.add(models.AuditLog(
+            organization_id = emp.organization_id,
             actor_id  = admin.id,
             target_id = emp.id,
             entity    = "TimeAdjustment",
@@ -1060,6 +1074,8 @@ def create_time_adjustment(
                 "seconds_added": secs,
                 "reason":        reason,
             },
+            reason    = reason,
+            outcome   = "added",
         ))
         db.commit()
         db.refresh(row)
@@ -1237,10 +1253,12 @@ def revert_time_adjustment(
     emp = db.query(models.User).filter(models.User.id == row.user_id).first()
     try:
         db.add(models.AuditLog(
+            organization_id = admin.organization_id,
             actor_id  = admin.id,
             target_id = row.user_id,
             entity    = "TimeAdjustment",
             action    = "TimeAdjustmentReverted",
+            outcome   = "reverted",
             payload   = {
                 "adjustment_id": row.id,
                 "date":          row.adjustment_date.isoformat() if row.adjustment_date else None,
@@ -1966,6 +1984,26 @@ def clock_out(
         provenance  = _Provenance.WORKER,
         actor_label = actor_label_for_user(user),
     )
+    # An early clock-out and its reason commit with the clock-out (task 5.1).
+    if early_ctx is not None:
+        db.add(models.AuditLog(
+            organization_id=user.organization_id,
+            actor_id=user.id,
+            target_id=user.id,
+            entity="ClockSession",
+            action="EarlyClockOut",
+            payload={
+                "attendance_id":      session.id,
+                "worked_seconds":     early_ctx["worked_seconds"],
+                "required_seconds":   early_ctx["required_seconds"],
+                "difference_seconds": early_ctx["required_seconds"] - early_ctx["worked_seconds"],
+                "reason":             early_ctx["reason"],
+                "clock_in_time":      iso_z(effective_start),
+                "clock_out_time":     iso_z(now),
+                "timestamp":          iso_z(now),
+            },
+            reason=early_ctx["reason"] or None,
+        ))
     try:
         db.commit()
     except Exception:
@@ -2028,33 +2066,11 @@ def clock_out(
     except Exception:
         pass
 
-    # ── Record the early clock-out (Phase 2) ────────────────────────────────
-    # The clock-out itself is already committed above and is byte-for-byte the
-    # existing flow — this only ADDS an audit row and queues a notification.
+    # ── Notify about the early clock-out (Phase 2) ──────────────────────────
+    # The clock-out and its EarlyClockOut audit row committed together above
+    # (task 5.1); this only queues a notification.
     if early_ctx is not None:
         diff = early_ctx["required_seconds"] - early_ctx["worked_seconds"]
-        # Audit — reuse the existing AuditLog framework (no new table needed).
-        try:
-            db.add(models.AuditLog(
-                organization_id=user.organization_id,
-                actor_id=user.id,
-                target_id=user.id,
-                entity="ClockSession",
-                action="EarlyClockOut",
-                payload={
-                    "attendance_id":      session.id,
-                    "worked_seconds":     early_ctx["worked_seconds"],
-                    "required_seconds":   early_ctx["required_seconds"],
-                    "difference_seconds": diff,
-                    "reason":             early_ctx["reason"],
-                    "clock_in_time":      iso_z(effective_start),
-                    "clock_out_time":     iso_z(now),
-                    "timestamp":          iso_z(now),
-                },
-            ))
-            db.commit()
-        except Exception:
-            db.rollback()
         # Email — this organization's own recipients, resolved through the
         # cascade. Queued as a background task so a mail failure can never
         # block the clock-out.

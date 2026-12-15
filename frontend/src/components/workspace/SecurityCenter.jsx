@@ -4,7 +4,7 @@
  * Implements the seven-tab governance design from spec. Every value, toggle,
  * counter, and row is fed by the backend (`/api/workspace/security-center/*`)
  * — there is no static data in this component. Every write hits a real
- * endpoint and appends an immutable AuditLog row so the Audit & Compliance
+ * endpoint and appends an AuditLog row (append-only since task 5.1) so the Audit & Compliance
  * page can prove who changed what.
  *
  * Endpoints:
@@ -1023,7 +1023,7 @@ function ExceptionsTab({ C, isAdmin, showToast, onChange }) {
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <div style={{ background: "#FFFBEB", border: "1px solid #FDE68A", borderRadius: 10, padding: "10px 14px", color: "#92400E", fontSize: 12.5, lineHeight: 1.5 }}>
-        Exceptions reduce workspace protection. Use only with a named owner, clear reason, expiry date, and approval evidence. Every exception creates an immutable audit event.
+        Exceptions reduce workspace protection. Use only with a named owner, clear reason, expiry date, and approval evidence. Every exception is recorded in the audit log.
       </div>
 
       <div style={{ ...card(C), padding: 0, overflow: "hidden" }}>
@@ -1170,7 +1170,7 @@ function EventsTab({ C }) {
       <div style={{ padding: "14px 18px", borderBottom: `1px solid ${C.border}`, display: "flex", justifyContent: "space-between", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
         <div>
           <p style={{ margin: 0, fontSize: 11, color: C.textSub, fontWeight: 800, letterSpacing: 0.4, textTransform: "uppercase" }}>Recent security events</p>
-          <p style={{ margin: "4px 0 0", fontSize: 12.5, color: C.textSub }}>Preview of high-risk events. Full immutable log lives in Audit & Compliance.</p>
+          <p style={{ margin: "4px 0 0", fontSize: 12.5, color: C.textSub }}>Preview of high-risk events. The full log is in Audit & Compliance.</p>
         </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           <select value={eventType} onChange={(e) => setEventType(e.target.value)}

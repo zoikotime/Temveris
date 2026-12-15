@@ -170,7 +170,7 @@ FEATURES: Dict[str, Feature] = {f.key: f for f in (
 
     # ── Governance ───────────────────────────────────────────────────────────
     _f("governance.chain_of_custody", "Chain of custody", "governance",
-       "Tamper-evident provenance for evidence records.",
+       "Recorded provenance for evidence records.",
        legacy_key="advanced_compliance", implementation=PARTIAL),
     _f("governance.ediscovery", "e-Discovery export", "governance",
        "Structured export of records for legal discovery.", implementation=ABSENT),

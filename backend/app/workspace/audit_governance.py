@@ -26,7 +26,9 @@ mutation is itself auditable.
 from __future__ import annotations
 
 from app import csv_safe
+import hashlib
 import io
+import json
 import logging
 from datetime import datetime, timedelta, timezone
 from typing import Optional, List, Dict, Any
@@ -203,10 +205,12 @@ def _require_admin(user: models.User) -> None:
 
 def _log_audit(db: Session, *, actor_id: Optional[int], entity: str,
                action: str, payload: Optional[Dict[str, Any]] = None,
-               ip: Optional[str] = None, org_id: Optional[int] = None) -> None:
+               ip: Optional[str] = None, org_id: Optional[int] = None,
+               **evidence: Any) -> None:
     db.add(models.AuditLog(
         actor_id=actor_id, entity=entity, action=action,
         payload=payload or {}, ip_address=ip, organization_id=org_id,
+        **evidence,
     ))
 
 
@@ -226,6 +230,44 @@ def _role_label(role: Optional[str]) -> str:
         "billing_admin": "Billing Admin", "employee": "Employee",
     }
     return table.get(role, role.title())
+
+
+def evidence_fields(r: models.AuditLog) -> Dict[str, Any]:
+    """The Spec E fields of one audit row (task 5.1).
+
+    The timeline, the CSV export and /api/audit-logs all read this, so they
+    agree on actor role, version, policy and decision by construction. Rows
+    written before 5.1 have none of these and show them empty.
+    """
+    return {
+        "actor_role":       r.actor_role,
+        "actor_scope":      r.actor_scope,
+        "source_channel":   r.source_channel,
+        "source_reference": r.source_reference,
+        "received_at":      r.received_at.isoformat() if r.received_at else None,
+        "captured_at":      r.captured_at.isoformat() if r.captured_at else None,
+        "local_date":       r.local_date.isoformat() if r.local_date else None,
+        "timezone":         r.timezone,
+        "record_version":   r.record_version,
+        "previous_version": r.previous_version,
+        "delta":            r.delta,
+        "reason":           r.reason,
+        "outcome":          r.outcome,
+        "policy_ref":       r.policy_ref,
+        "policy_version":   r.policy_version,
+    }
+
+
+#: CSV columns after the original nine, in this order.
+_EVIDENCE_COLUMNS = (
+    ("RoleAtTime", "actor_role"), ("Scope", "actor_scope"),
+    ("Channel", "source_channel"), ("SourceReference", "source_reference"),
+    ("ReceivedAt", "received_at"), ("CapturedAt", "captured_at"),
+    ("LocalDate", "local_date"), ("Timezone", "timezone"),
+    ("Version", "record_version"), ("PreviousVersion", "previous_version"),
+    ("Outcome", "outcome"), ("Reason", "reason"), ("Delta", "delta"),
+    ("Policy", "policy_ref"), ("PolicyVersion", "policy_version"),
+)
 
 
 def _risk_from_action(entity: str, action: str) -> str:
@@ -466,13 +508,16 @@ def list_events(
             "occurred_at": r.created_at.isoformat() if r.created_at else None,
             "actor":       _user_name(u),
             "actor_email": u.email if u else None,
-            "role":        _role_label(u.role if u else None),
+            # The role held when acting (task 5.1); older rows fall back to
+            # the current role, which is what they always showed.
+            "role":        _role_label(r.actor_role or (u.role if u else None)),
             "event":       r.action,
             "entity":      r.entity,
             "object":      (r.payload or {}).get("object") or r.entity,
             "action":      (r.payload or {}).get("summary") or (r.payload or {}).get("change") or "—",
             "ip_address":  r.ip_address,
             "risk":        rk,
+            **evidence_fields(r),
         })
 
     actors_q = (
@@ -512,16 +557,21 @@ def export_csv(
 
     buf = io.StringIO()
     writer = csv_safe.writer(buf)
-    writer.writerow(["EventID", "OccurredAt", "Actor", "ActorEmail", "Role", "Entity", "Action", "IP", "Risk"])
+    writer.writerow(["EventID", "OccurredAt", "Actor", "ActorEmail", "Role", "Entity", "Action", "IP", "Risk"]
+                    + [h for h, _k in _EVIDENCE_COLUMNS])
     for r, u in rows:
+        ev = evidence_fields(r)
         writer.writerow([
             f"EVT-{r.id:06d}",
             r.created_at.isoformat() if r.created_at else "",
             _user_name(u), u.email if u else "",
-            _role_label(u.role if u else None),
+            _role_label(r.actor_role or (u.role if u else None)),
             r.entity, r.action, r.ip_address or "",
             _risk_from_action(r.entity, r.action),
-        ])
+        ] + ["" if ev[k] is None else (json.dumps(ev[k], sort_keys=True) if k == "delta" else ev[k])
+             for _h, k in _EVIDENCE_COLUMNS])
+    body = buf.getvalue()
+    checksum = hashlib.sha256(body.encode("utf-8")).hexdigest()
 
     export = AuditDataExport(
         organization_id=org_id,
@@ -533,12 +583,14 @@ def export_csv(
     db.add(export)
     _log_audit(db, actor_id=current_user.id, entity="AuditExport",
                action="audit.export.generated",
-               payload={"reason": reason, "since_days": since_days, "rows": len(rows)},
-               org_id=org_id)
+               payload={"reason": reason, "since_days": since_days, "rows": len(rows),
+                        "sha256": checksum},
+               org_id=org_id, reason=reason)
     db.commit()
 
-    headers = {"Content-Disposition": f'attachment; filename="audit-log-{datetime.utcnow():%Y%m%d-%H%M%S}.csv"'}
-    return Response(content=buf.getvalue(), media_type="text/csv", headers=headers)
+    headers = {"Content-Disposition": f'attachment; filename="audit-log-{datetime.utcnow():%Y%m%d-%H%M%S}.csv"',
+               "X-Content-SHA256": checksum}
+    return Response(content=body, media_type="text/csv", headers=headers)
 
 
 # ──────────────────────────────────────────────────────────────────────────
@@ -771,7 +823,7 @@ def record_export(
     _log_audit(db, actor_id=current_user.id, entity="AuditExport",
                action="export.recorded",
                payload={"type": body.export_type, "scope": body.scope, "reason": body.reason},
-               org_id=org_id)
+               org_id=org_id, reason=body.reason)
     db.commit()
     db.refresh(row)
     return {"id": row.id, "status": "ok"}
@@ -1031,6 +1083,7 @@ def update_retention(
         _log_audit(db, actor_id=current_user.id, entity="RetentionRule",
                    action="retention.rule.updated",
                    payload={"rule": rule_key, "diff": diff},
-                   org_id=org_id)
+                   org_id=org_id,
+                   delta={k: [v["from"], v["to"]] for k, v in diff.items()})
     db.commit()
     return {"id": row.id, "rule_key": row.rule_key, "diff": diff}

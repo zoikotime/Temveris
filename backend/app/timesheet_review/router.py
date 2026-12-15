@@ -247,12 +247,16 @@ def _view(db: Session, owner, ts, start: date, end: date, viewer) -> dict:
     }
 
 
-def _audit(db: Session, actor, action: str, ts, payload: dict) -> None:
+def _audit(db: Session, actor, action: str, ts, payload: dict, *, before: str,
+           reason: Optional[str] = None, outcome: Optional[str] = None) -> None:
+    """One audit row per step; version, outcome and reason are evidence fields (5.1)."""
     db.add(models.AuditLog(
         organization_id=actor.organization_id, actor_id=actor.id, target_id=ts.user_id,
         entity="Timesheet", action=action,
         payload={"timesheet_id": ts.id, "period_start": ts.period_start.isoformat(),
-                 "revision": ts.revision, **payload}))
+                 "revision": ts.revision, **payload},
+        record_version=ts.revision, previous_version=(ts.revision - 1) or None,
+        delta={"status": [before, ts.status]}, outcome=outcome or ts.status, reason=reason or None))
 
 
 def _current(db: Session, ts):
@@ -300,6 +304,7 @@ def submit_my_timesheet(body: SubmitBody, db: Session = Depends(get_db),
     if not view["can_submit"]:
         raise HTTPException(409, view["submit_blocker"])
 
+    before = ts.status
     rev = _current(db, ts)
     if rev is not None and rev.submitted_at is not None:     # decided or returned: next revision
         ts.revision += 1
@@ -313,7 +318,8 @@ def submit_my_timesheet(body: SubmitBody, db: Session = Depends(get_db),
     rev.note = (body.note or "").strip() or None
     rev.submitted_by, rev.submitted_at = user.id, _now()
     ts.status = SUBMITTED
-    _audit(db, user, "TimesheetSubmitted", ts, {"totals": figures["totals"]})
+    _audit(db, user, "TimesheetSubmitted", ts, {"totals": figures["totals"]},
+           before=before, reason=rev.note)
     db.commit()
     return _view(db, user, ts, start, end, user)
 
@@ -387,7 +393,7 @@ def start_review(ts_id: int, db: Session = Depends(get_db), viewer=Depends(get_c
     rev = _current(db, ts)
     rev.review_started_by, rev.review_started_at = viewer.id, _now()
     ts.status = IN_REVIEW
-    _audit(db, viewer, "TimesheetReviewStarted", ts, {})
+    _audit(db, viewer, "TimesheetReviewStarted", ts, {}, before=SUBMITTED)
     return _done(db, ts, viewer)
 
 
@@ -414,9 +420,10 @@ def decide(ts_id: int, body: DecisionBody, db: Session = Depends(get_db),
         rev.review_started_by, rev.review_started_at = viewer.id, _now()
     rev.decision, rev.decision_reason = decision, reason or None
     rev.decided_by, rev.decided_at = viewer.id, _now()
-    ts.status = decision
+    before, ts.status = ts.status, decision
     _audit(db, viewer, {"approved": "TimesheetApproved", "returned": "TimesheetReturned",
-                        "rejected": "TimesheetRejected"}[decision], ts, {"reason": reason or None})
+                        "rejected": "TimesheetRejected"}[decision], ts, {"reason": reason or None},
+           before=before, reason=reason)
     return _done(db, ts, viewer)
 
 
@@ -433,6 +440,7 @@ def reopen(ts_id: int, body: ReasonBody, db: Session = Depends(get_db),
     db.add(models.TimesheetRevision(
         organization_id=ts.organization_id, timesheet_id=ts.id, revision=ts.revision,
         reopen_reason=reason, reopened_by=viewer.id, reopened_at=_now()))
-    ts.status = DRAFT
-    _audit(db, viewer, "TimesheetReopened", ts, {"reason": reason})
+    before, ts.status = ts.status, DRAFT
+    _audit(db, viewer, "TimesheetReopened", ts, {"reason": reason}, before=before, reason=reason,
+           outcome="reopened")
     return _done(db, ts, viewer)
